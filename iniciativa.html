@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciativa · Almas Impuras</title>
+  <link rel="stylesheet" href="./fontes.css">
+  <link rel="stylesheet" href="./src/estilo.css">
+</head>
+<body class="janela-ini">
+  <div id="ini"></div>
+  <script type="module">
+    import OBR from '@owlbear-rodeo/sdk';
+    import { criaIniciativa } from './src/iniciativa.js';
+    OBR.onReady(() => criaIniciativa(document.getElementById('ini'), { compacto: true }).inicia());
+  </script>
+</body>
+</html>

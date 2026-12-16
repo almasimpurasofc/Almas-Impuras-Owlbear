@@ -1,0 +1,143 @@
+/* Iniciativa (pedido do dono, depois da Etapa 4): ordem do combate, rodada e vez, na metadata da cena
+   INI = {lista: [{id, tok, n, v, txt}], rod, vez}. Mesmo jeito da ficha (aba Mestre do APP): d20 + bônus,
+   maior primeiro, Próximo › passa a vez e, ao voltar ao primeiro, a rodada sobe e as durações contam
+   (condições, Surto Elemental, efeitos contínuos e áreas temporárias, como em Mestre › Próxima rodada).
+   Bônus de cada token: f.inib (Iniciativa Aprimorada, Sabedoria etc. ficam por conta de quem preenche).
+   Aparece na aba Iniciativa do popover e na janela flutuante (iniciativa.html); "Sua vez!" sobre o token. */
+import OBR from '@owlbear-rodeo/sdk';
+import { ID, META, fichaDe, FICHA_PADRAO, podeEditar, num, pagina } from './comum.js';
+import { passaRodada, condDe } from './condicoes.js';
+import { rodadaSurto } from './aura.js';
+import { AREA } from './areas.js';
+
+export const INI = ID + '/ini';
+export const JANELA_INI = ID + '/janela-ini';
+export const iniDe = m => { const s = (m && m[INI]) || {}; return { lista: s.lista || [], rod: s.rod || 1, vez: s.vez || 0 }; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fm = v => (v >= 0 ? '+' : '−') + Math.abs(v);
+const d20 = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + (a[0] % 20); };
+export const tokenOk = it => it && (it.layer === 'CHARACTER' || it.layer === 'MOUNT') && (it.type === 'IMAGE' || it.type === 'SHAPE');
+
+function ordena(st, atual) {
+  const cur = atual || st.lista[st.vez];
+  st.lista.sort((a, b) => b.v - a.v || (b.b || 0) - (a.b || 0) || String(a.n).localeCompare(String(b.n), 'pt'));
+  const i = cur ? st.lista.findIndex(x => x.id === cur.id) : 0; st.vez = i >= 0 ? i : 0;
+}
+export async function mudaIni(fn) {
+  const st = iniDe(await OBR.scene.getMetadata());
+  const r = await fn(st);
+  if (st.vez >= st.lista.length) st.vez = 0;
+  await OBR.scene.setMetadata({ [INI]: st.lista.length || st.rod > 1 ? st : undefined });
+  return r;
+}
+/* entra (rolando d20 + bônus) ou sai */
+export const rolaToken = it => { const f = fichaDe(it), b = num(f && f.inib), d = d20(); return { id: it.id, tok: it.id, n: it.name || 'Personagem', v: d + b, b, txt: `d20 ${d} ${fm(b)}` }; };
+export async function alternaTokens(its) {
+  return mudaIni(st => {
+    const atual = st.lista[st.vez];
+    for (const it of its) {
+      const i = st.lista.findIndex(x => x.tok === it.id);
+      if (i >= 0) { st.lista.splice(i, 1); if (st.vez > i) st.vez--; }
+      else st.lista.push(rolaToken(it));
+    }
+    ordena(st, atual && st.lista.includes(atual) ? atual : null);
+  });
+}
+
+/* conta 1 rodada em tudo que tem duração; devolve o que acabou */
+export async function contaRodada() {
+  const its = await OBR.scene.items.getItems(i => i.metadata && i.metadata[META] && ((i.metadata[META].cond || []).some(c => c.r > 0) || (i.metadata[META].surto && i.metadata[META].surto.r > 0) || (i.metadata[META].efx || []).some(e => e.r > 0)));
+  const fins = [];
+  if (its.length) await OBR.scene.items.updateItems(its.map(i => i.id), d => d.forEach(x => {
+    const f = { ...FICHA_PADRAO(), ...x.metadata[META] }, { cond, fim } = passaRodada(f), su = rodadaSurto(f);
+    fim.forEach(c => fins.push(`${condDe(c.id).n} (${x.name})`));
+    if (su.fim) fins.push(`Surto Elemental (${x.name})`);
+    const efx = (f.efx || []).map(e => e.r > 0 ? { ...e, r: e.r - 1, fim: e.r === 1 } : e);
+    efx.filter(e => e.fim).forEach(e => fins.push(`${e.n} (${x.name})`));
+    x.metadata[META] = { ...f, cond, surto: su.surto, efx: efx.filter(e => !e.fim) };
+  }));
+  const ar = await OBR.scene.items.getItems(i => !!(i.metadata && i.metadata[AREA] && i.metadata[AREA].ate));
+  if (ar.length) { await OBR.scene.items.deleteItems(ar.map(i => i.id)); fins.push(`${ar.length} área(s) temporária(s)`); }
+  return { fins, n: its.length };
+}
+
+/* ---------- interface (aba do popover e janela flutuante) ---------- */
+export function criaIniciativa(el, { compacto = false } = {}) {
+  let papel = 'PLAYER', eu = '', st = iniDe({}), porId = new Map();
+  const pode = e => { const t = porId.get(e.tok); return papel === 'GM' || (t && podeEditar(t, fichaDe(t), papel, eu)); };
+  const visivel = e => { const t = porId.get(e.tok); return papel === 'GM' || !e.tok || (t && t.visible); };
+
+  async function desenha() {
+    st = iniDe(await OBR.scene.getMetadata());
+    const toks = await OBR.scene.items.getItems(i => tokenOk(i));
+    porId = new Map(toks.map(t => [t.id, t]));
+    const L = st.lista.filter(e => !e.tok || porId.has(e.tok)), gm = papel === 'GM', atual = st.lista[st.vez];
+    const minha = atual && pode(atual);
+    const linha = (e) => {
+      const t = porId.get(e.tok), img = t && t.type === 'IMAGE' ? t.image.url : '', ed = pode(e), vez = atual && e.id === atual.id;
+      if (!visivel(e)) return '';
+      return `<li class="${vez ? 'vez' : ''}${t && !t.visible ? ' oc' : ''}" data-ie="${e.id}">
+        <span class="av">${img ? `<img src="${esc(img)}" alt="">` : '<i></i>'}</span>
+        <span class="nm" title="${esc(e.txt || '')}">${esc(e.n)}${!compacto && e.txt ? `<small>${esc(e.txt)}</small>` : ''}</span>
+        ${ed ? `<input type="number" inputmode="numeric" data-iv value="${esc(e.v)}" aria-label="Iniciativa de ${esc(e.n)}">` : `<b>${esc(e.v)}</b>`}
+        ${ed && !compacto ? `<button data-ia="rola" title="Rolar de novo (d20 + bônus)">🎲</button><button data-ia="tira" title="Tirar da iniciativa">✕</button>` : ''}</li>`;
+    };
+    el.innerHTML = `<div class="ini${compacto ? ' cmp' : ''}">
+      <div class="ini-topo"><b>Iniciativa</b>${gm ? `<button data-ia="ordena" title="Ordenar">⇅</button>` : ''}${!compacto ? `<button data-ia="janela" title="Abrir a janela flutuante">⧉</button>` : `<button data-ia="fecha" title="Fechar">✕</button>`}</div>
+      ${L.length ? `<ol class="ini-l">${L.map(linha).join('')}</ol>` : `<p class="nt">${compacto ? 'Ninguém na iniciativa.' : 'Ninguém na iniciativa. No menu do token: <b>Entrar ou sair da iniciativa</b>, ou use os botões abaixo.'}</p>`}
+      <div class="ini-rod">${gm ? '<button data-ia="volta" title="Voltar a vez">⏮</button>' : ''}<span>Rodada ${st.rod}</span>${gm || minha ? `<button data-ia="prox" title="${gm ? 'Próximo' : 'Terminar a minha vez'}">⏭</button>` : ''}</div>
+      ${compacto ? '' : `<div class="g2"><button class="btn o" data-ia="sel">Entrar / sair: selecionados</button>${gm ? '<button class="btn o" data-ia="todos">Todos com ficha</button>' : ''}</div>
+      ${gm ? '<div class="g2"><button class="btn o" data-ia="rolanpc">Rolar os NPCs de novo</button><button class="btn o" data-ia="fim">Encerrar</button></div>' : ''}
+      <p class="nt">Toque no número para mudar. O bônus de cada um (Destreza, Iniciativa Aprimorada…) fica no menu do token › Mais › Barras e contadores. Ao voltar ao primeiro, a rodada sobe e as durações contam (como Mestre › Próxima rodada).</p>`}
+    </div>`;
+  }
+
+  el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-ia]'); if (!b) return;
+    const a = b.dataset.ia, li = b.closest('[data-ie]'), id = li && li.dataset.ie;
+    if (a === 'janela') return OBR.popover.open({ id: JANELA_INI, url: pagina('iniciativa.html'), width: 260, height: 340, anchorOrigin: { horizontal: 'LEFT', vertical: 'TOP' }, anchorPosition: { left: 70, top: 120 }, anchorReference: 'POSITION', disableClickAway: true });
+    if (a === 'fecha') return OBR.popover.close(JANELA_INI);
+    if (a === 'sel') { const s = (await OBR.player.getSelection()) || [], its = (await OBR.scene.items.getItems(s)).filter(tokenOk).filter(i => papel === 'GM' || podeEditar(i, fichaDe(i), papel, eu)); if (its.length) await alternaTokens(its); return desenha(); }
+    if (a === 'todos') { const its = await OBR.scene.items.getItems(i => tokenOk(i) && i.metadata && i.metadata[META]); await mudaIni(st => { for (const it of its) if (!st.lista.some(x => x.tok === it.id)) st.lista.push(rolaToken(it)); ordena(st); }); return desenha(); }
+    let fins = null;
+    await mudaIni(async st => {
+      const atual = st.lista[st.vez];
+      if (a === 'tira') { const i = st.lista.findIndex(x => x.id === id); if (i >= 0) { st.lista.splice(i, 1); if (st.vez > i) st.vez--; } }
+      if (a === 'rola') { const x = st.lista.find(y => y.id === id), t = x && porId.get(x.tok); if (x && t) Object.assign(x, rolaToken(t), { id: x.id }); ordena(st, atual); }
+      if (a === 'rolanpc') { for (const x of st.lista) { const t = porId.get(x.tok), f = t && fichaDe(t); if (t && !(f && f.jog && f.jog.length)) Object.assign(x, rolaToken(t), { id: x.id }); } ordena(st, atual); }
+      if (a === 'ordena') ordena(st, atual);
+      if (a === 'prox' && st.lista.length) { st.vez++; if (st.vez >= st.lista.length) { st.vez = 0; st.rod++; fins = true; } }
+      if (a === 'volta' && st.lista.length) { st.vez--; if (st.vez < 0) { st.vez = st.lista.length - 1; st.rod = Math.max(1, st.rod - 1); } }
+      if (a === 'fim') { st.lista = []; st.rod = 1; st.vez = 0; }
+    });
+    if (fins) { const r = await contaRodada(); if (r.fins.length) OBR.notification.show(`Rodada ${iniDe(await OBR.scene.getMetadata()).rod}. Acabou: ${r.fins.join(', ')}`); }
+    desenha();
+  });
+  el.addEventListener('change', async e => {
+    const t = e.target; if (t.dataset.iv == null) return;
+    const id = t.closest('[data-ie]').dataset.ie, v = Math.round(num(t.value));
+    await mudaIni(st => { const atual = st.lista[st.vez], x = st.lista.find(y => y.id === id); if (x) { x.v = v; x.txt = 'à mão'; } ordena(st, atual); });
+    desenha();
+  });
+
+  return {
+    async inicia() {
+      papel = await OBR.player.getRole(); eu = await OBR.player.getId();
+      OBR.player.onChange(p => { if (p.role !== papel) { papel = p.role; desenha(); } });
+      OBR.scene.onMetadataChange(m => { if (JSON.stringify(iniDe(m)) !== JSON.stringify(st)) desenha(); });
+      OBR.scene.items.onChange(() => desenha());
+      OBR.scene.onReadyChange(ok => ok && desenha());
+      if (await OBR.scene.isReady()) desenha();
+    },
+    desenha
+  };
+}
+
+/* menu do token: entrar ou sair da iniciativa */
+export async function menuIniciativa(papel) {
+  await OBR.contextMenu.create({
+    id: ID + '/ini',
+    icons: [{ icon: new URL('./acao/iniciativa.svg', location.href).href, label: 'Entrar ou sair da iniciativa', filter: { every: [{ key: 'layer', value: 'CHARACTER', coordinator: '||' }, { key: 'layer', value: 'MOUNT' }], permissions: ['UPDATE'] } }],
+    async onClick(ctx) { await alternaTokens(ctx.items.filter(tokenOk)); }
+  });
+}

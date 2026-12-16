@@ -10,10 +10,11 @@
 <body>
   <header class="topo"><img src="./logo.webp" alt="Almas Impuras" class="logo"><span id="ver" class="ver"></span></header>
   <nav class="abas">
-    <button data-aba="pers" class="on">Personagem</button><button data-aba="magias">Magias</button><button data-aba="ajustes">Ajustes</button><button data-aba="mestre" hidden>Mestre</button><button data-aba="sobre">Sobre</button>
+    <button data-aba="pers" class="on">Personagem</button><button data-aba="ini">Iniciativa</button><button data-aba="magias">Magias</button><button data-aba="ajustes">Ajustes</button><button data-aba="mestre" hidden>Mestre</button><button data-aba="sobre">Sobre</button>
   </nav>
   <main>
     <section data-sec-aba="pers"><div id="tokens" class="tokens"></div><div id="painel" class="painel"></div></section>
+    <section data-sec-aba="ini" hidden><div id="ini"></div></section>
     <section data-sec-aba="magias" hidden><div id="magias"></div></section>
     <section data-sec-aba="ajustes" hidden><div id="ajustes"></div></section>
     <section data-sec-aba="mestre" hidden><div id="mestre"></div></section>

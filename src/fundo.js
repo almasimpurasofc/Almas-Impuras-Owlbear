@@ -12,6 +12,7 @@ import { planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
 import { ferramentaAreas } from './ferramenta-areas.js';
 import { planejaAura, AURA_SKSL } from './aura.js';
 import { planejaEfx, EFX_SKSL, EFX, uniformesEfx, coresEfx, DUR_INST } from './efeitos.js';
+import { INI, iniDe, menuIniciativa } from './iniciativa.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
 const mostrado = new Map();   // id da barra → fração na tela (para animar)
@@ -75,6 +76,13 @@ function planeja(tokens, todos, dist) {
   }
   if (C.areas && areaItens.length) planejaAreas(out, { itens: areaItens, tokens: todos, dpi, papel, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])) });
   if (C.alvos) planejaAlvos(out, { alvos: cena[ALVOS], vinc: cena[VINC], tokens: todos, dpi, papel, dist, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])) });
+  /* iniciativa: "Sua vez!" (ou "Vez de …") sobre o token da vez */
+  const ini = iniDe(cena), atual = ini.lista[ini.vez], tv = atual && todos.find(x => x.id === atual.tok);
+  if (tv && (tv.visible || papel === 'GM')) {
+    const g = geoToken(tv, dpi), fv = fichaDe(tv), meu = papel !== 'GM' && fv && podeEditar(tv, fv, papel, eu);
+    const fs = Math.max(10, g.r * 0.24);
+    out.push({ tok: tv.id, x: g.cx, y: g.cy, id: `${tv.id}:ini`, tipo: 'texto', lado: 'c', txt: meu ? 'Sua vez!' : 'Vez de ' + (tv.name || atual.n), fs, w: fs * 10, px: 0, py: -g.r * (1 + C.dist * 0.3) - fs, cor: '#ffd77a', z: 6 });
+  }
   return out;
 }
 
@@ -327,6 +335,7 @@ async function ajustaMenu(sel) {
 }
 async function menus() {
   await menuPainel(alturaMenu(FICHA_PADRAO(), true, false));
+  await menuIniciativa();
   await OBR.contextMenu.create({
     id: ID + '/ativar',
     icons: [{ icon: url('icone.svg'), label: 'Ativar ficha de Almas Impuras', filter: { every: [{ key: 'type', value: 'IMAGE' }, { key: 'layer', value: 'MAP', operator: '!=' }, { key: ['metadata', META], value: undefined }], permissions: ['UPDATE'] } }],
@@ -360,7 +369,7 @@ OBR.onReady(async () => {
     }
     else { vistos.clear(); mostrado.clear(); ultimo.clear(); }
   };
-  OBR.scene.onMetadataChange(m => { const a = JSON.stringify([cena[ALVOS], cena[VINC]]); cena = m; if (JSON.stringify([m[ALVOS], m[VINC]]) !== a) reconcilia(); });
+  OBR.scene.onMetadataChange(m => { const a = JSON.stringify([cena[ALVOS], cena[VINC], cena[INI]]); cena = m; if (JSON.stringify([m[ALVOS], m[VINC], m[INI]]) !== a) reconcilia(); });
   OBR.broadcast.onMessage(AVISO, async ({ data }) => {
     if (!data || !data.tok) return;
     const t = (await OBR.scene.items.getItems([data.tok]))[0]; if (!t) return;

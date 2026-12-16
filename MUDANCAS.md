@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.6.0 (iniciativa)
+- Pedido do dono (vídeo de referência): **sistema de iniciativa** (`src/iniciativa.js`). Aba Iniciativa no botão da extensão: retrato, nome e valor de cada um, vez atual em destaque, ⇅ ordenar, ⏮ ⏭ e Rodada; 🎲 rola de novo, ✕ tira, número editável. Botões: entrar/sair dos selecionados, todos com ficha (mestre), rolar os NPCs de novo, encerrar. ⧉ abre uma janela flutuante compacta (`iniciativa.html`) que fica aberta sobre o mapa.
+- Menu do token: "Entrar ou sair da iniciativa" (d20 + bônus de iniciativa da ficha, novo campo em Mais › Barras e contadores).
+- "Sua vez!" sobre o token para quem o controla ("Vez de …" para os outros). Jogador vê só os tokens visíveis e passa a própria vez.
+- Ao voltar ao primeiro, a rodada sobe e conta tudo como Mestre › Próxima rodada (condições, Surto, efeitos, áreas temporárias; refeito em `contaRodada`). Mestre › Encerrar combate limpa a iniciativa.
+- Abas do popover menores (seis abas cabem; em janela estreita rolam de lado).
+- Pendências: conferir no Owlbear real o filtro do menu (CHARACTER ou MOUNT), a janela flutuante e se o jogador consegue contar a rodada em tokens de outros (permissão de editar itens).
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.5.0 (Etapa 4 — efeitos visuais)
 - **Surto Elemental** (`src/aura.js`): aura animada (efeito SkSL do Owlbear, item local preso ao token) com a cara de cada mana: Fogo chamas e brasas, Água correntes e ondulações, Terra rochas girando, poeira e fissuras, Ar espirais, Eletricidade descargas e faíscas, Luz raios e partículas douradas, Trevas fumaça e partículas, Criação cristais. Runas girando junto da moldura; o centro fica livre (não esconde o personagem). Dois elementos se alternam ao redor. Entra crescendo da borda e recolhe ao encerrar. Desempenho: anel parado.
 - Ficha: `f.surto = {el, r, t0}` (elementos escolhidos em `f.surtoEl`, rodadas em `f.surtoR`; sem rodadas = não conta). Menu do token: botão ✦ liga/desliga; janela ⚙ › Surto Elemental (texto do livro, elementos, rodadas). Próxima rodada conta e encerra.

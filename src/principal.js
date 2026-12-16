@@ -5,7 +5,8 @@ import { anel, trecho } from './geometria.js';
 import { criaPainel } from './painel.js';
 import { passaRodada, condDe } from './condicoes.js';
 import { FORMAS, MAGIAS, rotuloForma, metros, OPCOES, opcoes, AREA, nomeArea, mudaArea } from './areas.js';
-import { rodadaSurto, AURA_PADRAO } from './aura.js';
+import { AURA_PADRAO } from './aura.js';
+import { criaIniciativa, contaRodada, INI } from './iniciativa.js';
 import { FERR_AREA, modoArea, ESCOLHA, escolha, apagaArea, itensArea } from './ferramenta-areas.js';
 import { ELEMENTOS } from './comum.js';
 
@@ -90,7 +91,7 @@ async function mestre() {
     <button class="btn main lg" data-a="rodada">Próxima rodada</button>
     <p class="nt">Conta 1 rodada em todas as condições com duração e no Surto Elemental, e tira o que acabou (e as áreas de magia temporárias).</p>
     <button class="btn o lg" data-a="encerra">Encerrar combate</button>
-    <p class="nt">Tira os alvos marcados, os vínculos (agarrões, concentrações) e as áreas de magia da cena. As condições ficam.</p>
+    <p class="nt">Tira os alvos marcados, os vínculos (agarrões, concentrações), as áreas de magia e a iniciativa da cena. As condições ficam.</p>
     <h3>Atalhos</h3><button class="btn o lg" data-a="ativartodos">Ativar ficha em todos os personagens da cena</button>`;
 }
 
@@ -142,22 +143,11 @@ document.addEventListener('click', async e => {
   if (b.dataset.a === 'padrao') { salvaCfg(CFG_PADRAO()); ajustes(); return; }
   if (b.dataset.s) { const [k, v] = b.dataset.s.split(':'), s = salaDe(await OBR.room.getMetadata()); s[k] = v; await OBR.room.setMetadata({ [SALA]: s }); mestre(); return; }
   if (b.dataset.a === 'rodada') {
-    const its = await OBR.scene.items.getItems(i => i.metadata && i.metadata[META] && ((i.metadata[META].cond || []).some(c => c.r > 0) || (i.metadata[META].surto && i.metadata[META].surto.r > 0) || (i.metadata[META].efx || []).some(e => e.r > 0)));
-    const fins = [];
-    if (its.length) await OBR.scene.items.updateItems(its.map(i => i.id), d => d.forEach(x => {
-      const f = { ...FICHA_PADRAO(), ...x.metadata[META] }, { cond, fim } = passaRodada(f), su = rodadaSurto(f);
-      fim.forEach(c => fins.push(`${condDe(c.id).n} (${x.name})`));
-      if (su.fim) fins.push(`Surto Elemental (${x.name})`);
-      const efx = (f.efx || []).map(e => e.r > 0 ? { ...e, r: e.r - 1, fim: e.r === 1 } : e);
-      efx.filter(e => e.fim).forEach(e => fins.push(`${e.n} (${x.name})`));
-      x.metadata[META] = { ...f, cond, surto: su.surto, efx: efx.filter(e => !e.fim) };
-    }));
-    const ar = (await itensArea()).filter(i => i.metadata[AREA].ate);
-    if (ar.length) { await OBR.scene.items.deleteItems(ar.map(i => i.id)); fins.push(`${ar.length} área(s) temporária(s)`); }
-    OBR.notification.show(fins.length ? 'Acabou: ' + fins.join(', ') : its.length ? 'Rodada contada.' : 'Nenhuma condição com duração.');
+    const { fins, n } = await contaRodada();
+    OBR.notification.show(fins.length ? 'Acabou: ' + fins.join(', ') : n ? 'Rodada contada.' : 'Nenhuma condição com duração.');
     return;
   }
-  if (b.dataset.a === 'encerra') { const ar = await itensArea(); if (ar.length) await OBR.scene.items.deleteItems(ar.map(i => i.id)); await OBR.scene.setMetadata({ [ALVOS]: {}, [VINC]: [] }); OBR.notification.show('Combate encerrado: alvos, vínculos e áreas de magia tirados.'); return; }
+  if (b.dataset.a === 'encerra') { const ar = await itensArea(); if (ar.length) await OBR.scene.items.deleteItems(ar.map(i => i.id)); await OBR.scene.setMetadata({ [ALVOS]: {}, [VINC]: [], [INI]: undefined }); OBR.notification.show('Combate encerrado: alvos, vínculos e áreas de magia tirados.'); return; }
   if (b.dataset.a === 'ativartodos') {
     const its = await OBR.scene.items.getItems(i => i.type === 'IMAGE' && i.layer === 'CHARACTER' && !(i.metadata && i.metadata[META]));
     if (its.length) await OBR.scene.items.updateItems(its.map(i => i.id), d => d.forEach(x => { x.metadata[META] = FICHA_PADRAO(); }));
@@ -186,6 +176,7 @@ OBR.onReady(async () => {
   OBR.scene.items.onChange(() => { lista(); if (aba === 'magias') magias(); });
   OBR.scene.onReadyChange(() => lista());
   OBR.scene.onMetadataChange(() => { if (aba === 'magias') magias(); });
+  criaIniciativa($('#ini')).inicia();
   abas(); lista();
 });
 

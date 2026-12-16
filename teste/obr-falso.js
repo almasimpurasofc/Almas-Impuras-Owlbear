@@ -54,7 +54,7 @@ const OBR = {
       async getScale() { return { raw: '1.5m', parsed: { multiplier: 1.5, unit: 'm', digits: 1 } }; },
       async getDistance(a, b) { return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) / E.dpi; } },
     items: api('itens', 'itens'), local: api('locais', 'locais'),
-    async getMetadata() { return copia(E.cena); }, async setMetadata(u) { Object.assign(E.cena, copia(u)); emite('cena', copia(E.cena)); },
+    async getMetadata() { return copia(E.cena); }, async setMetadata(u) { Object.assign(E.cena, copia(u)); for (const k in u) if (u[k] === undefined) delete E.cena[k]; emite('cena', copia(E.cena)); },
     onMetadataChange: f => ouve('cena', f)
   },
   contextMenu: { async create(m) { E.menus = E.menus.filter(x => x.id !== m.id); E.menus.push(m); }, async remove(id) { E.menus = E.menus.filter(x => x.id !== id); } },
