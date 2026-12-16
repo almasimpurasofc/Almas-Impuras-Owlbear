@@ -5,6 +5,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 ---
 
 ## 2026-12-16 · Codex · branch `main` · 0.9.6 — Importação do Mestre
+- Pages em dois jobs com nome por tentativa. O deploy só começa após finalizar o envio e pode ser reexecutado sem duplicar artefatos.
 - Em Ficha do app, `src/app-pagina.js` separa Personagens e Monstros para códigos, JSON e conta. Cada aba preserva seu texto durante a sessão. Pacotes mistos exibem só as fichas compatíveis, com escolha explícita. Trocar de aba não altera o vínculo ativo.
 - `src/app-ficha.js` reconhece `mestre.modelo` e grava `app.monstro` no token para reabrir a aba e reconhecer exportações. NPCs antigos da Ficha sem o identificador seguem em Personagens. Exportações antigas de tokens sem marcação também.
 - Build e 20 testes na mesa simulada passaram, incluindo pacote misto, troca de aba e aplicação do monstro. Resta testar a conta em sala real.
