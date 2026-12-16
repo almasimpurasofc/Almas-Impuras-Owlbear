@@ -8,6 +8,9 @@ const dir = resolve(import.meta.dirname);
    imitação (teste/obr-falso.js) e entra a mesa de teste (teste/mesa.html). */
 export default defineConfig(({ mode }) => ({
   base: './',
+  /* marca de cada montagem: vai no endereço das páginas do menu e da janela, para o navegador
+     não usar uma cópia velha guardada (o GitHub Pages deixa guardar por 10 min) */
+  define: { __MONTAGEM__: JSON.stringify(Date.now().toString(36)) },
   resolve: {
     alias: mode === 'teste' ? { '@owlbear-rodeo/sdk': resolve(dir, 'teste/obr-falso.js') } : {}
   },

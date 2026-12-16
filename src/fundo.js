@@ -4,7 +4,7 @@
    mestre vê os números de todos enquanto os jogadores veem só o que a regra da sala permite.
    As barras ficam na camada ATTACHMENT (abaixo da névoa) e seguem o token (attachedTo). */
 import OBR, { buildPath, buildText, Command } from '@owlbear-rodeo/sdk';
-import { META, TAG, ID, fichaDe, salaDe, visao, cfg, limita, corCont, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
+import { META, TAG, ID, fichaDe, salaDe, visao, cfg, limita, corCont, pagina, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
 import { anel, trecho, ponto, geoToken, estado } from './geometria.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg();
@@ -185,7 +185,7 @@ async function menus() {
   await OBR.contextMenu.create({
     id: ID + '/painel',
     icons: [{ icon: url('icone.svg'), label: 'Almas Impuras', filter: { every: [{ key: ['metadata', META], value: undefined, operator: '!=' }] } }],
-    embed: { url: url('painel.html'), height: 420 }
+    embed: { url: pagina('painel.html'), height: 420 }
   });
   await OBR.contextMenu.create({
     id: ID + '/ativar',

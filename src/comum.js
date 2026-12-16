@@ -7,7 +7,9 @@ export const ID = 'br.almasimpuras';
 export const META = ID + '/ficha';
 export const SALA = ID + '/sala';
 export const TAG = ID + '/barra';
-export const VERSAO = '0.1.2';
+export const VERSAO = '0.1.3';
+/* endereço de uma página da extensão com a marca da montagem (evita cópia velha no navegador) */
+export const pagina = (p, base = location.href) => { const u = new URL(p, base); u.searchParams.set('m', __MONTAGEM__); return u.href; };
 export const SITE = 'https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/';
 
 export const ELEMENTOS = [

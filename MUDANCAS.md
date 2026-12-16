@@ -4,6 +4,10 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.1.3
+- O dono abriu a janela ⚙ logo depois de publicar a 0.1.2 e viu a 0.1.1: o GitHub Pages manda guardar as páginas por 10 min (`max-age=600`).
+- Correção: `__MONTAGEM__` (marca de cada montagem, `define` no `vite.config.js`) vai no endereço do menu do token e da janela ⚙ (`pagina()` em `comum.js`); o manifest leva `?v=<versão>` no fundo e no popover.
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.1.2
 - Pedido do dono: escolher o lado de cada barra de recurso. Configurações avançadas › Barras e contadores: botão Dir/Esq (`rec[].lado`, padrão 'dir').
 - No token, cada lado empilha as suas barras por fora; na esquerda começam por fora da vida temporária.

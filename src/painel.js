@@ -4,7 +4,7 @@
    - 'av'    (painel.html?av=<token>, janela do Owlbear): só as configurações avançadas.
    Lê e grava a ficha em metadata[META] do token. */
 import OBR from '@owlbear-rodeo/sdk';
-import { ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont } from './comum.js';
+import { ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina } from './comum.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (v, m) => m > 0 ? Math.max(0, Math.min(100, v / m * 100)) : 0;
@@ -95,7 +95,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     if (b.dataset.q) { qtd = Math.max(1, num(qtd, 1) + num(b.dataset.q)); const i = el.querySelector('#qtd'); if (i) i.value = qtd; return; }
     const a = b.dataset.a;
     if (a === 'ativar') return OBR.scene.items.updateItems([tokId], d => d.forEach(x => { x.metadata[META] = FICHA_PADRAO(); })).catch(() => OBR.notification.show('Sem permissão para mudar este token.', 'ERROR'));
-    if (a === 'avancado') return OBR.modal.open({ id: MODAL, url: new URL('painel.html?av=' + encodeURIComponent(tokId), location.href).href, width: 420, height: 620 });
+    if (a === 'avancado') return OBR.modal.open({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId)), width: 420, height: 620 });
     if (a === 'fechar') return OBR.modal.close(MODAL);
     if (a === 'dano') return salva(f => dano(f, n), `−${n} PV (dano)`);
     if (a === 'cura') return salva(f => cura(f, n), `+${n} PV (cura)`);
