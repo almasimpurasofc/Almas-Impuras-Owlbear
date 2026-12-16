@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.7
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.7, publicado no `main`
 - Pedido do dono (as três ajudas sugeridas):
   1. Concentração: dano (PV + PV temp.) em quem tem vínculo de Concentração (`de`) põe `f.conc = {cd, t}` (CD 10 ou metade do dano, a maior; regra clássica, o livro só cita o "teste de concentração") e avisa a mesa; linha "Concentração · CD X" no menu (`concLinha`): d20 + bônus (`bonusConc`: Fortitude + Estabilidade Arcana da ficha do app, ou "Bônus de concentração" `f.concB` em Mais), ✓ manteve, ✕ perdeu (desfaz o vínculo). Ganchos em `posDano` (dentro do `salva` do painel).
   2. Turno certo: Próximo da iniciativa chama `comecaTurno(tok)` (`iniciativa.js`): Cura Acelerada +1 PV, as durações daquele token contam 1 rodada, aviso "Teste contra a morte!" com 0 PV; "Sua vez! · contra a morte" na placa. Na virada da rodada `contaRodada(fora)` conta só quem não está na lista (e as áreas temporárias). Mestre › Próxima rodada continua contando todos. Cura Acelerada: +1 PV ao ligar e, se o token chegar a 0 PV, volta com PV = rodadas restantes e o efeito acaba (livro). Habilidades divinas sem rodadas escolhidas duram 3 + mod. de Carisma (da ficha do app).
