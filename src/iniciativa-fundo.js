@@ -2,7 +2,7 @@
    menu do token "Entrar ou sair da iniciativa" e o "Sua vez!" / "Vez de …" sobre o token da vez
    (item local preso ao token; some quando ninguém está na vez). A extensão principal não mostra nada da iniciativa. */
 import OBR, { buildText, buildPath, Command } from '@owlbear-rodeo/sdk';
-import { ID, fichaDe, podeEditar } from './comum.js';
+import { ID, fichaDe, podeEditar, naMorte } from './comum.js';
 import { geoToken } from './geometria.js';
 import { INI, iniDe, menuIniciativa } from './iniciativa.js';
 
@@ -17,7 +17,7 @@ async function rotulo() {
   if (t && (t.visible || papel === 'GM')) {
     const g = geoToken(t, dpi), f = fichaDe(t), meu = papel !== 'GM' && f && podeEditar(t, f, papel, eu);
     /* faixa logo acima do token (acima dos ícones de condição, se houver), com uma ponta apontando para ele */
-    const txt = meu ? 'Sua vez!' : 'Vez de ' + (t.name || atual.n), conds = (f && f.cond || []).filter(c => !c.s).length;
+    const txt = (meu ? 'Sua vez!' : 'Vez de ' + (t.name || atual.n)) + (naMorte(f) ? ' · contra a morte' : ''), conds = (f && f.cond || []).filter(c => !c.s).length;
     const fs = Math.max(9, g.r * 0.19), w = fs * (0.62 * txt.length + 1.6), h = fs * 1.5, ponta = fs * 0.4;
     const base = g.cy - g.r * (conds ? 1.42 : 1.06) - ponta;
     quer = { tok: t.id, txt, meu, x: g.cx - w / 2, y: base - h, fs, w, h, ponta, cx: g.cx };

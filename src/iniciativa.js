@@ -1,11 +1,11 @@
 /* Iniciativa (pedido do dono, depois da Etapa 4): ordem do combate, rodada e vez, na metadata da cena
    INI = {lista: [{id, tok, n, v, txt}], rod, vez}. Mesmo jeito da ficha (aba Mestre do APP): d20 + bônus,
-   maior primeiro, Próximo › passa a vez e, ao voltar ao primeiro, a rodada sobe e as durações contam
-   (condições, Surto Elemental, efeitos contínuos e áreas temporárias, como em Mestre › Próxima rodada).
+   maior primeiro, Próximo › passa a vez; no começo do turno de cada um as durações dele contam (comecaTurno), e na virada da rodada contam as de quem está fora da lista e as áreas temporárias.
+
    Bônus de cada token: f.inib (Iniciativa Aprimorada, Sabedoria etc. ficam por conta de quem preenche).
    Aparece na aba Iniciativa do popover e na janela flutuante (iniciativa.html); "Sua vez!" sobre o token. */
 import OBR from '@owlbear-rodeo/sdk';
-import { ID, META, fichaDe, FICHA_PADRAO, podeEditar, num, pagina } from './comum.js';
+import { ID, META, AVISO, fichaDe, FICHA_PADRAO, podeEditar, num, pagina, naMorte } from './comum.js';
 import { passaRodada, condDe } from './condicoes.js';
 import { rodadaSurto } from './aura.js';
 import { AREA } from './areas.js';
@@ -44,21 +44,49 @@ export async function alternaTokens(its) {
   });
 }
 
-/* conta 1 rodada em tudo que tem duração; devolve o que acabou */
-export async function contaRodada() {
-  const its = await OBR.scene.items.getItems(i => i.metadata && i.metadata[META] && ((i.metadata[META].cond || []).some(c => c.r > 0) || (i.metadata[META].surto && i.metadata[META].surto.r > 0) || (i.metadata[META].efx || []).some(e => e.r > 0)));
+/* conta 1 rodada numa ficha: condições, Surto e efeitos; empurra em fins o que acabou */
+function passaUma(f0, nome, fins) {
+  const f = { ...FICHA_PADRAO(), ...f0 }, { cond, fim } = passaRodada(f), su = rodadaSurto(f);
+  fim.forEach(c => fins.push(`${condDe(c.id).n} (${nome})`));
+  if (su.fim) fins.push(`Surto Elemental (${nome})`);
+  const efx = (f.efx || []).map(e => e.r > 0 ? { ...e, r: e.r - 1, fim: e.r === 1 } : e);
+  efx.filter(e => e.fim).forEach(e => fins.push(`${e.n} (${nome})`));
+  return { ...f, cond, surto: su.surto, efx: efx.filter(e => !e.fim) };
+}
+const temDuracao = m => m && ((m.cond || []).some(c => c.r > 0) || (m.surto && m.surto.r > 0) || (m.efx || []).some(e => e.r > 0));
+
+/* conta 1 rodada em tudo que tem duração; devolve o que acabou.
+   fora = ids que já contam no próprio turno (os que estão na iniciativa) e ficam de fora aqui */
+export async function contaRodada(fora = []) {
+  const its = await OBR.scene.items.getItems(i => i.metadata && temDuracao(i.metadata[META]) && !fora.includes(i.id));
   const fins = [];
-  if (its.length) await OBR.scene.items.updateItems(its.map(i => i.id), d => d.forEach(x => {
-    const f = { ...FICHA_PADRAO(), ...x.metadata[META] }, { cond, fim } = passaRodada(f), su = rodadaSurto(f);
-    fim.forEach(c => fins.push(`${condDe(c.id).n} (${x.name})`));
-    if (su.fim) fins.push(`Surto Elemental (${x.name})`);
-    const efx = (f.efx || []).map(e => e.r > 0 ? { ...e, r: e.r - 1, fim: e.r === 1 } : e);
-    efx.filter(e => e.fim).forEach(e => fins.push(`${e.n} (${x.name})`));
-    x.metadata[META] = { ...f, cond, surto: su.surto, efx: efx.filter(e => !e.fim) };
-  }));
+  if (its.length) await OBR.scene.items.updateItems(its.map(i => i.id), d => d.forEach(x => { x.metadata[META] = passaUma(x.metadata[META], x.name, fins); }));
   const ar = await OBR.scene.items.getItems(i => !!(i.metadata && i.metadata[AREA] && i.metadata[AREA].ate));
   if (ar.length) { await OBR.scene.items.deleteItems(ar.map(i => i.id)); fins.push(`${ar.length} área(s) temporária(s)`); }
   return { fins, n: its.length };
+}
+
+/* início do turno de um token na iniciativa: Cura Acelerada dá 1 PV (livro), as durações dele contam 1 rodada
+   e, com 0 PV, lembra do teste contra a morte. Devolve {fins, avisos} */
+export async function comecaTurno(tok) {
+  const fins = [], avisos = [];
+  const [t] = await OBR.scene.items.getItems([tok]);
+  if (!t || !t.metadata || !t.metadata[META]) return { fins, avisos };
+  try {
+    await OBR.scene.items.updateItems([tok], d => d.forEach(x => {
+      let f = { ...FICHA_PADRAO(), ...x.metadata[META] };
+      if ((f.efx || []).some(e => e.n === 'Cura Acelerada') && f.pv < f.pvm) {
+        f.pv = Math.min(f.pvm, (Number(f.pv) || 0) + 1); if (f.pv > 0) f.morte = null;
+        f.hist = [{ t: Date.now(), u: '', txt: 'Cura Acelerada: +1 PV no início do turno', m: [] }, ...(f.hist || [])].slice(0, 15);
+        avisos.push(['+1 PV', '#7fd8ff']);
+      }
+      if (temDuracao(f)) f = passaUma(f, x.name, fins);
+      if (naMorte(f)) avisos.push(['Teste contra a morte!', '#ff6a76']);
+      x.metadata[META] = f;
+    }));
+  } catch (e) { /* sem permissão para mudar o token: segue sem contar */ }
+  for (const [txt, cor] of avisos) OBR.broadcast.sendMessage(AVISO, { tok, txt, cor }, { destination: 'ALL' }).catch(() => { });
+  return { fins, avisos };
 }
 
 /* ---------- interface (aba do popover e janela flutuante) ---------- */
@@ -91,7 +119,7 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
       <div class="ini-rod">${gm ? '<button data-ia="volta" title="Voltar a vez">⏮</button>' : ''}<span>Rodada ${st.rod}</span>${gm || minha ? `<button data-ia="prox" title="${gm ? 'Próximo' : 'Terminar a minha vez'}">⏭</button>` : ''}</div>
       ${compacto ? '' : `<div class="g2"><button class="btn o" data-ia="sel">Entrar / sair: selecionados</button>${gm ? '<button class="btn o" data-ia="todos">Todos com ficha</button>' : ''}</div>
       ${gm ? '<div class="g2"><button class="btn o" data-ia="rolanpc">Rolar os NPCs de novo</button><button class="btn o" data-ia="fim">Encerrar</button></div>' : ''}
-      <p class="nt">Toque no número para mudar. O bônus de cada um (Destreza, Iniciativa Aprimorada…) fica no menu do token › Mais › Barras e contadores. Ao voltar ao primeiro, a rodada sobe e as durações contam (como Mestre › Próxima rodada).</p>`}
+      <p class="nt">Toque no número para mudar. O bônus de cada um (Destreza, Iniciativa Aprimorada…) fica no menu do token › Mais › Barras e contadores. Na vez de cada um, as durações dele contam 1 rodada, a Cura Acelerada dá 1 PV e, com 0 PV, vem o lembrete do teste contra a morte. Ao voltar ao primeiro, a rodada sobe (quem não está na lista conta aí).</p>`}
     </div>`;
     if (html === ultimoHtml) return;   // nada mudou: não refaz (o vídeo dos tokens animados não reinicia)
     ultimoHtml = html; el.innerHTML = html;
@@ -114,7 +142,12 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
       if (a === 'volta' && st.lista.length) { st.vez--; if (st.vez < 0) { st.vez = st.lista.length - 1; st.rod = Math.max(1, st.rod - 1); } }
       if (a === 'fim') { st.lista = []; st.rod = 1; st.vez = 0; }
     });
-    if (fins) { const r = await contaRodada(); if (r.fins.length) OBR.notification.show(`Rodada ${iniDe(await OBR.scene.getMetadata()).rod}. Acabou: ${r.fins.join(', ')}`); }
+    if (a === 'prox') {
+      const st2 = iniDe(await OBR.scene.getMetadata()), cur = st2.lista[st2.vez], acabou = [];
+      if (fins) acabou.push(...(await contaRodada(st2.lista.map(x => x.tok).filter(Boolean))).fins);   // quem não está na iniciativa conta na virada
+      if (cur && cur.tok) acabou.push(...(await comecaTurno(cur.tok)).fins);
+      if (acabou.length) OBR.notification.show(`${fins ? 'Rodada ' + st2.rod + '. ' : ''}Acabou: ${acabou.join(', ')}`);
+    }
     desenha();
   });
   el.addEventListener('change', async e => {

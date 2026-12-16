@@ -70,7 +70,7 @@ export function paraToken(x, f0 = {}) {
   r.rec = rec; r.cont = cont;
   r.app = {
     ...(f0.app || {}), fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '',
-    mag: [...new Set([...(x.known || []), ...(x.foco || [])])], tal: ((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), at: x.atualizado || Date.now()
+    tot: x.tot || (f0.app && f0.app.tot) || null, mag: [...new Set([...(x.known || []), ...(x.foco || [])])], tal: ((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), at: x.atualizado || Date.now()
   };
   return r;
 }

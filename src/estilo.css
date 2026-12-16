@@ -305,3 +305,14 @@ body.janela-ini .ini { padding-top: 2px; }
 .morte .mrola { min-height: 0; padding: 3px 9px; font-size: 12px; }
 .morte .mfim { font-size: 12px; letter-spacing: .5px; text-transform: uppercase; } .morte .mfim.s { color: #7af0a0; } .morte .mfim.f { color: #ff6a76; }
 @media (max-width: 320px) { .morte { flex-wrap: wrap; gap: 4px 6px; } .morte .mtl { flex: 1 0 100%; } .morte .mt { width: 20px; height: 20px; } }
+
+/* concentração e rolagens da ficha (0.7.7) */
+.conc { display: flex; align-items: center; gap: 6px; margin: 0 0 7px; padding: 5px 8px; border: 1px solid #1f5a6a; border-radius: 9px; background: linear-gradient(90deg, #06161a, #0a0e12); }
+.conc .mtl { flex: 1; font-size: 12px; color: #bfefff; } .conc .mtl b { color: #6fe0ff; }
+.conc .mt { width: 24px; height: 24px; border-radius: 50%; padding: 0; font-size: 12px; background: #140a0c; cursor: pointer; }
+.conc .mt.s { border: 1.5px solid #3fcf6e; color: #3fcf6e; } .conc .mt.f { border: 1.5px solid #e0303f; color: #e0303f; }
+.conc .mrola { min-height: 0; padding: 3px 9px; font-size: 12px; }
+.rols { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 7px; }
+.rols .rla { display: inline-flex; gap: 2px; }
+.rl { border: 1px solid var(--borda); border-radius: 8px; background: #1a050b; padding: 4px 8px; font-size: 12px; min-height: 26px; cursor: pointer; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.rl:hover { border-color: var(--ouro); } .rl.dn { color: #ffb08a; }

@@ -5,7 +5,8 @@
    Lê e grava a ficha em metadata[META] do token. */
 import OBR from '@owlbear-rodeo/sdk';
 import { MORTE_PADRAO, rolaMorte } from './ferida.js';
-import { naMorte, veCa, ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
+import { d as dado, rolaExp, teste, sinal, cdConc, bonusConc, SV_NOMES } from './rolar.js';
+import { naMorte, veCa, AVISO, ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
 import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoes.js';
 import { acaoDe } from './acoes.js';
 import { AURA_EL, ligaSurto, tiraSurto } from './aura.js';
@@ -33,10 +34,56 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     try {
       await OBR.scene.items.updateItems([tokId], d => d.forEach(x => {
         const f = fichaDe(x) || FICHA_PADRAO();
+        const antes = (num(f.pv) || 0) + (num(f.pvt) || 0);
         const r = fn(f); if (r && typeof r === 'object') aplica(f, r, txt, nome);
+        posDano(f, antes - ((num(f.pv) || 0) + (num(f.pvt) || 0)), x);
         x.metadata[META] = f;
       }));
     } catch (e) { OBR.notification.show('Sem permissão para mudar este token.', 'ERROR'); }
+  }
+
+  async function fimConc(ok) {
+    await salva(() => ({ conc: null }), ok ? 'Manteve a concentração' : 'Perdeu a concentração');
+    if (!ok) { const m = await OBR.scene.getMetadata(); await OBR.scene.setMetadata({ [VINC]: (m[VINC] || []).filter(v => !(v.tipo === 'concentracao' && v.de === tokId)) }); }
+  }
+  /* depois de cada mudança: dano em quem tem Cura Acelerada (livro: ao chegar a 0 PV, recupera PV igual às rodadas
+     restantes e encerra) e em quem mantém concentração (pede o teste: CD 10 ou metade do dano) */
+  function posDano(f, dn, x) {
+    if (!(dn > 0)) return;
+    const ca = (f.efx || []).find(e => e.n === 'Cura Acelerada');
+    if (ca && (num(f.pv) || 0) <= 0) {
+      const v = Math.max(1, Math.min(f.pvm || 1, num(ca.r) || 1));
+      f.pv = v; f.efx = f.efx.filter(e => e !== ca); f.morte = null;
+      f.hist = [{ t: Date.now(), u: nome, txt: `Cura Acelerada: voltou com ${v} PV`, m: [] }, ...(f.hist || [])].slice(0, 15);
+      OBR.broadcast.sendMessage(AVISO, { tok: x.id, txt: `Cura Acelerada +${v}`, cor: '#7fd8ff' }, { destination: 'ALL' }).catch(() => { });
+    }
+    if (vinc.some(v => v.tipo === 'concentracao' && v.de === x.id)) {
+      const cd = Math.max(cdConc(dn), (f.conc && f.conc.cd) || 0);
+      f.conc = { cd, t: Date.now() };
+      OBR.broadcast.sendMessage(AVISO, { tok: x.id, txt: `Concentração! CD ${cd}`, cor: '#6fe0ff' }, { destination: 'ALL' }).catch(() => { });
+    }
+  }
+  /* registra uma rolagem no histórico do token, mostra a todos sobre ele e avisa quem rolou */
+  function anuncia(txtCurto, txtLongo, cor) {
+    OBR.broadcast.sendMessage(AVISO, { tok: tokId, txt: txtCurto, cor }, { destination: 'ALL' }).catch(() => { });
+    OBR.notification.show(txtLongo);
+    salva(f => { f.hist = [{ t: Date.now(), u: nome, txt: txtLongo, m: [] }, ...(f.hist || [])].slice(0, 15); }, '');
+  }
+
+  /* concentração pendente: CD e o teste */
+  function concLinha(f, pode) {
+    if (!f.conc) return '';
+    const b = bonusConc(f);
+    return `<div class="conc" title="Levou dano mantendo uma concentração. Teste: d20 ${sinal(b)} (Fortitude${f.app && f.app.tot && f.app.tot.conc ? ' + Estabilidade Arcana' : ''}) contra a CD.">
+      <span class="mtl">Concentração · <b>CD ${f.conc.cd}</b></span>
+      ${pode ? `<button class="btn o mrola" data-a="rolaconc">d20 ${sinal(b)}</button><button class="mt s" data-a="concok" title="Manteve">✓</button><button class="mt f" data-a="concfalha" title="Perdeu (desfaz o vínculo)">✕</button>` : ''}</div>`;
+  }
+  /* rolagens da ficha do app: salvaguardas e armas */
+  function rolagens(f, pode) {
+    const t = f.app && f.app.tot; if (!t || !pode) return '';
+    const sv = SV_NOMES.map(([k, n]) => `<button class="rl" data-rs="${k}" title="Salvaguarda de ${n}.">${n} ${sinal(t.sv && t.sv[k])}</button>`).join('');
+    const ar = (t.arm || []).slice(0, 4).map((w, i) => `<span class="rla"><button class="rl" data-rat="${i}" title="Ataque com ${esc(w.n)}">⚔ ${esc(w.n)} ${sinal(w.a)}</button>${w.d ? `<button class="rl dn" data-rdn="${i}" title="Dano de ${esc(w.n)}">${esc(w.d)}</button>` : ''}</span>`).join('');
+    return `<div class="rols">${sv}${ar}</div>`;
   }
 
   /* ---------- blocos: PV, PM, CA, PV temp., barras e contadores ---------- */
@@ -113,6 +160,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
       ${sec('rec', 'Barras e contadores', `
         <div class="lista">${(f.rec || []).map((r, i) => `<div class="li" data-r="${r.id}"><input class="nm" data-rk="n" value="${esc(r.n)}" ${dis} placeholder="Nome"><input type="number" data-rk="v" value="${r.v}" ${dis}><span>/</span><input type="number" data-rk="m" value="${r.m}" ${dis}>${pode ? `<input type="color" data-rk="cor" value="${esc(r.cor || '#d8b25a')}" title="Cor"><button data-lado="${i}" class="lado" title="Lado da barra no token: ${r.lado === 'esq' ? 'esquerda (vida)' : 'direita (mana)'}">${r.lado === 'esq' ? 'Esq' : 'Dir'}</button><button data-mv="rec:${i}:-1" title="Subir">↑</button><button data-mv="rec:${i}:1" title="Descer">↓</button><button data-del="rec:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}
         ${(f.cont || []).map((c, i) => `<div class="li ct" data-c="${c.id}"><input class="nm" data-ck="n" value="${esc(c.n)}" ${dis} placeholder="Contador"><input type="number" data-ck="v" value="${c.v}" ${dis}>${pode ? `<input type="color" data-ck="cor" value="${esc(corCont(c, i))}" title="Cor"><button data-tk="${i}" class="tg ${c.tk === false ? '' : 'on'}" title="Mostrar no token">◉</button><button data-mv="cont:${i}:-1" title="Subir">↑</button><button data-mv="cont:${i}:1" title="Descer">↓</button><button data-del="cont:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}</div>
+        ${f.app && f.app.tot ? '' : `<div class="li ini-b"><span class="nm">Bônus de concentração</span><input type="number" inputmode="numeric" data-concb value="${esc(f.concB || 0)}" ${dis} title="Somado ao d20 no teste de concentração (Fortitude + Estabilidade Arcana…). Com a ficha do app, vem dela."></div>`}
         <div class="li ini-b"><span class="nm">Bônus de iniciativa</span><input type="number" inputmode="numeric" data-inib value="${esc(f.inib || 0)}" ${dis} title="Somado ao d20 ao entrar na iniciativa (Destreza, Iniciativa Aprimorada +3…)"></div>
         ${pode ? `<div class="g2"><button class="btn o" data-a="novorec">＋ Barra</button><button class="btn o" data-a="novocont">＋ Contador</button></div>` : ''}
         <p class="nt">Barras (recursos de classe) aparecem em arcos finos por fora: do lado direito, junto da mana (Dir), ou do esquerdo, junto da vida (Esq); toque para trocar. Contadores ficam nos blocos do menu e, com ◉ ligado, em selos no alto do token.</p>`)}
@@ -152,7 +200,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     const topo = `<header class="tk"><h1>${esc(item.name || 'Personagem')}</h1>${mana}${av ? '<button class="fecha" data-a="fechar" aria-label="Fechar">✕</button>' : ''}</header>`;
     if (av) { el.innerHTML = topo + (so ? aviso : avancado(f, pode)); return; }
     const sec = papel === 'GM' || pode;
-    el.innerHTML = topo + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : morte(f, pode) + (pode ? rapido() : '') +
+    el.innerHTML = topo + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : morte(f, pode) + concLinha(f, pode) + rolagens(f, pode) + (pode ? rapido() : '') +
       (menu ? '' : avancado(f, pode)));
   }
 
@@ -178,6 +226,26 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     if (a === 'recupera') return salva(f => recupera(f, n), `+${n} PM`);
     if (b.dataset.mt) { const [k, i] = b.dataset.mt.split(':'); return salva(f => { const m = { ...MORTE_PADRAO(), ...(f.morte || {}) }; m[k] = m[k] === +i + 1 ? +i : +i + 1; return { morte: m }; }, `Contra a morte: ${k === 's' ? 'sucessos' : 'falhas'}`); }
     if (a === 'rolamorte') { const d = 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 20), x = rolaMorte(f0, d); OBR.notification.show('Contra a morte: ' + x.txt, d === 20 || d >= 10 ? 'SUCCESS' : 'ERROR'); return salva(() => x.r, 'Contra a morte: ' + x.txt); }
+    if (a === 'rolaconc' && f0.conc) {
+      const x = teste(bonusConc(f0)), ok = x.total >= f0.conc.cd;
+      anuncia(`Concentração: ${x.total} ${ok ? '✓' : '✕'}`, `Concentração (CD ${f0.conc.cd}): ${x.txt} = ${x.total} · ${ok ? 'manteve' : 'perdeu'}`, ok ? '#7af0a0' : '#ff6a76');
+      return fimConc(ok);
+    }
+    if (a === 'concok') return fimConc(true);
+    if (a === 'concfalha') return fimConc(false);
+    if (b.dataset.rs && f0.app && f0.app.tot) {
+      const k = b.dataset.rs, n = (SV_NOMES.find(s => s[0] === k) || [, k])[1], x = teste(f0.app.tot.sv && f0.app.tot.sv[k]);
+      return anuncia(`${n}: ${x.total}${x.nat === 20 ? '!' : ''}`, `Salvaguarda de ${n}: ${x.txt} = ${x.total}${x.nat === 20 ? ' (natural 20)' : x.nat === 1 ? ' (natural 1)' : ''}`, '#f4d77a');
+    }
+    if (b.dataset.rat && f0.app && f0.app.tot) {
+      const w = (f0.app.tot.arm || [])[+b.dataset.rat]; if (!w) return;
+      const x = teste(w.a);
+      return anuncia(`${w.n.slice(0, 12)}: ${x.total}${x.nat === 20 ? ' CRÍTICO' : ''}`, `Ataque · ${w.n}: ${x.txt} = ${x.total}${x.nat === 20 ? ' (natural 20)' : x.nat === 1 ? ' (natural 1)' : ''}`, x.nat === 20 ? '#ffd24a' : '#f4d77a');
+    }
+    if (b.dataset.rdn && f0.app && f0.app.tot) {
+      const w = (f0.app.tot.arm || [])[+b.dataset.rdn], x = w && rolaExp(w.d); if (!x) return;
+      return anuncia(`Dano: ${x.total}`, `Dano · ${w.n}: ${x.txt} = ${x.total}`, '#ff9a6a');
+    }
     if (a === 'desfaz') return salva(f => { const h = desfaz(f); if (h) OBR.notification.show('Desfeito: ' + h.txt); }, '');
     if (a === 'novorec') { abertos.rec = true; return salva(f => ({ rec: [...f.rec, { id: novoId(), n: 'Recurso', v: 3, m: 3, cor: '#d8b25a' }] }), 'Nova barra'); }
     if (a === 'novocont') { abertos.rec = true; return salva(f => ({ cont: [...f.cont, { id: novoId(), n: 'Contador', v: 0, cor: corCont({}, f.cont.length), tk: true }] }), 'Novo contador'); }
@@ -191,7 +259,10 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     if (b.dataset.efn || b.dataset.eft) {
       const e = b.dataset.efn ? efeitoDe(b.dataset.efn) : { n: '', k: b.dataset.eft, el: '', cont: false };
       if (!e) return;
-      if (e.cont) return salva(f => ({ efx: [...(f.efx || []).filter(x => x.n !== e.n), { id: novoId(), n: e.n, k: e.k, el: e.el, r: num(f.efxR) || 0 }].slice(-3) }), 'Efeito: ' + e.n);
+      /* habilidades divinas: 3 + mod. de Carisma rodadas (ficha do app), se não houver rodadas escolhidas */
+      const rd = f => num(f.efxR) || (/^dv-/.test(e.k) && f.app && f.app.tot && f.app.tot.md ? Math.max(1, 3 + (num(f.app.tot.md.car) || 0)) : 0);
+      if (e.cont) return salva(f => ({ efx: [...(f.efx || []).filter(x => x.n !== e.n), { id: novoId(), n: e.n, k: e.k, el: e.el, r: rd(f) }].slice(-3),
+        ...(e.n === 'Cura Acelerada' ? cura(f, 1) : {}) }), 'Efeito: ' + e.n + (e.n === 'Cura Acelerada' ? ' (+1 PV)' : ''));
       return OBR.broadcast.sendMessage(EFX, { tok: tokId, k: e.k, el: e.el, n: e.n || tipoDe(e.k).n, mana: f0.mana }, { destination: 'ALL' });
     }
     if (b.dataset.eftira) { const id = b.dataset.eftira; return salva(f => ({ efx: (f.efx || []).filter(x => x.id !== id) }), 'Tirou efeito'); }
@@ -211,6 +282,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     if (t.id === 'qtd') { qtd = Math.max(1, num(t.value, 1)); return; }
     if (t.dataset.efrod != null) { const v = Math.max(0, Math.round(num(t.value))); return salva(() => ({ efxR: v }), 'Rodadas do efeito = ' + v); }
     if (t.dataset.sr != null) { const v = Math.max(0, Math.round(num(t.value))); return salva(() => ({ surtoR: v }), 'Rodadas do Surto = ' + v); }
+    if (t.dataset.concb != null) { const v = Math.round(num(t.value)); return salva(() => ({ concB: v }), 'Bônus de concentração = ' + v); }
     if (t.dataset.inib != null) { const v = Math.round(num(t.value)); return salva(() => ({ inib: v }), 'Bônus de iniciativa = ' + v); }
     if (t.dataset.k) { const k = t.dataset.k, v = Math.max(0, Math.round(num(t.value))); return salva(f => { const r = { [k]: v }; if (k === 'pv') { r.pv = Math.min(v, f.pvm); if (r.pv > 0 && f.morte) r.morte = null; } if (k === 'pm') r.pm = Math.min(v, f.pmm); if (k === 'pvm' && f.pv > v) r.pv = v; if (k === 'pmm' && f.pm > v) r.pm = v; return r; }, ({ pv: 'PV', pvm: 'PV máx.', pvt: 'PV temp.', pm: 'PM', pmm: 'PM máx.', ca: 'CA' }[k]) + ' = ' + v); }
     const li = t.closest('[data-r],[data-c]');
