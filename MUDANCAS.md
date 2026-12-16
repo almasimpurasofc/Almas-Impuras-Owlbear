@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.4
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.4, publicado no `main`
 - 0.7.3 publicada no `main` (o primeiro deploy do Pages falhou por erro do GitHub ao ler o artefato; rodou de novo por `workflow_dispatch`).
 - Pedido do dono: animação de pouca mana. `MANA_SKSL`/`planejaMana` em `src/ferida.js` (id `tok:mana`): PM ≤ 25% = brilho fraco piscando e faíscas azuis se apagando do lado da mana; PM 0 = aro azul falhando como lâmpada. Só em alta/equilibrado (equilibrado sem as faíscas).
 - Pedido do dono: com 0 PV (ou Morrendo), os marcadores clássicos de 3 sucessos / 3 falhas. `f.morte = {s, f}`; no token, faixa com 3 bolinhas verdes e 3 vermelhas (`tok:mt:*`, mais "ESTÁVEL"/"MORTO"); no painel e no menu rápido, linha "Contra a morte" (`morte()` em `painel.js`, `data-mt="s|f:i"` marca/desmarca, botão d20 `rolaMorte`: 10+ sucesso, 1 = duas falhas, 20 = volta com 1 PV e tira Morrendo — regra clássica; o livro cita "salvaguarda contra a morte" com natural 20, mas não achei o capítulo com os números). Curar ou digitar PV > 0 zera (`cura` em `comum.js`). `naMorte` em `comum.js`; `alturaMenu` +44.
