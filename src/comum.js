@@ -11,7 +11,7 @@ export const VINC = ID + '/vinc';     // metadata da cena: [{id, tipo, de, para,
 export const AREAS = ID + '/areas';  // metadata da cena: áreas de magia (ver areas.js)
 export const AVISO = ID + '/aviso';   // canal de mensagens: {tok, txt, cor}
 export const TAG = ID + '/barra';
-export const VERSAO = '0.7.2';
+export const VERSAO = '0.7.3';
 /* endereço de uma página da extensão com a marca da montagem (evita cópia velha no navegador) */
 export const pagina = (p, base = location.href) => { const u = new URL(p, base); u.searchParams.set('m', __MONTAGEM__); return u.href; };
 export const SITE = 'https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/';
@@ -83,6 +83,7 @@ export const CFG_PADRAO = () => ({
   selos: true,           // CA (escudo embaixo) e contadores (no alto) sobre o token
   conds: true,           // ícones das condições ao redor do token
   efx: true,             // efeitos de condição (aro colorido; Morrendo pulsa)
+  ferida: true,          // efeito de ferimento no token (ferido ≤ 50%, muito ferido ≤ 25%, morrendo)
   flut: true,            // números e avisos flutuantes (−5 PV, CRÍTICO!…)
   alvos: true,           // marcas de alvo e vínculos
   areas: true,           // áreas de magia (reta, cone, emanação, círculo, quadrado)

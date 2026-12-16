@@ -76,6 +76,7 @@ function ajustes() {
     <div class="lin"><span>CA e contadores<small>A CA num escudo embaixo e os contadores (com ◉) no alto.</small></span><div class="seg sn"><button data-o="selos:1" class="${C.selos ? 'on' : ''}">Sim</button><button data-o="selos:0" class="${C.selos ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Condições<small>Ícones ao redor do token, com as rodadas que faltam.</small></span><div class="seg sn"><button data-o="conds:1" class="${C.conds ? 'on' : ''}">Sim</button><button data-o="conds:0" class="${C.conds ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Efeitos das condições<small>Aro colorido; Morrendo pulsa.</small></span><div class="seg sn"><button data-o="efx:1" class="${C.efx ? 'on' : ''}">Sim</button><button data-o="efx:0" class="${C.efx ? '' : 'on'}">Não</button></div></div>
+    <div class="lin"><span>Efeito de ferimento<small>Ferido (≤ 50% da vida), muito ferido (≤ 25%) e morrendo (0 PV).</small></span><div class="seg sn"><button data-o="ferida:1" class="${C.ferida !== false ? 'on' : ''}">Sim</button><button data-o="ferida:0" class="${C.ferida !== false ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Números flutuantes<small>−5 PV, +3 PM… sobem e somem.</small></span><div class="seg sn"><button data-o="flut:1" class="${C.flut ? 'on' : ''}">Sim</button><button data-o="flut:0" class="${C.flut ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Alvos e vínculos<small>Miras, linhas, correntes e distâncias.</small></span><div class="seg sn"><button data-o="alvos:1" class="${C.alvos ? 'on' : ''}">Sim</button><button data-o="alvos:0" class="${C.alvos ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Áreas de magia<small>Aro em quem está dentro de uma área (reta, cone, emanação, círculo, quadrado…).</small></span><div class="seg sn"><button data-o="areas:1" class="${C.areas ? 'on' : ''}">Sim</button><button data-o="areas:0" class="${C.areas ? '' : 'on'}">Não</button></div></div>
@@ -159,7 +160,7 @@ document.addEventListener('click', async e => {
   if (b.dataset.a === 'minhas' || b.dataset.a === 'todas') { const l = (await itensArea()).filter(i => b.dataset.a === 'todas' || i.metadata[AREA].por === eu); if (l.length) await OBR.scene.items.deleteItems(l.map(i => i.id)); magias(); return; }
   if (b.dataset.tok) { escolhido = b.dataset.tok; await painel.carrega(escolhido); lista(); return; }
   if (b.dataset.au) { mudaCfg(C => { C.aura = { ...AURA_PADRAO(), ...(C.aura || {}), on: b.dataset.au === '1' }; }); return; }
-  if (b.dataset.o) { const [k, v] = b.dataset.o.split(':'); mudaCfg(C => { C[k] = ['selos', 'conds', 'efx', 'flut', 'alvos', 'areas', 'efxv'].includes(k) ? v === '1' : v; }); return; }
+  if (b.dataset.o) { const [k, v] = b.dataset.o.split(':'); mudaCfg(C => { C[k] = ['selos', 'conds', 'efx', 'ferida', 'flut', 'alvos', 'areas', 'efxv'].includes(k) ? v === '1' : v; }); return; }
   if (b.dataset.a === 'padrao') { salvaCfg(CFG_PADRAO()); ajustes(); return; }
   if (b.dataset.s) { const [k, v] = b.dataset.s.split(':'), s = salaDe(await OBR.room.getMetadata()); s[k] = v; await OBR.room.setMetadata({ [SALA]: s }); mestre(); return; }
   if (b.dataset.a === 'rodada') {

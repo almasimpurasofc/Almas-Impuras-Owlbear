@@ -11,6 +11,7 @@ import { ferramenta } from './ferramenta.js';
 import { planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
 import { ferramentaAreas } from './ferramenta-areas.js';
 import { planejaAura, AURA_SKSL } from './aura.js';
+import { planejaFerida, FERIDA_SKSL } from './ferida.js';
 import { planejaEfx, EFX_SKSL, EFX, uniformesEfx, coresEfx, DUR_INST } from './efeitos.js';
 import * as Sinc from './sinc.js';
 
@@ -39,7 +40,7 @@ function planeja(tokens, todos, dist) {
       if (rotulo && numeros !== 'barras') {
         const [ex, ey] = ponto(rb + r * 0.06, lado === 'esq' ? 180 - arco / 2 : arco / 2);
         const fs = r * 0.2 * C.texto, txt = numeros === 'pct' ? Math.round(fr * 100) + '%' : rotulo;
-        out.push({ ...base, id: `${t.id}:${k}:n`, tipo: 'texto', txt, fs, lado, px: ex, py: ey, cor: '#fff8ec', z: 4 });
+        out.push({ ...base, id: `${t.id}:${k}:n`, tipo: 'texto', txt, fs, lado, px: ex, py: ey, cor: tinta(cor, 0.45), z: 4 });   // número na cor da barra (clara)
       }
     };
     if (!f.semPv) barra('pv', 'esq', f.pv, f.pvm, C.cores.pv, r1, r2, `${f.pv}/${f.pvm}${f.pvt > 0 ? ' +' + f.pvt : ''}`);   // semPv: a vida já está na imagem (token do app)
@@ -70,6 +71,7 @@ function planeja(tokens, todos, dist) {
       });
     }
     /* condições: por fora de tudo (barras finas incluídas) */
+    planejaFerida(out, t, f, g, C, anel);
     planejaAura(out, t, f, g, C, anel);
     planejaEfx(out, t, f, g, C);
     planejaCond(out, t, f, g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, papel === 'GM' || podeEditar(t, f, papel, eu));
@@ -159,7 +161,7 @@ function constroi(it, fr) {
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
   if (it.tipo === 'aura') {
-    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl(it.sksl === 'efx' ? EFX_SKSL : AURA_SKSL).uniforms(it.uni).build();
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl({ efx: EFX_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;
@@ -174,6 +176,9 @@ function constroi(it, fr) {
   return b.commands(cmdBarra(it, fr ?? it.fr)).fillColor(cor).fillOpacity(it.opac).strokeColor('#000000').strokeOpacity(0).strokeWidth(0).build();
 }
 const clareia = h => { const n = parseInt(h.slice(1), 16), c = k => Math.min(255, ((n >> k) & 255) + 50); return '#' + ((c(16) << 16) | (c(8) << 8) | c(0)).toString(16).padStart(6, '0'); };
+
+/* mistura a cor com branco (t = 0..1) */
+const tinta = (h, t) => { const n = parseInt(h.slice(1), 16), c = k => Math.round(((n >> k) & 255) * (1 - t) + 255 * t); return '#' + ((c(16) << 16) | (c(8) << 8) | c(0)).toString(16).padStart(6, '0'); };
 
 const assinatura = it => JSON.stringify(it);
 
