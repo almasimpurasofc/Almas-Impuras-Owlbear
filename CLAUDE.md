@@ -49,5 +49,7 @@ Visual: o mesmo do aplicativo (`almasimpurasofc/Almas-Impuras-APP`: carmesim, ou
 
 - 0.9.5 — Ferramenta Alvos removida a pedido do dono. C.alvos controla apenas a exibição dos vínculos antigos. Manter Áreas de magia independente.
 
+- 0.9.6 — Transformação em token grava app.monstro a partir de mestre.modelo. Não filtrar por npc isoladamente. A tela app-pagina.js filtra só a importação, mantendo sincronização por fid.
+
 ## Registro
 Ao terminar qualquer mudança, acrescente uma entrada em `MUDANCAS.md` (data, branch, o que mudou, pendências).

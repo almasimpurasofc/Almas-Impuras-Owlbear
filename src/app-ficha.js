@@ -37,6 +37,8 @@ export async function leTexto(txt) {
   if (o && o.f) return [o];
   throw new Error('O arquivo não tem uma ficha de Almas Impuras.');
 }
+// NPCs criados na Ficha continuam na aba Personagens. O Mestre identifica seus modelos.
+export const monstro = x => Boolean(x?.mestre?.modelo || x?.token?.app?.monstro);
 export const nomeFicha = x => (x && x.f && String(x.f.nome || '').trim()) || 'Personagem sem nome';
 export const classes = x => (x.cls || []).filter(c => c && c.n).map(c => `${c.n} ${c.l || 1}`).join(' / ');
 
@@ -74,7 +76,7 @@ export function paraToken(x, f0 = {}) {
   }
   r.rec = rec; r.cont = cont;
   r.app = {
-    ...(f0.app || {}), fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '',
+    ...(f0.app || {}), monstro: monstro(x), fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '',
     tot: x.tot || (f0.app && f0.app.tot) || null, dv: x.dv || null, mag: [...new Set([...(x.known || []), ...(x.foco || [])])], tal: ((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), at: x.atualizado || Date.now()
   };
   const hb = sincHab({ ...f0, ...r });   // barras das habilidades pelo nível novo

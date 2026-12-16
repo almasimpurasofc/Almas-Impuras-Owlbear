@@ -64,6 +64,17 @@ servidor.listen(0, async () => {
     const mo = p.frameLocator('#modal'); await mo.locator('#cod').fill('https://almasimpurasofc.github.io/Almas-Impuras-APP/#ficha=' + cod); await mo.locator('[data-a=cola]').click(); await espera(800);
     const fi = await ficha(p, 't2');
     confere('importar pelo link do app', fi.pv === 12 && fi.pvm === 20 && fi.ca === 16 && fi.inib === 2 && fi.mana[0] === 'Trevas' && fi.cond[0].id === 'envenenado' && fi.app.cls === 'Assassino 3');
+    const mon = { id: 'm1', npc: true, mestre: { modelo: 'dragao' }, f: { nome: 'Draco', pv: '42', pvm: '42' } };
+    const misto = JSON.stringify({ fichas: { m1: mon, heroi: { f } } });
+    await mo.locator('#cod').fill(misto);
+    await mo.locator('[data-a=cola]').click();
+    confere('Personagens filtra monstros', await mo.locator('[data-esc] b').innerText() === 'Kael' && await mo.locator('[data-esc]').count() === 1);
+    await mo.locator('[data-tipo="1"]').click();
+    await mo.locator('#arq').setInputFiles({ name: 'grupo.json', mimeType: 'application/json', buffer: Buffer.from(misto) });
+    await mo.locator('[data-esc]').first().waitFor();
+    confere('Monstros filtra personagens', await mo.locator('[data-esc]').count() === 1 && (await mo.locator('[data-esc] b').innerText()) === 'Draco');
+    await mo.locator('[data-esc]').click(); await espera(300);
+    confere('vínculo de monstro marcado no token', (await ficha(p,'t2')).app.monstro === true);
     await p.close();
     /* 8. iniciativa (extensão própria) */
     p = await pagina('/iniciativa.html?acao=1', { width: 300, height: 480 });

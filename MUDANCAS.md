@@ -4,6 +4,11 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Codex · branch `main` · 0.9.6 — Importação do Mestre
+- Em Ficha do app, `src/app-pagina.js` separa Personagens e Monstros para códigos, JSON e conta. Cada aba preserva seu texto durante a sessão. Pacotes mistos exibem só as fichas compatíveis, com escolha explícita. Trocar de aba não altera o vínculo ativo.
+- `src/app-ficha.js` reconhece `mestre.modelo` e grava `app.monstro` no token para reabrir a aba e reconhecer exportações. NPCs antigos da Ficha sem o identificador seguem em Personagens. Exportações antigas de tokens sem marcação também.
+- Build e 20 testes na mesa simulada passaram, incluindo pacote misto, troca de aba e aplicação do monstro. Resta testar a conta em sala real.
+
 ## 2026-12-16 · Codex · branch `main` · 0.9.5 — Retirada da ferramenta Alvos
 - Removidos o ícone de mira “Alvos (Almas Impuras)” da barra direita, seus modos, linhas de distância, marcas e ajuda. Retirado `src/ferramenta.js`. O fundo não observa nem desenha metadata antiga de alvos.
 - `src/combate.js` mantém condições e vínculos salvos de agarrão e concentração. A opção de visibilidade segue usando a chave local alvos. Os vínculos antigos podem ser desfeitos no painel. Não há criação nova pela mira. Áreas de magia e iniciativa permanecem independentes.

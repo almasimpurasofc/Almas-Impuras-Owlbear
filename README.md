@@ -25,6 +25,7 @@ São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 - **Efeitos** de 65 magias, habilidades de classe e talentos (9 tipos visuais), instantâneos (toda a mesa vê) ou contínuos com rodadas.
 - **Iniciativa** (extensão própria): d20 + bônus, ordem, vez, rodadas que contam as durações, retratos (animados também), janela que fica aberta, "Sua vez!" sobre o token.
 - **Ficha do app**: trazer o personagem do app pelo código/link de compartilhar ou pelo .json; com a conta do app, PV, PM, condições e contadores sincronizam nos dois sentidos. Exportar o token em .json.
+  - Selecione **Monstros** para importar cópias criadas no Mestre ou **Personagens** para fichas e NPCs do app Ficha. A separação vale para conta, código e arquivo.
 - **Mestre e permissões**: o mestre edita tudo e escolhe quem edita cada personagem; o que os jogadores veem (barras e números, só %, só a barra, nada) por sala e por token; tokens escondidos e sob a névoa não revelam nada.
 - **Desempenho**: três qualidades (Alta, Equilibrado, Desempenho) e cada efeito liga/desliga em Ajustes, só no aparelho de cada pessoa.
 
