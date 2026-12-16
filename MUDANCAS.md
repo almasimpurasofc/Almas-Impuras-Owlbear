@@ -10,7 +10,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 - Aba Magias › Opções da próxima área: persistente/temporária (some em 2 min ou na Próxima rodada), fixa/presa ao conjurador (anda junto), medidas à mão (tamanho, largura, abertura do cone, alcance; valem também para as magias da lista).
 - Na cena: ⟲ ⟳ giram reta/cone/retângulo 15°, − ＋ mudam o tamanho 1,5 m; mostra "temporária"/"presa".
 - Quem está na área: conjurador dourado, aliados verde, inimigos vermelho (lado pela ficha: com jogador = aliado). Efeito visual pelo elemento (raios de luz/explosão, anéis de água/ar, fogo tracejado, zigue-zague elétrico, núcleo de trevas, pontos de terra).
-- Testado na mesa de teste (arraste por ponteiro e por eventos de arrastar, formas novas, opções, girar/tamanho, rodada tirando a temporária) sem erros. Pendência: conferir no Owlbear real o arraste e o duplo toque da Personalizada.
+- Testado na mesa de teste (arraste por ponteiro e por eventos de arrastar, formas novas, opções, girar/tamanho, rodada tirando a temporária) sem erros. Publicada no `main` com a autorização do dono (GitHub Pages 0.3.1 no ar). Pendência: conferir no Owlbear real o arraste e o duplo toque da Personalizada.
 
 ## 2026-12-16 · Claude · branch `claude/upbeat-sagan-3n26cz` · 0.3.0 (Etapa 3 — áreas de magia)
 - Pedido do dono (print da janela ⚙): tirar a seção "Avisos de combate" (CRÍTICO!/RESISTIU!/IMUNE!/ESQUIVOU!) da janela ⚙; o botão "Desfazer a última" saía da caixa (largura 100% + margem da seção): `.sec > .btn.lg` com `calc(100% - 20px)`. O canal `AVISO` continua no fundo, sem botão.
