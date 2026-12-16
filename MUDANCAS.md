@@ -4,6 +4,9 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.2, publicado no `main`
+- Com o APP 0.9.6 (barras com cor e contadores em "Vida, Mana, Defesa e Outros"): `paraToken` usa a `cor` do app e marca o que veio de lá com `ap:1`; barra/contador apagado no app sai do token; trocar barra ↔ contador no app troca no token.
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.1, publicado no `main`
 - Pedido do dono: o sistema não tem Descanso Longo. Um só botão "Descanso" (o de 8 horas) devolve todos os usos; a Resiliência volta até a metade (texto dela). `descansa(f)` sem tipo; textos sem "Descanso Longo".
 - Ligado ao APP 0.9.5 (`usos.js`): `paraToken` copia `x.dv` (`{d deuses, m magias, g a gratuita agora}`) para `f.app.dv`; contadores do modo sessão com `hab` viram barras com `hab` e `mAuto:false` (o app manda no máximo). Paladino: a Habilidade Divina segue os deuses da ficha (`divPossiveis`, `divDe`; deus escrito à mão não tem habilidade conhecida); Magia Divina usa o nome e o visual da magia escolhida (`magDiv`, `efeitoDe`).

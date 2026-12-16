@@ -42,6 +42,7 @@ Visual: o mesmo do aplicativo (`almasimpurasofc/Almas-Impuras-APP`: carmesim, ou
 - 0.7.8: `src/habilidades.js` (`HABS`: usos de habilidades de classe e talentos). Barras em `f.rec` com `hab` (id), máximo pelo nível (`niveis`: `f.app.cls` ou `f.clsM`) e mods (`f.app.tot.md`); `mAuto:false` quando o máximo é editado à mão. `sincHab` em `paraToken` e no `desenha` do painel (adiado com setTimeout). `f.habOn` (segredos/talentos ligados à mão), `f.habCfg = {dv, kata, perf}`. Efeitos contínuos das habilidades têm `hab`. Barra que baixa → `gastos` em `fundo.js` toca o efeito em cada aparelho (sem broadcast); liga/desliga manda `EFX`. Sem rolagens nas habilidades (pedido do dono: testes na mesa ou pelo Dice+); armas saíram do menu (só salvaguardas). Atributos `data-hu`, `data-hres`, `data-desc`, `data-hon`, `data-hoff`, `data-hcfg`, `data-clsm`: não reutilizar.
 - 0.9.0: habilidades só com `f.app.cls` (sem `f.clsM`); `doPers` com `NV_MIN`; painel começa com os tópicos fechados (`criaPainel(el, {modo, sec})`, sem localStorage).
 - 0.9.1: só Descanso (sem Descanso Longo); `f.app.dv` do APP 0.9.5 (`divPossiveis`, `magDiv`); contadores do app com `hab` mandam no máximo (`mAuto:false`).
+- 0.9.2: barras/contadores do app com `cor` e `ap:1` (o que some do app sai do token).
 1 Essencial (feita) · 2 Combate (condições, alvos, indicadores flutuantes) · 3 Magias (áreas) · 4 Efeitos (Surto Elemental, auras com `buildEffect`/SkSL) · 5 Integração com o app · 6 Finalização.
 
 ## Registro

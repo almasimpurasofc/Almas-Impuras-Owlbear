@@ -61,12 +61,16 @@ export function paraToken(x, f0 = {}) {
   }
   r.cond = x.ss ? cs : (f0.cond || []);   // com modo sessão, a ficha manda nas condições
   /* contadores do modo sessão: com máximo viram barra; sem, contador */
-  const rec = [...(f0.rec || [])], cont = [...(f0.cont || [])];
+  /* barras e contadores do app (ap:1): cor e nome vêm de lá; o que sumiu do app sai do token */
+  const vem = new Set((ss.cont || []).filter(c => c && c.n).map(c => norm(c.n)));
+  const rec = (f0.rec || []).filter(k => !k.ap || !x.ss || vem.has(norm(k.n))), cont = (f0.cont || []).filter(k => !k.ap || !x.ss || vem.has(norm(k.n)));
   for (const c of ss.cont || []) {
     if (!c || !c.n) continue;
-    const mx = nn(c.max), v = nn(c.v) || 0;
-    if (mx > 0) { const i = rec.findIndex(k => norm(k.n) === norm(c.n)); if (i >= 0) rec[i] = { ...rec[i], v, m: mx, ...(c.hab ? { hab: c.hab, mAuto: false } : {}) }; else rec.push({ id: novoId(), n: c.n, v, m: mx, cor: (habDe(c.hab) || {}).cor || '#d8b25a', ...(c.hab ? { hab: c.hab, mAuto: false } : {}) }); }   // o app manda no máximo das habilidades
-    else { const i = cont.findIndex(k => norm(k.n) === norm(c.n)); if (i >= 0) cont[i] = { ...cont[i], v }; else cont.push({ id: novoId(), n: c.n, v, tk: true }); }
+    const mx = nn(c.max), v = nn(c.v) || 0, hb = c.hab ? { hab: c.hab, mAuto: false } : {}, cor = c.cor ? { cor: c.cor } : {};   // o app manda no máximo das habilidades
+    if (mx > 0) { const i = rec.findIndex(k => norm(k.n) === norm(c.n)); if (i >= 0) rec[i] = { ...rec[i], v, m: mx, ap: 1, ...hb, ...cor }; else rec.push({ id: novoId(), n: c.n, v, m: mx, cor: (habDe(c.hab) || {}).cor || '#d8b25a', ap: 1, ...hb, ...cor });
+      const k = cont.findIndex(q => q.ap && norm(q.n) === norm(c.n)); if (k >= 0) cont.splice(k, 1); }   // virou barra
+    else { const i = cont.findIndex(k => norm(k.n) === norm(c.n)); if (i >= 0) cont[i] = { ...cont[i], v, ap: 1, ...cor }; else cont.push({ id: novoId(), n: c.n, v, tk: true, ap: 1, ...cor });
+      const k = rec.findIndex(q => q.ap && norm(q.n) === norm(c.n)); if (k >= 0) rec.splice(k, 1); }
   }
   r.rec = rec; r.cont = cont;
   r.app = {
