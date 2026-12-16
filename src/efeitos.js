@@ -5,6 +5,7 @@
    As magias de área (cones, explosões, emanações) ficam com a ferramenta Áreas de magia. */
 import { ID } from './comum.js';
 import { AURA_EL, hexRGB } from './aura.js';
+import { TIPOS_DV } from './divina.js';
 
 export const EFX = ID + '/efx';   // canal de broadcast dos instantâneos
 
@@ -19,7 +20,9 @@ export const TIPOS = [
   { id: 'impacto', n: 'Impacto / ataque mágico', k: 7, d: 'Onda de choque e faíscas.' },
   { id: 'arma', n: 'Arma encantada', k: 8, d: 'Arco de energia girando em volta.' }
 ];
-export const tipoDe = id => TIPOS.find(t => t.id === id) || TIPOS[7];
+export const tipoDe = id => TIPOS.find(t => t.id === id) || TIPOS_DV.find(t => t.id === id) || TIPOS[7];
+/* shader do efeito: 'efx' (genéricos) ou 'divina' (habilidades divinas do Paladino) */
+export const shaderDe = id => tipoDe(id).sk || 'efx';
 
 /* [nome do livro, tipo, elemento ('' = cor da mana do personagem; 'Neutro' = dourado), contínuo?, onde] */
 const L = (n, k, el, cont, c) => ({ n, k, el, cont: !!cont, c });
@@ -50,7 +53,11 @@ export const BIBLIOTECA = [
   L('Fúria Incontrolável', 'transf', 'Fúria', 1, 'Berserker'), L('Foco de Caça', 'fraco', 'Neutro', 1, 'Caçador'),
   L('Ataque com Escudo', 'impacto', 'Neutro', 0, 'Escudeiro'), L('Postura Defensiva', 'escudo', 'Neutro', 1, 'Escudeiro'),
   L('Grito de Guerra', 'forca', 'Neutro', 0, 'Guerreiro'), L('Guarda Fechada', 'escudo', 'Neutro', 1, 'Guerreiro'), L('Impulso Decisivo', 'forca', 'Neutro', 0, 'Guerreiro'),
-  L('Arma Abençoada', 'arma', 'Luz', 1, 'Paladino'), L('KIAI', 'impacto', 'Neutro', 0, 'Samurai'), L('Sentō no Kata', 'transf', 'Neutro', 1, 'Samurai'),
+  L('Arma Abençoada', 'arma', 'Luz', 1, 'Paladino'),
+  /* habilidades divinas (Servir Divindade): 1 por Descanso Longo, 3 + mod. de Carisma rodadas */
+  L('Cura Acelerada', 'dv-aqua', 'Água', 1, 'Paladino'), L('Arma Flamejante', 'dv-ignis', 'Fogo', 1, 'Paladino'),
+  L('Escudo Rochoso', 'dv-tharion', 'Terra', 1, 'Paladino'), L('Inferioridade', 'dv-thenebris', 'Trevas', 1, 'Paladino'),
+  L('Precisão Elétrica', 'dv-tonitrus', 'Eletricidade', 1, 'Paladino'), L('Passos do Vento', 'dv-tyfa', 'Ar', 1, 'Paladino'), L('KIAI', 'impacto', 'Neutro', 0, 'Samurai'), L('Sentō no Kata', 'transf', 'Neutro', 1, 'Samurai'),
   /* talentos (cap. 6) */
   L('Arma Consagrada', 'arma', 'Luz', 1, 'Talento'), L('Canalização Divina', 'cura', 'Luz', 0, 'Talento'), L('Égide', 'escudo', 'Neutro', 0, 'Talento'),
   L('Impacto Elemental', 'impacto', '', 0, 'Talento'), L('Lâmina Arcana', 'arma', '', 1, 'Talento'), L('Ataque Poderoso', 'forca', 'Neutro', 0, 'Talento'),
@@ -154,6 +161,6 @@ export function planejaEfx(out, t, f, g, C) {
   const R = g.r * 1.55;
   f.efx.slice(0, 3).forEach((e, i) => {
     out.push({ tok: t.id, x: g.cx - R, y: g.cy - R, id: `${t.id}:fx:${e.id}`, tipo: 'aura', w: 2 * R, z: 0.5 + i * 0.1,
-      sksl: 'efx', uni: uniformesEfx(e.k, coresEfx(e.el, f.mana), C.qual === 'desempenho' ? 0.5 : -1, g.r / R, 0.9) });
+      sksl: shaderDe(e.k), uni: uniformesEfx(e.k, coresEfx(e.el, f.mana), C.qual === 'desempenho' ? 0.5 : -1, g.r / R, 0.9) });
   });
 }

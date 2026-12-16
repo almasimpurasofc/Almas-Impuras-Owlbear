@@ -245,7 +245,10 @@ body.embed:not(.av) .painel { min-height: 100vh; }
 .lin2 { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--txt2, #cfc6b8); }
 .lin2 input { width: 64px; }
 .efl h4, .sec h4 { margin: 10px 0 4px; font: 600 11px Montserrat, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--ouro, #d8b25a); }
-.busca { display: block; width: 100%; box-sizing: border-box; margin: 4px 0 6px; }
+.busca { display: block; width: 100%; box-sizing: border-box; margin: 4px 0 8px; background: #0c0306; border: 1px solid var(--borda); border-radius: 8px; padding: 7px 10px; min-height: 36px; color: inherit; outline: none; }
+.sec > .busca { width: calc(100% - 20px); }   /* a seção põe 10 px de margem dos lados */
+.busca:focus { border-color: var(--ouro); box-shadow: 0 0 0 2px #d8b25a33; }
+.busca::placeholder { color: var(--apagado); }
 .cd.efx { font-size: 16px; }
 [hidden] { display: none !important; }
 

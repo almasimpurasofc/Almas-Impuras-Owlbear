@@ -1,7 +1,7 @@
 /* Página de fundo da extensão "Almas Impuras · Iniciativa" (manifest-iniciativa.json):
    menu do token "Entrar ou sair da iniciativa" e o "Sua vez!" / "Vez de …" sobre o token da vez
    (item local preso ao token; some quando ninguém está na vez). A extensão principal não mostra nada da iniciativa. */
-import OBR, { buildText } from '@owlbear-rodeo/sdk';
+import OBR, { buildText, buildPath, Command } from '@owlbear-rodeo/sdk';
 import { ID, fichaDe, podeEditar } from './comum.js';
 import { geoToken } from './geometria.js';
 import { INI, iniDe, menuIniciativa } from './iniciativa.js';
@@ -16,8 +16,11 @@ async function rotulo() {
   let quer = null;
   if (t && (t.visible || papel === 'GM')) {
     const g = geoToken(t, dpi), f = fichaDe(t), meu = papel !== 'GM' && f && podeEditar(t, f, papel, eu);
-    const fs = Math.max(10, g.r * 0.24), w = fs * 10, h = fs * 1.4;
-    quer = { tok: t.id, txt: meu ? 'Sua vez!' : 'Vez de ' + (t.name || atual.n), x: g.cx - w / 2, y: g.cy - g.r * 1.27 - fs - h / 2, fs, w, h };
+    /* faixa logo acima do token (acima dos ícones de condição, se houver), com uma ponta apontando para ele */
+    const txt = meu ? 'Sua vez!' : 'Vez de ' + (t.name || atual.n), conds = (f && f.cond || []).filter(c => !c.s).length;
+    const fs = Math.max(12, g.r * 0.3), w = fs * (0.62 * txt.length + 1.8), h = fs * 1.6, ponta = fs * 0.45;
+    const base = g.cy - g.r * (conds ? 1.42 : 1.06) - ponta;
+    quer = { tok: t.id, txt, meu, x: g.cx - w / 2, y: base - h, fs, w, h, ponta, cx: g.cx };
   }
   const sig = JSON.stringify(quer);
   if (sig === ultimo) return;
@@ -25,11 +28,22 @@ async function rotulo() {
   const velhos = await OBR.scene.local.getItems(i => !!(i.metadata && i.metadata[VEZ]));
   if (velhos.length) await OBR.scene.local.deleteItems(velhos.map(i => i.id));
   if (!quer) return;
-  await OBR.scene.local.addItems([buildText().id(VEZ).name('Almas Impuras · vez').attachedTo(quer.tok).disableAttachmentBehavior(['SCALE', 'ROTATION', 'COPY', 'LOCKED'])
-    .layer('ATTACHMENT').locked(true).disableHit(true).disableAutoZIndex(true).zIndex(6).metadata({ [VEZ]: true })
-    .plainText(quer.txt).textType('PLAIN').width(quer.w).height(quer.h).fontSize(quer.fs).fontWeight(700).textAlign('CENTER').textAlignVertical('MIDDLE')
-    .fillColor('#ffd77a').strokeColor('#000000').strokeOpacity(0.8).strokeWidth(Math.max(1, quer.fs * 0.1)).padding(0)
-    .position({ x: quer.x, y: quer.y }).build()]);
+  const { x, y, w, h, ponta, cx, fs } = quer, rr = h * 0.5;
+  const comum = b => b.attachedTo(quer.tok).disableAttachmentBehavior(['SCALE', 'ROTATION', 'COPY', 'LOCKED'])
+    .layer('ATTACHMENT').locked(true).disableHit(true).disableAutoZIndex(true).metadata({ [VEZ]: true });
+  /* placa arredondada com ponta embaixo */
+  const arco = (ax, ay, a0, a1) => Array.from({ length: 7 }, (_, i) => { const a = a0 + (a1 - a0) * i / 6; return [Command.LINE, ax + rr * Math.cos(a), ay + rr * Math.sin(a)]; });
+  const cmd = [[Command.MOVE, x + rr, y], [Command.LINE, x + w - rr, y], ...arco(x + w - rr, y + rr, -Math.PI / 2, Math.PI / 2),
+    [Command.LINE, cx + ponta, y + h], [Command.LINE, cx, y + h + ponta], [Command.LINE, cx - ponta, y + h],
+    [Command.LINE, x + rr, y + h], ...arco(x + rr, y + rr, Math.PI / 2, Math.PI * 1.5), [Command.CLOSE]];
+  const cor = quer.meu ? '#ffd24a' : '#f2d08a';
+  await OBR.scene.local.addItems([
+    comum(buildPath()).id(VEZ + ':p').name('Almas Impuras · vez').zIndex(6).commands(cmd)
+      .fillColor(quer.meu ? '#3a0a12' : '#1c0a10').fillOpacity(0.92).strokeColor(cor).strokeOpacity(1).strokeWidth(Math.max(1.5, fs * 0.12)).position({ x: 0, y: 0 }).build(),
+    comum(buildText()).id(VEZ).name('Almas Impuras · vez').zIndex(7)
+      .plainText(quer.txt).textType('PLAIN').width(w).height(h).fontSize(fs).fontWeight(800).textAlign('CENTER').textAlignVertical('MIDDLE')
+      .fillColor(cor).strokeColor('#000000').strokeOpacity(0.9).strokeWidth(Math.max(1, fs * 0.08)).padding(0)
+      .position({ x, y }).build()]);
 }
 
 OBR.onReady(async () => {

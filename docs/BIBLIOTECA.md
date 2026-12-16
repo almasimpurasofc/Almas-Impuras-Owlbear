@@ -80,7 +80,7 @@ Shader `EFX_SKSL` em `src/efeitos.js` (uniforme `k`).
 | 7 | impacto | Impacto / ataque mágico | Onda de choque e faíscas. |
 | 8 | arma | Arma encantada | Arco de energia girando em volta. |
 
-## Efeitos de magias, habilidades e talentos (65)
+## Efeitos de magias, habilidades e talentos (71)
 Contínuo = fica no token (até 3, com rodadas); senão toca uma vez para toda a mesa.
 
 | Nome | Origem | Tipo | Elemento | Contínuo |
@@ -140,6 +140,12 @@ Contínuo = fica no token (até 3, com rodadas); senão toca uma vez para toda a
 | Guarda Fechada | Guerreiro | Escudo / barreira | Neutro | sim |
 | Impulso Decisivo | Guerreiro | Fortalecimento | Neutro |  |
 | Arma Abençoada | Paladino | Arma encantada | Luz | sim |
+| Cura Acelerada | Paladino | dv-aqua | Água | sim |
+| Arma Flamejante | Paladino | dv-ignis | Fogo | sim |
+| Escudo Rochoso | Paladino | dv-tharion | Terra | sim |
+| Inferioridade | Paladino | dv-thenebris | Trevas | sim |
+| Precisão Elétrica | Paladino | dv-tonitrus | Eletricidade | sim |
+| Passos do Vento | Paladino | dv-tyfa | Ar | sim |
 | KIAI | Samurai | Impacto / ataque mágico | Neutro |  |
 | Sentō no Kata | Samurai | Transformação | Neutro | sim |
 | Arma Consagrada | Talento | Arma encantada | Luz | sim |

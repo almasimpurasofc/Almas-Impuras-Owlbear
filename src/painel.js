@@ -78,6 +78,10 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
       ${fim || (pode ? '<button class="btn o mrola" data-a="rolamorte">d20</button>' : '')}</div>`;
   }
 
+  /* busca dos efeitos: nome, grupo, elemento e tipo, sem acento */
+  const semAcento = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const chave = (e, c) => semAcento([e.n, c, e.el, tipoDe(e.k).n].join(' '));
+
   function rapido() {
     return `<div class="rap2">
       <button class="btn d" data-a="dano">Dano</button>
@@ -115,7 +119,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
       ${sec('efx', 'Efeitos de magias e habilidades', `
         ${(f.efx || []).length ? `<div class="lista">${f.efx.map(e => `<div class="li vl"><span><i class="pt" style="--c:${coresEfx(e.el, f.mana)[0]}"></i>${esc(e.n)} <small>${esc(tipoDe(e.k).n)}${e.r ? ' · ' + e.r + ' rodada(s)' : ''}</small></span>${pode ? `<span class="ac"><button data-efr="${e.id}:-1">−</button><button data-efr="${e.id}:1">＋</button><button data-eftira="${e.id}" title="Tirar">✕</button></span>` : ''}</div>`).join('')}</div>` : '<p class="nt">Nenhum efeito contínuo ativo.</p>'}
         ${pode ? `<input class="busca" data-efb placeholder="Buscar magia, habilidade ou talento" value="">
-        <div class="efl">${doPers(f).length ? `<h4>Do personagem (ficha do app)</h4><div class="mgs">${doPers(f).map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc((e.n + ' ' + e.c).toLowerCase())}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>` : ''}${['Magia', 'Assassino', 'Berserker', 'Caçador', 'Escudeiro', 'Guerreiro', 'Paladino', 'Samurai', 'Talento'].map(c => `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${BIBLIOTECA.filter(e => e.c === c).map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc((e.n + ' ' + c).toLowerCase())}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>`).join('')}</div>
+        <div class="efl">${doPers(f).length ? `<h4>Do personagem (ficha do app)</h4><div class="mgs">${doPers(f).map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc(chave(e, e.c))}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>` : ''}${['Magia', 'Assassino', 'Berserker', 'Caçador', 'Escudeiro', 'Guerreiro', 'Paladino', 'Samurai', 'Talento'].map(c => `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${BIBLIOTECA.filter(e => e.c === c).map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc(chave(e, c))}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>`).join('')}</div>
         <h4>Genéricos (cor da mana)</h4><div class="mgs">${TIPOS.map(t => `<button data-eft="${t.id}" style="--c:${coresEfx('', f.mana)[0]}"><i></i><b>${esc(t.n)}</b><small>${esc(t.d)}</small></button>`).join('')}</div>
         <p class="nt">Instantâneos tocam uma vez para toda a mesa. Contínuos ficam no token (até 3) e contam na Próxima rodada se tiverem rodadas. Rodadas do próximo contínuo: <input type="number" min="0" data-efrod value="${esc(f.efxR ?? '')}" placeholder="—" style="width:56px">. Só visual: as regras são as do livro.</p>` : ''}`, (f.efx || []).length ? ` <small>${f.efx.length}</small>` : '')}
       ${sec('surto', 'Surto Elemental', `
@@ -197,8 +201,8 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
   });
   el.addEventListener('input', e => {
     const t = e.target; if (t.dataset.efb == null) return;
-    const q = t.value.trim().toLowerCase();
-    el.querySelectorAll('[data-efn]').forEach(b => { b.hidden = !!q && !b.dataset.busca.includes(q); });
+    const q = semAcento(t.value.trim());
+    el.querySelectorAll('[data-efn]').forEach(b => { b.hidden = !!q && !q.split(/\s+/).every(w => b.dataset.busca.includes(w)); });
     el.querySelectorAll('.efl h4').forEach(h => { const g = h.nextElementSibling; h.hidden = g && ![...g.children].some(b => !b.hidden); });
   });
   el.addEventListener('change', e => {

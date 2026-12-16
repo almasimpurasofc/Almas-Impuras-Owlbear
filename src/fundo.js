@@ -12,7 +12,8 @@ import { planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
 import { ferramentaAreas } from './ferramenta-areas.js';
 import { planejaAura, AURA_SKSL } from './aura.js';
 import { planejaFerida, planejaMana, planejaMorte, FERIDA_SKSL, MANA_SKSL } from './ferida.js';
-import { planejaEfx, EFX_SKSL, EFX, uniformesEfx, coresEfx, DUR_INST } from './efeitos.js';
+import { planejaEfx, EFX_SKSL, EFX, uniformesEfx, coresEfx, shaderDe, DUR_INST } from './efeitos.js';
+import { DIVINA_SKSL } from './divina.js';
 import * as Sinc from './sinc.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
@@ -163,7 +164,7 @@ function constroi(it, fr) {
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
   if (it.tipo === 'aura') {
-    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl({ efx: EFX_SKSL, ferida: FERIDA_SKSL, mana: MANA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl({ efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL, mana: MANA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;
@@ -249,7 +250,7 @@ async function tocaEfx(t, d) {
   if (C.qual === 'desempenho') return;
   const R = g.r * 1.7, id = `${ID}/fxi:${t.id}:${Date.now()}`;
   const it = comum(buildEffect(), { tok: t.id, id, x: g.cx - R, y: g.cy - R, z: 0.4 }).effectType('STANDALONE').width(2 * R).height(2 * R)
-    .sksl(EFX_SKSL).uniforms(uniformesEfx(d.k, cores, 0, g.r / R, 1)).build();
+    .sksl(shaderDe(d.k) === 'divina' ? DIVINA_SKSL : EFX_SKSL).uniforms(uniformesEfx(d.k, cores, 0, g.r / R, 1)).build();
   it.metadata = {};   // fora do plano (reconcilia não apaga)
   try { await OBR.scene.local.addItems([it]); } catch (e) { return; }
   const t0 = performance.now(), passo = C.qual === 'alta' ? 40 : 80;
