@@ -24,6 +24,21 @@ function abas() {
 }
 
 /* ---------- lista de personagens da cena ---------- */
+/* a lista rola de lado sem barra aparente: roda do mouse, arrastar e setas ‹ › nas pontas */
+function rolagemTokens() {
+  const box = $('#tokens'), [ant, prox] = document.querySelectorAll('.tkseta');
+  const setas = () => { const sobra = box.scrollWidth - box.clientWidth > 2; ant.hidden = !sobra || box.scrollLeft <= 2; prox.hidden = !sobra || box.scrollLeft >= box.scrollWidth - box.clientWidth - 2; };
+  box.addEventListener('wheel', e => { if (box.scrollWidth <= box.clientWidth) return; const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; box.scrollLeft += d; e.preventDefault(); }, { passive: false });
+  let ini = null, moveu = false;
+  box.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; ini = { x: e.clientX, l: box.scrollLeft }; moveu = false; });
+  addEventListener('pointermove', e => { if (!ini) return; const d = e.clientX - ini.x; if (Math.abs(d) > 4) moveu = true; box.scrollLeft = ini.l - d; });
+  addEventListener('pointerup', () => { ini = null; });
+  box.addEventListener('click', e => { if (moveu) { e.stopPropagation(); e.preventDefault(); moveu = false; } }, true);
+  [ant, prox].forEach(b => b.addEventListener('click', () => box.scrollBy({ left: +b.dataset.ts * box.clientWidth * 0.8, behavior: 'smooth' })));
+  box.addEventListener('scroll', setas); addEventListener('resize', setas);
+  new MutationObserver(() => { setas(); const on = box.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }).observe(box, { childList: true });
+}
+
 async function lista() {
   const box = $('#tokens'); if (!box || !(await OBR.scene.isReady())) { if (box) box.innerHTML = ''; return; }
   const sala = salaDe(await OBR.room.getMetadata());
@@ -181,7 +196,7 @@ OBR.onReady(async () => {
   OBR.scene.items.onChange(() => { lista(); if (aba === 'magias') magias(); });
   OBR.scene.onReadyChange(() => lista());
   OBR.scene.onMetadataChange(() => { if (aba === 'magias') magias(); });
-  abas(); lista();
+  rolagemTokens(); abas(); lista();
 });
 
 document.addEventListener('change', e => {

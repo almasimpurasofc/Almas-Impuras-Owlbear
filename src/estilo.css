@@ -286,3 +286,8 @@ body.janela-ini .ini { padding-top: 2px; }
 .esc-app:hover { border-color: var(--ouro); } .esc-app small { color: var(--apagado); }
 .janela-app label.lin2 { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; }
 .janela-app label.lin2 input { flex: none; margin-top: 3px; }
+/* fichas em campo: setas para rolar (0.7.0) */
+.tkrola { position: relative; }
+.tkseta { position: absolute; top: 0; bottom: 14px; z-index: 1; width: 26px; border: 0; color: var(--ouro); font-size: 22px; line-height: 1; cursor: pointer; left: 0; border-radius: 10px 0 0 10px; background: linear-gradient(90deg, var(--fundo2) 55%, transparent); }
+.tkseta.dir { left: auto; right: 0; border-radius: 0 10px 10px 0; background: linear-gradient(270deg, var(--fundo2) 55%, transparent); }
+.tokens { cursor: grab; }
