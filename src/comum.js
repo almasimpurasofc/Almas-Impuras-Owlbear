@@ -7,7 +7,7 @@ export const ID = 'br.almasimpuras';
 export const META = ID + '/ficha';
 export const SALA = ID + '/sala';
 export const TAG = ID + '/barra';
-export const VERSAO = '0.1.1';
+export const VERSAO = '0.1.2';
 export const SITE = 'https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/';
 
 export const ELEMENTOS = [
@@ -18,7 +18,7 @@ export const ELEMENTOS = [
 /* ---------- ficha guardada no token ---------- */
 export const FICHA_PADRAO = () => ({
   v: 1, pv: 10, pvm: 10, pvt: 0, pm: 10, pmm: 10, ca: 10,
-  rec: [],      // recursos com barra: {id, n, v, m, cor}
+  rec: [],      // recursos com barra: {id, n, v, m, cor, lado: 'dir' (padrão) | 'esq'}
   cont: [],     // contadores: {id, n, v, cor, tk (mostrar no token, padrão sim)}
   mana: [],     // elementos (mana primordial primeiro)
   jog: [],      // ids dos jogadores que podem editar

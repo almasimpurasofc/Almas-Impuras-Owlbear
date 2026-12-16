@@ -15,7 +15,7 @@ Visual: o mesmo do aplicativo (`almasimpurasofc/Almas-Impuras-APP`: carmesim, ou
 - `teste/obr-falso.js` + `teste/mesa.html`: imitação do SDK e mesa de teste (`npm run teste`, servir `teste-dist/` e abrir `teste/mesa.html?papel=GM|PLAYER`).
 
 ## Dados
-- Ficha no token: `metadata['br.almasimpuras/ficha'] = {v, pv, pvm, pvt, pm, pmm, ca, rec:[{id,n,v,m,cor}], cont:[{id,n,v,cor,tk}], mana:[], jog:[ids], vis:''|'tudo'|'pct'|'nada', hist:[{t,u,txt,m:[[campo,de,para]]}] (15)}`.
+- Ficha no token: `metadata['br.almasimpuras/ficha'] = {v, pv, pvm, pvt, pm, pmm, ca, rec:[{id,n,v,m,cor,lado:'dir'|'esq'}], cont:[{id,n,v,cor,tk}], mana:[], jog:[ids], vis:''|'tudo'|'pct'|'nada', hist:[{t,u,txt,m:[[campo,de,para]]}] (15)}`.
 - Sala: `metadata['br.almasimpuras/sala'] = {jogador, npc}` ('tudo' | 'pct' | 'nada'). Token "de jogador" = tem alguém em `jog`.
 - Ajustes da pessoa: `localStorage['ai-obr:cfg']` (qual, mostra, esp, dist, arco, opac, texto, cores). O fundo ouve o evento `storage`.
 - Itens locais das barras: `metadata['br.almasimpuras/barra'] = {tok}`; ids `<token>:<pv|pm|pvt|r<id>>:<t trilho|f barra|g fantasma|n número>`.

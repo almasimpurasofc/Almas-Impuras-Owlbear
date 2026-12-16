@@ -4,6 +4,11 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.1.2
+- Pedido do dono: escolher o lado de cada barra de recurso. Configurações avançadas › Barras e contadores: botão Dir/Esq (`rec[].lado`, padrão 'dir').
+- No token, cada lado empilha as suas barras por fora; na esquerda começam por fora da vida temporária.
+- Linha de cada barra/contador quebra em duas na janela estreita do celular (nome em cima).
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.1.1
 - Pedido do dono (vídeo do Owl Trackers como referência): menu do token mais limpo para o celular.
 - Menu do token em blocos coloridos: PV, PM, CA (ícone de escudo, − +), PV temp., barras de recurso e contadores (− +); ações rápidas em duas linhas com a quantidade no meio.

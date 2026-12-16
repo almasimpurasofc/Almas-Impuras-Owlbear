@@ -154,3 +154,5 @@ input[type=range] { width: 100%; accent-color: var(--ouro); min-height: 28px; }
 body.embed.av { background: radial-gradient(120% 60% at 50% 0%, #4a1020, var(--fundo) 70%) fixed; }
 body.av .painel { padding: 12px; background: none; border: 0; }
 .li button.tg { color: var(--apagado); } .li button.tg.on { color: var(--ouro); border-color: var(--ouro); }
+.li button.lado { font-size: 11px; color: var(--ouro); padding: 0 4px; }
+@media (max-width: 380px) { .li { flex-wrap: wrap; } .li .nm { flex-basis: 100%; } .li button { min-width: 28px; } .li input[type=number] { width: 44px; flex-basis: 44px; } }

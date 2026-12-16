@@ -40,9 +40,13 @@ function planeja(tokens) {
     const fina = esp * 0.55, gap = esp * 0.25;
     if (f.pvt > 0) barra('pvt', 'esq', Math.min(f.pvt, f.pvm || f.pvt), f.pvm || f.pvt, C.cores.pvt, r2 + gap, r2 + gap + fina, '');
     /* recursos extras: arcos finos por fora da mana, um sobre o outro */
-    (f.rec || []).forEach((x, i) => {
-      const ra = r2 + gap + i * (fina + gap);
-      if (x && x.m > 0) barra('r' + x.id, 'dir', x.v, x.m, x.cor || '#d8b25a', ra, ra + fina, '');
+    /* recursos: arcos finos por fora, um sobre o outro, do lado escolhido (padrão: direita, junto da mana);
+       na esquerda, começam por fora da vida temporária */
+    const pilha = { esq: f.pvt > 0 ? 1 : 0, dir: 0 };
+    (f.rec || []).forEach(x => {
+      if (!x || !(x.m > 0)) return;
+      const lado = x.lado === 'esq' ? 'esq' : 'dir', ra = r2 + gap + pilha[lado]++ * (fina + gap);
+      barra('r' + x.id, lado, x.v, x.m, x.cor || '#d8b25a', ra, ra + fina, '');
     });
     /* selos: CA num escudo no vão de baixo, contadores em círculos no vão de cima */
     if (C.selos && v === 'tudo') {
