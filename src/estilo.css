@@ -349,3 +349,8 @@ body.janela-ini .ini { padding-top: 2px; }
 .hab .usos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 4px 0; }
 .usos label { font-size: 11px; color: var(--c); }
 .usos input { display: block; width: 100%; min-width: 0; margin-top: 3px; font-size: 16px; text-align: center; }
+.duracao { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:5px 0; }
+.duracao label { display:flex; align-items:center; gap:6px; font-size:12px; }
+.duracao input { width:62px; font-size:16px; text-align:center; }
+.duracao small { color:var(--ouro); }
+.duracao .btn,.hab .limite { padding:6px 8px; font-size:12px; }

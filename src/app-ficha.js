@@ -11,7 +11,7 @@
    ca,ini,des,raca,mana,...}, known:[magias], l:{tal:[{n}]}, cls:[{n,l}], ss:{cond:[{n,d,r}], cont:[{n,v,max}]}}. */
 import { novoId, num, ELEMENTOS } from './comum.js';
 import { CONDICOES } from './condicoes.js';
-import { sincHab, habDe } from './habilidades.js';
+import { sincHab, habDe, totaisFicha, maxDe, disponiveis } from './habilidades.js';
 
 export const FB = { k: 'AIzaSyCKht6BOd4_2-wPxrM_8B6TKlmegUdwxWY', p: 'almas-impuras-tcg' };   // mesmo projeto do app (chave pública da web)
 const CONTA = 'ai-obr:conta';
@@ -67,21 +67,31 @@ export function paraToken(x, f0 = {}) {
   const chave = c => c.hab ? 'hab:' + c.hab : 'nome:' + norm(c.n);
   const vem = new Set((ss.cont || []).filter(c => c && c.n).map(chave));
   const rec = (f0.rec || []).filter(k => !k.ap || !x.ss || vem.has(chave(k))), cont = (f0.cont || []).filter(k => !k.ap || !x.ss || vem.has(chave(k)));
+  r.app = {
+    ...(f0.app || {}), monstro: monstro(x), fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '',
+    // A duração da Fúria não inclui aumentos temporários de Constituição.
+    conBase: nn(f.con) == null ? null : Math.floor((nn(f.con) - 10) / 2),
+    tot: totaisFicha(x, x.id && f0.app?.fid === x.id ? f0.app?.tot : null), dv: x.dv || null, mag: [...new Set([...(x.known || []), ...(x.foco || [])])], tal: ((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), at: x.atualizado || Date.now()
+  };
+  const ficha = { ...f0, ...r };
+  const habilidades = disponiveis(ficha).filter(h => !h.tog);
   for (const c of ss.cont || []) {
     if (!c || !c.n) continue;
-    const mx = c.hab ? Math.max(0, nn(c.max) || 0) : nn(c.max);
-    const v = c.hab ? Math.max(0, Math.min(mx, nn(c.v) || 0)) : nn(c.v) || 0;
-    const hb = c.hab ? { hab: c.hab, mAuto: false, mf: c.mf || 0 } : {}, cor = c.cor ? { cor: c.cor } : {};   // o app manda no máximo das habilidades
+    const h = c.hab && habilidades.find(h => h.id === c.hab);
+    const informado = nn(c.max);
+    const fixo = !!c.mf && informado != null;
+    const atributo = { resil: 'con', kiai: 'sab', 'gaia-espinho': 'sab' }[c.hab];
+    const semMod = atributo && r.app.tot?.md?.[atributo] == null && informado != null;
+    const mx = c.hab ? Math.max(0, informado ?? (h ? maxDe(ficha, h) : 0)) : informado;
+    const v = c.hab ? Math.max(0, Math.min(mx, nn(c.v) ?? mx)) : nn(c.v) || 0;
+    const hb = c.hab ? { hab: c.hab, mAuto: !!h && !fixo && !semMod, mf: fixo ? 1 : 0 } : {};
+    const cor = c.cor ? { cor: c.cor } : {};
     if (c.hab || mx > 0) { const i = rec.findIndex(k => chave(k) === chave(c)); if (i >= 0) rec[i] = { ...rec[i], v, m: mx, ap: 1, ...hb, ...cor }; else rec.push({ id: novoId(), n: c.n, v, m: mx, cor: (habDe(c.hab) || {}).cor || '#d8b25a', ap: 1, ...hb, ...cor });
       const k = cont.findIndex(q => q.ap && chave(q) === chave(c)); if (k >= 0) cont.splice(k, 1); }   // virou barra
     else { const i = cont.findIndex(k => norm(k.n) === norm(c.n)); if (i >= 0) cont[i] = { ...cont[i], v, ap: 1, ...cor }; else cont.push({ id: novoId(), n: c.n, v, tk: true, ap: 1, ...cor });
       const k = rec.findIndex(q => q.ap && !q.hab && norm(q.n) === norm(c.n)); if (k >= 0) rec.splice(k, 1); }
   }
   r.rec = rec; r.cont = cont;
-  r.app = {
-    ...(f0.app || {}), monstro: monstro(x), fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '',
-    tot: x.tot || (f0.app && f0.app.tot) || null, dv: x.dv || null, mag: [...new Set([...(x.known || []), ...(x.foco || [])])], tal: ((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), at: x.atualizado || Date.now()
-  };
   const hb = sincHab({ ...f0, ...r });   // usos das habilidades pelo nível novo
   if (hb) r.rec = hb;
   return r;
@@ -100,7 +110,7 @@ export function doToken(x, f) {
   ss.cont = (ss.cont || []).map(c => {
     if (c.hab) {
       const r = recursos.find(k => k.hab === c.hab);
-      return r ? { ...c, v: r.v, ...(r.mf ? { max: r.m, mf: 1 } : {}) } : c;
+      return r ? { ...c, v: r.v, ...(r.mf || r.mAuto === true ? { max: r.m, mf: r.mf ? 1 : 0 } : {}) } : c;
     }
     const r = [...recursos, ...(f.cont || [])].find(k => !k.hab && norm(k.n) === norm(c.n));
     return r ? { ...c, v: r.v } : c;

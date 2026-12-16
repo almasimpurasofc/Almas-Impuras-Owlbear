@@ -37,3 +37,38 @@ const salva = doToken(semContadores, antiga);
 assert.equal(divina(paraToken(salva)).v, 0);
 assert.equal(divina(paraToken(salva)).mf, 0);
 console.log('OK: contador homônimo e ficha sem contadores anteriores');
+
+import { habDe, durDe, rodadasEfeito, limiteAuto, sincHab, disponiveis } from '../src/habilidades.js';
+const multi = {
+  cls: ['Elementar','Escudeiro','Berserker','Paladino','Samurai','Discípulo de Gaia','Monge','Caçador','Guerreiro'].map(n => ({ n, l: 7 })),
+  f: { int: '12', int_t: '18', sab: '16', con: '14', con_t: '18', car: '12' },
+  ss: { cont: [{ hab: 'surto', n: 'Surto', v: 0 }, { hab: 'kiai', n: 'KIAI' }] }
+};
+const combinado = { habOn: ['gaia-espinho','gaia-perfume','gaia-fruto'], habCfg: { perf: 2 } };
+Object.assign(combinado, paraToken(multi, combinado));
+const limites = { 'foco-caca':4,'gaia-invoca':1,'gaia-espinho':6,'gaia-perfume':4,'gaia-fruto':1,surto:1,resil:16,mente:4,'pal-divina':1,'pal-magia':1,kiai:3,sento:2,furia:2,estrategista:1,grito:2 };
+for (const [id, m] of Object.entries(limites)) {
+  const r = combinado.rec.find(x => x.hab === id);
+  assert.equal(r.m, m, id);
+  assert.equal(r.v, id === 'surto' ? 0 : m, id);
+}
+for (const [id, rodadas] of Object.entries({ surto:7, postura:4, furia:5, 'pal-divina':4, sento:6 })) {
+  const h = habDe(id);
+  assert.equal(durDe(combinado, h), rodadas, id);
+  const manual = { ...combinado, habDur: { [id]: 9 }, surtoR: 9 };
+  assert.equal(durDe(manual, h), 9, id);
+  assert.equal(rodadasEfeito(manual, { n:h.n }), 9);
+  assert.equal(rodadasEfeito({ ...manual, efxR: 2 }, { n:h.n }), 2);
+}
+assert.equal(rodadasEfeito(combinado, { k:'dv-ignis' }), 4);
+assert.equal(rodadasEfeito(combinado, { n:'Arma Abençoada' }), 0);
+const fixada = paraToken({ ...multi, ss: { cont:[{hab:'kiai', n:'KIAI', max:9, v:1, mf:1}] } });
+const kiai = fixada.rec.find(r=>r.hab === 'kiai');
+assert.equal(kiai.m, 9);
+const reset = limiteAuto(fixada, kiai);
+assert.equal(reset.m, 3);
+assert.equal(reset.v, 1);
+assert.equal(doToken({ ss:{cont:[{hab:'kiai',n:'KIAI',mf:1}]} }, {rec:[reset]}).ss.cont[0].mf,0);
+assert.equal(sincHab(combinado), null);
+assert.equal(disponiveis(combinado).filter(h=>!h.tog).length, Object.keys(limites).length);
+console.log('OK: cinco durações, usos por classe, ficha parcial e ajustes manuais');

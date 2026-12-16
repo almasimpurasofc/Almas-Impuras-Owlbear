@@ -82,6 +82,30 @@ servidor.listen(0, async () => {
     await edita('v', '0');
     await av.locator('[data-desc]').click(); await espera(400);
     confere('descanso recupera total manual', (await divina.innerText()).includes('0/2 usados'));
+    await av.locator('[data-mauto="pal-divina"]').click(); await espera(400);
+    confere('restaura total automático', (await divina.innerText()).includes('0/1 usados'));
+    await p.evaluate(() => {
+      const f = window.__obr.itens.find(t => t.id === 't1').metadata['br.almasimpuras/ficha'];
+      f.app = { cls: 'Elementar 4 / Paladino 2', tot: { md: { int: 4, car: 2 } } };
+      f.pm = 1;
+    });
+    await emite(p, 'itens'); await espera(600);
+    await av.locator('[data-sec=surto] summary').click();
+    const rodadas = av.locator('[data-sr]');
+    const entrar = av.locator('[data-sec=surto] [data-a=surto]');
+    confere('Surto e Divina calculados pela ficha', await rodadas.inputValue() === '7' && await av.locator('[data-dur=pal-divina]').inputValue() === '5');
+    await entrar.click(); await espera(500);
+    const ativo = await ficha(p, 't1');
+    confere('Entrar em Surto usa duração, desconta uso e recupera PM', ativo.surto?.r === 7 && ativo.pm === 7 && ativo.rec.find(r => r.hab === 'surto').v === 0);
+    await entrar.click(); await espera(350);
+    await entrar.click(); await espera(350);
+    confere('sem usos não reativa nem ganha PM', !(await ficha(p,'t1')).surto && (await ficha(p,'t1')).pm === 7);
+    await rodadas.fill('9'); await rodadas.blur(); await espera(400);
+    await av.locator('[data-desc]').click(); await espera(400);
+    await jogador.locator('[data-hu=surto]').click(); await espera(500);
+    confere('atalho usa duração manual', (await ficha(p,'t1')).surto?.r === 9);
+    await av.locator('[data-sec=surto] [data-dauto=surto]').click(); await espera(400);
+    confere('voltar ao automático preserva duração em andamento', await rodadas.inputValue() === '7' && (await ficha(p,'t1')).surto.r === 9);
     /* 5. visibilidade "Só a barra" (jogador) */
     await p.close(); p = await pagina('/teste/mesa.html?papel=PLAYER&sel=t2');
     await p.evaluate(() => { window.__obr.itens.find(x => x.id === 't2').metadata['br.almasimpuras/ficha'].vis = 'barra'; }); await emite(p, 'itens'); await espera(800);

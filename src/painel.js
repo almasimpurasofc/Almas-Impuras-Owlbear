@@ -11,7 +11,7 @@ import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoe
 import { acaoDe } from './acoes.js';
 import { AURA_EL, ligaSurto, tiraSurto } from './aura.js';
 import { TIPOS, BIBLIOTECA, efeitoDe, tipoDe, coresEfx, EFX } from './efeitos.js';
-import { habDe, disponiveis, opcionais, maxDe, durDe, visual, nomeEfx, sincHab, descansa, passoResil, niveis, mods, DIVINDADES, KATAS, divDe, divPossiveis, deusesApp, magDiv } from './habilidades.js';
+import { habDe, disponiveis, opcionais, maxDe, durAuto, durManual, durDe, rodadasEfeito, limiteAuto, visual, nomeEfx, sincHab, descansa, passoResil, niveis, mods, DIVINDADES, KATAS, divDe, divPossiveis, deusesApp, magDiv } from './habilidades.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (v, m) => m > 0 ? Math.max(0, Math.min(100, v / m * 100)) : 0;
@@ -105,7 +105,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const r = { rec: f.rec.map(x => x.hab === h.id ? { ...x, v: num(x.v) - qt } : x) };
       if (h.id === 'surto') {
         const md = mods(f), nv = niveis(f).elementar || 1;
-        Object.assign(r, ligaSurto(f, f.surtoEl, num(f.surtoR) || Math.max(1, 3 + md.int)));
+        Object.assign(r, ligaSurto(f, f.surtoEl, durDe(f, h)));
         r.pm = Math.min(num(f.pmm), num(f.pm) + Math.max(0, md.int + Math.floor(nv / 2)));
       } else if (durDe(f, h)) {
         r.efx = [...(f.efx || []).filter(e => e.hab !== h.id && e.n !== nm), { id: novoId(), n: nm, k: vis.k, el: vis.el, r: durDe(f, h), hab: h.id }].slice(-3);
@@ -178,6 +178,24 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     </div>`;
   }
 
+  function campoRodadas(f, h, pode, surto = false) {
+    const auto = durAuto(f, h);
+    if (!auto) return '';
+    const manual = durManual(f, h);
+    const vinculada = !!f.app;
+    const valor = manual || (vinculada ? auto : '');
+    const rotulo = manual ? 'Manual' : vinculada ? 'Automático' : 'Livre';
+    return `<div class="duracao"><label>Rodadas <input type="number" inputmode="numeric" min="1" data-dur="${h.id}" ${surto ? 'data-sr' : ''} value="${valor}" placeholder="—" ${pode ? '' : 'disabled'}></label>
+      ${manual && pode ? `<button class="btn o" data-dauto="${h.id}">${vinculada ? 'Automático · ' + auto : 'Limpar'}</button>` : `<small>${rotulo}</small>`}</div>`;
+  }
+  function mudaDuracao(id, valor) {
+    const h = habDe(id);
+    if (!h || !item || !podeEditar(item, fichaDe(item), papel, eu)) return;
+    const v = Math.max(0, Math.round(num(valor)));
+    return salva(f => id === 'surto' ? { surtoR: v } : { habDur: { ...f.habDur, [id]: v } },
+      h.n + ' · ' + (v ? v + ' rodada(s)' : 'duração automática'));
+  }
+
   function habSec(f, pode) {
     const dis = pode ? '' : 'disabled', l = disponiveis(f), cfg = f.habCfg || {}, nv = niveis(f), on = f.habOn || [];
     const sel = (k, ops, v) => `<select data-hcfg="${k}" ${dis}>${ops.map(([val, txt]) => `<option value="${val}" ${String(v) === String(val) ? 'selected' : ''}>${esc(txt)}</option>`).join('')}</select>`;
@@ -186,8 +204,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       : h.id === 'sento' ? `<label class="lin"><span>Kata</span>${sel('kata', KATAS.map((k, i) => [i, `${k[0]} (${k[1]})`]), cfg.kata || 0)}</label>`
       : h.id === 'gaia-perfume' ? `<label class="lin"><span>Vezes que escolheu</span><input type="number" min="1" data-hcfg="perf" value="${esc(cfg.perf || 1)}" ${dis}></label>` : '';
     const linha = h => {
-      const b = (f.rec || []).find(r => r.hab === h.id), ef = (f.efx || []).find(e => e.hab === h.id), d = durDe(f, h);
-      const est = h.tog ? (ef ? `<b>ativa</b>${ef.r ? ' · ' + ef.r + ' rodada(s)' : ''}` : 'desligada') : b ? `<b>${Math.max(0, num(b.m) - num(b.v))} de ${num(b.m)} usados</b> · ${(h.rec === 'meio' ? 'o Descanso devolve até a metade' : h.rec === 'combate' ? '1 por combate' : 'volta no Descanso')}${d ? ' · ' + d + ' rodada(s)' : ''}` : '';
+      const b = (f.rec || []).find(r => r.hab === h.id), ef = (f.efx || []).find(e => e.hab === h.id);
+      const est = h.tog ? (ef ? `<b>ativa</b>${ef.r ? ' · ' + ef.r + ' rodada(s)' : ''}` : 'desligada') : b ? `<b>${Math.max(0, num(b.m) - num(b.v))} de ${num(b.m)} usados</b> · ${(h.rec === 'meio' ? 'o Descanso devolve até a metade' : h.rec === 'combate' ? '1 por combate' : 'volta no Descanso')}` : '';
       const bt = !pode ? '' : h.tog ? `<button class="btn ${ef ? 'o' : 'main'}" data-hu="${h.id}">${ef ? 'Desativar' : 'Ativar'}</button>`
         : `<button class="btn main" data-hu="${h.id}" ${b && num(b.v) > 0 ? '' : 'disabled'}>${h.id === 'resil' ? 'Reduzir ' + Math.min(passoResil(f), num(b && b.v)) : 'Usar'}</button>${h.id === 'resil' ? `<button class="btn o" data-hres="1">Atingido +${passoResil(f)}</button>` : ''}`;
       return `<div class="hab" style="--c:${esc((b && b.cor) || h.cor || '#d8b25a')}"><div class="hin"><b>${esc(h.n)}</b> <small>${est}</small>
@@ -195,6 +213,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
           <label>Total<input type="number" min="0" inputmode="numeric" data-rk="m" value="${num(b.m)}" ${dis}></label>
           <label>Restantes<input type="number" min="0" max="${num(b.m)}" inputmode="numeric" data-rk="v" value="${num(b.v)}" ${dis}></label>
         </div>` : ''}
+        ${b && !h.tog && pode && (b.mf || (b.mAuto === false && !b.ap)) ? `<button class="btn o limite" data-mauto="${h.id}">Total automático · ${maxDe(f, h)}</button>` : ''}
+        ${campoRodadas(f, h, pode)}
         <small class="hd">${esc(h.d)}</small>${extra(h)}</div>
         <div class="hac">${bt}${on.includes(h.id) && pode ? `<button class="tira" data-hoff="${h.id}" title="Tirar">✕</button>` : ''}</div></div>`;
     };
@@ -203,7 +223,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       ${l.length ? `<div class="lista">${l.map(linha).join('')}</div>` : `<p class="nt">${Object.keys(nv).length ? 'Nenhuma habilidade com usos nesses níveis.' : 'A ficha do app não tem classe.'}</p>`}
       ${op.length ? `<h4>Segredos da Natureza</h4><div class="chips">${op.map(h => `<button data-hon="${h.id}" title="${esc(h.d)}" style="--c:${esc(h.cor || '#d8b25a')}"><i></i>${esc(h.n)}</button>`).join('')}</div>` : ''}
       ${pode && l.length ? `<button class="btn o lg" data-desc="1">Descanso: recuperar os usos</button>` : ''}
-      <p class="nt">Toque no botão para gastar um uso. Editar o total fixa o limite da habilidade. Os testes ficam com a mesa ou o Dice+.</p>`;
+      <p class="nt">Toque no botão para gastar um uso. Edite o total ou as rodadas para fixar um valor. Use Automático para voltar ao cálculo da ficha. A duração vale para a próxima ativação.</p>`;
   }
 
   /* ---------- configurações avançadas ---------- */
@@ -237,12 +257,14 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         ${pode ? `<input class="busca" data-efb placeholder="Buscar magia, habilidade ou talento" value="">
         <div class="efl">${doPers(f).length ? `<h4>Do personagem (ficha do app)</h4><div class="mgs">${doPers(f).map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc(chave(e, e.c))}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>` : ''}${['Magia', 'Assassino', 'Berserker', 'Caçador', 'Escudeiro', 'Guerreiro', 'Paladino', 'Samurai', 'Talento'].map(c => `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${BIBLIOTECA.filter(e => e.c === c).map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc(chave(e, c))}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>`).join('')}</div>
         <h4>Genéricos (cor da mana)</h4><div class="mgs">${TIPOS.map(t => `<button data-eft="${t.id}" style="--c:${coresEfx('', f.mana)[0]}"><i></i><b>${esc(t.n)}</b><small>${esc(t.d)}</small></button>`).join('')}</div>
-        <p class="nt">Instantâneos tocam uma vez para toda a mesa. Contínuos ficam no token (até 3) e contam na Próxima rodada se tiverem rodadas. Rodadas do próximo contínuo: <input type="number" min="0" data-efrod value="${esc(f.efxR ?? '')}" placeholder="—" style="width:56px">. Só visual: as regras são as do livro.</p>` : ''}`, (f.efx || []).length ? ` <small>${f.efx.length}</small>` : '')}
+        <p class="nt">Instantâneos tocam uma vez para toda a mesa. Contínuos ficam no token (até 3) e contam na Próxima rodada se tiverem rodadas. Rodadas dos contínuos (vazio usa a duração da habilidade): <input type="number" min="0" data-efrod value="${esc(f.efxR ?? '')}" placeholder="—" style="width:56px">. Só visual: as regras são as do livro.</p>` : ''}`, (f.efx || []).length ? ` <small>${f.efx.length}</small>` : '')}
       ${sec('surto', 'Surto Elemental', `
         <p class="nt">${f.surto ? `<b>Ativo</b>${f.surto.r ? ` · ${f.surto.r} rodada(s)` : ''} · ${esc(elSurto(f).join(' + ') || 'sem elemento')}` : 'Desligado.'} Livro: Ação Padrão, dura 3 + mod. de Inteligência rodadas; +2 em Jogadas de Ataque Mágico e +1 na CD das magias.</p>
         <div class="chips">${Object.keys(AURA_EL).map(n => `<button data-sel="${esc(n)}" class="${elSurto(f).includes(n) ? 'on' : ''}" style="--c:${(ELEMENTOS.find(e => e[0] === n) || [, '#999'])[1]}" ${dis}><i></i>${esc(n)}</button>`).join('')}</div>
         <p class="nt">Até 2 elementos na aura (sem escolha: a mana do personagem).</p>
-        ${pode ? `<div class="g2"><label class="lin2">Rodadas <input type="number" inputmode="numeric" min="0" data-sr value="${esc(f.surtoR ?? '')}" placeholder="3 + INT"></label>
+        ${pode ? `${campoRodadas(f, habDe('surto'), pode, true)}
+        ${disponiveis(f).some(h => h.id === 'surto') ? '<p class="nt">Entrar consome 1 uso e recupera até ' + Math.max(0, mods(f).int + Math.floor(niveis(f).elementar / 2)) + ' PM. Ajuste os usos em Habilidades com usos.</p>' : ''}
+        <div>
         <button class="btn ${f.surto ? 'o' : 'main'}" data-a="surto">${f.surto ? 'Encerrar Surto' : 'Entrar em Surto'}</button></div>` : ''}`, f.surto ? ' <small>ativo</small>' : '')}
       ${sec('app', 'Ficha do app', `${f.app ? `<p class="nt"><b>${esc(f.app.n)}</b>${f.app.cls ? ' · ' + esc(f.app.cls) : ''}${f.app.raca ? ' · ' + esc(f.app.raca) : ''}<br>${f.app.uid ? 'Vinculado à conta do app: PV, PM, condições e contadores vão e voltam.' : 'Importado do app (sem sincronizar).'}</p>` : '<p class="nt">Traga o personagem da ficha de Almas Impuras: pelo código de compartilhar, pelo .json ou pela conta do app (sincroniza).</p>'}
         <button class="btn ${f.app ? 'o' : 'main'} lg" data-a="appf">${f.app ? 'Ficha do app…' : 'Importar da ficha do app'}</button>`, f.app ? ' <small>' + (f.app.uid ? 'vinculada' : 'importada') + '</small>' : '')}
@@ -325,15 +347,23 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (b.dataset.efn || b.dataset.eft) {
       const e = b.dataset.efn ? efeitoDe(b.dataset.efn) : { n: '', k: b.dataset.eft, el: '', cont: false };
       if (!e) return;
-      /* habilidades divinas: 3 + mod. de Carisma rodadas (ficha do app), se não houver rodadas escolhidas */
-      const rd = f => num(f.efxR) || (/^dv-/.test(e.k) && f.app && f.app.tot && f.app.tot.md ? Math.max(1, 3 + (num(f.app.tot.md.car) || 0)) : 0);
-      if (e.cont) return salva(f => ({ efx: [...(f.efx || []).filter(x => x.n !== e.n), { id: novoId(), n: e.n, k: e.k, el: e.el, r: rd(f) }].slice(-3),
+      if (e.cont) return salva(f => ({ efx: [...(f.efx || []).filter(x => x.n !== e.n), { id: novoId(), n: e.n, k: e.k, el: e.el, r: rodadasEfeito(f, e) }].slice(-3),
         ...(e.n === 'Cura Acelerada' ? cura(f, 1) : {}) }), 'Efeito: ' + e.n + (e.n === 'Cura Acelerada' ? ' (+1 PV)' : ''));
       return OBR.broadcast.sendMessage(EFX, { tok: tokId, k: e.k, el: e.el, n: e.n || tipoDe(e.k).n, mana: f0.mana }, { destination: 'ALL' });
     }
     if (b.dataset.eftira) { const id = b.dataset.eftira; return salva(f => ({ efx: (f.efx || []).filter(x => x.id !== id) }), 'Tirou efeito'); }
     if (b.dataset.efr) { const [id, d] = b.dataset.efr.split(':'); return salva(f => ({ efx: (f.efx || []).map(x => x.id === id ? { ...x, r: Math.max(0, num(x.r) + +d) } : x) }), 'Rodadas do efeito'); }
-    if (a === 'surto') return salva(f => f.surto ? tiraSurto() : ligaSurto(f, f.surtoEl, num(f.surtoR)), f0.surto ? 'Encerrou o Surto Elemental' : 'Entrou em Surto Elemental');
+    if (b.dataset.dauto) return mudaDuracao(b.dataset.dauto, 0);
+    if (b.dataset.mauto && podeEditar(item, f0, papel, eu)) {
+      const id = b.dataset.mauto;
+      return salva(f => ({ rec: f.rec.map(r => r.hab === id ? limiteAuto(f, r) : r) }), 'Total automático · ' + habDe(id).n);
+    }
+    if (a === 'surto') {
+      if (!podeEditar(item, f0, papel, eu)) return;
+      if (f0.surto) return salva(tiraSurto, 'Encerrou o Surto Elemental');
+      if (disponiveis(f0).some(h => h.id === 'surto')) return usaHab('surto');
+      return salva(f => ligaSurto(f, f.surtoEl, f.app ? durDe(f, habDe('surto')) : num(f.surtoR)), 'Entrou em Surto Elemental');
+    }
     if (b.dataset.sel) { const m = b.dataset.sel; return salva(f => { const l = elSurto(f), n = l.includes(m) ? l.filter(x => x !== m) : [...l, m].slice(-2); return f.surto ? { surtoEl: n, surto: { ...f.surto, el: n } } : { surtoEl: n }; }, 'Surto: ' + m); }
     if (b.dataset.mana) { const m = b.dataset.mana; return salva(f => ({ mana: f.mana.includes(m) ? f.mana.filter(x => x !== m) : [...f.mana, m] }), 'Mana: ' + m); }
   });
@@ -347,7 +377,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const t = e.target;
     if (t.id === 'qtd') { qtd = Math.max(1, num(t.value, 1)); return; }
     if (t.dataset.efrod != null) { const v = Math.max(0, Math.round(num(t.value))); return salva(() => ({ efxR: v }), 'Rodadas do efeito = ' + v); }
-    if (t.dataset.sr != null) { const v = Math.max(0, Math.round(num(t.value))); return salva(() => ({ surtoR: v }), 'Rodadas do Surto = ' + v); }
+    if (t.dataset.dur) return mudaDuracao(t.dataset.dur, t.value);
     if (t.dataset.hcfg) { const k = t.dataset.hcfg, v = k === 'perf' ? Math.max(1, Math.round(num(t.value, 1))) : +t.value; return salva(f => { const g = { ...f, habCfg: { ...(f.habCfg || {}), [k]: v } }; return { habCfg: g.habCfg, rec: sincHab(g) || g.rec }; }, k === 'dv' ? 'Divindade: ' + DIVINDADES[v][0] : k === 'kata' ? 'Kata: ' + KATAS[v][0] : 'Segredo Perfumado ×' + v); }
     if (t.dataset.concb != null) { const v = Math.round(num(t.value)); return salva(() => ({ concB: v }), 'Bônus de concentração = ' + v); }
     if (t.dataset.inib != null) { const v = Math.round(num(t.value)); return salva(() => ({ inib: v }), 'Bônus de iniciativa = ' + v); }

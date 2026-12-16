@@ -55,3 +55,5 @@ Visual: o mesmo do aplicativo (`almasimpurasofc/Almas-Impuras-APP`: carmesim, ou
 Ao terminar qualquer mudança, acrescente uma entrada em `MUDANCAS.md` (data, branch, o que mudou, pendências).
 
 - 0.9.7 — Recursos com hab são saldos internos dos botões. Não desenhar como barras, não associar pelo nome. Total editado na extensão usa mf:1 da Ficha. Rodar também node teste/usos.mjs.
+
+- 0.9.8 — Use durDe para a próxima ativação e durAuto para o valor calculado. Não grave o automático em surtoR/habDur. Preserve o uso do Surto por usaHab quando houver a classe Elementar. Consulte MUDANCAS.md antes de alterar a integração com mf da Ficha.

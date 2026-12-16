@@ -4,6 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Codex · branch `main` · 0.9.8 — Duração e usos da ficha vinculada
+
+- painel.js e habilidades.js. As ativações do Surto pelo menu, pelo botão da habilidade e por Mais → Surto Elemental aplicam a mesma duração. Com a classe Elementar, descontam um uso e recuperam PM no limite da ficha. Encerrar não devolve o uso. Sem essa classe, permanece a opção visual. Sem ficha a duração do Surto continua livre.
+- Surto, Postura Defensiva, Habilidade Divina, Sentō no Kata e Fúria Incontrolável exibem rodadas editáveis. surtoR preserva edições antigas e habDur guarda as demais no token. Apagar o valor ou usar Automático restaura o cálculo para a próxima ativação. O efeito ativo preserva a contagem. Efeitos visuais equivalentes também usam essas durações salvo se efxR estiver definido. Efeitos instantâneos e durações por evento continuam distintos de rodadas.
+- app-ficha.js. Modificadores vêm de tot.md ou, quando faltam, do atributo temporário ou base da Ficha. A Fúria desconsidera aumentos temporários de CON quando a base está disponível em app.conBase. Limites ausentes usam as regras da classe, saldo ausente começa cheio e saldo zero é distinto de ausência. mf:1 preserva o limite manual. Total automático repõe a fórmula e envia mf:0. Os campos de duração não são exportados à conta. Ficha 0.9.6 compatível sem alteração.
+- Referência Almas Impuras 2e Parcial Alta, classes. Testes node teste/usos.mjs, npm run build e npm run e2e com Chromium. Conferir em sala real com conta vinculada. Tokens antigos sem modificadores ou sem conBase recebem os atributos na próxima atualização da ficha ou reimportação. Para reverter restaurar fontes 0.9.7 e incrementar a versão.
 ## 2026-12-16 · Codex · branch `main` · 0.9.7 — Usos de habilidades nos botões
 
 - `fundo.js`, `comum.js`, `painel.js` e `estilo.css` mantêm recursos com `hab` em `f.rec` por compatibilidade, sem desenhar arcos nem blocos ou linhas de barra. A altura do menu conta as linhas dos botões. Ordenar barras pula recursos ocultos. O nome sozinho não identifica mais uma habilidade.

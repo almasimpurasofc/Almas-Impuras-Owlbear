@@ -40,7 +40,7 @@ export const HABS = [
   H({ id: 'gaia-espinho', n: 'Segredo Espinhoso', b: 'Espinhos', c: 'Discípulo de Gaia', opc: 1, max: (nv, md) => pos(3 + md.sab), k: 'impacto', el: 'Terra', cor: '#9bbd4a', d: 'Chicote de Espinhos sem PM, 3 + mod. de Sabedoria vezes por dia.' }),
   H({ id: 'gaia-perfume', n: 'Segredo Perfumado', b: 'Perfumado', c: 'Discípulo de Gaia', opc: 1, max: (nv, md, f) => 2 * Math.max(1, num(f.habCfg && f.habCfg.perf, 1)), k: 'forca', el: 'Criação', cor: '#e59ad8', d: '2d20 (fica o maior) num teste de perícia de Carisma, 2 vezes ao dia (+2 a cada vez que escolher o segredo).' }),
   H({ id: 'gaia-fruto', n: 'Segredo Frutífero', b: 'Frutos', c: 'Discípulo de Gaia', opc: 1, max: () => 1, rec: 'curto', k: 'cura', el: 'Criação', cor: '#f0a05a', d: 'Cria frutos (metade do nível de Gaia), 1 vez por Descanso.' }),
-  H({ id: 'surto', n: 'Surto Elemental', b: 'Surto', c: 'Elementar', max: () => 1, rec: 'curto', k: 'forca', el: '', cor: '#b98cff', d: 'Ação Padrão: 3 + mod. de Inteligência rodadas e recupera mod. de Inteligência + metade do nível em PM. 1 vez por Descanso.' }),
+  H({ id: 'surto', n: 'Surto Elemental', b: 'Surto', c: 'Elementar', dur: (nv, md) => Math.max(1, 3 + md.int), max: () => 1, rec: 'curto', k: 'forca', el: '', cor: '#b98cff', d: 'Ação Padrão: 3 + mod. de Inteligência rodadas e recupera mod. de Inteligência + metade do nível em PM. 1 vez por Descanso.' }),
   H({ id: 'resil', n: 'Resiliência', cu: 'Resil.', b: 'Resiliência', c: 'Escudeiro', max: (nv, md) => pos(5 + nv + md.con), rec: 'meio', k: 'escudo', cor: '#c9a35a', d: 'Reduz o dano (até 2, +2 nos níveis 4, 7 e 10) gastando o mesmo tanto; atingido por ataque recupera 2 (+2 nos mesmos níveis). O Descanso devolve até a metade.' }),
   H({ id: 'postura', n: 'Postura Defensiva', cu: 'Postura', c: 'Escudeiro', min: 2, tog: 1, k: 'escudo', dur: (nv, md) => Math.max(1, md.con), d: 'Ação Padrão: −2 no ataque e metade do deslocamento; dura mod. de Constituição rodadas. Desfaz com Ação Livre.' }),
   H({ id: 'mente', n: 'Mente Paciente', b: 'Mente', c: 'Monge', min: 2, max: nv => 2 + (nv >= 4) + (nv >= 7) + (nv >= 10), k: 'forca', el: 'Luz', cor: '#f2e2a0', d: 'Soma 1d4 (1d6 no 5º nível) a uma salvaguarda.' }),
@@ -49,7 +49,7 @@ export const HABS = [
   H({ id: 'pal-arma', n: 'Arma Abençoada', cu: 'Arma aben.', c: 'Paladino', tog: 1, k: 'arma', el: 'dv', d: 'Empunhar a arma da divindade (+1 no 3º nível, +2 no 5º, +3 no 7º, +4 no 9º).' }),
   H({ id: 'kiai', n: 'KIAI', b: 'KIAI', c: 'Samurai', max: (nv, md) => pos(md.sab), rec: 'curto', k: 'impacto', cor: '#ff8a5a', d: 'Errou o ataque: Ação Bônus, +1d4 na jogada. Mod. de Sabedoria vezes por Descanso.' }),
   H({ id: 'sento', n: 'Sentō no Kata', b: 'Kata', c: 'Samurai', min: 2, max: () => 2, rec: 'curto', k: 'transf', cor: '#e0607a', dur: (nv, md) => Math.max(1, 3 + md.sab), d: 'Kata da Tartaruga (+1 CA), do Falcão (+1 ataque) ou do Tigre (+2 dano), 3 + mod. de Sabedoria rodadas, 2 vezes por Descanso.' }),
-  H({ id: 'furia', n: 'Fúria Incontrolável', b: 'Fúria', c: 'Berserker', max: () => 2, rec: 'curto', k: 'transf', el: 'Fúria', cor: '#e0323f', dur: (nv, md) => Math.max(1, 3 + md.con), d: 'Ação Bônus: +4 FOR e CON, +1 Von., −2 CA; 3 + mod. de Constituição rodadas. 2 vezes, volta no Descanso.' }),
+  H({ id: 'furia', n: 'Fúria Incontrolável', b: 'Fúria', c: 'Berserker', max: () => 2, rec: 'curto', k: 'transf', el: 'Fúria', cor: '#e0323f', dur: (nv, md, f) => Math.max(1, 3 + Math.min(md.con, f.app?.conBase ?? md.con)), d: 'Ação Bônus: +4 FOR e CON, +1 Von., −2 CA; 3 + mod. de Constituição rodadas. 2 vezes, volta no Descanso.' }),
   H({ id: 'estrategista', n: 'Estrategista', b: 'Estrategista', c: 'Guerreiro', min: 2, max: () => 1, k: 'tele', cor: '#7ab8e8', d: 'Ao rolar iniciativa, você e aliados a 9 m movem até 3 m. 1 vez por Descanso.' }),
   H({ id: 'grito', n: 'Grito de Guerra', b: 'Grito', c: 'Guerreiro', min: 7, max: () => 2, k: 'forca', cor: '#f0b04a', d: 'Ação Bônus: aliados a 9 m +1 no ataque até o seu próximo turno. 2 vezes por Descanso.' }),
   H({ id: 'impulso', n: 'Impulso Decisivo', b: 'Impulso', c: 'Guerreiro', min: 10, max: () => 1, rec: 'combate', k: 'forca', cor: '#f07a4a', d: 'Uma Ação Padrão a mais neste turno, 1 vez por combate.' }),
@@ -66,7 +66,17 @@ export function niveis(f) {
   return m;
 }
 const MD0 = { for: 0, des: 0, con: 0, int: 0, sab: 0, car: 0 };
-export const mods = f => ({ ...MD0, ...((f.app && f.app.tot && f.app.tot.md) || {}), ...(f.mdM || {}) });
+export const mods = f => Object.fromEntries(Object.keys(MD0).map(k => [k, num(f.mdM?.[k] ?? f.app?.tot?.md?.[k])]));
+// Backups mais antigos podem trazer só os atributos, sem tot.md.
+export function totaisFicha(x, anterior) {
+  const t = x.tot || {}, md = { ...t.md };
+  for (const k of Object.keys(MD0)) {
+    const valor = [x.f?.[k + '_t'], x.f?.[k]].find(v => v != null && v !== '' && Number.isFinite(+v));
+    if (valor != null && (md[k] == null || md[k] === '')) md[k] = Math.floor((+valor - 10) / 2);
+  }
+  if (!Object.keys(md).length) return x.tot || anterior || null;
+  return { ...t, md };
+}
 const temTal = (f, n) => ((f.app && f.app.tal) || []).some(t => nrm(t) === nrm(n));
 export const nivelDe = (f, h) => h.c === 'Talento' ? (temTal(f, h.n) ? 1 : 0) : (niveis(f)[nrm(h.c)] || 0);
 
@@ -79,7 +89,22 @@ export function disponiveis(f) {
 export const opcionais = f => HABS.filter(h => h.opc && (niveis(f)[nrm(h.c)] || 0) >= h.min && !(f.habOn || []).includes(h.id));
 
 export const maxDe = (f, h) => Math.max(0, Math.round(h.max(nivelDe(f, h), mods(f), f) || 0));
-export const durDe = (f, h) => Math.max(0, Math.round(h.dur(nivelDe(f, h), mods(f), f) || 0));
+export const durAuto = (f, h) => Math.max(0, Math.round(h.dur(nivelDe(f, h), mods(f), f) || 0));
+export const durManual = (f, h) => Math.max(0, Math.round(num(h.id === 'surto' ? f.surtoR : f.habDur?.[h.id])));
+export const durDe = (f, h) => durManual(f, h) || durAuto(f, h);
+export function rodadasEfeito(f, e) {
+  if (num(f.efxR) > 0) return num(f.efxR);
+  const h = /^dv-/.test(e.k) ? habDe('pal-divina') : HABS.find(h => h.n === e.n);
+  return h && (f.app || durManual(f, h)) ? durDe(f, h) : 0;
+}
+export function limiteAuto(f, r) {
+  const m = maxDe(f, habDe(r.hab));
+  // A Ficha adiciona a diferença ao subir e só limita o saldo ao descer.
+  const anterior = r.m == null || r.m === '' ? m : num(r.m);
+  const v = r.v == null || r.v === '' ? m : num(r.v) + pos(m - anterior);
+  return { ...r, m, v: Math.min(m, pos(v)), mAuto: true, mf: 0 };
+}
+
 /* elemento e tipo visual (o Paladino segue a divindade) */
 export function visual(f, h) {
   const dv = divDe(f), mg = h.id === 'pal-magia' && magDiv(f) && efeitoDe(magDiv(f));
@@ -103,7 +128,11 @@ export function sincHab(f) {
     const m = maxDe(f, h), i = rec.findIndex(r => r.hab === h.id);
     if (i < 0) { rec.push({ id: novoId(), hab: h.id, n: h.b || h.n, v: m, m, cor: h.cor || '#d8b25a', lado: 'dir' }); mudou = true; continue; }
     const r = rec[i];
-    if (r.mAuto !== false && num(r.m) !== m) { rec[i] = { ...rec[i], m, v: Math.min(num(r.v) + pos(m - num(r.m)), m) }; mudou = true; }
+    if (r.m == null || r.m === '' || (r.mAuto !== false && !r.mf && num(r.m) !== m)) {
+      rec[i] = limiteAuto(f, r); mudou = true;
+    } else if (r.v == null || r.v === '') {
+      rec[i] = { ...r, v: num(r.m) }; mudou = true;
+    }
   }
   const l = rec.filter(r => !r.hab || tem.has(r.hab) || r.mAuto === false);
   if (l.length !== rec.length) mudou = true;
