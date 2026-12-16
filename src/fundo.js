@@ -3,13 +3,15 @@
    que tem ficha de Almas Impuras. Assim cada um escolhe a própria qualidade gráfica e cores, e o
    mestre vê os números de todos enquanto os jogadores veem só o que a regra da sala permite.
    As barras ficam na camada ATTACHMENT (abaixo da névoa) e seguem o token (attachedTo). */
-import OBR, { buildPath, buildText, buildImage, Command } from '@owlbear-rodeo/sdk';
+import OBR, { buildPath, buildText, buildImage, buildEffect, Command } from '@owlbear-rodeo/sdk';
 import { META, TAG, ID, ALVOS, VINC, AREAS, AVISO, fichaDe, salaDe, visao, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
 import { anel, trecho, ponto, geoToken, estado } from './geometria.js';
 import { planejaCond, planejaAlvos } from './combate.js';
 import { ferramenta } from './ferramenta.js';
 import { planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
 import { ferramentaAreas } from './ferramenta-areas.js';
+import { planejaAura, AURA_SKSL } from './aura.js';
+import { planejaEfx, EFX_SKSL, EFX, uniformesEfx, coresEfx, DUR_INST } from './efeitos.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
 const mostrado = new Map();   // id da barra → fração na tela (para animar)
@@ -67,6 +69,8 @@ function planeja(tokens, todos, dist) {
       });
     }
     /* condições: por fora de tudo (barras finas incluídas) */
+    planejaAura(out, t, f, g, C, anel);
+    planejaEfx(out, t, f, g, C);
     planejaCond(out, t, f, g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, papel === 'GM' || podeEditar(t, f, papel, eu));
   }
   if (C.areas && areaItens.length) planejaAreas(out, { itens: areaItens, tokens: todos, dpi, papel, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])) });
@@ -153,6 +157,9 @@ function constroi(it, fr) {
       .fillColor(it.cor).strokeColor('#000000').strokeOpacity(0.85).strokeWidth(Math.max(1, it.fs * 0.12)).padding(0)
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
+  if (it.tipo === 'aura') {
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl(it.sksl === 'efx' ? EFX_SKSL : AURA_SKSL).uniforms(it.uni).build();
+  }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;
     return comum(buildImage({ width: 128, height: 128, url: new URL(it.url, location.href).href, mime: 'image/png' }, { dpi: 128, offset: { x: 64, y: 64 } }), it)
@@ -187,17 +194,24 @@ async function reconcilia() {
       const plano = planeja(tokens, todos, dist), quer = new Map(plano.map(p => [p.id, p]));
       const locais = await OBR.scene.local.getItems(i => i.metadata && i.metadata[TAG]);
       const tem = new Map(locais.map(i => [i.id, i]));
-      const apagar = locais.filter(i => !quer.has(i.id)).map(i => i.id);
+      const apagar = locais.filter(i => !quer.has(i.id) && !saindo.has(i.id)).map(i => i.id).filter(id => {
+        if (!id.endsWith(':aura') || C.qual === 'desempenho') return true;
+        saindo.add(id); animaAura(id, 1, 0, () => { saindo.delete(id); vistos.delete(id); OBR.scene.local.deleteItems([id]).catch(() => { }); });
+        return false;
+      });
       const novos = [], muda = [];
       for (const p of plano) {
         const s = assinatura(p);
         if (!tem.has(p.id)) { novos.push(p); }
+        else if (saindo.has(p.id)) { saindo.delete(p.id); animaAura(p.id, 0.3, 1); }
         else if (vistos.get(p.id) !== s) muda.push(p);
         vistos.set(p.id, s);
       }
       apagar.forEach(id => { vistos.delete(id); mostrado.delete(id); });
       if (apagar.length) await OBR.scene.local.deleteItems(apagar);
-      if (novos.length) { await OBR.scene.local.addItems(novos.map(p => constroi(p))); novos.forEach(p => p.tipo === 'barra' && mostrado.set(p.id, p.fr)); }
+      if (novos.length) {
+        const nv = novos.map(p => { const it = constroi(p); if (p.tipo === 'aura') it.uniforms = it.uniforms.map(u => u.name === 'ativ' ? { ...u, value: 0 } : u); return it; });
+        await OBR.scene.local.addItems(nv); novos.filter(p => p.id.endsWith(':aura')).forEach(p => animaAura(p.id, 0, 1)); novos.forEach(p => p.tipo === 'barra' && mostrado.set(p.id, p.fr)); }
       if (muda.length) {
         const fixos = muda.filter(p => p.tipo !== 'barra' || !anima(p));
         if (fixos.length) {
@@ -217,7 +231,41 @@ function copia(x, n) {
   if (n.commands) { x.commands = n.commands; x.style = n.style; }
   if (n.text) x.text = n.text;
   if (n.image) { x.image = n.image; x.scale = n.scale; }
+  if (n.uniforms) { x.uniforms = n.uniforms; x.width = n.width; x.height = n.height; }
 }
+
+/* efeito instantâneo: item local preso ao token, prog 0 → 1, e o nome subindo */
+async function tocaEfx(t, d) {
+  const g = geoToken(t, dpi), cores = coresEfx(d.el, d.mana);
+  if (d.n) aviso(t, String(d.n).slice(0, 24), cores[1], 0, true);
+  if (C.qual === 'desempenho') return;
+  const R = g.r * 1.7, id = `${ID}/fxi:${t.id}:${Date.now()}`;
+  const it = comum(buildEffect(), { tok: t.id, id, x: g.cx - R, y: g.cy - R, z: 0.4 }).effectType('STANDALONE').width(2 * R).height(2 * R)
+    .sksl(EFX_SKSL).uniforms(uniformesEfx(d.k, cores, 0, g.r / R, 1)).build();
+  it.metadata = {};   // fora do plano (reconcilia não apaga)
+  try { await OBR.scene.local.addItems([it]); } catch (e) { return; }
+  const t0 = performance.now(), passo = C.qual === 'alta' ? 40 : 80;
+  const tm = setInterval(() => {
+    const k = limita((performance.now() - t0) / DUR_INST, 0, 1);
+    OBR.scene.local.updateItems([id], l => l.forEach(x => { x.uniforms = x.uniforms.map(u => u.name === 'prog' ? { ...u, value: k } : u); }), k < 1).catch(() => { });
+    if (k >= 1) { clearInterval(tm); OBR.scene.local.deleteItems([id]).catch(() => { }); }
+  }, passo);
+}
+
+/* aura do Surto: nasce da borda (ativ 0 → 1) e, ao encerrar, recolhe antes de sumir */
+const auraAnim = new Map();
+function animaAura(id, de, ate, fim) {
+  clearInterval(auraAnim.get(id));
+  if (C.qual === 'desempenho') { if (fim) fim(); return; }
+  const t0 = performance.now(), dur = 900;
+  const tm = setInterval(() => {
+    const k = limita((performance.now() - t0) / dur, 0, 1), v = de + (ate - de) * (1 - Math.pow(1 - k, 3));
+    OBR.scene.local.updateItems([id], d => d.forEach(x => { if (x.uniforms) x.uniforms = x.uniforms.map(u => u.name === 'ativ' ? { ...u, value: v } : u); }), k < 1).catch(() => { });
+    if (k >= 1) { clearInterval(tm); auraAnim.delete(id); if (fim) fim(); }
+  }, 50);
+  auraAnim.set(id, tm);
+}
+const saindo = new Set();
 
 /* ---------- animação: a barra desliza até o valor novo; o pedaço perdido some aos poucos ---------- */
 function anima(p) {
@@ -319,6 +367,14 @@ OBR.onReady(async () => {
     const f = fichaDe(t); if (f && visao(t, f, papel, sala) === 'nada') return;
     if (!t.visible && papel !== 'GM') return;
     aviso(t, String(data.txt).slice(0, 24), data.cor || '#f4d77a', 0, true);
+  });
+  /* efeitos instantâneos de magias e habilidades (efeitos.js): tocam uma vez em cada aparelho */
+  OBR.broadcast.onMessage(EFX, async ({ data }) => {
+    if (!data || !data.tok || C.efxv === false) return;
+    const t = (await OBR.scene.items.getItems([data.tok]))[0]; if (!t) return;
+    const f = fichaDe(t); if (f && visao(t, f, papel, sala) === 'nada') return;
+    if (!t.visible && papel !== 'GM') return;
+    tocaEfx(t, data);
   });
   /* áreas temporárias: quem pôs (ou o mestre) tira da cena quando o tempo acaba */
   setInterval(async () => {

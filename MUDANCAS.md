@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.5.0 (Etapa 4 — efeitos visuais)
+- **Surto Elemental** (`src/aura.js`): aura animada (efeito SkSL do Owlbear, item local preso ao token) com a cara de cada mana: Fogo chamas e brasas, Água correntes e ondulações, Terra rochas girando, poeira e fissuras, Ar espirais, Eletricidade descargas e faíscas, Luz raios e partículas douradas, Trevas fumaça e partículas, Criação cristais. Runas girando junto da moldura; o centro fica livre (não esconde o personagem). Dois elementos se alternam ao redor. Entra crescendo da borda e recolhe ao encerrar. Desempenho: anel parado.
+- Ficha: `f.surto = {el, r, t0}` (elementos escolhidos em `f.surtoEl`, rodadas em `f.surtoR`; sem rodadas = não conta). Menu do token: botão ✦ liga/desliga; janela ⚙ › Surto Elemental (texto do livro, elementos, rodadas). Próxima rodada conta e encerra.
+- Ajustes › Surto Elemental: aura sim/não, intensidade, velocidade, alcance, opacidade (só no aparelho, `C.aura`).
+- **Efeitos de magias e habilidades** (`src/efeitos.js`): 9 tipos visuais (cura, escudo, fortalecimento, enfraquecimento, teletransporte/portal, invocação, transformação, impacto, arma encantada) num shader; biblioteca com as magias do livro que não são de área, habilidades ativas de classe e talentos (nomes do livro, só visual). Instantâneos tocam para toda a mesa (broadcast `EFX`, com o nome subindo); contínuos ficam na ficha (`f.efx`, até 3, com rodadas). Menu do token: botão ✧; janela ⚙ › Efeitos (busca, por classe, genéricos). Ajustes: efeitos sim/não (`C.efxv`).
+- Shaders conferidos no CanvasKit (mesmo Skia do Owlbear): compilam e as imagens de cada elemento/tipo saíram certas. A mesa de teste não roda shader (desenha um anel no lugar).
+- Pendências: conferir no Owlbear real a posição do efeito (supus que a posição é o canto de cima à esquerda) e o desempenho no celular; o dono revisar o tipo visual escolhido para cada magia/habilidade (`BIBLIOTECA`).
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.4.1
 - Cone (prints do dono, comparando com a extensão de referência): saía de um canto e ficava torto (faltava quadrado). Agora é sempre simétrico, de 45 em 45°: na reta sai do meio do lado do conjurador (4,5 m = 1, 3, 3 quadrados; 3 m = 1, 3), na diagonal sai do canto. Sem conjurador, sai do quadrado onde o arraste começou. Girar (Owlbear ou ⟲ ⟳) anda 45°.
 - Ícone da Concentração aparecia vazio no Owlbear (SVG com `circle`): redesenhado só com `path`.

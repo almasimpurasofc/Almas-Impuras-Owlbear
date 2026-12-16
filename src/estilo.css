@@ -239,3 +239,12 @@ body.embed:not(.av) .painel { min-height: 100vh; }
 .opm input::placeholder { color: #fff6; }
 .li .ac { display: flex; gap: 3px; flex: 0 0 auto; }
 .li .ac button { min-width: 30px; }
+/* Surto Elemental (faixa do menu e janela) */
+.cd.surto { border: 1px solid var(--c); color: var(--c); font: 700 15px/28px Montserrat, sans-serif; background: #12060c; opacity: 0.75; }
+.cd.surto.on { opacity: 1; background: radial-gradient(circle, color-mix(in srgb, var(--c) 45%, transparent), #12060c 70%); box-shadow: 0 0 8px var(--c); color: #fff; }
+.lin2 { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--txt2, #cfc6b8); }
+.lin2 input { width: 64px; }
+.efl h4, .sec h4 { margin: 10px 0 4px; font: 600 11px Montserrat, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--ouro, #d8b25a); }
+.busca { width: 100%; margin: 4px 0 6px; }
+.cd.efx { font-size: 16px; }
+[hidden] { display: none !important; }

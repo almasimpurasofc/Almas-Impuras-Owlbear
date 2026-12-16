@@ -7,11 +7,15 @@ import OBR from '@owlbear-rodeo/sdk';
 import { ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
 import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoes.js';
 import { acaoDe } from './acoes.js';
+import { AURA_EL, ligaSurto, tiraSurto } from './aura.js';
+import { TIPOS, BIBLIOTECA, efeitoDe, tipoDe, coresEfx, EFX } from './efeitos.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (v, m) => m > 0 ? Math.max(0, Math.min(100, v / m * 100)) : 0;
 const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 export const MODAL = ID + '/avancado';
+const elSurto = f => (f.surto && f.surto.el && f.surto.el.length ? f.surto.el : f.surtoEl && f.surtoEl.length ? f.surtoEl : f.mana || []).filter(e => AURA_EL[e]).slice(0, 2);
+const corSurto = f => (ELEMENTOS.find(e => e[0] === elSurto(f)[0]) || [, '#d8b25a'])[1];
 const ENGRENAGEM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
 const ESCUDO = '<svg viewBox="0 0 24 24" class="esc" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>';
 
@@ -53,7 +57,9 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
   function faixa(f, pode, sec) {
     const l = (f.cond || []).filter(c => sec || !c.s);
     return `<div class="cds">${l.map(c => `<button class="cd" data-a="conds" title="${esc(condDe(c.id).n)}${c.r ? ' · ' + c.r + ' rodada(s)' : ''}${c.o ? ' · ' + esc(c.o) : ''}"><img src="./cond/${c.id}.png" alt="${esc(condDe(c.id).n)}">${c.r ? `<i>${c.r}</i>` : ''}${condDe(c.id).v && c.v ? `<i class="v">${c.v}</i>` : ''}</button>`).join('')}
-      ${pode ? `<button class="cd mais" data-a="conds" title="Aplicar ou tirar condições">＋</button>` : ''}${!l.length && pode ? '<small>Condições</small>' : ''}</div>`;
+      ${pode ? `<button class="cd mais" data-a="conds" title="Aplicar ou tirar condições">＋</button>` : ''}${!l.length && pode ? '<small>Condições</small>' : ''}
+      ${pode || f.surto ? `<button class="cd surto${f.surto ? ' on' : ''}" data-a="surto" ${pode ? '' : 'disabled'} style="--c:${corSurto(f)}" title="${f.surto ? 'Surto Elemental ativo' + (f.surto.r ? ' · ' + f.surto.r + ' rodada(s)' : '') + (pode ? ' (toque para encerrar)' : '') : 'Entrar em Surto Elemental'}">✦${f.surto && f.surto.r ? `<i>${f.surto.r}</i>` : ''}</button>` : ''}
+      ${pode || (f.efx || []).length ? `<button class="cd surto efx${(f.efx || []).length ? ' on' : ''}" data-a="efxs" style="--c:${coresEfx((f.efx || [])[0]?.el, f.mana)[0]}" title="Efeitos de magias e habilidades${(f.efx || []).length ? ': ' + esc(f.efx.map(e => e.n).join(', ')) : ''}">✧${(f.efx || []).length ? `<i>${f.efx.length}</i>` : ''}</button>` : ''}</div>`;
   }
 
   function rapido() {
@@ -89,6 +95,18 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
         ${(f.cont || []).map((c, i) => `<div class="li ct" data-c="${c.id}"><input class="nm" data-ck="n" value="${esc(c.n)}" ${dis} placeholder="Contador"><input type="number" data-ck="v" value="${c.v}" ${dis}>${pode ? `<input type="color" data-ck="cor" value="${esc(corCont(c, i))}" title="Cor"><button data-tk="${i}" class="tg ${c.tk === false ? '' : 'on'}" title="Mostrar no token">◉</button><button data-mv="cont:${i}:-1" title="Subir">↑</button><button data-mv="cont:${i}:1" title="Descer">↓</button><button data-del="cont:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}</div>
         ${pode ? `<div class="g2"><button class="btn o" data-a="novorec">＋ Barra</button><button class="btn o" data-a="novocont">＋ Contador</button></div>` : ''}
         <p class="nt">Barras (recursos de classe) aparecem em arcos finos por fora: do lado direito, junto da mana (Dir), ou do esquerdo, junto da vida (Esq); toque para trocar. Contadores ficam nos blocos do menu e, com ◉ ligado, em selos no alto do token.</p>`)}
+      ${sec('efx', 'Efeitos de magias e habilidades', `
+        ${(f.efx || []).length ? `<div class="lista">${f.efx.map(e => `<div class="li vl"><span><i class="pt" style="--c:${coresEfx(e.el, f.mana)[0]}"></i>${esc(e.n)} <small>${esc(tipoDe(e.k).n)}${e.r ? ' · ' + e.r + ' rodada(s)' : ''}</small></span>${pode ? `<span class="ac"><button data-efr="${e.id}:-1">−</button><button data-efr="${e.id}:1">＋</button><button data-eftira="${e.id}" title="Tirar">✕</button></span>` : ''}</div>`).join('')}</div>` : '<p class="nt">Nenhum efeito contínuo ativo.</p>'}
+        ${pode ? `<input class="busca" data-efb placeholder="Buscar magia, habilidade ou talento" value="">
+        <div class="efl">${['Magia', 'Assassino', 'Berserker', 'Caçador', 'Escudeiro', 'Guerreiro', 'Paladino', 'Samurai', 'Talento'].map(c => `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${BIBLIOTECA.filter(e => e.c === c).map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc((e.n + ' ' + c).toLowerCase())}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>`).join('')}</div>
+        <h4>Genéricos (cor da mana)</h4><div class="mgs">${TIPOS.map(t => `<button data-eft="${t.id}" style="--c:${coresEfx('', f.mana)[0]}"><i></i><b>${esc(t.n)}</b><small>${esc(t.d)}</small></button>`).join('')}</div>
+        <p class="nt">Instantâneos tocam uma vez para toda a mesa. Contínuos ficam no token (até 3) e contam na Próxima rodada se tiverem rodadas. Rodadas do próximo contínuo: <input type="number" min="0" data-efrod value="${esc(f.efxR ?? '')}" placeholder="—" style="width:56px">. Só visual: as regras são as do livro.</p>` : ''}`, (f.efx || []).length ? ` <small>${f.efx.length}</small>` : '')}
+      ${sec('surto', 'Surto Elemental', `
+        <p class="nt">${f.surto ? `<b>Ativo</b>${f.surto.r ? ` · ${f.surto.r} rodada(s)` : ''} · ${esc(elSurto(f).join(' + ') || 'sem elemento')}` : 'Desligado.'} Livro: Ação Padrão, dura 3 + mod. de Inteligência rodadas; +2 em Jogadas de Ataque Mágico e +1 na CD das magias.</p>
+        <div class="chips">${Object.keys(AURA_EL).map(n => `<button data-sel="${esc(n)}" class="${elSurto(f).includes(n) ? 'on' : ''}" style="--c:${(ELEMENTOS.find(e => e[0] === n) || [, '#999'])[1]}" ${dis}><i></i>${esc(n)}</button>`).join('')}</div>
+        <p class="nt">Até 2 elementos na aura (sem escolha: a mana do personagem).</p>
+        ${pode ? `<div class="g2"><label class="lin2">Rodadas <input type="number" inputmode="numeric" min="0" data-sr value="${esc(f.surtoR ?? '')}" placeholder="3 + INT"></label>
+        <button class="btn ${f.surto ? 'o' : 'main'}" data-a="surto">${f.surto ? 'Encerrar Surto' : 'Entrar em Surto'}</button></div>` : ''}`, f.surto ? ' <small>ativo</small>' : '')}
       ${sec('mana', 'Mana primordial e afinidades', `<div class="chips">${ELEMENTOS.map(([n, c]) => `<button data-mana="${esc(n)}" class="${f.mana.includes(n) ? 'on' : ''}" style="--c:${c}" ${dis}><i></i>${esc(n)}${f.mana[0] === n ? ' ★' : ''}</button>`).join('')}</div><p class="nt">A primeira marcada (★) é a mana primordial.</p>`)}
       ${gm ? sec('perm', 'Mestre: quem edita e o que os jogadores veem', `
         <label class="lin"><span>Os jogadores veem</span><select data-vis>${[['', 'Regra da sala (' + ({ tudo: 'tudo', pct: 'só %', nada: 'nada' }[(f.jog.length ? sala.jogador : sala.npc)]) + ')'], ['tudo', 'Barras e números'], ['pct', 'Só a porcentagem'], ['nada', 'Nada (escondido)']].map(([k, n]) => `<option value="${k}" ${f.vis === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -142,11 +160,30 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     if (b.dataset.tk) { const i = +b.dataset.tk; return salva(f => ({ cont: f.cont.map((c, j) => j === i ? { ...c, tk: c.tk === false } : c) }), 'Contador no token'); }
     if (b.dataset.mv) { const [k, i, d] = b.dataset.mv.split(':'), a2 = +i, b2 = +i + +d; return salva(f => { const l = [...f[k]]; if (b2 < 0 || b2 >= l.length) return; [l[a2], l[b2]] = [l[b2], l[a2]]; return { [k]: l }; }, 'Ordem mudou'); }
     if (b.dataset.del) { const [k, i] = b.dataset.del.split(':'); return salva(f => ({ [k]: f[k].filter((_, j) => j !== +i) }), 'Tirou ' + ((f0[k][+i] || {}).n || 'item')); }
+    if (a === 'efxs') { return OBR.modal.open({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId) + '&sec=efx'), width: 420, height: 620 }); }
+    if (b.dataset.efn || b.dataset.eft) {
+      const e = b.dataset.efn ? efeitoDe(b.dataset.efn) : { n: '', k: b.dataset.eft, el: '', cont: false };
+      if (!e) return;
+      if (e.cont) return salva(f => ({ efx: [...(f.efx || []).filter(x => x.n !== e.n), { id: novoId(), n: e.n, k: e.k, el: e.el, r: num(f.efxR) || 0 }].slice(-3) }), 'Efeito: ' + e.n);
+      return OBR.broadcast.sendMessage(EFX, { tok: tokId, k: e.k, el: e.el, n: e.n || tipoDe(e.k).n, mana: f0.mana }, { destination: 'ALL' });
+    }
+    if (b.dataset.eftira) { const id = b.dataset.eftira; return salva(f => ({ efx: (f.efx || []).filter(x => x.id !== id) }), 'Tirou efeito'); }
+    if (b.dataset.efr) { const [id, d] = b.dataset.efr.split(':'); return salva(f => ({ efx: (f.efx || []).map(x => x.id === id ? { ...x, r: Math.max(0, num(x.r) + +d) } : x) }), 'Rodadas do efeito'); }
+    if (a === 'surto') return salva(f => f.surto ? tiraSurto() : ligaSurto(f, f.surtoEl, num(f.surtoR)), f0.surto ? 'Encerrou o Surto Elemental' : 'Entrou em Surto Elemental');
+    if (b.dataset.sel) { const m = b.dataset.sel; return salva(f => { const l = elSurto(f), n = l.includes(m) ? l.filter(x => x !== m) : [...l, m].slice(-2); return f.surto ? { surtoEl: n, surto: { ...f.surto, el: n } } : { surtoEl: n }; }, 'Surto: ' + m); }
     if (b.dataset.mana) { const m = b.dataset.mana; return salva(f => ({ mana: f.mana.includes(m) ? f.mana.filter(x => x !== m) : [...f.mana, m] }), 'Mana: ' + m); }
+  });
+  el.addEventListener('input', e => {
+    const t = e.target; if (t.dataset.efb == null) return;
+    const q = t.value.trim().toLowerCase();
+    el.querySelectorAll('[data-efn]').forEach(b => { b.hidden = !!q && !b.dataset.busca.includes(q); });
+    el.querySelectorAll('.efl h4').forEach(h => { const g = h.nextElementSibling; h.hidden = g && ![...g.children].some(b => !b.hidden); });
   });
   el.addEventListener('change', e => {
     const t = e.target;
     if (t.id === 'qtd') { qtd = Math.max(1, num(t.value, 1)); return; }
+    if (t.dataset.efrod != null) { const v = Math.max(0, Math.round(num(t.value))); return salva(() => ({ efxR: v }), 'Rodadas do efeito = ' + v); }
+    if (t.dataset.sr != null) { const v = Math.max(0, Math.round(num(t.value))); return salva(() => ({ surtoR: v }), 'Rodadas do Surto = ' + v); }
     if (t.dataset.k) { const k = t.dataset.k, v = Math.max(0, Math.round(num(t.value))); return salva(f => { const r = { [k]: v }; if (k === 'pv') r.pv = Math.min(v, f.pvm); if (k === 'pm') r.pm = Math.min(v, f.pmm); if (k === 'pvm' && f.pv > v) r.pv = v; if (k === 'pmm' && f.pm > v) r.pm = v; return r; }, ({ pv: 'PV', pvm: 'PV máx.', pvt: 'PV temp.', pm: 'PM', pmm: 'PM máx.', ca: 'CA' }[k]) + ' = ' + v); }
     const li = t.closest('[data-r],[data-c]');
     if (li && (t.dataset.rk || t.dataset.ck)) {

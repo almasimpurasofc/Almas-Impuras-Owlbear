@@ -1,0 +1,159 @@
+/* Etapa 4 — biblioteca de efeitos de magias, habilidades de classe e talentos (nomes do livro; só visual,
+   nenhuma regra nova). Cada efeito tem um tipo visual (TIPOS) e um elemento (cor).
+   - instantâneo: toca uma vez em todos os aparelhos (broadcast EFX) e some;
+   - contínuo: fica na ficha (f.efx = [{id, n, k, el, r rodadas, d duração do livro}]) até tirar ou acabar as rodadas.
+   As magias de área (cones, explosões, emanações) ficam com a ferramenta Áreas de magia. */
+import { ID } from './comum.js';
+import { AURA_EL, hexRGB } from './aura.js';
+
+export const EFX = ID + '/efx';   // canal de broadcast dos instantâneos
+
+export const TIPOS = [
+  { id: 'cura', n: 'Cura', k: 0, d: 'Brilho que sobe e fecha as feridas.' },
+  { id: 'escudo', n: 'Escudo / barreira', k: 1, d: 'Cúpula de placas em volta do personagem.' },
+  { id: 'forca', n: 'Fortalecimento', k: 2, d: 'Símbolos subindo.' },
+  { id: 'fraco', n: 'Enfraquecimento', k: 3, d: 'Símbolos descendo, sombra.' },
+  { id: 'tele', n: 'Teletransporte / portal', k: 4, d: 'Redemoinho que puxa para dentro.' },
+  { id: 'invoca', n: 'Invocação', k: 5, d: 'Círculo de runas no chão.' },
+  { id: 'transf', n: 'Transformação', k: 6, d: 'Anel de garras girando.' },
+  { id: 'impacto', n: 'Impacto / ataque mágico', k: 7, d: 'Onda de choque e faíscas.' },
+  { id: 'arma', n: 'Arma encantada', k: 8, d: 'Arco de energia girando em volta.' }
+];
+export const tipoDe = id => TIPOS.find(t => t.id === id) || TIPOS[7];
+
+/* [nome do livro, tipo, elemento ('' = cor da mana do personagem; 'Neutro' = dourado), contínuo?, onde] */
+const L = (n, k, el, cont, c) => ({ n, k, el, cont: !!cont, c });
+export const BIBLIOTECA = [
+  /* magias (cap. 7) */
+  L('Absorção Sanguínea', 'cura', 'Água', 0, 'Magia'), L('Ajudante de Terra', 'invoca', 'Terra', 0, 'Magia'),
+  ...['Carisma', 'Constituição', 'Destreza', 'Força', 'Inteligência', 'Sabedoria'].map(a => L('Aprimorar ' + a, 'forca', 'Trevas', 1, 'Magia')),
+  L('Armadura de Terra', 'escudo', 'Terra', 1, 'Magia'), L('Arremessar Rocha', 'impacto', 'Terra', 0, 'Magia'),
+  L('Ataque Guiado', 'forca', 'Trevas', 1, 'Magia'), L('Bênção de Aqua', 'cura', 'Água', 0, 'Magia'),
+  L('Cacos de Gelo', 'impacto', 'Água', 0, 'Magia'), L('Casca Rochosa', 'escudo', 'Terra', 1, 'Magia'),
+  L('Confundir Mente', 'fraco', 'Trevas', 1, 'Magia'), L('Dança das Lâminas', 'arma', 'Terra', 1, 'Magia'),
+  L('Deteriorar Ferimento', 'fraco', 'Água', 1, 'Magia'), L('Espírito da Sorte', 'forca', 'Luz', 1, 'Magia'),
+  L('Escudo Pétreo', 'escudo', 'Terra', 0, 'Magia'), L('Espelho Negro', 'tele', 'Trevas', 0, 'Magia'),
+  L('Estouro Flamejante', 'impacto', 'Fogo', 0, 'Magia'), L('Fado', 'forca', 'Luz', 1, 'Magia'),
+  L('Flecha de Sangue', 'impacto', 'Água', 0, 'Magia'), L('Flecha Gélida', 'impacto', 'Água', 0, 'Magia'),
+  L('Fissura no Ar', 'impacto', 'Ar', 0, 'Magia'), L('Golpe Elétrico', 'impacto', 'Eletricidade', 0, 'Magia'),
+  L('Golpe Veloz', 'arma', 'Eletricidade', 1, 'Magia'), L('Invocar Espírito da Natureza I', 'invoca', '', 0, 'Magia'),
+  L('Lanças de Terra', 'impacto', 'Terra', 0, 'Magia'), L('Lâmina de Fogo', 'arma', 'Fogo', 1, 'Magia'),
+  L('Lâmina de Sangue', 'arma', 'Água', 1, 'Magia'), L('Palma de Thenebris', 'impacto', 'Trevas', 0, 'Magia'),
+  L('Passo Nebuloso Básico', 'tele', 'Trevas', 0, 'Magia'), L('Portal', 'tele', 'Trevas', 0, 'Magia'),
+  L('Portal do Destino', 'tele', 'Trevas', 0, 'Magia'), L('Redirecionar Ataque', 'tele', 'Trevas', 0, 'Magia'),
+  L('Retorno', 'impacto', 'Ar', 0, 'Magia'), L('Taqat Thenebris I', 'impacto', 'Trevas', 0, 'Magia'),
+  L('Taqat Thenebris II', 'impacto', 'Trevas', 0, 'Magia'), L('Thenebris Hudur', 'impacto', 'Trevas', 0, 'Magia'),
+  L('Transmutação Bestial I', 'transf', 'Trevas', 1, 'Magia'), L('Transmutação Bestial II', 'transf', 'Trevas', 1, 'Magia'),
+  L('Troca de Portais', 'tele', 'Trevas', 0, 'Magia'), L('Volí Tyfónas', 'impacto', 'Ar', 0, 'Magia'),
+  /* habilidades de classe (cap. 3) */
+  L('Ataque Furtivo', 'impacto', 'Neutro', 0, 'Assassino'), L('Aparar', 'escudo', 'Neutro', 0, 'Assassino'), L('Estudar Alvo', 'fraco', 'Neutro', 1, 'Assassino'),
+  L('Fúria Incontrolável', 'transf', 'Fúria', 1, 'Berserker'), L('Foco de Caça', 'fraco', 'Neutro', 1, 'Caçador'),
+  L('Ataque com Escudo', 'impacto', 'Neutro', 0, 'Escudeiro'), L('Postura Defensiva', 'escudo', 'Neutro', 1, 'Escudeiro'),
+  L('Grito de Guerra', 'forca', 'Neutro', 0, 'Guerreiro'), L('Guarda Fechada', 'escudo', 'Neutro', 1, 'Guerreiro'), L('Impulso Decisivo', 'forca', 'Neutro', 0, 'Guerreiro'),
+  L('Arma Abençoada', 'arma', 'Luz', 1, 'Paladino'), L('KIAI', 'impacto', 'Neutro', 0, 'Samurai'), L('Sentō no Kata', 'transf', 'Neutro', 1, 'Samurai'),
+  /* talentos (cap. 6) */
+  L('Arma Consagrada', 'arma', 'Luz', 1, 'Talento'), L('Canalização Divina', 'cura', 'Luz', 0, 'Talento'), L('Égide', 'escudo', 'Neutro', 0, 'Talento'),
+  L('Impacto Elemental', 'impacto', '', 0, 'Talento'), L('Lâmina Arcana', 'arma', '', 1, 'Talento'), L('Ataque Poderoso', 'forca', 'Neutro', 0, 'Talento'),
+  L('Investida Aprimorada', 'impacto', 'Neutro', 0, 'Talento'), L('Golpe Pesado', 'impacto', 'Neutro', 0, 'Talento')
+];
+export const efeitoDe = n => BIBLIOTECA.find(e => e.n === n) || null;
+
+/* cores do efeito: elemento do livro, a mana do personagem ('') ou dourado (Neutro) */
+const EXTRA = { 'Neutro': ['#d8b25a', '#fff1c4'], 'Fúria': ['#c8283a', '#ff9a6a'] };
+export function coresEfx(el, mana) {
+  const e = el || (mana && mana[0]) || 'Neutro';
+  const c = AURA_EL[e] ? [AURA_EL[e][1], AURA_EL[e][2]] : EXTRA[e] || EXTRA.Neutro;
+  return c;
+}
+const v3 = h => { const [x, y, z] = hexRGB(h); return { x, y, z }; };
+/* uniformes do shader: prog 0..1 (instantâneo) ou -1 (contínuo, anima pelo time) */
+export const uniformesEfx = (k, cores, prog, rin, opac) => [['k', tipoDe(k).k], ['ca', v3(cores[0])], ['cb', v3(cores[1])], ['prog', prog], ['rin', rin], ['opac', opac]]
+  .map(([name, value]) => ({ name, value }));
+export const DUR_INST = 1700;   // ms de um efeito instantâneo
+
+export const EFX_SKSL = `
+uniform float time;
+uniform vec2 size;
+uniform float k;
+uniform vec3 ca;
+uniform vec3 cb;
+uniform float prog;
+uniform float rin;
+uniform float opac;
+
+float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float ruido(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+}
+float chevron(vec2 q, float w) { q.x = abs(q.x); return smoothstep(w, 0.0, abs(q.y + q.x * 0.9)) * step(q.x, 0.5); }
+
+half4 main(float2 coord) {
+  vec2 p = coord / size * 2.0 - 1.0;
+  float r = length(p), a = atan(p.y, p.x), s = a / 6.2831853 + 0.5;
+  if (r > 1.0) return half4(0);
+  bool cont = prog < 0.0;
+  float t = cont ? time : prog * 1.7;
+  float env = cont ? 1.0 : smoothstep(0.0, 0.12, prog) * smoothstep(1.0, 0.7, prog);  // entra e sai
+  float u = (r - rin) / max(0.001, 1.0 - rin);           // 0 na borda do token
+  float A = 0.0, m = 0.0;
+  if (k < 0.5) {            // cura: faíscas subindo e brilho que pulsa
+    vec2 q = vec2(p.x * 9.0, p.y * 6.0 + t * 4.0);
+    float sp = step(0.93, h21(floor(q))) * smoothstep(0.5, 0.1, length(fract(q) - 0.5));
+    float gl = smoothstep(0.35, 0.0, abs(u - 0.15)) * (0.6 + 0.4 * sin(t * 5.0));
+    A = (sp * step(r, 0.95) + gl) ; m = sp;
+  } else if (k < 1.5) {     // escudo: cúpula de hexágonos
+    vec2 q = p * 7.0; q.y *= 1.1547; q.x += mod(floor(q.y), 2.0) * 0.5;
+    vec2 f = fract(q) - 0.5; float hx = max(abs(f.x) * 1.5 + abs(f.y), abs(f.y) * 2.0);
+    float bord = smoothstep(0.08, 0.0, abs(hx - 0.9));
+    float casca = smoothstep(0.25, 0.0, abs(u - 0.35)) ;
+    float onda = 0.5 + 0.5 * sin(r * 14.0 - t * 4.0);
+    A = (bord * 0.8 + 0.25) * smoothstep(0.65, 0.2, u) * step(rin * 0.92, r) + casca * 0.6; m = onda * bord;
+  } else if (k < 2.5 || k < 3.5) {   // fortalecimento (sobe) e enfraquecimento (desce)
+    float dir = k < 2.5 ? 1.0 : -1.0;
+    vec2 q = vec2(p.x * 3.0, p.y * 3.0 + dir * t * 1.6);
+    float c = chevron(vec2(fract(q.x) - 0.5, (fract(q.y) - 0.5) * dir), 0.09) * step(0.55, h21(vec2(floor(q.x), 3.0)));
+    float gl = smoothstep(0.4, 0.0, u) * (k < 2.5 ? 0.45 : 0.6);
+    A = c * smoothstep(1.0, 0.6, r) + gl; m = c;
+    if (k > 2.5) m = 0.0;
+  } else if (k < 4.5) {     // teletransporte: redemoinho que puxa para dentro
+    float sw = sin((s * 5.0 + r * 3.0 + t * 1.5) * 6.2831853);
+    float vort = smoothstep(0.3, 1.0, sw) * smoothstep(1.0, 0.3, r);
+    float nev = ruido(vec2(s * 12.0, r * 4.0 - t * 2.0)) * smoothstep(1.0, 0.4, r) * 0.6;
+    A = vort + nev; m = vort;
+  } else if (k < 5.5) {     // invocação: círculo de runas no chão
+    float anel1 = smoothstep(0.03, 0.0, abs(r - 0.86)), anel2 = smoothstep(0.025, 0.0, abs(r - 0.7));
+    float runa = step(0.5, fract((s + t * 0.06) * 18.0)) * smoothstep(0.06, 0.0, abs(r - 0.78));
+    float est = smoothstep(0.03, 0.0, abs(sin((a + t * 0.2) * 3.0) * 0.7 - r * sin(1.0)));
+    A = (anel1 + anel2 + runa + est * step(r, 0.7) * 0.7) * (cont ? 1.0 : smoothstep(0.0, 0.4, prog) + 0.2); m = runa;
+  } else if (k < 6.5) {     // transformação: garras girando e tremor
+    float g = pow(abs(sin((s * 8.0 - t * 0.5) * 3.14159)), 18.0) * smoothstep(0.7, 0.05, u);
+    float tr = ruido(vec2(s * 30.0, t * 6.0)) * smoothstep(0.3, 0.0, u) * 0.6;
+    A = g + tr; m = g;
+  } else if (k < 7.5) {     // impacto: onda de choque e faíscas saindo
+    float fr = cont ? fract(t * 0.6) : prog;
+    float onda = smoothstep(0.08, 0.0, abs(r - mix(rin, 1.0, fr))) * (1.0 - fr);
+    float fa = step(0.8, ruido(vec2(s * 40.0, 1.0))) * smoothstep(0.1, 0.0, abs(r - mix(rin, 0.95, fr * 1.1))) * (1.0 - fr);
+    float fl = smoothstep(0.5, 0.0, u) * (1.0 - fr) * 0.8;
+    A = onda + fa + fl; m = fa + onda * 0.5;
+  } else {                  // arma encantada: arco girando
+    float d = fract(s - t * 0.35);
+    float arco = smoothstep(0.08, 0.0, abs(u - 0.18)) * smoothstep(0.0, 0.35, d) * step(d, 0.5);
+    float rastro = smoothstep(0.2, 0.0, abs(u - 0.18)) * 0.25;
+    A = arco + rastro; m = arco;
+  }
+  A = clamp(A * env * opac * step(rin * 0.88, r) * smoothstep(1.0, 0.85, r), 0.0, 1.0);
+  vec3 col = mix(ca, cb, clamp(m, 0.0, 1.0));
+  return half4(col * A, A);
+}
+`;
+
+/* plano dos efeitos contínuos de um token */
+export function planejaEfx(out, t, f, g, C) {
+  if (C.efxv === false || !(f.efx && f.efx.length)) return;
+  const R = g.r * 1.55;
+  f.efx.slice(0, 3).forEach((e, i) => {
+    out.push({ tok: t.id, x: g.cx - R, y: g.cy - R, id: `${t.id}:fx:${e.id}`, tipo: 'aura', w: 2 * R, z: 0.5 + i * 0.1,
+      sksl: 'efx', uni: uniformesEfx(e.k, coresEfx(e.el, f.mana), C.qual === 'desempenho' ? 0.5 : -1, g.r / R, 0.9) });
+  });
+}

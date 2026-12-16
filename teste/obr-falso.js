@@ -101,3 +101,9 @@ class ImgB extends Gen {
   constructor(img, grid) { super('IMAGE', { image: img, grid, text: undefined }); }
 }
 export const buildImage = (img, grid) => new ImgB(img, grid);
+class EffB extends Gen {
+  constructor() { super('EFFECT', { width: 100, height: 100, effectType: 'STANDALONE', sksl: '', uniforms: [], blendMode: 'SRC_OVER' }); }
+  width(v) { this.i.width = v; return this; } height(v) { this.i.height = v; return this; } sksl(v) { this.i.sksl = v; return this; }
+  effectType(v) { this.i.effectType = v; return this; } uniforms(v) { this.i.uniforms = v; return this; } blendMode(v) { this.i.blendMode = v; return this; }
+}
+export const buildEffect = () => new EffB();

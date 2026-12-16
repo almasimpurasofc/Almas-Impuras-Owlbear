@@ -5,6 +5,7 @@ import { anel, trecho } from './geometria.js';
 import { criaPainel } from './painel.js';
 import { passaRodada, condDe } from './condicoes.js';
 import { FORMAS, MAGIAS, rotuloForma, metros, OPCOES, opcoes, AREA, nomeArea, mudaArea } from './areas.js';
+import { rodadaSurto, AURA_PADRAO } from './aura.js';
 import { FERR_AREA, modoArea, ESCOLHA, escolha, apagaArea, itensArea } from './ferramenta-areas.js';
 import { ELEMENTOS } from './comum.js';
 
@@ -62,6 +63,10 @@ function ajustes() {
     <div class="lin"><span>Números flutuantes<small>−5 PV, +3 PM… sobem e somem.</small></span><div class="seg sn"><button data-o="flut:1" class="${C.flut ? 'on' : ''}">Sim</button><button data-o="flut:0" class="${C.flut ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Alvos e vínculos<small>Miras, linhas, correntes e distâncias.</small></span><div class="seg sn"><button data-o="alvos:1" class="${C.alvos ? 'on' : ''}">Sim</button><button data-o="alvos:0" class="${C.alvos ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Áreas de magia<small>Aro em quem está dentro de uma área (reta, cone, emanação, círculo, quadrado…).</small></span><div class="seg sn"><button data-o="areas:1" class="${C.areas ? 'on' : ''}">Sim</button><button data-o="areas:0" class="${C.areas ? '' : 'on'}">Não</button></div></div>
+    <div class="lin"><span>Efeitos de magias e habilidades<small>Cura, escudo, portal, impacto… no token (instantâneos e contínuos).</small></span><div class="seg sn"><button data-o="efxv:1" class="${C.efxv !== false ? 'on' : ''}">Sim</button><button data-o="efxv:0" class="${C.efxv !== false ? '' : 'on'}">Não</button></div></div>
+    <h3>Surto Elemental (aura)</h3>${(() => { const A = { ...AURA_PADRAO(), ...(C.aura || {}) }, sa = (k, rot, a, b, p) => `<label class="sl"><span>${rot}<b>${Math.round(A[k] * 100)}%</b></span><input type="range" data-ac="${k}" min="${a}" max="${b}" step="${p}" value="${A[k]}"></label>`;
+      return `<div class="lin"><span>Aura animada<small>Chamas, correntes, rochas, ventos, faíscas, raios, fumaça ou cristais pela mana, com runas em volta. Na qualidade Desempenho fica um anel parado.</small></span><div class="seg sn"><button data-au="1" class="${A.on ? 'on' : ''}">Sim</button><button data-au="0" class="${A.on ? '' : 'on'}">Não</button></div></div>
+      ${sa('inten', 'Intensidade', 0.3, 2, 0.1)}${sa('vel', 'Velocidade', 0, 3, 0.1)}${sa('alc', 'Alcance', 0.2, 1.2, 0.05)}${sa('opac', 'Opacidade', 0.2, 1, 0.05)}`; })()}
     <h3>Tamanho e posição</h3>
     ${sl('esp', 'Espessura', 0.04, 0.22, 0.01, v => Math.round(v * 100) + '%')}
     ${sl('dist', 'Distância da borda', 0.85, 1.3, 0.01, v => Math.round(v * 100) + '%')}
@@ -83,7 +88,7 @@ async function mestre() {
     <p class="nt">Cada token pode ter a sua própria regra no painel (menu do token › Almas Impuras). Tokens escondidos e sob a névoa nunca mostram barras para os jogadores.</p>
     <h3>Combate</h3>
     <button class="btn main lg" data-a="rodada">Próxima rodada</button>
-    <p class="nt">Conta 1 rodada em todas as condições com duração e tira as que acabaram (e as áreas de magia temporárias).</p>
+    <p class="nt">Conta 1 rodada em todas as condições com duração e no Surto Elemental, e tira o que acabou (e as áreas de magia temporárias).</p>
     <button class="btn o lg" data-a="encerra">Encerrar combate</button>
     <p class="nt">Tira os alvos marcados, os vínculos (agarrões, concentrações) e as áreas de magia da cena. As condições ficam.</p>
     <h3>Atalhos</h3><button class="btn o lg" data-a="ativartodos">Ativar ficha em todos os personagens da cena</button>`;
@@ -132,16 +137,20 @@ document.addEventListener('click', async e => {
   if (b.dataset.atira) { await apagaArea(b.dataset.atira); magias(); return; }
   if (b.dataset.a === 'minhas' || b.dataset.a === 'todas') { const l = (await itensArea()).filter(i => b.dataset.a === 'todas' || i.metadata[AREA].por === eu); if (l.length) await OBR.scene.items.deleteItems(l.map(i => i.id)); magias(); return; }
   if (b.dataset.tok) { escolhido = b.dataset.tok; await painel.carrega(escolhido); lista(); return; }
-  if (b.dataset.o) { const [k, v] = b.dataset.o.split(':'); mudaCfg(C => { C[k] = ['selos', 'conds', 'efx', 'flut', 'alvos', 'areas'].includes(k) ? v === '1' : v; }); return; }
+  if (b.dataset.au) { mudaCfg(C => { C.aura = { ...AURA_PADRAO(), ...(C.aura || {}), on: b.dataset.au === '1' }; }); return; }
+  if (b.dataset.o) { const [k, v] = b.dataset.o.split(':'); mudaCfg(C => { C[k] = ['selos', 'conds', 'efx', 'flut', 'alvos', 'areas', 'efxv'].includes(k) ? v === '1' : v; }); return; }
   if (b.dataset.a === 'padrao') { salvaCfg(CFG_PADRAO()); ajustes(); return; }
   if (b.dataset.s) { const [k, v] = b.dataset.s.split(':'), s = salaDe(await OBR.room.getMetadata()); s[k] = v; await OBR.room.setMetadata({ [SALA]: s }); mestre(); return; }
   if (b.dataset.a === 'rodada') {
-    const its = await OBR.scene.items.getItems(i => i.metadata && i.metadata[META] && (i.metadata[META].cond || []).some(c => c.r > 0));
+    const its = await OBR.scene.items.getItems(i => i.metadata && i.metadata[META] && ((i.metadata[META].cond || []).some(c => c.r > 0) || (i.metadata[META].surto && i.metadata[META].surto.r > 0) || (i.metadata[META].efx || []).some(e => e.r > 0)));
     const fins = [];
     if (its.length) await OBR.scene.items.updateItems(its.map(i => i.id), d => d.forEach(x => {
-      const f = { ...FICHA_PADRAO(), ...x.metadata[META] }, { cond, fim } = passaRodada(f);
+      const f = { ...FICHA_PADRAO(), ...x.metadata[META] }, { cond, fim } = passaRodada(f), su = rodadaSurto(f);
       fim.forEach(c => fins.push(`${condDe(c.id).n} (${x.name})`));
-      x.metadata[META] = { ...f, cond };
+      if (su.fim) fins.push(`Surto Elemental (${x.name})`);
+      const efx = (f.efx || []).map(e => e.r > 0 ? { ...e, r: e.r - 1, fim: e.r === 1 } : e);
+      efx.filter(e => e.fim).forEach(e => fins.push(`${e.n} (${x.name})`));
+      x.metadata[META] = { ...f, cond, surto: su.surto, efx: efx.filter(e => !e.fim) };
     }));
     const ar = (await itensArea()).filter(i => i.metadata[AREA].ate);
     if (ar.length) { await OBR.scene.items.deleteItems(ar.map(i => i.id)); fins.push(`${ar.length} área(s) temporária(s)`); }
@@ -158,6 +167,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('input', e => {
   const t = e.target;
+  if (t.dataset.ac) { const C = cfg(), k = t.dataset.ac; C.aura = { ...AURA_PADRAO(), ...(C.aura || {}), [k]: Number(t.value) }; salvaCfg(C); const b = t.closest('.sl').querySelector('b'); if (b) b.textContent = Math.round(C.aura[k] * 100) + '%'; return; }
   if (t.dataset.c) { const C = cfg(); C[t.dataset.c] = Number(t.value); salvaCfg(C); const p = document.querySelector('.prev'); if (p) p.outerHTML = previa(C); const b = t.closest('.sl').querySelector('b'); if (b) b.textContent = { esp: v => Math.round(v * 100) + '%', dist: v => Math.round(v * 100) + '%', arco: v => v + '°', opac: v => Math.round(v * 100) + '%', texto: v => Math.round(v * 100) + '%' }[t.dataset.c](C[t.dataset.c]); }
   if (t.dataset.cor) { const C = cfg(); C.cores[t.dataset.cor] = t.value; salvaCfg(C); const p = document.querySelector('.prev'); if (p) p.outerHTML = previa(C); }
 });

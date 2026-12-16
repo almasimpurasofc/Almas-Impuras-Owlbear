@@ -28,6 +28,7 @@ Visual: o mesmo do aplicativo (`almasimpurasofc/Almas-Impuras-APP`: carmesim, ou
 - Editar: mestre, quem está em `jog` ou quem criou o token. Dano gasta primeiro o PV temporário (como no app).
 
 ## Etapas
+- 0.5.0 (Etapa 4): `src/aura.js` (Surto Elemental: `AURA_SKSL`, `AURA_EL` id/cores por mana, `planejaAura` tipo `aura` = buildEffect STANDALONE com uniformes, id `tok:aura`; desempenho = `tok:aurap` PATH; `animaAura` em `fundo.js` mexe no uniforme `ativ` ao entrar/sair, `saindo`), `src/efeitos.js` (`EFX_SKSL` com `k` 0..8, `BIBLIOTECA`, `planejaEfx` ids `tok:fx:<id>`, instantâneos por broadcast `EFX` → `tocaEfx` em `fundo.js`, item local sem TAG). Shader: `uniform float time; uniform vec2 size;` (do Owlbear) e `half4 main(float2 coord)`, coord 0..size, cor pré-multiplicada. Conferir shaders com canvaskit-wasm (`CK.RuntimeEffect.Make`). No painel, `data-q` é dos botões de quantidade: não reutilizar.
 1 Essencial (feita) · 2 Combate (condições, alvos, indicadores flutuantes) · 3 Magias (áreas) · 4 Efeitos (Surto Elemental, auras com `buildEffect`/SkSL) · 5 Integração com o app · 6 Finalização.
 
 ## Registro
