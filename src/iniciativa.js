@@ -12,19 +12,6 @@ import { AREA } from './areas.js';
 
 export const INI = ID + '/ini';
 export const JANELA_INI = ID + '/janela-ini';
-const JANELA_ABERTA = 'ai-obr:ini-aberta';
-/* ícone próprio na barra de ferramentas (à direita): abre e fecha a janela flutuante da iniciativa */
-export async function ferramentaIniciativa() {
-  await OBR.tool.create({
-    id: ID + '/iniciativa', icons: [{ icon: new URL('./acao/iniciativa.svg', location.href).href, label: 'Iniciativa (Almas Impuras)' }],
-    async onClick(ctx, elementId) {
-      if (localStorage.getItem(JANELA_ABERTA)) { localStorage.removeItem(JANELA_ABERTA); await OBR.popover.close(JANELA_INI); return false; }
-      localStorage.setItem(JANELA_ABERTA, '1');
-      await OBR.popover.open({ id: JANELA_INI, url: pagina('iniciativa.html'), width: 300, height: 460, anchorElementId: elementId, anchorReference: 'ELEMENT', anchorOrigin: { horizontal: 'LEFT', vertical: 'TOP' }, transformOrigin: { horizontal: 'RIGHT', vertical: 'TOP' }, disableClickAway: true });
-      return false;
-    }
-  });
-}
 export const iniDe = m => { const s = (m && m[INI]) || {}; return { lista: s.lista || [], rod: s.rod || 1, vez: s.vez || 0 }; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fm = v => (v >= 0 ? '+' : '−') + Math.abs(v);
@@ -75,9 +62,8 @@ export async function contaRodada() {
 }
 
 /* ---------- interface (aba do popover e janela flutuante) ---------- */
-export function criaIniciativa(el, { compacto = false } = {}) {
-  /* a janela avisa o fundo que está aberta (o ícone da barra abre e fecha) */
-  localStorage.setItem(JANELA_ABERTA, '1'); addEventListener('pagehide', () => localStorage.removeItem(JANELA_ABERTA));
+/* acao = aberta pelo ícone da extensão "Almas Impuras · Iniciativa" (manifest-iniciativa.json) na barra de cima */
+export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
   let papel = 'PLAYER', eu = '', st = iniDe({}), porId = new Map();
   const pode = e => { const t = porId.get(e.tok); return papel === 'GM' || (t && podeEditar(t, fichaDe(t), papel, eu)); };
   const visivel = e => { const t = porId.get(e.tok); return papel === 'GM' || !e.tok || (t && t.visible); };
@@ -110,7 +96,7 @@ export function criaIniciativa(el, { compacto = false } = {}) {
   el.addEventListener('click', async e => {
     const b = e.target.closest('[data-ia]'); if (!b) return;
     const a = b.dataset.ia, li = b.closest('[data-ie]'), id = li && li.dataset.ie;
-    if (a === 'fecha') { localStorage.removeItem(JANELA_ABERTA); return OBR.popover.close(JANELA_INI); }
+    if (a === 'fecha') return acao ? OBR.action.close() : OBR.popover.close(JANELA_INI);
     if (a === 'sel') { const s = (await OBR.player.getSelection()) || [], its = (await OBR.scene.items.getItems(s)).filter(tokenOk).filter(i => papel === 'GM' || podeEditar(i, fichaDe(i), papel, eu)); if (its.length) await alternaTokens(its); return desenha(); }
     if (a === 'todos') { const its = await OBR.scene.items.getItems(i => tokenOk(i) && i.metadata && i.metadata[META]); await mudaIni(st => { for (const it of its) if (!st.lista.some(x => x.tok === it.id)) st.lista.push(rolaToken(it)); ordena(st); }); return desenha(); }
     let fins = null;

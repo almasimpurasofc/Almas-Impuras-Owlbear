@@ -97,7 +97,7 @@ function mudaCfg(fn) { const C = cfg(); fn(C); salvaCfg(C); ajustes(); }
 /* ---------- regras da sala (mestre) ---------- */
 async function mestre() {
   const s = salaDe(await OBR.room.getMetadata()), box = $('#mestre');
-  const sel = (k, rot, d) => `<label class="lin col"><span>${rot}</span><small>${d}</small><div class="seg">${[['tudo', 'Barras e números'], ['pct', 'Só %'], ['nada', 'Nada']].map(([v, n]) => `<button data-s="${k}:${v}" class="${s[k] === v ? 'on' : ''}">${n}</button>`).join('')}</div></label>`;
+  const sel = (k, rot, d) => `<label class="lin col"><span>${rot}</span><small>${d}</small><div class="seg">${[['tudo', 'Barras e números'], ['pct', 'Só %'], ['barra', 'Só a barra'], ['nada', 'Nada']].map(([v, n]) => `<button data-s="${k}:${v}" class="${s[k] === v ? 'on' : ''}">${n}</button>`).join('')}</div></label>`;
   box.innerHTML = `<h3>O que os jogadores veem</h3>
     ${sel('jogador', 'Personagens dos jogadores', 'Tokens com algum jogador autorizado a editar.')}
     ${sel('npc', 'NPCs e inimigos', 'Tokens que só o mestre controla.')}
@@ -162,6 +162,7 @@ document.addEventListener('click', async e => {
   if (b.dataset.o) { const [k, v] = b.dataset.o.split(':'); mudaCfg(C => { C[k] = ['selos', 'conds', 'efx', 'flut', 'alvos', 'areas', 'efxv'].includes(k) ? v === '1' : v; }); return; }
   if (b.dataset.a === 'padrao') { salvaCfg(CFG_PADRAO()); ajustes(); return; }
   if (b.dataset.s) { const [k, v] = b.dataset.s.split(':'), s = salaDe(await OBR.room.getMetadata()); s[k] = v; await OBR.room.setMetadata({ [SALA]: s }); mestre(); return; }
+  if (b.dataset.a === 'copiaIni') { const i = $('#linkIni'); i.select(); navigator.clipboard.writeText(i.value).then(() => OBR.notification.show('Link copiado.'), () => document.execCommand('copy')); return; }
   if (b.dataset.a === 'rodada') {
     const { fins, n } = await contaRodada();
     OBR.notification.show(fins.length ? 'Acabou: ' + fins.join(', ') : n ? 'Rodada contada.' : 'Nenhuma condição com duração.');

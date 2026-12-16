@@ -12,7 +12,7 @@ import { planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
 import { ferramentaAreas } from './ferramenta-areas.js';
 import { planejaAura, AURA_SKSL } from './aura.js';
 import { planejaEfx, EFX_SKSL, EFX, uniformesEfx, coresEfx, DUR_INST } from './efeitos.js';
-import { INI, iniDe, menuIniciativa, ferramentaIniciativa } from './iniciativa.js';
+import { INI, iniDe, menuIniciativa } from './iniciativa.js';
 import * as Sinc from './sinc.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
@@ -32,7 +32,7 @@ function planeja(tokens, todos, dist) {
     if (!t.visible && papel !== 'GM') continue;
     const g = geoToken(t, dpi), r = g.r, esp = r * C.esp, r1 = r * C.dist, r2 = r1 + esp, borda = Math.max(1, r * 0.014);
     const arco = limita(C.arco, 40, 170), base = { tok: t.id, x: g.cx, y: g.cy };
-    const numeros = v === 'pct' ? 'pct' : C.mostra;
+    const numeros = v === 'pct' ? 'pct' : v === 'barra' ? 'barras' : C.mostra;
     const barra = (k, lado, val, max, cor, ra, rb, rotulo) => {
       const fr = max > 0 ? limita(val / max, 0, 1) : 0, est = estado(val, max);
       out.push({ ...base, id: `${t.id}:${k}:t`, tipo: 'trilho', cmd: anel(ra - borda, rb + borda, ...trecho(lado, arco, 1)), cor: C.cores.trilho, opac: C.opac * 0.8, borda: est === 'vazio' && k === 'pm' ? '#7a7f8c' : C.cores.borda, bw: borda, z: 1 });
@@ -113,7 +113,7 @@ function flutua(tokens) {
     ultimo.set(t.id, agora);
     if (!a || !C.flut) continue;
     const v = visao(t, f, papel, sala); if (v === 'nada' || (!t.visible && papel !== 'GM')) continue;
-    const so = v === 'pct', dv = (agora.pv + agora.pvt) - (a.pv + a.pvt), dm = agora.pm - a.pm;
+    const so = v === 'pct' || v === 'barra', dv = (agora.pv + agora.pvt) - (a.pv + a.pvt), dm = agora.pm - a.pm;
     if (dv) aviso(t, so ? (dv < 0 ? 'Dano!' : 'Cura!') : `${dv > 0 ? '+' : '−'}${Math.abs(dv)} PV`, dv < 0 ? '#ff5a6a' : '#5cf08e');
     if (dm) aviso(t, so ? (dm < 0 ? 'Mana!' : '+Mana') : `${dm > 0 ? '+' : '−'}${Math.abs(dm)} PM`, dm < 0 ? '#6aa8ff' : '#9fd0ff', dv ? 1 : 0);
   }
@@ -331,13 +331,12 @@ async function ajustaMenu(sel) {
     const it = id ? (await OBR.scene.items.getItems([id]))[0] : null, f = it && fichaDe(it);
     if (!f) return;
     const pode = podeEditar(it, f, papel, OBR.player.id), v = visao(it, f, papel, sala);
-    await menuPainel(alturaMenu(f, pode, v === 'pct' && !pode));
+    await menuPainel(alturaMenu(f, pode, (v === 'pct' || v === 'barra') && !pode));
   } catch (e) { }
 }
 async function menus() {
   await menuPainel(alturaMenu(FICHA_PADRAO(), true, false));
   await menuIniciativa();
-  await ferramentaIniciativa();
   await OBR.contextMenu.create({
     id: ID + '/ativar',
     icons: [{ icon: url('icone.svg'), label: 'Ativar ficha de Almas Impuras', filter: { every: [{ key: 'type', value: 'IMAGE' }, { key: 'layer', value: 'MAP', operator: '!=' }, { key: ['metadata', META], value: undefined }], permissions: ['UPDATE'] } }],

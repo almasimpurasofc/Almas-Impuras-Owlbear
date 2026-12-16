@@ -12,7 +12,7 @@
   <script type="module">
     import OBR from '@owlbear-rodeo/sdk';
     import { criaIniciativa } from './src/iniciativa.js';
-    OBR.onReady(() => criaIniciativa(document.getElementById('ini')).inicia());
+    OBR.onReady(() => criaIniciativa(document.getElementById('ini'), { acao: new URLSearchParams(location.search).has('acao') }).inicia());
   </script>
 </body>
 </html>

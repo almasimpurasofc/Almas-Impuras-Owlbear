@@ -43,7 +43,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     const dis = pode ? '' : 'disabled';
     const n = (attr, v) => `<input type="number" inputmode="numeric" ${attr} value="${esc(v)}" ${dis}>`;
     const fra = (cls, rot, k, km) => `<div class="bl ${cls}"><small>${rot}</small>
-      ${so ? `<b class="pc">${Math.round(pct(f[k], f[km]))}%</b>` : `<span class="vv">${n(`data-k="${k}"`, f[k])}<i>/</i>${n(`data-k="${km}"`, f[km])}</span>`}<span class="mi"><i style="width:${pct(f[k], f[km])}%"></i></span></div>`;
+      ${so ? `<b class="pc">${so === 'barra' ? '' : Math.round(pct(f[k], f[km])) + '%'}</b>` : `<span class="vv">${n(`data-k="${k}"`, f[k])}<i>/</i>${n(`data-k="${km}"`, f[km])}</span>`}<span class="mi"><i style="width:${pct(f[k], f[km])}%"></i></span></div>`;
     if (so) return `<div class="bls">${fra('pv', 'PV', 'pv', 'pvm')}${fra('pm', 'PM', 'pm', 'pmm')}</div>`;
     const maisBl = `<button class="bl mais" data-a="avancado" title="Configurações avançadas: barras, contadores, mana, mestre e histórico">${ENGRENAGEM}<small>Mais</small></button>`;
     const menos = (a, v) => pode ? `<button ${a}="${v}" aria-label="${v < 0 ? 'menos' : 'mais'}">${v < 0 ? '−' : '＋'}</button>` : '';
@@ -116,7 +116,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
         <button class="btn ${f.app ? 'o' : 'main'} lg" data-a="appf">${f.app ? 'Ficha do app…' : 'Importar da ficha do app'}</button>`, f.app ? ' <small>' + (f.app.uid ? 'vinculada' : 'importada') + '</small>' : '')}
       ${sec('mana', 'Mana primordial e afinidades', `<div class="chips">${ELEMENTOS.map(([n, c]) => `<button data-mana="${esc(n)}" class="${f.mana.includes(n) ? 'on' : ''}" style="--c:${c}" ${dis}><i></i>${esc(n)}${f.mana[0] === n ? ' ★' : ''}</button>`).join('')}</div><p class="nt">A primeira marcada (★) é a mana primordial.</p>`)}
       ${gm ? sec('perm', 'Mestre: quem edita e o que os jogadores veem', `
-        <label class="lin"><span>Os jogadores veem</span><select data-vis>${[['', 'Regra da sala (' + ({ tudo: 'tudo', pct: 'só %', nada: 'nada' }[(f.jog.length ? sala.jogador : sala.npc)]) + ')'], ['tudo', 'Barras e números'], ['pct', 'Só a porcentagem'], ['nada', 'Nada (escondido)']].map(([k, n]) => `<option value="${k}" ${f.vis === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label class="lin"><span>Os jogadores veem</span><select data-vis>${[['', 'Regra da sala (' + ({ tudo: 'tudo', pct: 'só %', barra: 'só a barra', nada: 'nada' }[(f.jog.length ? sala.jogador : sala.npc)]) + ')'], ['tudo', 'Barras e números'], ['pct', 'Só a porcentagem'], ['barra', 'Só a barra'], ['nada', 'Nada (escondido)']].map(([k, n]) => `<option value="${k}" ${f.vis === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <div class="jog">${jogadores.length ? jogadores.map(p => `<label><input type="checkbox" data-jog="${esc(p.id)}" ${f.jog.includes(p.id) ? 'checked' : ''}><i style="background:${esc(p.color)}"></i>${esc(p.name)}</label>`).join('') : '<p class="nt">Nenhum jogador na sala agora.</p>'}</div>
         <p class="nt">Marque quem pode editar este personagem. Quem criou o token também pode.</p>`) : ''}
       ${sec('hist', 'Histórico', `${(f.hist || []).length ? `<ol class="hist">${f.hist.map(h => `<li><time>${hora(h.t)}</time> ${esc(h.txt)}${h.u ? ` <small>· ${esc(h.u)}</small>` : ''}</li>`).join('')}</ol>${pode ? '<button class="btn o lg" data-a="desfaz">↶ Desfazer a última</button>' : ''}` : '<p class="nt">Nenhuma mudança ainda.</p>'}`, (f.hist || []).length ? ` <small>${f.hist.length}</small>` : '')}`;
@@ -130,7 +130,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     }
     const f = fichaDe(item), pode = podeEditar(item, f, papel, eu), v = visao(item, f, papel, sala);
     if (!pode && v === 'nada') { el.innerHTML = `<div class="vazio"><p>O mestre escondeu os dados deste personagem.</p></div>`; return; }
-    const so = v === 'pct' && !pode, aviso = '<p class="nt">Você vê só a porcentagem deste personagem.</p>';
+    const so = !pode && (v === 'pct' || v === 'barra') ? v : false, aviso = `<p class="nt">Você vê só ${so === 'barra' ? 'as barras' : 'a porcentagem'} deste personagem.</p>`;
     const mana = f.mana.length ? `<span class="mn">${f.mana.map(m => `<i style="--c:${(ELEMENTOS.find(e => e[0] === m) || [, '#999'])[1]}" title="${esc(m)}"></i>`).join('')}</span>` : '';
     const topo = `<header class="tk"><h1>${esc(item.name || 'Personagem')}</h1>${mana}${av ? '<button class="fecha" data-a="fechar" aria-label="Fechar">✕</button>' : ''}</header>`;
     if (av) { el.innerHTML = topo + (so ? aviso : avancado(f, pode)); return; }

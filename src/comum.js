@@ -11,7 +11,7 @@ export const VINC = ID + '/vinc';     // metadata da cena: [{id, tipo, de, para,
 export const AREAS = ID + '/areas';  // metadata da cena: áreas de magia (ver areas.js)
 export const AVISO = ID + '/aviso';   // canal de mensagens: {tok, txt, cor}
 export const TAG = ID + '/barra';
-export const VERSAO = '0.7.0';
+export const VERSAO = '0.7.1';
 /* endereço de uma página da extensão com a marca da montagem (evita cópia velha no navegador) */
 export const pagina = (p, base = location.href) => { const u = new URL(p, base); u.searchParams.set('m', __MONTAGEM__); return u.href; };
 export const SITE = 'https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/';
@@ -29,7 +29,7 @@ export const FICHA_PADRAO = () => ({
   cond: [],     // condições: {id, r, v, o, s} (ver condicoes.js)
   mana: [],     // elementos (mana primordial primeiro)
   jog: [],      // ids dos jogadores que podem editar
-  vis: '',      // '' = regra da sala, 'tudo' | 'pct' | 'nada' (o que os jogadores veem)
+  vis: '',      // '' = regra da sala, 'tudo' | 'pct' | 'barra' | 'nada' (o que os jogadores veem)
   hist: []      // últimas mudanças: {t, u, txt, m:[[campo, de, para]]}
 });
 
@@ -50,7 +50,7 @@ export const limita = (v, a, b) => Math.max(a, Math.min(b, v));
 export const SALA_PADRAO = () => ({ npc: 'tudo', jogador: 'tudo' });
 export const salaDe = meta => ({ ...SALA_PADRAO(), ...((meta && meta[SALA]) || {}) });
 
-/* o que um jogador vê deste token: 'tudo' (barras e números), 'pct' (barras e %), 'nada' */
+/* o que um jogador vê deste token: 'tudo' (barras e números), 'pct' (barras e %), 'barra' (só as barras, sem número), 'nada' */
 export function visao(item, ficha, papel, sala) {
   if (papel === 'GM') return 'tudo';
   if (ficha.vis) return ficha.vis;

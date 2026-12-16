@@ -4,6 +4,11 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.1
+- O dono corrigiu: a iniciativa era para a **barra de cima à esquerda** (ícones das extensões), não a de ferramentas. O Owlbear dá um ícone por extensão, então a iniciativa virou uma segunda extensão no mesmo site: `public/manifest-iniciativa.json` (ação = `iniciativa.html?acao=1`, ✕ chama `OBR.action.close`; ícone `acao/iniciativa-cor.svg`). Instala-se uma vez pelo link `…/manifest-iniciativa.json` (aba Sobre tem o link e Copiar). Saiu o ícone da barra de ferramentas (`ferramentaIniciativa`). Os dados continuam na metadata da cena (`INI`), o menu do token e o "Sua vez!" seguem na extensão principal.
+- Visibilidade nova **"Só a barra"** (`vis`/regra da sala `'barra'`): o jogador vê as barras sem números nem porcentagem (fundo: `numeros = 'barras'`, sem selos; menu: blocos sem número; avisos flutuantes sem valor).
+- Versão em 4 lugares agora: `comum.js`, `manifest.json`, `manifest-iniciativa.json`, `package.json`.
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.0 (Etapa 5 — integração com o app), publicado no `main`
 - `src/app-ficha.js`: lê o código/link de compartilhar do app (`AIF1.` gzip / `AIF0.`, `#ficha=`), o .json (pacote, ficha solta, backup com várias, ou o .json exportado daqui) e mapeia para o token (`paraToken`): nome, PV/PV máx./PV temp., PM, CA, iniciativa (`f.ini`, senão mod. de DES) → `inib`, mana primordial (primeira de `mana`), condições e contadores do modo sessão (`ss.cond` pelo nome do livro, `ss.cont` com máximo → barra, sem → contador) e `f.app = {fid, uid, n, cls, raca, orig, mag, tal, at, sinc}`.
 - Conta do app (grátis, sem servidor novo): Firebase do app pela REST (`signInWithPassword`, `securetoken`; só o refresh token em `localStorage['ai-obr:conta']`), Firestore `users/{uid}` campo `ficha` (`leConta`, `gravaConta` com `currentDocument.updateTime`, 3 tentativas, troca só aquele personagem e põe `atualizado` novo). `src/sinc.js` na página de fundo de quem entrou: puxa a cada 20 s (app → mesa quando `atualizado` > `f.app.at`) e grava 2,5 s depois que PV/PM/PV temp./condições/contadores mudam no token (`assinatura`, `doToken`).
