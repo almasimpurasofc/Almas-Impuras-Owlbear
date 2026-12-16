@@ -4,6 +4,9 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/upbeat-sagan-3n26cz` · 0.3.1
+- Pedido do dono: Taqat Thenebris I tem alcance de uma reta de 6 m (e 5 PM): `MAGIAS` em `src/areas.js` (era 4,5 m). Livro corrigido junto. Ainda não publicada no `main`.
+
 ## 2026-12-16 · Claude · branch `claude/upbeat-sagan-3n26cz` · 0.3.0 (Etapa 3 — áreas de magia)
 - Pedido do dono (print da janela ⚙): tirar a seção "Avisos de combate" (CRÍTICO!/RESISTIU!/IMUNE!/ESQUIVOU!) da janela ⚙; o botão "Desfazer a última" saía da caixa (largura 100% + margem da seção): `.sec > .btn.lg` com `calc(100% - 20px)`. O canal `AVISO` continua no fundo, sem botão.
 - Etapa 3: ferramenta **Áreas de magia** na barra do Owlbear (`src/ferramenta-areas.js`), modos Reta, Cone, Emanação, Círculo e Quadrado; desenho em `src/areas.js` (camada DRAWING, abaixo dos tokens; nome, tamanho e "N na área" por cima; aro nos tokens que parecem estar na área). Metadata da cena `AREAS` (até 30), apagadas por duplo toque, pelo botão da ferramenta, pela aba Magias ou por Mestre › Encerrar combate.
