@@ -4,7 +4,7 @@ import { META, SALA, ALVOS, VINC, AREAS, VERSAO, fichaDe, FICHA_PADRAO, salaDe, 
 import { anel, trecho } from './geometria.js';
 import { criaPainel } from './painel.js';
 import { passaRodada, condDe } from './condicoes.js';
-import { FORMAS, MAGIAS, rotuloForma, metros } from './areas.js';
+import { FORMAS, MAGIAS, rotuloForma, metros, OPCOES, opcoes, arredonda } from './areas.js';
 import { FERR_AREA, modoArea, ESCOLHA, escolha, apagaArea } from './ferramenta-areas.js';
 import { ELEMENTOS } from './comum.js';
 
@@ -83,7 +83,7 @@ async function mestre() {
     <p class="nt">Cada token pode ter a sua própria regra no painel (menu do token › Almas Impuras). Tokens escondidos e sob a névoa nunca mostram barras para os jogadores.</p>
     <h3>Combate</h3>
     <button class="btn main lg" data-a="rodada">Próxima rodada</button>
-    <p class="nt">Conta 1 rodada em todas as condições com duração e tira as que acabaram.</p>
+    <p class="nt">Conta 1 rodada em todas as condições com duração e tira as que acabaram (e as áreas de magia temporárias).</p>
     <button class="btn o lg" data-a="encerra">Encerrar combate</button>
     <p class="nt">Tira os alvos marcados, os vínculos (agarrões, concentrações) e as áreas de magia da cena. As condições ficam.</p>
     <h3>Atalhos</h3><button class="btn o lg" data-a="ativartodos">Ativar ficha em todos os personagens da cena</button>`;
@@ -99,11 +99,15 @@ async function magias() {
   const grupo = f => MAGIAS.filter(m => m.f === f.id).map(m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${rotuloForma(m.f, m.t)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`).join('');
   box.innerHTML = `<p class="nt">Escolha a magia: a ferramenta <b>Áreas de magia</b> abre na forma certa, com o tamanho do livro.</p>
     ${FORMAS.map(f => MAGIAS.some(m => m.f === f.id) ? `<h3>${f.n}</h3><p class="nt dica">${f.d}</p><div class="mgs">${grupo(f)}</div>` : '').join('')}
+    <h3>Opções da próxima área</h3>${(() => { const o = opcoes(), sg = (k, l) => `<div class="seg">${l.map(([v, n]) => `<button data-op="${k}:${v}" class="${String(o[k]) === v ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+      return sg('dur', [['pers', 'Persistente'], ['temp', 'Temporária']]) + sg('pres', [['fixa', 'Fixa no cenário'], ['presa', 'Presa ao conjurador']]) + sg('man', [['false', 'Medidas do livro'], ['true', 'Medidas à mão']])
+        + (o.man ? `<div class="opm">${[['t', 'Tamanho (m)'], ['l', 'Largura (m)'], ['ab', 'Abertura do cone (°)'], ['al', 'Alcance (m)']].map(([k, n]) => `<label>${n}<input type="number" min="0" step="${k === 'ab' ? 15 : 1.5}" data-opn="${k}" value="${o[k] || ''}" placeholder="${k === 'ab' ? 'livro' : k === 'al' ? '—' : ''}"></label>`).join('')}</div>` : '')
+        + '<p class="nt">Temporária some em 2 minutos ou na próxima rodada. Presa ao conjurador anda junto com ele. Medidas à mão valem também para as magias da lista.</p>'; })()}
     <h3>Área livre</h3><div class="seg">${FORMAS.map(f => `<button data-livre="${f.id}" class="${e && e.n === '' && e.f === f.id ? 'on' : ''}">${f.n}</button>`).join('')}</div>
     <p class="nt">Sem magia escolhida, o tamanho sai do arraste, de 1,5 em 1,5 m.</p>
-    <h3>Na cena</h3>${areas.length ? `<div class="lista">${areas.map(a => `<div class="li vl"><span><i class="pt" style="--c:${corEl(a.el)}"></i>${esc(a.n || 'Área livre')} · ${rotuloForma(a.f, a.t)} <small>(${esc(nomes.get(a.por) || 'outro jogador')})</small></span>${a.por === eu || papel === 'GM' ? `<button data-atira="${a.id}" title="Apagar">✕</button>` : ''}</div>`).join('')}</div>
+    <h3>Na cena</h3>${areas.length ? `<div class="lista">${areas.map(a => `<div class="li vl"><span><i class="pt" style="--c:${corEl(a.el)}"></i>${esc(a.n || 'Área livre')} · ${rotuloForma(a.f, a.t, a)}${a.ate ? ' · temporária' : ''}${a.pres === 'presa' ? ' · presa' : ''} <small>(${esc(nomes.get(a.por) || 'outro jogador')})</small></span>${a.por === eu || papel === 'GM' ? `<span class="ac">${['reta', 'cone', 'retangulo'].includes(a.f) ? `<button data-gira="${a.id}:-15" title="Girar −15°">⟲</button><button data-gira="${a.id}:15" title="Girar +15°">⟳</button>` : ''}${a.f !== 'livre' ? `<button data-tam="${a.id}:-1.5" title="Menor">−</button><button data-tam="${a.id}:1.5" title="Maior">＋</button>` : ''}<button data-atira="${a.id}" title="Apagar">✕</button></span>` : ''}</div>`).join('')}</div>
       <div class="g2"><button class="btn o" data-a="minhas">Apagar as minhas</button>${papel === 'GM' ? '<button class="btn o" data-a="todas">Apagar todas</button>' : ''}</div>` : '<p class="nt">Nenhuma área na cena.</p>'}
-    <p class="nt">A reta tem 1,5 m de largura e o cone termina tão largo quanto é comprido (o livro não diz). O aro nos tokens mostra quem parece estar na área: quem decide é o mestre. Duplo toque numa área, com a ferramenta, também apaga.</p>`;
+    <p class="nt">A reta tem 1,5 m de largura e o cone termina tão largo quanto é comprido (o livro não diz; mude em Medidas à mão). ⟲ ⟳ giram e − ＋ mudam o tamanho de uma área já posta. O aro nos tokens mostra quem parece estar na área: quem decide é o mestre. Duplo toque numa área, com a ferramenta, também apaga.</p>`;
 }
 async function usaArea(f, n) {
   localStorage.setItem(ESCOLHA, JSON.stringify({ n, f }));
@@ -117,6 +121,12 @@ document.addEventListener('click', async e => {
   if (b.dataset.aba) { aba = b.dataset.aba; abas(); return; }
   if (b.dataset.mg) { const m = MAGIAS.find(x => x.n === b.dataset.mg); if (m) { await usaArea(m.f, m.n); OBR.notification.show(`${m.n}: ${FORMAS.find(f => f.id === m.f).d}`); } return; }
   if (b.dataset.livre) { await usaArea(b.dataset.livre, ''); return; }
+  if (b.dataset.op) { const [k, v] = b.dataset.op.split(':'), o = opcoes(); o[k] = k === 'man' ? v === 'true' : v; localStorage.setItem(OPCOES, JSON.stringify(o)); magias(); return; }
+  if (b.dataset.gira || b.dataset.tam) {
+    const [id, d] = (b.dataset.gira || b.dataset.tam).split(':'), n = +d;
+    const l = ((await OBR.scene.getMetadata())[AREAS] || []).map(a => a.id !== id ? a : b.dataset.gira ? { ...a, ang: ((a.ang || 0) + n + 360) % 360 } : { ...a, t: arredonda((a.t || 0) + n) });
+    await OBR.scene.setMetadata({ [AREAS]: l }); magias(); return;
+  }
   if (b.dataset.atira) { await apagaArea(b.dataset.atira); magias(); return; }
   if (b.dataset.a === 'minhas' || b.dataset.a === 'todas') { const l = (await OBR.scene.getMetadata())[AREAS] || []; await OBR.scene.setMetadata({ [AREAS]: b.dataset.a === 'todas' ? [] : l.filter(a => a.por !== eu) }); magias(); return; }
   if (b.dataset.tok) { escolhido = b.dataset.tok; await painel.carrega(escolhido); lista(); return; }
@@ -131,6 +141,8 @@ document.addEventListener('click', async e => {
       fim.forEach(c => fins.push(`${condDe(c.id).n} (${x.name})`));
       x.metadata[META] = { ...f, cond };
     }));
+    const ar = (await OBR.scene.getMetadata())[AREAS] || [], fica = ar.filter(a => !a.ate);
+    if (fica.length < ar.length) { await OBR.scene.setMetadata({ [AREAS]: fica }); fins.push(`${ar.length - fica.length} área(s) temporária(s)`); }
     OBR.notification.show(fins.length ? 'Acabou: ' + fins.join(', ') : its.length ? 'Rodada contada.' : 'Nenhuma condição com duração.');
     return;
   }
@@ -163,4 +175,10 @@ OBR.onReady(async () => {
   OBR.scene.onReadyChange(() => lista());
   OBR.scene.onMetadataChange(() => { if (aba === 'magias') magias(); });
   abas(); lista();
+});
+
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.opn; if (!k) return;
+  const o = opcoes(), v = parseFloat(String(e.target.value).replace(',', '.')); o[k] = v > 0 ? v : 0;
+  localStorage.setItem(OPCOES, JSON.stringify(o));
 });

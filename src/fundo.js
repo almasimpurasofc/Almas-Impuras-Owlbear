@@ -309,6 +309,12 @@ OBR.onReady(async () => {
     if (!t.visible && papel !== 'GM') return;
     aviso(t, String(data.txt).slice(0, 24), data.cor || '#f4d77a', 0, true);
   });
+  /* áreas temporárias: quem pôs (ou o mestre) tira da cena quando o tempo acaba */
+  setInterval(async () => {
+    const l = cena[AREAS] || [], agora = Date.now();
+    if (!l.some(a => a.ate && a.ate < agora && (a.por === OBR.player.id || papel === 'GM'))) return;
+    try { const m = await OBR.scene.getMetadata(); await OBR.scene.setMetadata({ [AREAS]: (m[AREAS] || []).filter(a => !(a.ate && a.ate < agora)) }); } catch (e) { }
+  }, 5000);
   ferramenta(() => papel);
   ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala, previa: a => { rasc = a; reconcilia(); } });
   OBR.scene.onReadyChange(pronta);

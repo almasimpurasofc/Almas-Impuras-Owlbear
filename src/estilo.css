@@ -230,3 +230,12 @@ body.embed:not(.av) .painel { min-height: 100vh; }
 .mgs button.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset, 0 0 10px color-mix(in srgb, var(--c) 45%, transparent); }
 .li .pt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 6px; vertical-align: middle; }
 .nt.dica { margin: -4px 0 6px; }
+
+/* opções das áreas de magia (0.3.1) */
+#magias .seg { margin: 4px 0; }
+.opm { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
+.opm label { display: flex; flex-direction: column; font-size: 12px; gap: 3px; }
+.opm input { width: 100%; box-sizing: border-box; background: #0c0306; color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; padding: 6px 8px; font-size: 14px; min-height: 32px; }
+.opm input::placeholder { color: #fff6; }
+.li .ac { display: flex; gap: 3px; flex: 0 0 auto; }
+.li .ac button { min-width: 30px; }

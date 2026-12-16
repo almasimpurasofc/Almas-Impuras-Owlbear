@@ -45,7 +45,6 @@ export async function ferramenta(papelDe) {
       id: modoId(a.id),
       icons: [{ icon: url(`acao/${a.id}.svg`), label: `${a.n}${a.continuo ? ' (vínculo)' : ''}`, filter: { activeTools: [FERRAMENTA] } }],
       cursors: [{ cursor: 'crosshair' }],
-      preventDrag: {},
       async onActivate() {
         const s = await minha();
         if (s) { if (s.tipo !== a.id) await grava({ ...s, tipo: a.id, para: a.continuo ? [] : s.para }); return; }

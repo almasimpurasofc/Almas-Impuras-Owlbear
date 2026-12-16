@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.3.1 (Etapa 3 completa)
+- Bug (vídeo do dono): não dava para arrastar nenhuma área. Causa: `preventDrag: {}` nos modos, que no Owlbear real segura os eventos de arrastar. Agora apertar/mover/soltar do ponteiro e os eventos de arrastar chamam a mesma lógica (`aperta`/`move`/`solta`, `src/ferramenta-areas.js`); mexer menos de 0,2 quadrado vale como toque. Tirado também da ferramenta Alvos (`src/ferramenta.js`).
+- Formas novas: Retângulo (comprimento pelo arraste, largura nas opções), Explosão (raio num ponto) e Personalizada (toques marcam os cantos; duplo toque ou Enter fecha; Esc cancela). Ícones `public/acao/retangulo|explosao|livre.svg`.
+- Aba Magias › Opções da próxima área: persistente/temporária (some em 2 min ou na Próxima rodada), fixa/presa ao conjurador (anda junto), medidas à mão (tamanho, largura, abertura do cone, alcance; valem também para as magias da lista).
+- Na cena: ⟲ ⟳ giram reta/cone/retângulo 15°, − ＋ mudam o tamanho 1,5 m; mostra "temporária"/"presa".
+- Quem está na área: conjurador dourado, aliados verde, inimigos vermelho (lado pela ficha: com jogador = aliado). Efeito visual pelo elemento (raios de luz/explosão, anéis de água/ar, fogo tracejado, zigue-zague elétrico, núcleo de trevas, pontos de terra).
+- Testado na mesa de teste (arraste por ponteiro e por eventos de arrastar, formas novas, opções, girar/tamanho, rodada tirando a temporária) sem erros. Pendência: conferir no Owlbear real o arraste e o duplo toque da Personalizada.
+
 ## 2026-12-16 · Claude · branch `claude/upbeat-sagan-3n26cz` · 0.3.0 (Etapa 3 — áreas de magia)
 - Pedido do dono (print da janela ⚙): tirar a seção "Avisos de combate" (CRÍTICO!/RESISTIU!/IMUNE!/ESQUIVOU!) da janela ⚙; o botão "Desfazer a última" saía da caixa (largura 100% + margem da seção): `.sec > .btn.lg` com `calc(100% - 20px)`. O canal `AVISO` continua no fundo, sem botão.
 - Etapa 3: ferramenta **Áreas de magia** na barra do Owlbear (`src/ferramenta-areas.js`), modos Reta, Cone, Emanação, Círculo e Quadrado; desenho em `src/areas.js` (camada DRAWING, abaixo dos tokens; nome, tamanho e "N na área" por cima; aro nos tokens que parecem estar na área). Metadata da cena `AREAS` (até 30), apagadas por duplo toque, pelo botão da ferramenta, pela aba Magias ou por Mestre › Encerrar combate.
