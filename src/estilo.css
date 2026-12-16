@@ -245,7 +245,7 @@ body.embed:not(.av) .painel { min-height: 100vh; }
 .lin2 { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--txt2, #cfc6b8); }
 .lin2 input { width: 64px; }
 .efl h4, .sec h4 { margin: 10px 0 4px; font: 600 11px Montserrat, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--ouro, #d8b25a); }
-.busca { width: 100%; margin: 4px 0 6px; }
+.busca { display: block; width: 100%; box-sizing: border-box; margin: 4px 0 6px; }
 .cd.efx { font-size: 16px; }
 [hidden] { display: none !important; }
 
@@ -270,7 +270,5 @@ body.embed:not(.av) .painel { min-height: 100vh; }
 .ini.cmp .ini-l .av { width: 26px; height: 26px; }
 body.janela-ini { min-height: 0; }
 .li.ini-b input { width: 60px; }
-/* seis abas (Iniciativa entrou): cabem sem cortar; se a janela for estreita, rolam de lado */
-.abas { overflow-x: auto; scrollbar-width: none; gap: 2px; padding: 6px 6px; }
-.abas::-webkit-scrollbar { display: none; }
-.abas button { flex: 1 0 auto; padding: 8px 7px; font-size: 12.5px; white-space: nowrap; }
+body.janela-ini { background: var(--fundo); }
+body.janela-ini .ini { padding-top: 2px; }

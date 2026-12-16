@@ -4,6 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.6.1
+- Pedido do dono (prints no Owlbear): a iniciativa saiu da aba do popover e ganhou **ícone próprio na barra de ferramentas da direita** (`ferramentaIniciativa` em `src/iniciativa.js`, `OBR.tool.create` com `onClick` que devolve `false`): abre e fecha a janela flutuante (`iniciativa.html`, ao lado do ícone, `anchorElementId`), agora com todos os botões. Aberta/fechada em `localStorage['ai-obr:ini-aberta']`.
+- Fora do quadro: aba Sobre cortada (voltaram as 5 abas no tamanho de antes) e o campo "Buscar magia" passando da borda (`box-sizing`).
+- Seções do menu/janela do token (Condições, Barras, Efeitos, Surto…) lembram se foram fechadas: `localStorage['ai-obr:abertos']`, ficam fechadas até a pessoa abrir.
+- Respostas do dono: voltaram nas áreas o **nome da magia, quem está na área e o enfeite do elemento** (um desenho por quadrado, num caminho só por elemento; dois elementos em xadrez), tirados só na qualidade "desempenho" (`planejaAreas` `enfeite`, ids `Z:<área>:e0|e1|n|q`). Ferramenta Alvos sem balões (ficou só o aviso de origem inválida).
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.6.0 (iniciativa)
 - Pedido do dono (vídeo de referência): **sistema de iniciativa** (`src/iniciativa.js`). Aba Iniciativa no botão da extensão: retrato, nome e valor de cada um, vez atual em destaque, ⇅ ordenar, ⏮ ⏭ e Rodada; 🎲 rola de novo, ✕ tira, número editável. Botões: entrar/sair dos selecionados, todos com ficha (mestre), rolar os NPCs de novo, encerrar. ⧉ abre uma janela flutuante compacta (`iniciativa.html`) que fica aberta sobre o mapa.
 - Menu do token: "Entrar ou sair da iniciativa" (d20 + bônus de iniciativa da ficha, novo campo em Mais › Barras e contadores).

@@ -28,8 +28,8 @@ export async function tiraVinculo(id) {
 async function alternaVinculo(tipo, de, para) {
   const m = await OBR.scene.getMetadata(), l = [...(m[VINC] || [])];
   const i = l.findIndex(v => v.tipo === tipo && v.de === de && (v.para || [])[0] === para);
-  if (i >= 0) { l.splice(i, 1); OBR.notification.show(`${acaoDe(tipo).n} desfeito.`); }
-  else { l.push({ id: novoId(), tipo, de, para: [para], t: Date.now(), por: OBR.player.id }); OBR.notification.show(`${acaoDe(tipo).n}: vínculo criado. Toque de novo no alvo para desfazer.`); }
+  if (i >= 0) l.splice(i, 1);
+  else { l.push({ id: novoId(), tipo, de, para: [para], t: Date.now(), por: OBR.player.id }); }
   await OBR.scene.setMetadata({ [VINC]: l });
 }
 
@@ -58,7 +58,6 @@ export async function ferramenta(papelDe) {
         if (!s || !s.de) {
           if (!(await podeOrigem(it))) { OBR.notification.show('Escolha primeiro um personagem seu como origem da ação.', 'WARNING'); return false; }
           await grava({ tipo: a.id, de: it.id, para: [] });
-          OBR.notification.show(`Origem: ${it.name || 'personagem'}. Agora toque nos alvos.`);
           return false;
         }
         if (it.id === s.de) { await grava(null); return false; }

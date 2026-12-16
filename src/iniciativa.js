@@ -12,6 +12,19 @@ import { AREA } from './areas.js';
 
 export const INI = ID + '/ini';
 export const JANELA_INI = ID + '/janela-ini';
+const JANELA_ABERTA = 'ai-obr:ini-aberta';
+/* ícone próprio na barra de ferramentas (à direita): abre e fecha a janela flutuante da iniciativa */
+export async function ferramentaIniciativa() {
+  await OBR.tool.create({
+    id: ID + '/iniciativa', icons: [{ icon: new URL('./acao/iniciativa.svg', location.href).href, label: 'Iniciativa (Almas Impuras)' }],
+    async onClick(ctx, elementId) {
+      if (localStorage.getItem(JANELA_ABERTA)) { localStorage.removeItem(JANELA_ABERTA); await OBR.popover.close(JANELA_INI); return false; }
+      localStorage.setItem(JANELA_ABERTA, '1');
+      await OBR.popover.open({ id: JANELA_INI, url: pagina('iniciativa.html'), width: 300, height: 460, anchorElementId: elementId, anchorReference: 'ELEMENT', anchorOrigin: { horizontal: 'LEFT', vertical: 'TOP' }, transformOrigin: { horizontal: 'RIGHT', vertical: 'TOP' }, disableClickAway: true });
+      return false;
+    }
+  });
+}
 export const iniDe = m => { const s = (m && m[INI]) || {}; return { lista: s.lista || [], rod: s.rod || 1, vez: s.vez || 0 }; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fm = v => (v >= 0 ? '+' : '−') + Math.abs(v);
@@ -63,6 +76,8 @@ export async function contaRodada() {
 
 /* ---------- interface (aba do popover e janela flutuante) ---------- */
 export function criaIniciativa(el, { compacto = false } = {}) {
+  /* a janela avisa o fundo que está aberta (o ícone da barra abre e fecha) */
+  localStorage.setItem(JANELA_ABERTA, '1'); addEventListener('pagehide', () => localStorage.removeItem(JANELA_ABERTA));
   let papel = 'PLAYER', eu = '', st = iniDe({}), porId = new Map();
   const pode = e => { const t = porId.get(e.tok); return papel === 'GM' || (t && podeEditar(t, fichaDe(t), papel, eu)); };
   const visivel = e => { const t = porId.get(e.tok); return papel === 'GM' || !e.tok || (t && t.visible); };
@@ -83,7 +98,7 @@ export function criaIniciativa(el, { compacto = false } = {}) {
         ${ed && !compacto ? `<button data-ia="rola" title="Rolar de novo (d20 + bônus)">🎲</button><button data-ia="tira" title="Tirar da iniciativa">✕</button>` : ''}</li>`;
     };
     el.innerHTML = `<div class="ini${compacto ? ' cmp' : ''}">
-      <div class="ini-topo"><b>Iniciativa</b>${gm ? `<button data-ia="ordena" title="Ordenar">⇅</button>` : ''}${!compacto ? `<button data-ia="janela" title="Abrir a janela flutuante">⧉</button>` : `<button data-ia="fecha" title="Fechar">✕</button>`}</div>
+      <div class="ini-topo"><b>Iniciativa</b>${gm ? `<button data-ia="ordena" title="Ordenar">⇅</button>` : ''}<button data-ia="fecha" title="Fechar">✕</button></div>
       ${L.length ? `<ol class="ini-l">${L.map(linha).join('')}</ol>` : `<p class="nt">${compacto ? 'Ninguém na iniciativa.' : 'Ninguém na iniciativa. No menu do token: <b>Entrar ou sair da iniciativa</b>, ou use os botões abaixo.'}</p>`}
       <div class="ini-rod">${gm ? '<button data-ia="volta" title="Voltar a vez">⏮</button>' : ''}<span>Rodada ${st.rod}</span>${gm || minha ? `<button data-ia="prox" title="${gm ? 'Próximo' : 'Terminar a minha vez'}">⏭</button>` : ''}</div>
       ${compacto ? '' : `<div class="g2"><button class="btn o" data-ia="sel">Entrar / sair: selecionados</button>${gm ? '<button class="btn o" data-ia="todos">Todos com ficha</button>' : ''}</div>
@@ -95,8 +110,7 @@ export function criaIniciativa(el, { compacto = false } = {}) {
   el.addEventListener('click', async e => {
     const b = e.target.closest('[data-ia]'); if (!b) return;
     const a = b.dataset.ia, li = b.closest('[data-ie]'), id = li && li.dataset.ie;
-    if (a === 'janela') return OBR.popover.open({ id: JANELA_INI, url: pagina('iniciativa.html'), width: 260, height: 340, anchorOrigin: { horizontal: 'LEFT', vertical: 'TOP' }, anchorPosition: { left: 70, top: 120 }, anchorReference: 'POSITION', disableClickAway: true });
-    if (a === 'fecha') return OBR.popover.close(JANELA_INI);
+    if (a === 'fecha') { localStorage.removeItem(JANELA_ABERTA); return OBR.popover.close(JANELA_INI); }
     if (a === 'sel') { const s = (await OBR.player.getSelection()) || [], its = (await OBR.scene.items.getItems(s)).filter(tokenOk).filter(i => papel === 'GM' || podeEditar(i, fichaDe(i), papel, eu)); if (its.length) await alternaTokens(its); return desenha(); }
     if (a === 'todos') { const its = await OBR.scene.items.getItems(i => tokenOk(i) && i.metadata && i.metadata[META]); await mudaIni(st => { for (const it of its) if (!st.lista.some(x => x.tok === it.id)) st.lista.push(rolaToken(it)); ordena(st); }); return desenha(); }
     let fins = null;

@@ -20,7 +20,7 @@ const ENGRENAGEM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 1
 const ESCUDO = '<svg viewBox="0 0 24 24" class="esc" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>';
 
 export function criaPainel(el, { modo = 'cheio' } = {}) {
-  let eu = '', nome = '', papel = 'PLAYER', jogadores = [], sala = salaDe({}), tokId = null, item = null, qtd = 1, abertos = {}, vinc = [], nomes = new Map();
+  let eu = '', nome = '', papel = 'PLAYER', jogadores = [], sala = salaDe({}), tokId = null, item = null, qtd = 1, abertos = (() => { try { return JSON.parse(localStorage.getItem('ai-obr:abertos')) || {}; } catch (e) { return {}; } })(), vinc = [], nomes = new Map();
   const menu = modo === 'menu', av = modo === 'av';
 
   async function salva(fn, txt) {
@@ -133,7 +133,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
       (menu ? '' : avancado(f, pode)));
   }
 
-  el.addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('details[data-sec]'); if (d) abertos[d.dataset.sec] = d.open; }, true);
+  el.addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('details[data-sec]'); if (d) { abertos[d.dataset.sec] = d.open; localStorage.setItem('ai-obr:abertos', JSON.stringify(abertos)); } }, true);
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     const n = Math.max(1, num(qtd, 1)), f0 = item && fichaDe(item);

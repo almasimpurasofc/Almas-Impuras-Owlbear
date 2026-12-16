@@ -6,7 +6,7 @@ import { criaPainel } from './painel.js';
 import { passaRodada, condDe } from './condicoes.js';
 import { FORMAS, MAGIAS, rotuloForma, metros, OPCOES, opcoes, AREA, nomeArea, mudaArea } from './areas.js';
 import { AURA_PADRAO } from './aura.js';
-import { criaIniciativa, contaRodada, INI } from './iniciativa.js';
+import { contaRodada, INI } from './iniciativa.js';
 import { FERR_AREA, modoArea, ESCOLHA, escolha, apagaArea, itensArea } from './ferramenta-areas.js';
 import { ELEMENTOS } from './comum.js';
 
@@ -176,7 +176,6 @@ OBR.onReady(async () => {
   OBR.scene.items.onChange(() => { lista(); if (aba === 'magias') magias(); });
   OBR.scene.onReadyChange(() => lista());
   OBR.scene.onMetadataChange(() => { if (aba === 'magias') magias(); });
-  criaIniciativa($('#ini')).inicia();
   abas(); lista();
 });
 

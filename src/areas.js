@@ -238,7 +238,35 @@ export const conjuradorFora = m => !['circulo', 'quadrado', 'explosao', 'livre']
 
 /* aro nos tokens que estão na área: conjurador dourado, aliados verde, inimigos vermelho
    (lado pela ficha: personagem com jogador ou NPC); sem ficha, na cor da magia */
-export function planejaAreas(out, { itens, tokens, dpi, papel, fichas }) {
+/* enfeite do elemento: um desenho pequeno em cada quadrado da área, tudo num caminho só por área
+   (1 ou 2 itens, leve); some na qualidade "desempenho" junto com o nome */
+const MOTIVO = {
+  Fogo: { f: 1, cor: '#ff8a2c', o: 0.55, d: (x, y, s) => [[0, x, y - s * 0.32], [1, x + s * 0.16, y + s * 0.02], [1, x + s * 0.08, y + s * 0.2], [1, x - s * 0.08, y + s * 0.2], [1, x - s * 0.16, y + s * 0.02], [5]] },
+  'Água': { cor: '#9fdcff', d: (x, y, s) => [[0, x - s * 0.28, y], [1, x - s * 0.14, y - s * 0.08], [1, x, y], [1, x + s * 0.14, y - s * 0.08], [1, x + s * 0.28, y]] },
+  Ar: { cor: '#eafcff', d: (x, y, s) => [[0, x - s * 0.26, y - s * 0.1], [1, x + s * 0.18, y - s * 0.1], [0, x - s * 0.14, y + s * 0.1], [1, x + s * 0.26, y + s * 0.1]] },
+  Eletricidade: { cor: '#e2d6ff', d: (x, y, s) => [[0, x + s * 0.06, y - s * 0.3], [1, x - s * 0.1, y + s * 0.02], [1, x + s * 0.08, y + s * 0.02], [1, x - s * 0.06, y + s * 0.3]] },
+  Luz: { f: 1, cor: '#fff1b0', o: 0.7, d: (x, y, s) => [[0, x, y - s * 0.22], [1, x + s * 0.05, y - s * 0.05], [1, x + s * 0.22, y], [1, x + s * 0.05, y + s * 0.05], [1, x, y + s * 0.22], [1, x - s * 0.05, y + s * 0.05], [1, x - s * 0.22, y], [1, x - s * 0.05, y - s * 0.05], [5]] },
+  Trevas: { f: 1, cor: '#12041c', o: 0.4, d: (x, y, s) => [[0, x - s * 0.5, y - s * 0.5], [1, x + s * 0.5, y - s * 0.5], [1, x + s * 0.5, y + s * 0.5], [1, x - s * 0.5, y + s * 0.5], [5]] },
+  Terra: { f: 1, cor: '#c9a86a', o: 0.75, d: (x, y, s) => [[0, x - s * 0.12, y - s * 0.06], [1, x + s * 0.02, y - s * 0.16], [1, x + s * 0.16, y - s * 0.02], [1, x + s * 0.04, y + s * 0.14], [1, x - s * 0.14, y + s * 0.08], [5]] },
+  'Criação': { f: 1, cor: '#ffd6ff', o: 0.8, d: (x, y, s) => [[0, x, y - s * 0.2], [1, x + s * 0.1, y], [1, x, y + s * 0.2], [1, x - s * 0.1, y], [5]] }
+};
+const CMD = [Command.MOVE, Command.LINE, 0, 0, 0, Command.CLOSE];
+function enfeiteArea(out, it, m, S, dpi, z) {
+  const els = [m.el, m.el2].filter((e, i, l) => e && MOTIVO[e] && l.indexOf(e) === i);
+  els.forEach((el, k) => {
+    const mo = MOTIVO[el], cmd = [];
+    for (const c of S) {
+      const [i, j] = c.split(',').map(Number);
+      if (els.length > 1 && (i + j) % 2 !== k) continue;   // dois elementos: alternam como xadrez
+      for (const p of mo.d((i + 0.5) * dpi, (j + 0.5) * dpi, dpi)) cmd.push(p[0] === 5 ? [Command.CLOSE] : [CMD[p[0]], p[1], p[2]]);
+    }
+    if (!cmd.length) return;
+    const b = { tok: null, x: 0, y: 0, id: `Z:${it.id}:e${k}`, cmd, camada: 'DRAWING', z };
+    out.push(mo.f ? { ...b, tipo: 'forma', cor: mo.cor, borda: mo.cor, bw: 0, opac: mo.o } : { ...b, tipo: 'linha', cor: mo.cor, w: Math.max(1.5, dpi * 0.035), dash: [] });
+  });
+}
+
+export function planejaAreas(out, { itens, tokens, dpi, papel, fichas, enfeite = true }) {
   const porId = new Map(tokens.map(t => [t.id, t])), vis = t => t && (t.visible || papel === 'GM');
   const lado = t => { const f = fichas.get(t.id); return f ? (f.jog && f.jog.length ? 'pj' : 'npc') : null; };
   const blocos = tokens.filter(vis).map(t => [t, blocoToken(t, dpi), geoToken(t, dpi)]);
@@ -252,6 +280,22 @@ export function planejaAreas(out, { itens, tokens, dpi, papel, fichas }) {
       const ld = lado(t), tipo = t.id === m.de ? 'eu' : meu && ld ? (ld === meu ? 'al' : 'in') : '';
       aros.set(t.id, [{ eu: '#f4d77a', al: '#5cf08e', in: '#ff5a6a' }[tipo] || c1, g]);
     }
+    if (!enfeite) continue;
+    /* nome e quem está na área, em cima dela; enfeite do elemento por quadrado */
+    const z = (it.zIndex || 0) + 1;
+    enfeiteArea(out, it, m, S, dpi, z);
+    let n = 0, al = 0, ini = 0, x0 = Infinity, x1 = -Infinity, y0 = Infinity;
+    for (const c of S) { const [i, j] = c.split(',').map(Number); x0 = Math.min(x0, i); x1 = Math.max(x1, i + 1); y0 = Math.min(y0, j); }
+    for (const [t, b] of blocos) {
+      if ((m.de && t.id === m.de && conjuradorFora(m)) || !tokenNaArea(S, b)) continue;
+      const ld = lado(t); n++;
+      if (t.id !== m.de && meu && ld) { if (ld === meu) al++; else ini++; }
+    }
+    if (!isFinite(x0)) continue;
+    const fs = Math.max(10, dpi * 0.26), cx = (x0 + x1) / 2 * dpi, ty = y0 * dpi - fs * 1.9;
+    out.push({ tok: null, x: cx, y: ty, id: `Z:${it.id}:n`, tipo: 'texto', lado: 'c', txt: nomeArea(m), fs, w: fs * 18, px: 0, py: 0, cor: '#fff8ec', camada: 'DRAWING', z: z + 1 });
+    const q = n ? `${n} na área${al || ini ? ' · ' + [al && al + ' aliado' + (al > 1 ? 's' : ''), ini && ini + ' inimigo' + (ini > 1 ? 's' : '')].filter(Boolean).join(', ') : ''}` : 'ninguém na área';
+    out.push({ tok: null, x: cx, y: ty + fs * 1.1, id: `Z:${it.id}:q`, tipo: 'texto', lado: 'c', txt: q, fs: fs * 0.8, w: fs * 14, px: 0, py: 0, cor: n ? c1 : '#cfc6b8', camada: 'DRAWING', z: z + 1 });
   }
   for (const [id, [cr, g]] of aros)
     out.push({ tok: null, x: 0, y: 0, id: `Z>${id}`, tipo: 'forma', cmd: anel(g.r * 1.02, g.r * 1.02 + w * 1.6, 0, 360, 72).map(c => c.length > 1 ? [c[0], c[1] + g.cx, c[2] + g.cy] : c), cor: cr, borda: cr, bw: 0, opac: 0.85, z: 10 });

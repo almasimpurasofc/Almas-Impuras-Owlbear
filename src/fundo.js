@@ -12,7 +12,7 @@ import { planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
 import { ferramentaAreas } from './ferramenta-areas.js';
 import { planejaAura, AURA_SKSL } from './aura.js';
 import { planejaEfx, EFX_SKSL, EFX, uniformesEfx, coresEfx, DUR_INST } from './efeitos.js';
-import { INI, iniDe, menuIniciativa } from './iniciativa.js';
+import { INI, iniDe, menuIniciativa, ferramentaIniciativa } from './iniciativa.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
 const mostrado = new Map();   // id da barra → fração na tela (para animar)
@@ -74,7 +74,7 @@ function planeja(tokens, todos, dist) {
     planejaEfx(out, t, f, g, C);
     planejaCond(out, t, f, g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, papel === 'GM' || podeEditar(t, f, papel, eu));
   }
-  if (C.areas && areaItens.length) planejaAreas(out, { itens: areaItens, tokens: todos, dpi, papel, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])) });
+  if (C.areas && areaItens.length) planejaAreas(out, { itens: areaItens, tokens: todos, dpi, papel, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])), enfeite: C.qual !== 'desempenho' });
   if (C.alvos) planejaAlvos(out, { alvos: cena[ALVOS], vinc: cena[VINC], tokens: todos, dpi, papel, dist, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])) });
   /* iniciativa: "Sua vez!" (ou "Vez de …") sobre o token da vez */
   const ini = iniDe(cena), atual = ini.lista[ini.vez], tv = atual && todos.find(x => x.id === atual.tok);
@@ -336,6 +336,7 @@ async function ajustaMenu(sel) {
 async function menus() {
   await menuPainel(alturaMenu(FICHA_PADRAO(), true, false));
   await menuIniciativa();
+  await ferramentaIniciativa();
   await OBR.contextMenu.create({
     id: ID + '/ativar',
     icons: [{ icon: url('icone.svg'), label: 'Ativar ficha de Almas Impuras', filter: { every: [{ key: 'type', value: 'IMAGE' }, { key: 'layer', value: 'MAP', operator: '!=' }, { key: ['metadata', META], value: undefined }], permissions: ['UPDATE'] } }],
