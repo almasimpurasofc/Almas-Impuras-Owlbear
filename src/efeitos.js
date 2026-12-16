@@ -54,7 +54,7 @@ export const BIBLIOTECA = [
   L('Ataque com Escudo', 'impacto', 'Neutro', 0, 'Escudeiro'), L('Postura Defensiva', 'escudo', 'Neutro', 1, 'Escudeiro'),
   L('Grito de Guerra', 'forca', 'Neutro', 0, 'Guerreiro'), L('Guarda Fechada', 'escudo', 'Neutro', 1, 'Guerreiro'), L('Impulso Decisivo', 'forca', 'Neutro', 0, 'Guerreiro'),
   L('Arma Abençoada', 'arma', 'Luz', 1, 'Paladino'),
-  /* habilidades divinas (Servir Divindade): 1 por Descanso Longo, 3 + mod. de Carisma rodadas */
+  /* habilidades divinas (Servir Divindade): 1 por Descanso, 3 + mod. de Carisma rodadas */
   L('Cura Acelerada', 'dv-aqua', 'Água', 1, 'Paladino'), L('Arma Flamejante', 'dv-ignis', 'Fogo', 1, 'Paladino'),
   L('Escudo Rochoso', 'dv-tharion', 'Terra', 1, 'Paladino'), L('Inferioridade', 'dv-thenebris', 'Trevas', 1, 'Paladino'),
   L('Precisão Elétrica', 'dv-tonitrus', 'Eletricidade', 1, 'Paladino'), L('Passos do Vento', 'dv-tyfa', 'Ar', 1, 'Paladino'), L('KIAI', 'impacto', 'Neutro', 0, 'Samurai'), L('Sentō no Kata', 'transf', 'Neutro', 1, 'Samurai'),

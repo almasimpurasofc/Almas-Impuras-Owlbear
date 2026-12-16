@@ -15,7 +15,7 @@ import { planejaFerida, planejaMana, planejaMorte, FERIDA_SKSL, MANA_SKSL } from
 import { planejaEfx, EFX_SKSL, EFX, uniformesEfx, coresEfx, shaderDe, DUR_INST } from './efeitos.js';
 import { DIVINA_SKSL } from './divina.js';
 import * as Sinc from './sinc.js';
-import { disponiveis, habDaBarra, visual } from './habilidades.js';
+import { disponiveis, habDaBarra, visual, nomeEfx } from './habilidades.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
 const mostrado = new Map();   // id da barra → fração na tela (para animar)
@@ -132,7 +132,7 @@ function gastos(t, f, antes, agora) {
   for (const [id, x] of Object.entries(agora)) {
     const a = antes[id]; if (!a || !(x.v < a.v)) continue;
     const vi = visual(f, x.h);
-    tocaEfx(t, { k: vi.k, el: vi.el, mana: f.mana, n: `${x.h.b || x.h.n}${x.mx != null && v === 'tudo' ? ` ${x.v}/${x.mx}` : ''}` });
+    tocaEfx(t, { k: vi.k, el: vi.el, mana: f.mana, n: `${/^pal-/.test(x.h.id) ? nomeEfx(f, x.h) : x.h.b || x.h.n}${x.mx != null && v === 'tudo' ? ` ${x.v}/${x.mx}` : ''}` });
   }
 }
 const ativosFlut = new Map();   // token → quantos estão subindo agora (para empilhar)

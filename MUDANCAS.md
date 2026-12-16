@@ -4,6 +4,10 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.1, publicado no `main`
+- Pedido do dono: o sistema não tem Descanso Longo. Um só botão "Descanso" (o de 8 horas) devolve todos os usos; a Resiliência volta até a metade (texto dela). `descansa(f)` sem tipo; textos sem "Descanso Longo".
+- Ligado ao APP 0.9.5 (`usos.js`): `paraToken` copia `x.dv` (`{d deuses, m magias, g a gratuita agora}`) para `f.app.dv`; contadores do modo sessão com `hab` viram barras com `hab` e `mAuto:false` (o app manda no máximo). Paladino: a Habilidade Divina segue os deuses da ficha (`divPossiveis`, `divDe`; deus escrito à mão não tem habilidade conhecida); Magia Divina usa o nome e o visual da magia escolhida (`magDiv`, `efeitoDe`).
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.0, publicado no `main`
 - Pedido do dono: as habilidades com usos só aparecem com a ficha do app vinculada (classe e nível automáticos). Saiu o campo de classes escrito à mão (`f.clsM`); os talentos vêm só da ficha do app; em Mais sobram para ligar à mão só os Segredos da Natureza.
 - Print do dono: Grito de Guerra, Impulso Decisivo e Guarda Fechada (Guerreiro, níveis 7, 10 e 4 no livro) apareciam em "Do personagem" para qualquer nível. Agora `doPers` respeita o nível mínimo (`NV_MIN`) e mostra só a habilidade divina da divindade escolhida.

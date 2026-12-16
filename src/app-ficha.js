@@ -11,7 +11,7 @@
    ca,ini,des,raca,mana,...}, known:[magias], l:{tal:[{n}]}, cls:[{n,l}], ss:{cond:[{n,d,r}], cont:[{n,v,max}]}}. */
 import { novoId, num, ELEMENTOS } from './comum.js';
 import { CONDICOES } from './condicoes.js';
-import { sincHab } from './habilidades.js';
+import { sincHab, habDe } from './habilidades.js';
 
 export const FB = { k: 'AIzaSyCKht6BOd4_2-wPxrM_8B6TKlmegUdwxWY', p: 'almas-impuras-tcg' };   // mesmo projeto do app (chave pública da web)
 const CONTA = 'ai-obr:conta';
@@ -65,13 +65,13 @@ export function paraToken(x, f0 = {}) {
   for (const c of ss.cont || []) {
     if (!c || !c.n) continue;
     const mx = nn(c.max), v = nn(c.v) || 0;
-    if (mx > 0) { const i = rec.findIndex(k => norm(k.n) === norm(c.n)); if (i >= 0) rec[i] = { ...rec[i], v, m: mx }; else rec.push({ id: novoId(), n: c.n, v, m: mx, cor: '#d8b25a' }); }
+    if (mx > 0) { const i = rec.findIndex(k => norm(k.n) === norm(c.n)); if (i >= 0) rec[i] = { ...rec[i], v, m: mx, ...(c.hab ? { hab: c.hab, mAuto: false } : {}) }; else rec.push({ id: novoId(), n: c.n, v, m: mx, cor: (habDe(c.hab) || {}).cor || '#d8b25a', ...(c.hab ? { hab: c.hab, mAuto: false } : {}) }); }   // o app manda no máximo das habilidades
     else { const i = cont.findIndex(k => norm(k.n) === norm(c.n)); if (i >= 0) cont[i] = { ...cont[i], v }; else cont.push({ id: novoId(), n: c.n, v, tk: true }); }
   }
   r.rec = rec; r.cont = cont;
   r.app = {
     ...(f0.app || {}), fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '',
-    tot: x.tot || (f0.app && f0.app.tot) || null, mag: [...new Set([...(x.known || []), ...(x.foco || [])])], tal: ((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), at: x.atualizado || Date.now()
+    tot: x.tot || (f0.app && f0.app.tot) || null, dv: x.dv || null, mag: [...new Set([...(x.known || []), ...(x.foco || [])])], tal: ((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), at: x.atualizado || Date.now()
   };
   const hb = sincHab({ ...f0, ...r });   // barras das habilidades pelo nível novo
   if (hb) r.rec = hb;

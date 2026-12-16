@@ -7,6 +7,7 @@
    Habilidades de liga/desliga (Postura Defensiva, Arma Abençoada, Ataque Poderoso…) viram efeitos contínuos.
    Nada é rolado aqui: os testes são feitos na mesa ou pelo Dice+. */
 import { novoId, num } from './comum.js';
+import { efeitoDe } from './efeitos.js';
 
 const nrm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const pos = x => Math.max(0, x);
@@ -19,35 +20,41 @@ export const DIVINDADES = [
 ];
 export const KATAS = [['Tartaruga', '+1 na CA'], ['Falcão', '+1 nas jogadas de ataque'], ['Tigre', '+2 no dano com armas']];
 const MANA_DV = { 'Água': 0, 'Fogo': 1, 'Terra': 2, 'Trevas': 3, 'Eletricidade': 4, 'Ar': 5 };
-export const divDe = f => { const v = f.habCfg && f.habCfg.dv; return (v !== undefined && v !== null && v !== '' && DIVINDADES[+v]) || DIVINDADES[MANA_DV[(f.mana || [])[0]] ?? 0]; };
+/* deuses marcados na ficha do app (S.dv.d; podem ser escritos à mão, sem habilidade conhecida) */
+export const deusesApp = f => ((f.app && f.app.dv && f.app.dv.d) || []);
+export const divPossiveis = f => { const l = DIVINDADES.filter(d => deusesApp(f).some(n => nrm(n) === nrm(d[0]))); return l.length ? l : DIVINDADES; };
+export const divDe = f => { const v = f.habCfg && f.habCfg.dv, l = divPossiveis(f), x = v !== undefined && v !== null && v !== '' && DIVINDADES[+v];
+  return (x && l.includes(x) && x) || (l.length < DIVINDADES.length ? l[0] : DIVINDADES[MANA_DV[(f.mana || [])[0]] ?? 0]); };
+/* Magia Divina escolhida na ficha do app (a gratuita no nível atual) */
+export const magDiv = f => (f.app && f.app.dv && f.app.dv.g) || '';
 const kataDe = f => KATAS[num(f.habCfg && f.habCfg.kata, 0)] || KATAS[0];
 
-/* rec: 'curto' = volta em qualquer Descanso; 'longo' = só no Descanso Longo (e "por dia");
-   'meio' = Descanso Longo devolve até a metade (Resiliência); 'combate' = 1 por combate (volta em qualquer Descanso).
+/* O sistema não tem Descanso Longo: o Descanso (8 horas) devolve todos os usos ("por dia" também).
+   rec: 'meio' = o Descanso devolve até a metade (Resiliência, pelo texto da habilidade); 'combate' = 1 por combate.
    cu = nome curto no botão do menu; tog = liga/desliga sem usos; opc = escolha do jogador (segredos), ligada em Habilidades › ＋.
    dur = rodadas do efeito contínuo ao usar (0 = instantâneo). */
 const H = o => ({ min: 1, rec: 'longo', el: 'Neutro', dur: () => 0, ...o });
 export const HABS = [
-  H({ id: 'foco-caca', n: 'Foco de Caça', b: 'Foco', c: 'Caçador', max: nv => [2, 2, 2, 3, 3, 3, 4, 4, 4, 5][Math.min(10, nv) - 1], k: 'forca', cor: '#8fcf6a', d: '1 ponto por habilidade de foco (Preparo gasta 2). Volta no Descanso Longo.' }),
+  H({ id: 'foco-caca', n: 'Foco de Caça', b: 'Foco', c: 'Caçador', max: nv => [2, 2, 2, 3, 3, 3, 4, 4, 4, 5][Math.min(10, nv) - 1], k: 'forca', cor: '#8fcf6a', d: '1 ponto por habilidade de foco (Preparo gasta 2).' }),
   H({ id: 'gaia-invoca', n: 'Invocação grátis', b: 'Invocar', c: 'Discípulo de Gaia', max: () => 1, rec: 'curto', k: 'invoca', el: '', cor: '#6fd08c', d: 'Ligação Primordial: Invocar Espírito da Natureza na maior categoria sem PM, 1 vez por Descanso (rodada completa).' }),
   H({ id: 'gaia-espinho', n: 'Segredo Espinhoso', b: 'Espinhos', c: 'Discípulo de Gaia', opc: 1, max: (nv, md) => pos(3 + md.sab), k: 'impacto', el: 'Terra', cor: '#9bbd4a', d: 'Chicote de Espinhos sem PM, 3 + mod. de Sabedoria vezes por dia.' }),
   H({ id: 'gaia-perfume', n: 'Segredo Perfumado', b: 'Perfumado', c: 'Discípulo de Gaia', opc: 1, max: (nv, md, f) => 2 * Math.max(1, num(f.habCfg && f.habCfg.perf, 1)), k: 'forca', el: 'Criação', cor: '#e59ad8', d: '2d20 (fica o maior) num teste de perícia de Carisma, 2 vezes ao dia (+2 a cada vez que escolher o segredo).' }),
   H({ id: 'gaia-fruto', n: 'Segredo Frutífero', b: 'Frutos', c: 'Discípulo de Gaia', opc: 1, max: () => 1, rec: 'curto', k: 'cura', el: 'Criação', cor: '#f0a05a', d: 'Cria frutos (metade do nível de Gaia), 1 vez por Descanso.' }),
   H({ id: 'surto', n: 'Surto Elemental', b: 'Surto', c: 'Elementar', max: () => 1, rec: 'curto', k: 'forca', el: '', cor: '#b98cff', d: 'Ação Padrão: 3 + mod. de Inteligência rodadas e recupera mod. de Inteligência + metade do nível em PM. 1 vez por Descanso.' }),
-  H({ id: 'resil', n: 'Resiliência', cu: 'Resil.', b: 'Resiliência', c: 'Escudeiro', max: (nv, md) => pos(5 + nv + md.con), rec: 'meio', k: 'escudo', cor: '#c9a35a', d: 'Reduz o dano (até 2, +2 nos níveis 4, 7 e 10) gastando o mesmo tanto; atingido por ataque recupera 2 (+2 nos mesmos níveis). Descanso Longo: volta até a metade.' }),
+  H({ id: 'resil', n: 'Resiliência', cu: 'Resil.', b: 'Resiliência', c: 'Escudeiro', max: (nv, md) => pos(5 + nv + md.con), rec: 'meio', k: 'escudo', cor: '#c9a35a', d: 'Reduz o dano (até 2, +2 nos níveis 4, 7 e 10) gastando o mesmo tanto; atingido por ataque recupera 2 (+2 nos mesmos níveis). O Descanso devolve até a metade.' }),
   H({ id: 'postura', n: 'Postura Defensiva', cu: 'Postura', c: 'Escudeiro', min: 2, tog: 1, k: 'escudo', dur: (nv, md) => Math.max(1, md.con), d: 'Ação Padrão: −2 no ataque e metade do deslocamento; dura mod. de Constituição rodadas. Desfaz com Ação Livre.' }),
-  H({ id: 'mente', n: 'Mente Paciente', b: 'Mente', c: 'Monge', min: 2, max: nv => 2 + (nv >= 4) + (nv >= 7) + (nv >= 10), k: 'forca', el: 'Luz', cor: '#f2e2a0', d: 'Soma 1d4 (1d6 no 5º nível) a uma salvaguarda. Volta no Descanso Longo.' }),
-  H({ id: 'pal-divina', n: 'Habilidade Divina', b: 'Divina', c: 'Paladino', max: () => 1, k: 'dv', cor: '#ffd77a', dur: (nv, md) => Math.max(1, 3 + md.car), d: 'A habilidade da sua divindade, 3 + mod. de Carisma rodadas, 1 vez por Descanso Longo.' }),
-  H({ id: 'pal-magia', n: 'Magia Divina', b: 'Magia div.', c: 'Paladino', min: 2, max: () => 1, k: 'impacto', el: 'dv', cor: '#ffe9a8', d: 'Magia da divindade sem PM (Comum; Incomum no 4º, Sagrada no 7º, Lendária no 10º), 1 vez por Descanso Longo.' }),
+  H({ id: 'mente', n: 'Mente Paciente', b: 'Mente', c: 'Monge', min: 2, max: nv => 2 + (nv >= 4) + (nv >= 7) + (nv >= 10), k: 'forca', el: 'Luz', cor: '#f2e2a0', d: 'Soma 1d4 (1d6 no 5º nível) a uma salvaguarda.' }),
+  H({ id: 'pal-divina', n: 'Habilidade Divina', b: 'Divina', c: 'Paladino', max: () => 1, k: 'dv', cor: '#ffd77a', dur: (nv, md) => Math.max(1, 3 + md.car), d: 'A habilidade da sua divindade, 3 + mod. de Carisma rodadas, 1 vez por Descanso.' }),
+  H({ id: 'pal-magia', n: 'Magia Divina', b: 'Magia div.', c: 'Paladino', min: 2, max: () => 1, k: 'impacto', el: 'dv', cor: '#ffe9a8', d: 'Magia da divindade sem PM (Comum; Incomum no 4º, Sagrada no 7º, Lendária no 10º), 1 vez por Descanso.' }),
   H({ id: 'pal-arma', n: 'Arma Abençoada', cu: 'Arma aben.', c: 'Paladino', tog: 1, k: 'arma', el: 'dv', d: 'Empunhar a arma da divindade (+1 no 3º nível, +2 no 5º, +3 no 7º, +4 no 9º).' }),
   H({ id: 'kiai', n: 'KIAI', b: 'KIAI', c: 'Samurai', max: (nv, md) => pos(md.sab), rec: 'curto', k: 'impacto', cor: '#ff8a5a', d: 'Errou o ataque: Ação Bônus, +1d4 na jogada. Mod. de Sabedoria vezes por Descanso.' }),
   H({ id: 'sento', n: 'Sentō no Kata', b: 'Kata', c: 'Samurai', min: 2, max: () => 2, rec: 'curto', k: 'transf', cor: '#e0607a', dur: (nv, md) => Math.max(1, 3 + md.sab), d: 'Kata da Tartaruga (+1 CA), do Falcão (+1 ataque) ou do Tigre (+2 dano), 3 + mod. de Sabedoria rodadas, 2 vezes por Descanso.' }),
   H({ id: 'furia', n: 'Fúria Incontrolável', b: 'Fúria', c: 'Berserker', max: () => 2, rec: 'curto', k: 'transf', el: 'Fúria', cor: '#e0323f', dur: (nv, md) => Math.max(1, 3 + md.con), d: 'Ação Bônus: +4 FOR e CON, +1 Von., −2 CA; 3 + mod. de Constituição rodadas. 2 vezes, volta no Descanso.' }),
-  H({ id: 'estrategista', n: 'Estrategista', b: 'Estrategista', c: 'Guerreiro', min: 2, max: () => 1, k: 'tele', cor: '#7ab8e8', d: 'Ao rolar iniciativa, você e aliados a 9 m movem até 3 m. 1 vez por Descanso Longo.' }),
-  H({ id: 'grito', n: 'Grito de Guerra', b: 'Grito', c: 'Guerreiro', min: 7, max: () => 2, k: 'forca', cor: '#f0b04a', d: 'Ação Bônus: aliados a 9 m +1 no ataque até o seu próximo turno. 2 vezes por Descanso Longo.' }),
+  H({ id: 'estrategista', n: 'Estrategista', b: 'Estrategista', c: 'Guerreiro', min: 2, max: () => 1, k: 'tele', cor: '#7ab8e8', d: 'Ao rolar iniciativa, você e aliados a 9 m movem até 3 m. 1 vez por Descanso.' }),
+  H({ id: 'grito', n: 'Grito de Guerra', b: 'Grito', c: 'Guerreiro', min: 7, max: () => 2, k: 'forca', cor: '#f0b04a', d: 'Ação Bônus: aliados a 9 m +1 no ataque até o seu próximo turno. 2 vezes por Descanso.' }),
   H({ id: 'impulso', n: 'Impulso Decisivo', b: 'Impulso', c: 'Guerreiro', min: 10, max: () => 1, rec: 'combate', k: 'forca', cor: '#f07a4a', d: 'Uma Ação Padrão a mais neste turno, 1 vez por combate.' }),
   /* talentos */
-  H({ id: 't-foco-exp', n: 'Foco Expandido', b: 'Foco exp.', c: 'Talento', max: () => 1, k: 'arma', el: '', cor: '#a98cff', d: 'Guarda uma magia no Foco Elemental e solta com Ação Bônus, 1 vez por Descanso Longo.' }),
+  H({ id: 't-foco-exp', n: 'Foco Expandido', b: 'Foco exp.', c: 'Talento', max: () => 1, k: 'arma', el: '', cor: '#a98cff', d: 'Guarda uma magia no Foco Elemental e solta com Ação Bônus, 1 vez por Descanso.' }),
   H({ id: 't-ataque-pod', n: 'Ataque Poderoso', cu: 'At. poderoso', c: 'Talento', tog: 1, k: 'forca', d: '−1 no ataque, +1 no dano (dobra com duas mãos).' }),
   H({ id: 't-arma-cons', n: 'Arma Consagrada', cu: 'Consagrada', c: 'Talento', tog: 1, k: 'arma', el: 'Luz', d: 'Empunhando a Arma Abençoada: +1 em todas as salvaguardas.' })
 ];
@@ -78,12 +85,14 @@ export const maxDe = (f, h) => Math.max(0, Math.round(h.max(nivelDe(f, h), mods(
 export const durDe = (f, h) => Math.max(0, Math.round(h.dur(nivelDe(f, h), mods(f), f) || 0));
 /* elemento e tipo visual (o Paladino segue a divindade) */
 export function visual(f, h) {
-  const dv = divDe(f);
+  const dv = divDe(f), mg = h.id === 'pal-magia' && magDiv(f) && efeitoDe(magDiv(f));
+  if (mg) return { k: mg.k, el: mg.el || dv[2] };
   return { k: h.k === 'dv' ? dv[3] : h.k, el: h.el === 'dv' ? dv[2] : h.el };
 }
 /* nome do efeito contínuo daquela habilidade */
 export function nomeEfx(f, h) {
   if (h.id === 'pal-divina') return divDe(f)[1];
+  if (h.id === 'pal-magia' && magDiv(f)) return magDiv(f);
   if (h.id === 'sento') return 'Kata ' + kataDe(f)[0];
   return h.n;
 }
@@ -109,12 +118,10 @@ export function sincHab(f) {
 /* Resiliência: quanto reduz e quanto recupera ao ser atingido */
 export const passoResil = f => 2 * (1 + (niveis(f).escudeiro >= 4) + (niveis(f).escudeiro >= 7) + (niveis(f).escudeiro >= 10));
 
-/* descanso: 'curto' devolve as de qualquer Descanso; 'longo' devolve todas (Resiliência até a metade) */
-export function descansa(f, tipo) {
+/* Descanso: devolve todos os usos (a Resiliência até a metade do máximo) */
+export function descansa(f) {
   return (f.rec || []).map(r => {
     const h = habDe(r.hab); if (!h) return r;
-    if (h.rec === 'meio') return tipo === 'longo' ? { ...r, v: Math.max(num(r.v), Math.floor(num(r.m) / 2)) } : r;
-    if (h.rec === 'longo' && tipo !== 'longo') return r;
-    return { ...r, v: num(r.m) };
+    return { ...r, v: h.rec === 'meio' ? Math.max(num(r.v), Math.floor(num(r.m) / 2)) : num(r.m) };
   });
 }
