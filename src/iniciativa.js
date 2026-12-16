@@ -138,8 +138,12 @@ export function criaIniciativa(el, { compacto = false } = {}) {
     async inicia() {
       papel = await OBR.player.getRole(); eu = await OBR.player.getId();
       OBR.player.onChange(p => { if (p.role !== papel) { papel = p.role; desenha(); } });
-      OBR.scene.onMetadataChange(m => { if (JSON.stringify(iniDe(m)) !== JSON.stringify(st)) desenha(); });
-      OBR.scene.items.onChange(() => desenha());
+      OBR.scene.onMetadataChange(m => { if (JSON.stringify(iniDe(m)) !== JSON.stringify(st)) redesenha(); });
+      let pend = false;
+      const editando = () => { const ae = document.activeElement; return ae && el.contains(ae) && ae.tagName === 'INPUT'; };
+      el.addEventListener('focusout', () => setTimeout(() => { if (pend && !editando()) { pend = false; desenha(); } }, 0));
+      const redesenha = () => { if (editando()) pend = true; else desenha(); };
+      OBR.scene.items.onChange(redesenha);
       OBR.scene.onReadyChange(ok => ok && desenha());
       if (await OBR.scene.isReady()) desenha();
     },

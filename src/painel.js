@@ -224,12 +224,21 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
       OBR.scene.onMetadataChange(async m => { const a = JSON.stringify(vinc); await lerCena(m); if (JSON.stringify(vinc) !== a) desenha(); });
       const lerNomes = l => { nomes = new Map(l.map(i => [i.id, i.name])); };
       try { lerNomes(await OBR.scene.items.getItems(i => i.layer === 'CHARACTER' || i.layer === 'MOUNT' || i.layer === 'PROP')); } catch (e) { }
+      /* só redesenha quando o token escolhido muda (o mestre mexendo em outro token não apaga o que se digita)
+         e, com um campo em edição, espera a pessoa sair dele */
+      const sigDe = n => n ? JSON.stringify([n.name, n.visible, n.createdUserId, n.metadata[META]]) : '';
+      let pendente = false;
+      const editando = () => { const ae = document.activeElement; return ae && el.contains(ae) && ae.matches('input:not([type=checkbox]):not([type=color]), textarea, select') && ae.id !== 'qtd'; };
+      el.addEventListener('focusout', () => setTimeout(() => { if (pendente && !editando()) { pendente = false; desenha(); } }, 0));
       OBR.scene.items.onChange(itens => {
         lerNomes(itens);
         if (!tokId) return;
-        const n = itens.find(i => i.id === tokId) || null;
+        const n = itens.find(i => i.id === tokId) || null, novo = n && n.metadata[META] ? n : null;
+        if (sigDe(novo) === sigDe(item)) return;
+        item = novo;
+        if (editando()) { pendente = true; return; }
         const ae = document.activeElement, qf = ae && ae.id === 'qtd' && el.contains(ae);
-        item = n && n.metadata[META] ? n : null; desenha();
+        desenha();
         if (qf) { const x = el.querySelector('#qtd'); if (x) x.focus(); }
       });
       await carrega(escolheId ? await escolheId() : ((await OBR.player.getSelection()) || [])[0]);
