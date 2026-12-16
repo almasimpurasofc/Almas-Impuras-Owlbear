@@ -22,6 +22,7 @@ export default defineConfig(({ mode }) => ({
         painel: resolve(dir, 'painel.html'),
         fundo: resolve(dir, 'fundo.html'),
         iniciativa: resolve(dir, 'iniciativa.html'),
+        app: resolve(dir, 'app.html'),
         ...(mode === 'teste' ? { mesa: resolve(dir, 'teste/mesa.html') } : {})
       }
     }

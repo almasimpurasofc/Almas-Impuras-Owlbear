@@ -272,3 +272,17 @@ body.janela-ini { min-height: 0; }
 .li.ini-b input { width: 60px; }
 body.janela-ini { background: var(--fundo); }
 body.janela-ini .ini { padding-top: 2px; }
+
+/* ficha do app (0.7.0) */
+.janela-app #app { min-height: 100vh; box-sizing: border-box; }
+.janela-app h3 { margin: 14px 0 4px; }
+.janela-app textarea, .janela-app input[type=email], .janela-app input[type=password] { width: 100%; box-sizing: border-box; background: #0006; color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; padding: 8px; font: inherit; }
+.janela-app .g { display: grid; gap: 6px; margin: 6px 0; }
+.janela-app .arq { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.aviso-app { background: #5a3a12aa; border: 1px solid var(--ouro2); border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+.cartao-app { display: grid; gap: 3px; padding: 10px; border: 1px solid var(--ouro); border-radius: 10px; background: linear-gradient(90deg, #5a3a1280, var(--card2)); margin: 8px 0; }
+.cartao-app b { color: var(--ouro); font-size: 15px; } .cartao-app small { color: var(--apagado); }
+.esc-app { display: grid; text-align: left; gap: 2px; background: var(--card2); border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; color: var(--texto); cursor: pointer; width: 100%; }
+.esc-app:hover { border-color: var(--ouro); } .esc-app small { color: var(--apagado); }
+.janela-app label.lin2 { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; }
+.janela-app label.lin2 input { flex: none; margin-top: 3px; }

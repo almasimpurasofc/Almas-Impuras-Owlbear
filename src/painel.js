@@ -15,6 +15,10 @@ const pct = (v, m) => m > 0 ? Math.max(0, Math.min(100, v / m * 100)) : 0;
 const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 export const MODAL = ID + '/avancado';
 const elSurto = f => (f.surto && f.surto.el && f.surto.el.length ? f.surto.el : f.surtoEl && f.surtoEl.length ? f.surtoEl : f.mana || []).filter(e => AURA_EL[e]).slice(0, 2);
+const nrm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+/* efeitos que o personagem tem pela ficha do app: magias conhecidas, talentos e habilidades das classes */
+const doPers = f => { if (!f.app) return []; const n = new Set([...(f.app.mag || []), ...(f.app.tal || [])].map(nrm)), cl = String(f.app.cls || '').split('/').map(c => nrm(c.replace(/\d+/g, '')));
+  return BIBLIOTECA.filter(e => n.has(nrm(e.n)) || (e.c !== 'Magia' && e.c !== 'Talento' && cl.includes(nrm(e.c)))); };
 const corSurto = f => (ELEMENTOS.find(e => e[0] === elSurto(f)[0]) || [, '#d8b25a'])[1];
 const ENGRENAGEM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
 const ESCUDO = '<svg viewBox="0 0 24 24" class="esc" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>';
@@ -99,7 +103,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
       ${sec('efx', 'Efeitos de magias e habilidades', `
         ${(f.efx || []).length ? `<div class="lista">${f.efx.map(e => `<div class="li vl"><span><i class="pt" style="--c:${coresEfx(e.el, f.mana)[0]}"></i>${esc(e.n)} <small>${esc(tipoDe(e.k).n)}${e.r ? ' · ' + e.r + ' rodada(s)' : ''}</small></span>${pode ? `<span class="ac"><button data-efr="${e.id}:-1">−</button><button data-efr="${e.id}:1">＋</button><button data-eftira="${e.id}" title="Tirar">✕</button></span>` : ''}</div>`).join('')}</div>` : '<p class="nt">Nenhum efeito contínuo ativo.</p>'}
         ${pode ? `<input class="busca" data-efb placeholder="Buscar magia, habilidade ou talento" value="">
-        <div class="efl">${['Magia', 'Assassino', 'Berserker', 'Caçador', 'Escudeiro', 'Guerreiro', 'Paladino', 'Samurai', 'Talento'].map(c => `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${BIBLIOTECA.filter(e => e.c === c).map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc((e.n + ' ' + c).toLowerCase())}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>`).join('')}</div>
+        <div class="efl">${doPers(f).length ? `<h4>Do personagem (ficha do app)</h4><div class="mgs">${doPers(f).map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc((e.n + ' ' + e.c).toLowerCase())}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>` : ''}${['Magia', 'Assassino', 'Berserker', 'Caçador', 'Escudeiro', 'Guerreiro', 'Paladino', 'Samurai', 'Talento'].map(c => `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${BIBLIOTECA.filter(e => e.c === c).map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc((e.n + ' ' + c).toLowerCase())}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>`).join('')}</div>
         <h4>Genéricos (cor da mana)</h4><div class="mgs">${TIPOS.map(t => `<button data-eft="${t.id}" style="--c:${coresEfx('', f.mana)[0]}"><i></i><b>${esc(t.n)}</b><small>${esc(t.d)}</small></button>`).join('')}</div>
         <p class="nt">Instantâneos tocam uma vez para toda a mesa. Contínuos ficam no token (até 3) e contam na Próxima rodada se tiverem rodadas. Rodadas do próximo contínuo: <input type="number" min="0" data-efrod value="${esc(f.efxR ?? '')}" placeholder="—" style="width:56px">. Só visual: as regras são as do livro.</p>` : ''}`, (f.efx || []).length ? ` <small>${f.efx.length}</small>` : '')}
       ${sec('surto', 'Surto Elemental', `
@@ -108,6 +112,8 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
         <p class="nt">Até 2 elementos na aura (sem escolha: a mana do personagem).</p>
         ${pode ? `<div class="g2"><label class="lin2">Rodadas <input type="number" inputmode="numeric" min="0" data-sr value="${esc(f.surtoR ?? '')}" placeholder="3 + INT"></label>
         <button class="btn ${f.surto ? 'o' : 'main'}" data-a="surto">${f.surto ? 'Encerrar Surto' : 'Entrar em Surto'}</button></div>` : ''}`, f.surto ? ' <small>ativo</small>' : '')}
+      ${sec('app', 'Ficha do app', `${f.app ? `<p class="nt"><b>${esc(f.app.n)}</b>${f.app.cls ? ' · ' + esc(f.app.cls) : ''}${f.app.raca ? ' · ' + esc(f.app.raca) : ''}<br>${f.app.uid ? 'Vinculado à conta do app: PV, PM, condições e contadores vão e voltam.' : 'Importado do app (sem sincronizar).'}</p>` : '<p class="nt">Traga o personagem da ficha de Almas Impuras: pelo código de compartilhar, pelo .json ou pela conta do app (sincroniza).</p>'}
+        <button class="btn ${f.app ? 'o' : 'main'} lg" data-a="appf">${f.app ? 'Ficha do app…' : 'Importar da ficha do app'}</button>`, f.app ? ' <small>' + (f.app.uid ? 'vinculada' : 'importada') + '</small>' : '')}
       ${sec('mana', 'Mana primordial e afinidades', `<div class="chips">${ELEMENTOS.map(([n, c]) => `<button data-mana="${esc(n)}" class="${f.mana.includes(n) ? 'on' : ''}" style="--c:${c}" ${dis}><i></i>${esc(n)}${f.mana[0] === n ? ' ★' : ''}</button>`).join('')}</div><p class="nt">A primeira marcada (★) é a mana primordial.</p>`)}
       ${gm ? sec('perm', 'Mestre: quem edita e o que os jogadores veem', `
         <label class="lin"><span>Os jogadores veem</span><select data-vis>${[['', 'Regra da sala (' + ({ tudo: 'tudo', pct: 'só %', nada: 'nada' }[(f.jog.length ? sala.jogador : sala.npc)]) + ')'], ['tudo', 'Barras e números'], ['pct', 'Só a porcentagem'], ['nada', 'Nada (escondido)']].map(([k, n]) => `<option value="${k}" ${f.vis === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -148,6 +154,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     if (b.dataset.vtira) return OBR.scene.getMetadata().then(m => OBR.scene.setMetadata({ [VINC]: (m[VINC] || []).filter(v => v.id !== b.dataset.vtira) }));
     if (a === 'avancado') return OBR.modal.open({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId)), width: 420, height: 620 });
     if (a === 'fechar') return OBR.modal.close(MODAL);
+    if (a === 'appf') return OBR.modal.open({ id: ID + '/app', url: pagina('app.html?tok=' + encodeURIComponent(tokId)), width: 440, height: 640 });
     if (a === 'dano') return salva(f => dano(f, n), `−${n} PV (dano)`);
     if (a === 'cura') return salva(f => cura(f, n), `+${n} PV (cura)`);
     if (a === 'gasta') return salva(f => gasta(f, n), `−${n} PM`);

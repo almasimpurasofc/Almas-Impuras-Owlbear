@@ -4,6 +4,15 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.0 (Etapa 5 — integração com o app)
+- `src/app-ficha.js`: lê o código/link de compartilhar do app (`AIF1.` gzip / `AIF0.`, `#ficha=`), o .json (pacote, ficha solta, backup com várias, ou o .json exportado daqui) e mapeia para o token (`paraToken`): nome, PV/PV máx./PV temp., PM, CA, iniciativa (`f.ini`, senão mod. de DES) → `inib`, mana primordial (primeira de `mana`), condições e contadores do modo sessão (`ss.cond` pelo nome do livro, `ss.cont` com máximo → barra, sem → contador) e `f.app = {fid, uid, n, cls, raca, orig, mag, tal, at, sinc}`.
+- Conta do app (grátis, sem servidor novo): Firebase do app pela REST (`signInWithPassword`, `securetoken`; só o refresh token em `localStorage['ai-obr:conta']`), Firestore `users/{uid}` campo `ficha` (`leConta`, `gravaConta` com `currentDocument.updateTime`, 3 tentativas, troca só aquele personagem e põe `atualizado` novo). `src/sinc.js` na página de fundo de quem entrou: puxa a cada 20 s (app → mesa quando `atualizado` > `f.app.at`) e grava 2,5 s depois que PV/PM/PV temp./condições/contadores mudam no token (`assinatura`, `doToken`).
+- Janela "Ficha do app" (`app.html` → `src/app-pagina.js`, `OBR.modal`), aberta em Mais › Ficha do app: importar (colar/abrir .json, escolher entre vários), entrar na conta e escolher o personagem, atualizar agora, enviar a mesa para a ficha, desvincular, exportar .json (baixar/copiar), "a barra de vida já está na imagem" (`f.semPv`: o fundo não desenha o arco de PV; token do app com Barra de vida).
+- Magias e talentos da ficha aparecem primeiro: Efeitos › "Do personagem" (magias, talentos e habilidades das classes) e aba Magias › "De <nome>" (magias com área que ele conhece, pelo token selecionado).
+- As magias novas do livro com área já estavam em `areas.js` (Explosão Distorcida, Taqat Thenebris I/II, Thenebris Hudur…).
+- APP 0.9.3 (no repositório do APP): a ficha ouve `users/{uid}` ao vivo (onSnapshot) e mescla o que a extensão grava.
+- Pendências: testar com a conta real (a chave da web pode ter restrição de domínio; a extensão roda em almasimpurasofc.github.io, o mesmo domínio do app). Conta entrou com Google? Não há: o app só tem e-mail e senha. Edição feita no app no mesmo segundo em que a mesa grava o mesmo personagem pode se perder (vence o `atualizado` mais novo, regra do app).
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.6.1
 - Pedido do dono (prints no Owlbear): a iniciativa saiu da aba do popover e ganhou **ícone próprio na barra de ferramentas da direita** (`ferramentaIniciativa` em `src/iniciativa.js`, `OBR.tool.create` com `onClick` que devolve `false`): abre e fecha a janela flutuante (`iniciativa.html`, ao lado do ícone, `anchorElementId`), agora com todos os botões. Aberta/fechada em `localStorage['ai-obr:ini-aberta']`.
 - Fora do quadro: aba Sobre cortada (voltaram as 5 abas no tamanho de antes) e o campo "Buscar magia" passando da borda (`box-sizing`).

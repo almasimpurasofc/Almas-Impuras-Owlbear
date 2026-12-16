@@ -102,8 +102,13 @@ async function magias() {
   const e = escolha(), pronta = await OBR.scene.isReady();
   const areas = pronta ? (await itensArea()).map(i => ({ ...i.metadata[AREA], id: i.id, nome: i.name })) : [];
   const nomes = new Map([[eu, 'você'], ...(await OBR.party.getPlayers()).map(p => [p.id, p.name])]);
+  const sel = pronta ? await OBR.scene.items.getItems((await OBR.player.getSelection()) || []) : [];
+  const fp = sel.map(fichaDe).find(f => f && f.app && (f.app.mag || []).length), nrm = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const doPers = fp ? MAGIAS.filter(m => fp.app.mag.some(n => nrm(n) === nrm(m.n))) : [];
+  const botao = m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${rotuloForma(m.f, m.t)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`;
   const grupo = f => MAGIAS.filter(m => m.f === f.id).map(m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${rotuloForma(m.f, m.t)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`).join('');
   box.innerHTML = `<p class="nt">Escolha a magia: a ferramenta <b>Áreas de magia</b> abre na forma certa, com o tamanho do livro.</p>
+    ${doPers.length ? `<h3>De ${esc(fp.app.n)}</h3><p class="nt dica">Magias com área que o personagem conhece (ficha do app).</p><div class="mgs">${doPers.map(botao).join('')}</div>` : ''}
     ${FORMAS.map(f => MAGIAS.some(m => m.f === f.id) ? `<h3>${f.n}</h3><p class="nt dica">${f.d}</p><div class="mgs">${grupo(f)}</div>` : '').join('')}
     <h3>Opções da próxima área</h3>${(() => { const o = opcoes(), sg = (k, l) => `<div class="seg">${l.map(([v, n]) => `<button data-op="${k}:${v}" class="${String(o[k]) === v ? 'on' : ''}">${n}</button>`).join('')}</div>`;
       return sg('dur', [['pers', 'Persistente'], ['temp', 'Temporária']]) + sg('pres', [['fixa', 'Fixa no cenário'], ['presa', 'Presa ao conjurador']]) + sg('man', [['false', 'Medidas do livro'], ['true', 'Medidas à mão']])
@@ -171,7 +176,7 @@ OBR.onReady(async () => {
   OBR.player.onChange(async p => {
     if (p.role !== papel) { papel = p.role; abas(); }
     const s = (p.selection || [])[0];
-    if (s && s !== escolhido) { escolhido = s; await painel.carrega(s); lista(); }
+    if (s && s !== escolhido) { escolhido = s; await painel.carrega(s); lista(); if (aba === 'magias') magias(); }
   });
   OBR.scene.items.onChange(() => { lista(); if (aba === 'magias') magias(); });
   OBR.scene.onReadyChange(() => lista());

@@ -1,0 +1,141 @@
+/* Etapa 5: integração com o aplicativo de ficha (almasimpurasofc/Almas-Impuras-APP).
+   Duas formas, as duas grátis:
+   1) Sem conta: colar o código/link de compartilhar do app (AIF1./AIF0., "#ficha=") ou abrir o .json
+      (ficha, pacote ou backup com várias). Copia para o token: nome, PV, PM, CA, mana primordial, classes,
+      raça, iniciativa, magias, talentos, condições e contadores do modo sessão.
+   2) Com a conta do app: entrar com e-mail e senha (o Firebase do app, pela REST; guarda só o refresh
+      token neste aparelho), escolher o personagem e vincular. A página de fundo de quem entrou
+      confere a ficha a cada 20 s (app → mesa) e grava PV, PM, PV temp., condições e contadores quando o token muda
+      (mesa → app), lendo e gravando só aquele personagem com o `atualizado` novo (a mesclagem do app aceita).
+   Ficha do app (localStorage 'ai-fichas' / campo `ficha` de users/{uid}): {id, atualizado, f:{nome,pv,pvm,pvt,pm,pmm,
+   ca,ini,des,raca,mana,...}, known:[magias], l:{tal:[{n}]}, cls:[{n,l}], ss:{cond:[{n,d,r}], cont:[{n,v,max}]}}. */
+import { novoId, num, ELEMENTOS } from './comum.js';
+import { CONDICOES } from './condicoes.js';
+
+export const FB = { k: 'AIzaSyCKht6BOd4_2-wPxrM_8B6TKlmegUdwxWY', p: 'almas-impuras-tcg' };   // mesmo projeto do app (chave pública da web)
+const CONTA = 'ai-obr:conta';
+export const SITE_APP = 'https://almasimpurasofc.github.io/Almas-Impuras-APP/';
+
+const norm = s => String(s ?? '').trim().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const nn = v => { if (v == null || String(v).trim() === '') return null; const n = num(v, NaN); return Number.isFinite(n) ? Math.round(n) : null; };
+
+/* ---------- código, link e .json ---------- */
+const deb64u = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); const b = atob(s + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+const gunzip = async u8 => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+
+/* devolve a lista de fichas do app que o texto traz (código, link, pacote, ficha solta ou backup) */
+export async function leTexto(txt) {
+  txt = String(txt || '').trim();
+  const m = txt.match(/AIF([01])\.([A-Za-z0-9_-]+)/);
+  let o;
+  if (m) { const u8 = deb64u(m[2]); o = JSON.parse(new TextDecoder().decode(m[1] === '1' ? await gunzip(u8) : u8)); }
+  else { try { o = JSON.parse(txt); } catch (e) { throw new Error('Não reconheci: cole o código ou o link de compartilhar do app, ou abra o arquivo .json.'); } }
+  if (o && o.t === 'ficha-almas-impuras' && o.ficha) return [o.ficha];
+  if (o && o.t === 'token-almas-impuras' && o.ficha) return [{ token: o.ficha, f: { nome: o.nome || 'Token' } }];   // exportado daqui
+  if (o && o.fichas) return Object.values(o.fichas).filter(x => x && x.f);
+  if (o && o.f) return [o];
+  throw new Error('O arquivo não tem uma ficha de Almas Impuras.');
+}
+export const nomeFicha = x => (x && x.f && String(x.f.nome || '').trim()) || 'Personagem sem nome';
+export const classes = x => (x.cls || []).filter(c => c && c.n).map(c => `${c.n} ${c.l || 1}`).join(' / ');
+
+/* ---------- app → token ---------- */
+export function paraToken(x, f0 = {}) {
+  const f = x.f || {}, ss = x.ss || {}, r = {};
+  const pvm = nn(f.pvm), pmm = nn(f.pmm);
+  if (pvm != null) { r.pvm = pvm; r.pv = Math.min(nn(f.pv) ?? pvm, pvm); }
+  if (pmm != null) { r.pmm = pmm; r.pm = Math.min(nn(f.pm) ?? pmm, pmm); }
+  if (nn(f.pvt) != null) r.pvt = Math.max(0, nn(f.pvt));
+  if (nn(f.ca) != null) r.ca = nn(f.ca);
+  const des = nn(f.des_t) ?? nn(f.des), ini = nn(f.ini);
+  r.inib = ini != null ? ini : des != null ? Math.floor((des - 10) / 2) : (f0.inib || 0);
+  const el = ELEMENTOS.find(e => e[0] === f.mana);
+  if (el) r.mana = [el[0], ...(f0.mana || []).filter(m => m !== el[0])];
+  /* condições do modo sessão (pelo nome do livro) */
+  const cs = [];
+  for (const c of ss.cond || []) {
+    const d = CONDICOES.find(k => norm(k.n) === norm(c.n)); if (!d || cs.some(k => k.id === d.id)) continue;
+    const velha = (f0.cond || []).find(k => k.id === d.id);
+    cs.push({ v: d.v ? 1 : 0, o: '', s: false, ...velha, id: d.id, r: Math.max(0, nn(c.r) || 0) });
+  }
+  r.cond = x.ss ? cs : (f0.cond || []);   // com modo sessão, a ficha manda nas condições
+  /* contadores do modo sessão: com máximo viram barra; sem, contador */
+  const rec = [...(f0.rec || [])], cont = [...(f0.cont || [])];
+  for (const c of ss.cont || []) {
+    if (!c || !c.n) continue;
+    const mx = nn(c.max), v = nn(c.v) || 0;
+    if (mx > 0) { const i = rec.findIndex(k => norm(k.n) === norm(c.n)); if (i >= 0) rec[i] = { ...rec[i], v, m: mx }; else rec.push({ id: novoId(), n: c.n, v, m: mx, cor: '#d8b25a' }); }
+    else { const i = cont.findIndex(k => norm(k.n) === norm(c.n)); if (i >= 0) cont[i] = { ...cont[i], v }; else cont.push({ id: novoId(), n: c.n, v, tk: true }); }
+  }
+  r.rec = rec; r.cont = cont;
+  r.app = {
+    ...(f0.app || {}), fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '',
+    mag: [...new Set([...(x.known || []), ...(x.foco || [])])], tal: ((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), at: x.atualizado || Date.now()
+  };
+  return r;
+}
+
+/* ---------- token → app (só o que muda na mesa) ---------- */
+export const assinatura = f => JSON.stringify([f.pv, f.pvm, f.pvt, f.pm, f.pmm, (f.cond || []).map(c => [c.id, c.r]), (f.rec || []).map(r => [r.n, r.v]), (f.cont || []).map(c => [c.n, c.v])]);
+export function doToken(x, f) {
+  const y = JSON.parse(JSON.stringify(x)), g = y.f = y.f || {}, ss = y.ss = y.ss || {};
+  g.pv = String(f.pv); g.pvt = f.pvt ? String(f.pvt) : ''; g.pm = String(f.pm);
+  if (f.pvm) g.pvm = String(f.pvm); if (f.pmm) g.pmm = String(f.pmm);
+  const ant = ss.cond || [];
+  ss.cond = (f.cond || []).map(c => { const d = CONDICOES.find(k => k.id === c.id) || { n: c.id }, a = ant.find(k => norm(k.n) === norm(d.n)); return { n: d.n, d: (a && a.d) || '', r: c.r || 0 }; })
+    .concat(ant.filter(a => !CONDICOES.some(d => norm(d.n) === norm(a.n))));   // condições inventadas na ficha ficam
+  ss.cont = (ss.cont || []).map(c => { const r = (f.rec || []).find(k => norm(k.n) === norm(c.n)) || (f.cont || []).find(k => norm(k.n) === norm(c.n)); return r ? { ...c, v: r.v } : c; });
+  y.atualizado = Date.now();
+  return y;
+}
+
+/* ---------- exportar ---------- */
+export function exportaJSON(item, f) {
+  const { hist, ...ficha } = f;
+  return JSON.stringify({ t: 'token-almas-impuras', v: 1, nome: item && item.name, ficha }, null, 1);
+}
+/* ---------- conta do app (Firebase pela REST) ---------- */
+export const conta = () => { try { return JSON.parse(localStorage.getItem(CONTA)) || null; } catch (e) { return null; } };
+const guarda = c => c ? localStorage.setItem(CONTA, JSON.stringify(c)) : localStorage.removeItem(CONTA);
+const ERROS = { INVALID_LOGIN_CREDENTIALS: 'E-mail ou senha incorretos.', INVALID_PASSWORD: 'E-mail ou senha incorretos.', EMAIL_NOT_FOUND: 'Não existe conta com esse e-mail.', INVALID_EMAIL: 'E-mail inválido.', MISSING_PASSWORD: 'Escreva a senha.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Muitas tentativas. Espere um pouco.', USER_DISABLED: 'Conta desativada.' };
+const erroDe = async r => { let m = ''; try { m = (await r.json()).error.message; } catch (e) { } return new Error(ERROS[String(m).split(' ')[0]] || 'A conta recusou: ' + (m || r.status)); };
+export async function entra(email, senha) {
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB.k}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: senha, returnSecureToken: true }) });
+  if (!r.ok) throw await erroDe(r);
+  const d = await r.json(), c = { uid: d.localId, email: d.email, rt: d.refreshToken, it: d.idToken, ate: Date.now() + (+d.expiresIn - 60) * 1000 };
+  guarda(c); return c;
+}
+export const sai = () => guarda(null);
+async function token() {
+  const c = conta(); if (!c) throw new Error('Entre na conta do app.');
+  if (c.it && c.ate > Date.now()) return c;
+  const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.k}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(c.rt) });
+  if (!r.ok) { if (r.status === 400) guarda(null); throw await erroDe(r); }
+  const d = await r.json(), n = { ...c, rt: d.refresh_token, it: d.id_token, ate: Date.now() + (+d.expires_in - 60) * 1000 };
+  guarda(n); return n;
+}
+const DOC = uid => `https://firestore.googleapis.com/v1/projects/${FB.p}/databases/(default)/documents/users/${uid}`;
+/* lê o banco do app da conta: {B (JSON do campo ficha), t (updateTime, para gravar sem atropelar)} */
+export async function leConta() {
+  const c = await token();
+  const r = await fetch(DOC(c.uid) + '?mask.fieldPaths=ficha', { headers: { Authorization: 'Bearer ' + c.it } });
+  if (r.status === 404) return { B: { fichas: {} }, t: null, uid: c.uid };
+  if (!r.ok) throw await erroDe(r);
+  const d = await r.json(), s = d.fields && d.fields.ficha && d.fields.ficha.stringValue;
+  return { B: s ? JSON.parse(s) : { fichas: {} }, t: d.updateTime, uid: c.uid };
+}
+export const fichasConta = B => Object.values((B && B.fichas) || {}).filter(x => x && x.f && !(B.apagadas && B.apagadas[x.id] >= (x.atualizado || 0)));
+/* grava um personagem: lê de novo, troca só ele, grava com a condição do updateTime (tenta 3 vezes) */
+export async function gravaConta(fid, muda) {
+  for (let i = 0; i < 3; i++) {
+    const { B, t } = await leConta(), x = B.fichas && B.fichas[fid];
+    if (!x) throw new Error('O personagem não está mais na conta.');
+    const y = muda(x); if (!y) return x;
+    B.fichas[fid] = y;
+    const c = await token(), q = '?updateMask.fieldPaths=ficha&updateMask.fieldPaths=fichaAtualizada' + (t ? '&currentDocument.updateTime=' + encodeURIComponent(t) : '');
+    const r = await fetch(DOC(c.uid) + q, { method: 'PATCH', headers: { Authorization: 'Bearer ' + c.it, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { ficha: { stringValue: JSON.stringify(B) }, fichaAtualizada: { integerValue: String(Date.now()) } } }) });
+    if (r.ok) return y;
+    if (r.status !== 400 && r.status !== 409 && r.status !== 412) throw await erroDe(r);
+  }
+  throw new Error('A ficha mudou ao mesmo tempo em outro lugar; tento de novo na próxima mudança.');
+}

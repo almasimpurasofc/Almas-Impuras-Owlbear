@@ -13,6 +13,7 @@ import { ferramentaAreas } from './ferramenta-areas.js';
 import { planejaAura, AURA_SKSL } from './aura.js';
 import { planejaEfx, EFX_SKSL, EFX, uniformesEfx, coresEfx, DUR_INST } from './efeitos.js';
 import { INI, iniDe, menuIniciativa, ferramentaIniciativa } from './iniciativa.js';
+import * as Sinc from './sinc.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
 const mostrado = new Map();   // id da barra → fração na tela (para animar)
@@ -42,7 +43,7 @@ function planeja(tokens, todos, dist) {
         out.push({ ...base, id: `${t.id}:${k}:n`, tipo: 'texto', txt, fs, lado, px: ex, py: ey, cor: '#fff8ec', z: 4 });
       }
     };
-    barra('pv', 'esq', f.pv, f.pvm, C.cores.pv, r1, r2, `${f.pv}/${f.pvm}${f.pvt > 0 ? ' +' + f.pvt : ''}`);
+    if (!f.semPv) barra('pv', 'esq', f.pv, f.pvm, C.cores.pv, r1, r2, `${f.pv}/${f.pvm}${f.pvt > 0 ? ' +' + f.pvt : ''}`);   // semPv: a vida já está na imagem (token do app)
     barra('pm', 'dir', f.pm, f.pmm, C.cores.pm, r1, r2, `${f.pm}/${f.pmm}`);
     /* PV temporários: arco fino por fora da vida */
     const fina = esp * 0.55, gap = esp * 0.25;
@@ -197,7 +198,7 @@ async function reconcilia() {
       const todos = await OBR.scene.items.getItems(it => it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP');
       const tokens = todos.filter(ativo);
       areaItens = await OBR.scene.items.getItems(i => !!(i.metadata && i.metadata[AREA]));
-      flutua(tokens);
+      flutua(tokens); Sinc.olha(tokens);
       const dist = await distancias(todos);
       const plano = planeja(tokens, todos, dist), quer = new Map(plano.map(p => [p.id, p]));
       const locais = await OBR.scene.local.getItems(i => i.metadata && i.metadata[TAG]);
@@ -358,6 +359,7 @@ async function corrigeAreas(its) {
 OBR.onReady(async () => {
   papel = await OBR.player.getRole();
   await menus();
+  Sinc.liga();
   const lerSala = m => { sala = salaDe(m); };
   lerSala(await OBR.room.getMetadata());
   OBR.room.onMetadataChange(m => { const a = JSON.stringify(sala); lerSala(m); if (JSON.stringify(sala) !== a) reconcilia(); });
