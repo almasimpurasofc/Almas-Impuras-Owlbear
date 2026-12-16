@@ -1,6 +1,6 @@
 /* Popover do botão da extensão: abas Personagem, Ajustes (deste aparelho), Mestre e Sobre. */
 import OBR from '@owlbear-rodeo/sdk';
-import { META, SALA, ALVOS, VINC, AREAS, VERSAO, fichaDe, FICHA_PADRAO, salaDe, cfg, salvaCfg, CFG_PADRAO, visao, podeEditar } from './comum.js';
+import { META, SALA, VINC, AREAS, VERSAO, fichaDe, FICHA_PADRAO, salaDe, cfg, salvaCfg, CFG_PADRAO, visao, podeEditar } from './comum.js';
 import { anel, trecho } from './geometria.js';
 import { criaPainel } from './painel.js';
 import { passaRodada, condDe } from './condicoes.js';
@@ -78,7 +78,7 @@ function ajustes() {
     <div class="lin"><span>Efeitos das condições<small>Aro colorido; Morrendo pulsa.</small></span><div class="seg sn"><button data-o="efx:1" class="${C.efx ? 'on' : ''}">Sim</button><button data-o="efx:0" class="${C.efx ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Efeitos de vida e mana<small>Ferido (≤ 50% da vida), muito ferido (≤ 25%), morrendo (0 PV) e pouca mana (≤ 25%, 0).</small></span><div class="seg sn"><button data-o="ferida:1" class="${C.ferida !== false ? 'on' : ''}">Sim</button><button data-o="ferida:0" class="${C.ferida !== false ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Números flutuantes<small>−5 PV, +3 PM… sobem e somem.</small></span><div class="seg sn"><button data-o="flut:1" class="${C.flut ? 'on' : ''}">Sim</button><button data-o="flut:0" class="${C.flut ? '' : 'on'}">Não</button></div></div>
-    <div class="lin"><span>Alvos e vínculos<small>Miras, linhas, correntes e distâncias.</small></span><div class="seg sn"><button data-o="alvos:1" class="${C.alvos ? 'on' : ''}">Sim</button><button data-o="alvos:0" class="${C.alvos ? '' : 'on'}">Não</button></div></div>
+    <div class="lin"><span>Vínculos existentes<small>Agarrões e concentrações em cenas antigas.</small></span><div class="seg sn"><button data-o="alvos:1" class="${C.alvos ? 'on' : ''}">Sim</button><button data-o="alvos:0" class="${C.alvos ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Áreas de magia<small>Aro em quem está dentro de uma área (reta, cone, emanação, círculo, quadrado…).</small></span><div class="seg sn"><button data-o="areas:1" class="${C.areas ? 'on' : ''}">Sim</button><button data-o="areas:0" class="${C.areas ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Efeitos de magias e habilidades<small>Cura, escudo, portal, impacto… no token (instantâneos e contínuos).</small></span><div class="seg sn"><button data-o="efxv:1" class="${C.efxv !== false ? 'on' : ''}">Sim</button><button data-o="efxv:0" class="${C.efxv !== false ? '' : 'on'}">Não</button></div></div>
     <h3>Surto Elemental (aura)</h3>${(() => { const A = { ...AURA_PADRAO(), ...(C.aura || {}) }, sa = (k, rot, a, b, p) => `<label class="sl"><span>${rot}<b>${Math.round(A[k] * 100)}%</b></span><input type="range" data-ac="${k}" min="${a}" max="${b}" step="${p}" value="${A[k]}"></label>`;
@@ -110,7 +110,7 @@ async function mestre() {
     <button class="btn main lg" data-a="rodada">Próxima rodada</button>
     <p class="nt">Conta 1 rodada em todas as condições com duração e no Surto Elemental, e tira o que acabou (e as áreas de magia temporárias).</p>
     <button class="btn o lg" data-a="encerra">Encerrar combate</button>
-    <p class="nt">Tira os alvos marcados, os vínculos (agarrões, concentrações), e as áreas de magia da cena. As condições ficam.</p>
+    <p class="nt">Tira os vínculos (agarrões e concentrações) e as áreas de magia da cena. As condições ficam.</p>
     <h3>Atalhos</h3><button class="btn o lg" data-a="ativartodos">Ativar ficha em todos os personagens da cena</button>`;
 }
 
@@ -171,7 +171,7 @@ document.addEventListener('click', async e => {
     OBR.notification.show(fins.length ? 'Acabou: ' + fins.join(', ') : n ? 'Rodada contada.' : 'Nenhuma condição com duração.');
     return;
   }
-  if (b.dataset.a === 'encerra') { const ar = await itensArea(); if (ar.length) await OBR.scene.items.deleteItems(ar.map(i => i.id)); await OBR.scene.setMetadata({ [ALVOS]: {}, [VINC]: [] }); OBR.notification.show('Combate encerrado: alvos, vínculos e áreas de magia tirados.'); return; }
+  if (b.dataset.a === 'encerra') { const ar = await itensArea(); if (ar.length) await OBR.scene.items.deleteItems(ar.map(i => i.id)); await OBR.scene.setMetadata({ [VINC]: [] }); OBR.notification.show('Combate encerrado: vínculos e áreas de magia tirados.'); return; }
   if (b.dataset.a === 'ativartodos') {
     const its = await OBR.scene.items.getItems(i => i.type === 'IMAGE' && i.layer === 'CHARACTER' && !(i.metadata && i.metadata[META]));
     if (its.length) await OBR.scene.items.updateItems(its.map(i => i.id), d => d.forEach(x => { x.metadata[META] = FICHA_PADRAO(); }));

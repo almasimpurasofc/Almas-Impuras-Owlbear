@@ -4,10 +4,9 @@
    mestre vê os números de todos enquanto os jogadores veem só o que a regra da sala permite.
    As barras ficam na camada ATTACHMENT (abaixo da névoa) e seguem o token (attachedTo). */
 import OBR, { buildPath, buildText, buildImage, buildEffect, Command } from '@owlbear-rodeo/sdk';
-import { META, TAG, ID, ALVOS, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
+import { META, TAG, ID, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
 import { anel, trecho, ponto, geoToken, estado } from './geometria.js';
-import { planejaCond, planejaAlvos } from './combate.js';
-import { ferramenta } from './ferramenta.js';
+import { planejaCond, planejaVinculos } from './combate.js';
 import { planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
 import { ferramentaAreas } from './ferramenta-areas.js';
 import { planejaAura, AURA_SKSL } from './aura.js';
@@ -26,7 +25,7 @@ let areaItens = [];            // áreas de magia (itens da cena com AREA)
 const ativo = it => (it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP') && it.metadata && it.metadata[META];
 
 /* ---------- monta a lista do que deve existir ---------- */
-function planeja(tokens, todos, dist) {
+function planeja(tokens, todos) {
   const out = [], eu = OBR.player.id;
   for (const t of tokens) {
     const f = fichaDe(t), v = visao(t, f, papel, sala);
@@ -83,25 +82,8 @@ function planeja(tokens, todos, dist) {
     planejaCond(out, t, f, g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, papel === 'GM' || podeEditar(t, f, papel, eu));
   }
   if (C.areas && areaItens.length) planejaAreas(out, { itens: areaItens, tokens: todos, dpi, papel, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])), enfeite: C.qual !== 'desempenho' });
-  if (C.alvos) planejaAlvos(out, { alvos: cena[ALVOS], vinc: cena[VINC], tokens: todos, dpi, papel, dist, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])) });
+  if (C.alvos) planejaVinculos(out, { vinc: cena[VINC], tokens: todos, dpi, papel });
   return out;
-}
-
-/* distância (em metros, pela escala da grade) entre origem e cada alvo, calculada antes do plano */
-async function distancias(todos) {
-  const porId = new Map(todos.map(t => [t.id, t])), pares = new Map();
-  const add = (a, b) => { const o = porId.get(a), t = porId.get(b); if (o && t) pares.set(a + '>' + b, [o, t]); };
-  for (const s of Object.values(cena[ALVOS] || {})) if (s && s.de) (s.para || []).forEach(p => add(s.de, p));
-  const txt = new Map();
-  for (const [k, [o, t]] of pares) {
-    try {
-      const go = geoToken(o, dpi), gt = geoToken(t, dpi);
-      const q = await OBR.scene.grid.getDistance({ x: go.cx, y: go.cy }, { x: gt.cx, y: gt.cy });
-      const v = q * escala.m;
-      txt.set(k, `${v.toLocaleString('pt-BR', { maximumFractionDigits: escala.d })} ${escala.u}`);
-    } catch (e) { }
-  }
-  return (o, t) => txt.get(o.id + '>' + t.id) || '';
 }
 
 /* ---------- números e avisos flutuantes (−5 PV, +3 PM, CRÍTICO!…) ---------- */
@@ -219,8 +201,7 @@ async function reconcilia() {
       const tokens = todos.filter(ativo);
       areaItens = await OBR.scene.items.getItems(i => !!(i.metadata && i.metadata[AREA]));
       flutua(tokens); Sinc.olha(tokens);
-      const dist = await distancias(todos);
-      const plano = planeja(tokens, todos, dist), quer = new Map(plano.map(p => [p.id, p]));
+      const plano = planeja(tokens, todos), quer = new Map(plano.map(p => [p.id, p]));
       const locais = await OBR.scene.local.getItems(i => i.metadata && i.metadata[TAG]);
       const tem = new Map(locais.map(i => [i.id, i]));
       const apagar = locais.filter(i => !quer.has(i.id) && !saindo.has(i.id)).map(i => i.id).filter(id => {
@@ -390,7 +371,7 @@ OBR.onReady(async () => {
     }
     else { vistos.clear(); mostrado.clear(); ultimo.clear(); }
   };
-  OBR.scene.onMetadataChange(m => { const a = JSON.stringify([cena[ALVOS], cena[VINC]]); cena = m; if (JSON.stringify([m[ALVOS], m[VINC]]) !== a) reconcilia(); });
+  OBR.scene.onMetadataChange(m => { const a = JSON.stringify(cena[VINC]); cena = m; if (JSON.stringify(m[VINC]) !== a) reconcilia(); });
   OBR.broadcast.onMessage(AVISO, async ({ data }) => {
     if (!data || !data.tok) return;
     const t = (await OBR.scene.items.getItems([data.tok]))[0]; if (!t) return;
@@ -411,7 +392,6 @@ OBR.onReady(async () => {
     const agora = Date.now(), fim = areaItens.filter(i => { const m = i.metadata[AREA]; return m.ate && m.ate < agora && (m.por === OBR.player.id || papel === 'GM'); });
     if (fim.length) OBR.scene.items.deleteItems(fim.map(i => i.id)).catch(() => { });
   }, 5000);
-  ferramenta(() => papel);
   ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala });
   OBR.scene.onReadyChange(pronta);
   OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });

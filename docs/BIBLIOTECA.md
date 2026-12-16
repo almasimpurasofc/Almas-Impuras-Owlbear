@@ -21,18 +21,12 @@ Gerado de `src/` por `npm run docs`: não edite à mão. Os nomes e regras são 
 | ![](../public/cond/surdo.svg) | surdo | Surdo | #5a6a7a | Citada no livro sem regra própria: siga o que diz o efeito que a causou. |
 | ![](../public/cond/sangramento.svg) | sangramento | Sangramento | #8a1020 | Ataque Furtivo (talento): perde, no início de cada turno, Pontos de Vida iguais ao valor (d6 sacrificados), por metade do nível + 1 rodadas, a menos que recupere todos os PV. |
 
-## Ações da ferramenta Alvos (8)
-Ícones em `public/acao/<id>.svg`. Contínuas viram vínculo na cena.
+## Vínculos de cenas antigas (2)
+Ícones em `public/acao/<id>.svg`.
 
 | Ícone | Id | Nome | Contínua | Visual |
 |---|---|---|---|---|
-| ![](../public/acao/ataque.svg) | ataque | Ataque |  | Mira vermelha no alvo. |
-| ![](../public/acao/magia.svg) | magia | Magia ofensiva |  | Círculo rúnico na cor da mana primordial de quem conjura. |
-| ![](../public/acao/cura.svg) | cura | Cura |  | Brilho verde no alvo. |
-| ![](../public/acao/protecao.svg) | protecao | Proteção |  | Escudo translúcido sobre o alvo. |
 | ![](../public/acao/agarrao.svg) | agarrao | Agarrão | sim | Correntes ligando os dois enquanto durar. |
-| ![](../public/acao/fortalecimento.svg) | fortalecimento | Fortalecimento |  | Símbolo para cima no alvo. |
-| ![](../public/acao/enfraquecimento.svg) | enfraquecimento | Enfraquecimento |  | Símbolo para baixo no alvo. |
 | ![](../public/acao/concentracao.svg) | concentracao | Concentração | sim | Vínculo mágico enquanto durar. |
 
 ## Formas de área (8)

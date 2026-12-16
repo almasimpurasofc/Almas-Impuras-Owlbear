@@ -6,12 +6,11 @@
 export const ID = 'br.almasimpuras';
 export const META = ID + '/ficha';
 export const SALA = ID + '/sala';
-export const ALVOS = ID + '/alvos';   // metadata da cena: {jogadorId: {tipo, de, para:[ids], t}}
 export const VINC = ID + '/vinc';     // metadata da cena: [{id, tipo, de, para, t, por}] (agarrão, concentração)
 export const AREAS = ID + '/areas';  // metadata da cena: áreas de magia (ver areas.js)
 export const AVISO = ID + '/aviso';   // canal de mensagens: {tok, txt, cor}
 export const TAG = ID + '/barra';
-export const VERSAO = '0.9.4';
+export const VERSAO = '0.9.5';
 /* endereço de uma página da extensão com a marca da montagem (evita cópia velha no navegador) */
 export const pagina = (p, base = location.href) => { const u = new URL(p, base); u.searchParams.set('m', __MONTAGEM__); return u.href; };
 export const SITE = 'https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/';
@@ -96,7 +95,7 @@ export const CFG_PADRAO = () => ({
   efx: true,             // efeitos de condição (aro colorido; Morrendo pulsa)
   ferida: true,          // efeito de ferimento no token (ferido ≤ 50%, muito ferido ≤ 25%, morrendo)
   flut: true,            // números e avisos flutuantes (−5 PV, CRÍTICO!…)
-  alvos: true,           // marcas de alvo e vínculos
+  alvos: true,           // chave histórica de visibilidade dos vínculos
   areas: true,           // áreas de magia (reta, cone, emanação, círculo, quadrado)
   cores: { pv: '#c8283a', pm: '#2f74e0', pvt: '#b85ad8', trilho: '#160a10', borda: '#d8b25a' }
 });

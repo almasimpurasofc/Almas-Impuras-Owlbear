@@ -17,7 +17,7 @@ const tab = (cab, linhas) => `| ${cab.join(' | ')} |\n|${cab.map(() => '---').jo
 const tipo = id => (M.TIPOS.find(t => t.id === id) || {}).n || id;
 let md = `# Biblioteca de efeitos e símbolos\n\nGerado de \`src/\` por \`npm run docs\`: não edite à mão. Os nomes e regras são os do livro *Almas Impuras 2e*.\n\n`;
 md += `## Condições (${M.CONDICOES.length})\nÍcones em \`public/cond/<id>.svg\` (e \`.png\`, que é o usado no Owlbear).\n\n` + tab(['Ícone', 'Id', 'Nome', 'Cor', 'Regra'], M.CONDICOES.map(c => [`![](../public/cond/${c.id}.svg)`, c.id, c.n, c.cor, c.d]));
-md += `\n## Ações da ferramenta Alvos (${M.ACOES.length})\nÍcones em \`public/acao/<id>.svg\`. Contínuas viram vínculo na cena.\n\n` + tab(['Ícone', 'Id', 'Nome', 'Contínua', 'Visual'], M.ACOES.map(a => [`![](../public/acao/${a.id}.svg)`, a.id, a.n, a.continuo ? 'sim' : '', a.d]));
+md += `\n## Vínculos de cenas antigas (${M.ACOES.length})\nÍcones em \`public/acao/<id>.svg\`.\n\n` + tab(['Ícone', 'Id', 'Nome', 'Contínua', 'Visual'], M.ACOES.map(a => [`![](../public/acao/${a.id}.svg)`, a.id, a.n, a.continuo ? 'sim' : '', a.d]));
 md += `\n## Formas de área (${M.FORMAS.length})\n` + tab(['Ícone', 'Id', 'Nome', 'Como pôr'], M.FORMAS.map(f => [`![](../public/acao/${f.id}.svg)`, f.id, f.n, f.d]));
 md += `\n## Magias com área (${M.MAGIAS.length})\n` + tab(['Magia', 'Área', 'Elemento', 'Alcance'], M.MAGIAS.map(m => [m.n, M.rotuloForma(m.f, m.t, m), [m.el, m.el2].filter(Boolean).join(' + '), m.al ? M.metros(m.al) : '']));
 md += `\n## Tipos de efeito visual (${M.TIPOS.length})\nShader \`EFX_SKSL\` em \`src/efeitos.js\` (uniforme \`k\`).\n\n` + tab(['k', 'Id', 'Nome', 'Visual'], M.TIPOS.map(t => [t.k, t.id, t.n, t.d]));

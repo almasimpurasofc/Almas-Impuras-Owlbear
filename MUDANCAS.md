@@ -4,6 +4,11 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Codex · branch `main` · 0.9.5 — Retirada da ferramenta Alvos
+- Removidos o ícone de mira “Alvos (Almas Impuras)” da barra direita, seus modos, linhas de distância, marcas e ajuda. Retirado `src/ferramenta.js`. O fundo não observa nem desenha metadata antiga de alvos.
+- `src/combate.js` mantém condições e vínculos salvos de agarrão e concentração. A opção de visibilidade segue usando a chave local alvos. Os vínculos antigos podem ser desfeitos no painel. Não há criação nova pela mira. Áreas de magia e iniciativa permanecem independentes.
+- Atualizados README, guia, biblioteca e teste de registro de ferramentas. Build e 17 verificações passaram em Chromium na mesa simulada. Conferir a barra lateral em sala real após recarregar.
+
 ## 2026-12-16 · Codex · branch `main` · 0.9.4 — Remoção pelo retrato
 - Em `src/iniciativa.js`, removido o ✕ ao lado do dado para dar mais espaço ao nome. O retrato continua usando `data-ia="tira"` com as mesmas permissões. O ✕ do cabeçalho fecha o painel.
 - `teste/e2e.cjs` verifica a ausência do botão duplicado, os dados e o fechamento. Sem alterações na ficha ou nos dados da cena. Pendente validar em celular físico.

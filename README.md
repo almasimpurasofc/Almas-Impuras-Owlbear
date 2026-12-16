@@ -8,7 +8,7 @@ São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 
 | Extensão | Link do manifest | O que faz |
 |---|---|---|
-| **Almas Impuras** | `https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/manifest.json` | barras, painel, condições, alvos, áreas, efeitos, ficha do app |
+| **Almas Impuras** | `https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/manifest.json` | barras, painel, condições, áreas, efeitos, ficha do app |
 | **Almas Impuras · Iniciativa** | `https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/manifest-iniciativa.json` | ordem de iniciativa, rodadas, "Sua vez!" |
 
 1. Na sala, abra **Extensões** (peça de quebra-cabeça) › **Adicionar extensão personalizada** e cole o link.
@@ -19,7 +19,6 @@ São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 - **Barras curvas** presas à moldura do token: vida à esquerda, mana à direita, vida temporária e recursos de classe em arcos finos por fora. Acompanham o token, animam ao mudar (o pedaço perdido some aos poucos), vida/mana críticas piscam. Tokens estáticos e animados.
 - **Painel do personagem** (menu do token): PV, PM, CA, PV temp., dano/cura/mana rápidos, barras e contadores, condições, mana primordial e afinidades, histórico com desfazer. As seções lembram se ficaram fechadas.
 - **Condições** do livro com ícones ao redor do token, rodadas, valor (Sangramento), origem e "só o mestre vê".
-- **Alvos**: ferramenta com 8 ações (ataque, magia ofensiva, cura, proteção, agarrão, fortalecimento, enfraquecimento, concentração); agarrão e concentração viram vínculos que seguem os tokens; distância na linha.
 - **Números flutuantes**: −15 PV, +8 PM, CRÍTICO!, RESISTIU!, IMUNE!, ESQUIVOU!.
 - **Áreas de magia** nos quadrados da grade (regra de distância do 3.5): reta, cone, emanação, círculo, quadrado, retângulo, explosão e personalizada; magias do livro já com forma e tamanho; temporárias ou persistentes, fixas ou presas ao conjurador; nome, quem está na área (aliado/inimigo/conjurador) e enfeite do elemento.
 - **Surto Elemental**: aura animada por mana (8 elementos, dois combinados), runas, entrada e saída animadas, ajustes de intensidade, velocidade, alcance e opacidade.

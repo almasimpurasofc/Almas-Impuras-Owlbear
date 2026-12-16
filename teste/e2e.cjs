@@ -27,6 +27,10 @@ servidor.listen(0, async () => {
     let p = await pagina('/teste/mesa.html');
     const barras = await p.evaluate(() => window.__obr.locais.filter(i => /^t1:(pv|pm):f$/.test(i.id)).length);
     confere('barras de PV e PM no token', barras === 2);
+    confere('sem ferramenta Alvos e com Áreas de magia', await p.evaluate(() => {
+      const E = window.__obr;
+      return E.ferr?.id === 'br.almasimpuras/areas' && !Object.keys(E.modos).some(id => id.startsWith('br.almasimpuras/alvo/'));
+    }));
     /* 2. dano pelo menu do token */
     const m = p.frameLocator('#menu');
     await m.locator('[data-a=dano]').click(); await espera(400);

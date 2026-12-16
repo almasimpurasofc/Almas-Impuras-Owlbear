@@ -11,7 +11,7 @@ Nomes e regras vêm do livro *Almas Impuras 2e*: não invente mecânica nova.
 | `src/painel.js` | painel do personagem (menu do token, popover e janela ⚙) |
 | `src/principal.js` | popover do botão da extensão (abas Personagem, Magias, Ajustes, Mestre, Sobre) |
 | `src/condicoes.js` | condições do livro |
-| `src/acoes.js`, `src/ferramenta.js`, `src/combate.js` | ferramenta Alvos, vínculos, ícones das condições no token |
+| `src/acoes.js`, `src/combate.js` | vínculos antigos, ícones das condições no token |
 | `src/areas.js`, `src/ferramenta-areas.js` | áreas de magia (geometria da grade, magias com área, ferramenta) |
 | `src/aura.js` | Surto Elemental (shader `AURA_SKSL`) |
 | `src/efeitos.js` | efeitos de magias/habilidades/talentos (shader `EFX_SKSL`, `BIBLIOTECA`) |
@@ -21,7 +21,7 @@ Nomes e regras vêm do livro *Almas Impuras 2e*: não invente mecânica nova.
 
 ## Dados guardados
 - Ficha no token: `metadata['br.almasimpuras/ficha']` (veja `FICHA_PADRAO` e `CLAUDE.md`). Campos novos: acrescente em `FICHA_PADRAO` com valor padrão; fichas antigas recebem o padrão ao abrir (`{...FICHA_PADRAO(), ...ficha}`).
-- Cena: `…/alvos`, `…/vinc`, `…/ini`. Sala: `…/sala`. Itens de área: `…/area`.
+- Cena: `…/vinc`, `…/ini`. Sala: `…/sala`. Itens de área: `…/area`.
 - Do aparelho: `localStorage` com prefixo `ai-obr:`.
 - Toda mudança de ficha passa por `salva(fn, texto)` no painel: entra no histórico (desfazer) e aparece para todos.
 
