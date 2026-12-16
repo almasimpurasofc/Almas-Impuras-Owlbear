@@ -4,7 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.8 (no branch, falta publicar)
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.0, publicado no `main`
+- Pedido do dono: as habilidades com usos só aparecem com a ficha do app vinculada (classe e nível automáticos). Saiu o campo de classes escrito à mão (`f.clsM`); os talentos vêm só da ficha do app; em Mais sobram para ligar à mão só os Segredos da Natureza.
+- Print do dono: Grito de Guerra, Impulso Decisivo e Guarda Fechada (Guerreiro, níveis 7, 10 e 4 no livro) apareciam em "Do personagem" para qualquer nível. Agora `doPers` respeita o nível mínimo (`NV_MIN`) e mostra só a habilidade divina da divindade escolhida.
+- Pedido do dono: Mais e as janelas avançadas abrem com todos os tópicos fechados (só o tópico pedido, `sec=`, abre). Não guarda mais o estado em `ai-obr:abertos`.
+
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.8, publicado no `main`
 - Pedido do dono: usos de habilidades automatizados, com efeito animado ao usar ou ao baixar o contador. `src/habilidades.js` (livro, cap. 3 e 6):
   - Caçador: Foco de Caça (tabela 2,2,2,3,3,3,4,4,4,5; Descanso Longo).
   - Discípulo de Gaia: Invocação grátis (Ligação Primordial, 1 vez por Descanso) e os segredos com usos, ligados à mão em Mais › Habilidades (Espinhoso 3 + SAB por dia, Perfumado 2 por dia × vezes escolhido, Frutífero 1 por Descanso).

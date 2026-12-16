@@ -1,6 +1,6 @@
 /* Usos de habilidades de classe e de talentos (livro, cap. 3 e 6).
    Cada habilidade com usos vira uma barra em f.rec com `hab` (id daqui); o máximo vem do nível da classe
-   (f.app.cls do app, ou f.clsM escrito à mão) e dos modificadores (f.app.tot.md). Mexer no máximo à mão
+   (f.app.cls, só com a ficha do app) e dos modificadores (f.app.tot.md). Mexer no máximo à mão
    desliga a conta automática daquela barra (`mAuto:false`).
    Usar = −1 (ou o que a habilidade gasta); cada aparelho vê a barra baixar e toca o efeito animado
    (fundo.js, `gastos`), também quando a barra baixa pelo − ou pela ficha do app.
@@ -57,22 +57,22 @@ export const habDaBarra = r => r && (habDe(r.hab) || HABS.find(h => !h.tog && (n
 
 /* níveis por classe: "Caçador 3 / Paladino 2" (ficha do app) ou o texto escrito em Habilidades */
 export function niveis(f) {
-  const t = (f.app && f.app.cls) || f.clsM || '', m = {};
+  const t = (f.app && f.app.cls) || '', m = {};   // só com a ficha do app vinculada (classe e nível automáticos)
   for (const p of String(t).split('/')) { const x = p.trim().match(/^(.*?)\s*(\d+)?$/); if (x && x[1]) m[nrm(x[1])] = (m[nrm(x[1])] || 0) + (+x[2] || 1); }
   return m;
 }
 const MD0 = { for: 0, des: 0, con: 0, int: 0, sab: 0, car: 0 };
 export const mods = f => ({ ...MD0, ...((f.app && f.app.tot && f.app.tot.md) || {}), ...(f.mdM || {}) });
 const temTal = (f, n) => ((f.app && f.app.tal) || []).some(t => nrm(t) === nrm(n));
-export const nivelDe = (f, h) => h.c === 'Talento' ? (temTal(f, h.n) || (f.habOn || []).includes(h.id) ? 1 : 0) : (niveis(f)[nrm(h.c)] || 0);
+export const nivelDe = (f, h) => h.c === 'Talento' ? (temTal(f, h.n) ? 1 : 0) : (niveis(f)[nrm(h.c)] || 0);
 
 /* habilidades que o personagem tem agora */
 export function disponiveis(f) {
   const on = f.habOn || [];
   return HABS.filter(h => { const nv = nivelDe(f, h); return nv >= h.min && (!h.opc || on.includes(h.id)); });
 }
-/* opcionais que ainda dá para ligar (segredos da classe que tem; talentos sem a ficha do app) */
-export const opcionais = f => HABS.filter(h => (h.opc ? (niveis(f)[nrm(h.c)] || 0) >= h.min : h.c === 'Talento' && !temTal(f, h.n)) && !(f.habOn || []).includes(h.id));
+/* opcionais que ainda dá para ligar (segredos da classe que tem; os talentos vêm da ficha do app) */
+export const opcionais = f => HABS.filter(h => h.opc && (niveis(f)[nrm(h.c)] || 0) >= h.min && !(f.habOn || []).includes(h.id));
 
 export const maxDe = (f, h) => Math.max(0, Math.round(h.max(nivelDe(f, h), mods(f), f) || 0));
 export const durDe = (f, h) => Math.max(0, Math.round(h.dur(nivelDe(f, h), mods(f), f) || 0));

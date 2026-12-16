@@ -20,14 +20,16 @@ export const MODAL = ID + '/avancado';
 const elSurto = f => (f.surto && f.surto.el && f.surto.el.length ? f.surto.el : f.surtoEl && f.surtoEl.length ? f.surtoEl : f.mana || []).filter(e => AURA_EL[e]).slice(0, 2);
 const nrm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 /* efeitos que o personagem tem pela ficha do app: magias conhecidas, talentos e habilidades das classes */
-const doPers = f => { if (!f.app) return []; const n = new Set([...(f.app.mag || []), ...(f.app.tal || [])].map(nrm)), cl = String(f.app.cls || '').split('/').map(c => nrm(c.replace(/\d+/g, '')));
-  return BIBLIOTECA.filter(e => n.has(nrm(e.n)) || (e.c !== 'Magia' && e.c !== 'Talento' && cl.includes(nrm(e.c)))); };
+/* nível mínimo das habilidades de classe da biblioteca (livro, cap. 3) */
+const NV_MIN = { 'Aparar': 3, 'Estudar Alvo': 5, 'Postura Defensiva': 2, 'Guarda Fechada': 4, 'Grito de Guerra': 7, 'Impulso Decisivo': 10, 'Sentō no Kata': 2 };
+const doPers = f => { if (!f.app) return []; const n = new Set([...(f.app.mag || []), ...(f.app.tal || [])].map(nrm)), nv = niveis(f), dv = divDe(f)[1];
+  return BIBLIOTECA.filter(e => n.has(nrm(e.n)) || (e.c !== 'Magia' && e.c !== 'Talento' && (nv[nrm(e.c)] || 0) >= (NV_MIN[e.n] || 1) && (!/^dv-/.test(e.k) || e.n === dv))); };
 const corSurto = f => (ELEMENTOS.find(e => e[0] === elSurto(f)[0]) || [, '#d8b25a'])[1];
 const ENGRENAGEM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
 const ESCUDO = '<svg viewBox="0 0 24 24" class="esc" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>';
 
-export function criaPainel(el, { modo = 'cheio' } = {}) {
-  let ultHab = '', eu = '', nome = '', papel = 'PLAYER', jogadores = [], sala = salaDe({}), tokId = null, item = null, qtd = 1, abertos = (() => { try { return JSON.parse(localStorage.getItem('ai-obr:abertos')) || {}; } catch (e) { return {}; } })(), vinc = [], nomes = new Map();
+export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
+  let ultHab = '', eu = '', nome = '', papel = 'PLAYER', jogadores = [], sala = salaDe({}), tokId = null, item = null, qtd = 1, abertos = sec0 ? { [sec0]: true } : {}, vinc = [], nomes = new Map();
   const menu = modo === 'menu', av = modo === 'av';
 
   async function salva(fn, txt) {
@@ -190,9 +192,9 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
         <div class="hac">${bt}${on.includes(h.id) && pode ? `<button class="tira" data-hoff="${h.id}" title="Tirar">✕</button>` : ''}</div></div>`;
     };
     const op = pode ? opcionais(f) : [];
-    return `${f.app && f.app.cls ? `<p class="nt">Classes da ficha do app: <b>${esc(f.app.cls)}</b>.</p>` : `<label class="lin"><span>Classes e níveis</span><input data-clsm value="${esc(f.clsM || '')}" placeholder="Caçador 3 / Paladino 2" ${dis}></label>`}
-      ${l.length ? `<div class="lista">${l.map(linha).join('')}</div>` : `<p class="nt">${Object.keys(nv).length ? 'Nenhuma habilidade com usos nesses níveis.' : 'Diga as classes (ou vincule a ficha do app) para as habilidades aparecerem.'}</p>`}
-      ${op.length ? `<h4>Segredos e talentos</h4><div class="chips">${op.map(h => `<button data-hon="${h.id}" title="${esc(h.d)}" style="--c:${esc(h.cor || '#d8b25a')}"><i></i>${esc(h.n)}</button>`).join('')}</div>` : ''}
+    return `<p class="nt">Classes da ficha do app: <b>${esc(f.app.cls)}</b>.</p>
+      ${l.length ? `<div class="lista">${l.map(linha).join('')}</div>` : `<p class="nt">${Object.keys(nv).length ? 'Nenhuma habilidade com usos nesses níveis.' : 'A ficha do app não tem classe.'}</p>`}
+      ${op.length ? `<h4>Segredos da Natureza</h4><div class="chips">${op.map(h => `<button data-hon="${h.id}" title="${esc(h.d)}" style="--c:${esc(h.cor || '#d8b25a')}"><i></i>${esc(h.n)}</button>`).join('')}</div>` : ''}
       ${pode && l.length ? `<div class="g2"><button class="btn o" data-desc="curto">Descanso</button><button class="btn o" data-desc="longo">Descanso Longo</button></div>` : ''}
       <p class="nt">Os usos são barras (lado da mana). Usar ou baixar a barra toca o efeito para a mesa. Máximo pela classe e pelos modificadores da ficha do app; mudar o máximo à mão o deixa fixo. Os testes ficam com a mesa ou o Dice+.</p>`;
   }
@@ -200,7 +202,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
   /* ---------- configurações avançadas ---------- */
   function avancado(f, pode) {
     const dis = pode ? '' : 'disabled', gm = papel === 'GM';
-    const sec = (id, tit, corpo, extra = '') => `<details class="sec" data-sec="${id}" ${(abertos[id] ?? true) ? 'open' : ''}><summary>${tit}${extra}</summary>${corpo}</details>`;
+    const sec = (id, tit, corpo, extra = '') => `<details class="sec" data-sec="${id}" ${abertos[id] ? 'open' : ''}><summary>${tit}${extra}</summary>${corpo}</details>`;
     const seg = gm || pode, ativas = (f.cond || []).filter(c => seg || !c.s);
     const vs = vinc.filter(v => v.de === tokId || (v.para || []).includes(tokId));
     return `
@@ -222,7 +224,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
         <div class="li ini-b"><span class="nm">Bônus de iniciativa</span><input type="number" inputmode="numeric" data-inib value="${esc(f.inib || 0)}" ${dis} title="Somado ao d20 ao entrar na iniciativa (Destreza, Iniciativa Aprimorada +3…)"></div>
         ${pode ? `<div class="g2"><button class="btn o" data-a="novorec">＋ Barra</button><button class="btn o" data-a="novocont">＋ Contador</button></div>` : ''}
         <p class="nt">Barras (recursos de classe) aparecem em arcos finos por fora: do lado direito, junto da mana (Dir), ou do esquerdo, junto da vida (Esq); toque para trocar. Contadores ficam nos blocos do menu e, com ◉ ligado, em selos no alto do token.</p>`)}
-      ${sec('hab', 'Habilidades com usos', habSec(f, pode), disponiveis(f).length ? ` <small>${disponiveis(f).length}</small>` : '')}
+      ${f.app && f.app.cls ? sec('hab', 'Habilidades com usos', habSec(f, pode), disponiveis(f).length ? ` <small>${disponiveis(f).length}</small>` : '') : ''}
       ${sec('efx', 'Efeitos de magias e habilidades', `
         ${(f.efx || []).length ? `<div class="lista">${f.efx.map(e => `<div class="li vl"><span><i class="pt" style="--c:${coresEfx(e.el, f.mana)[0]}"></i>${esc(e.n)} <small>${esc(tipoDe(e.k).n)}${e.r ? ' · ' + e.r + ' rodada(s)' : ''}</small></span>${pode ? `<span class="ac"><button data-efr="${e.id}:-1">−</button><button data-efr="${e.id}:1">＋</button><button data-eftira="${e.id}" title="Tirar">✕</button></span>` : ''}</div>`).join('')}</div>` : '<p class="nt">Nenhum efeito contínuo ativo.</p>'}
         ${pode ? `<input class="busca" data-efb placeholder="Buscar magia, habilidade ou talento" value="">
@@ -265,7 +267,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
       (menu ? '' : avancado(f, pode)));
   }
 
-  el.addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('details[data-sec]'); if (d) { abertos[d.dataset.sec] = d.open; localStorage.setItem('ai-obr:abertos', JSON.stringify(abertos)); } }, true);
+  el.addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('details[data-sec]'); if (d) abertos[d.dataset.sec] = d.open; }, true);   /* tudo começa fechado (pedido do dono); só lembra enquanto a janela está aberta */
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     const n = Math.max(1, num(qtd, 1)), f0 = item && fichaDe(item);
@@ -339,7 +341,6 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     if (t.id === 'qtd') { qtd = Math.max(1, num(t.value, 1)); return; }
     if (t.dataset.efrod != null) { const v = Math.max(0, Math.round(num(t.value))); return salva(() => ({ efxR: v }), 'Rodadas do efeito = ' + v); }
     if (t.dataset.sr != null) { const v = Math.max(0, Math.round(num(t.value))); return salva(() => ({ surtoR: v }), 'Rodadas do Surto = ' + v); }
-    if (t.dataset.clsm != null) { const v = t.value.slice(0, 80); return salva(f => { const g = { ...f, clsM: v }; return { clsM: v, rec: sincHab(g) || g.rec }; }, 'Classes: ' + v); }
     if (t.dataset.hcfg) { const k = t.dataset.hcfg, v = k === 'perf' ? Math.max(1, Math.round(num(t.value, 1))) : +t.value; return salva(f => { const g = { ...f, habCfg: { ...(f.habCfg || {}), [k]: v } }; return { habCfg: g.habCfg, rec: sincHab(g) || g.rec }; }, k === 'dv' ? 'Divindade: ' + DIVINDADES[v][0] : k === 'kata' ? 'Kata: ' + KATAS[v][0] : 'Segredo Perfumado ×' + v); }
     if (t.dataset.concb != null) { const v = Math.round(num(t.value)); return salva(() => ({ concB: v }), 'Bônus de concentração = ' + v); }
     if (t.dataset.inib != null) { const v = Math.round(num(t.value)); return salva(() => ({ inib: v }), 'Bônus de iniciativa = ' + v); }
