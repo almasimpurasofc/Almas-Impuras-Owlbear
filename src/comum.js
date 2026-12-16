@@ -1,0 +1,91 @@
+/* Dados compartilhados pela extensão.
+   - Ficha do token: metadata[META] do item (vai para todos da sala, fica salva na cena).
+   - Regras da sala (mestre): metadata[SALA] da sala.
+   - Ajustes de cada pessoa (qualidade, cores, espessura…): localStorage, só naquele aparelho. */
+
+export const ID = 'br.almasimpuras';
+export const META = ID + '/ficha';
+export const SALA = ID + '/sala';
+export const TAG = ID + '/barra';
+export const VERSAO = '0.1.0';
+export const SITE = 'https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/';
+
+export const ELEMENTOS = [
+  ['Fogo', '#e8622c'], ['Água', '#3a8fe0'], ['Terra', '#a8874a'], ['Ar', '#8fd6d0'],
+  ['Eletricidade', '#8a6cff'], ['Luz', '#f4d77a'], ['Trevas', '#6a3fa0'], ['Criação', '#d77ae0']
+];
+
+/* ---------- ficha guardada no token ---------- */
+export const FICHA_PADRAO = () => ({
+  v: 1, pv: 10, pvm: 10, pvt: 0, pm: 10, pmm: 10, ca: 10,
+  rec: [],      // recursos com barra: {id, n, v, m, cor}
+  cont: [],     // contadores: {id, n, v}
+  mana: [],     // elementos (mana primordial primeiro)
+  jog: [],      // ids dos jogadores que podem editar
+  vis: '',      // '' = regra da sala, 'tudo' | 'pct' | 'nada' (o que os jogadores veem)
+  hist: []      // últimas mudanças: {t, u, txt, m:[[campo, de, para]]}
+});
+
+export const fichaDe = item => {
+  const f = item && item.metadata && item.metadata[META];
+  return f ? { ...FICHA_PADRAO(), ...f } : null;
+};
+
+export const num = (v, d = 0) => { const n = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : d; };
+export const novoId = () => Math.random().toString(36).slice(2, 9);
+export const limita = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- regras da sala ---------- */
+export const SALA_PADRAO = () => ({ npc: 'tudo', jogador: 'tudo' });
+export const salaDe = meta => ({ ...SALA_PADRAO(), ...((meta && meta[SALA]) || {}) });
+
+/* o que um jogador vê deste token: 'tudo' (barras e números), 'pct' (barras e %), 'nada' */
+export function visao(item, ficha, papel, sala) {
+  if (papel === 'GM') return 'tudo';
+  if (ficha.vis) return ficha.vis;
+  return ficha.jog && ficha.jog.length ? sala.jogador : sala.npc;
+}
+
+export const podeEditar = (item, ficha, papel, eu) =>
+  papel === 'GM' || (ficha && ficha.jog && ficha.jog.includes(eu)) || (item && item.createdUserId === eu);
+
+/* ---------- ajustes de cada pessoa ---------- */
+const CFG = 'ai-obr:cfg';
+export const CFG_PADRAO = () => ({
+  qual: 'alta',          // 'alta' | 'equilibrado' | 'desempenho'
+  mostra: 'valores',     // 'valores' | 'pct' | 'barras'
+  esp: 0.1,              // espessura (fração do raio)
+  dist: 1.04,            // distância da borda (fração do raio)
+  arco: 130,             // abertura de cada barra em graus
+  opac: 0.95,
+  texto: 1,              // tamanho dos números
+  cores: { pv: '#c8283a', pm: '#2f74e0', pvt: '#b85ad8', trilho: '#160a10', borda: '#d8b25a' }
+});
+export function cfg() {
+  try { const c = JSON.parse(localStorage.getItem(CFG) || '{}'); const p = CFG_PADRAO(); return { ...p, ...c, cores: { ...p.cores, ...(c.cores || {}) } }; }
+  catch (e) { return CFG_PADRAO(); }
+}
+export function salvaCfg(c) { localStorage.setItem(CFG, JSON.stringify(c)); }
+
+/* ---------- mudanças com histórico (desfazer) ---------- */
+export function aplica(ficha, mudancas, txt, quem) {
+  const m = [];
+  for (const [k, v] of Object.entries(mudancas)) { if (ficha[k] !== v) { m.push([k, ficha[k], v]); ficha[k] = v; } }
+  if (m.length) ficha.hist = [{ t: Date.now(), u: quem || '', txt, m }, ...(ficha.hist || [])].slice(0, 15);
+  return m.length > 0;
+}
+export function desfaz(ficha) {
+  const h = (ficha.hist || [])[0]; if (!h) return false;
+  for (const [k, de] of h.m) ficha[k] = de;
+  ficha.hist = ficha.hist.slice(1);
+  return h;
+}
+
+/* dano: os PV temporários absorvem primeiro (como na ficha do app) */
+export function dano(f, n) {
+  const t = Math.min(f.pvt, n), r = n - t;
+  return { pvt: f.pvt - t, pv: Math.max(0, f.pv - r) };
+}
+export const cura = (f, n) => ({ pv: Math.min(f.pvm, f.pv + n) });
+export const gasta = (f, n) => ({ pm: Math.max(0, f.pm - n) });
+export const recupera = (f, n) => ({ pm: Math.min(f.pmm, f.pm + n) });

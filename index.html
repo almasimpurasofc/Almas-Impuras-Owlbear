@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Almas Impuras</title>
+  <link rel="stylesheet" href="./fontes.css">
+  <link rel="stylesheet" href="./src/estilo.css">
+</head>
+<body>
+  <header class="topo"><img src="./logo.webp" alt="Almas Impuras" class="logo"><span id="ver" class="ver"></span></header>
+  <nav class="abas">
+    <button data-aba="pers" class="on">Personagem</button><button data-aba="ajustes">Ajustes</button><button data-aba="mestre" hidden>Mestre</button><button data-aba="sobre">Sobre</button>
+  </nav>
+  <main>
+    <section data-sec-aba="pers"><div id="tokens" class="tokens"></div><div id="painel" class="painel"></div></section>
+    <section data-sec-aba="ajustes" hidden><div id="ajustes"></div></section>
+    <section data-sec-aba="mestre" hidden><div id="mestre"></div></section>
+    <section data-sec-aba="sobre" hidden class="sobre">
+      <h3>Como usar</h3>
+      <ol>
+        <li>Toque com o botão direito (no celular, segure) num token e escolha <b>Ativar ficha de Almas Impuras</b>.</li>
+        <li>As barras curvas aparecem nas laterais da moldura: <b>vida à esquerda</b> e <b>mana à direita</b>. Vida temporária e recursos de classe ganham arcos finos por fora.</li>
+        <li>No menu do token, <b>Almas Impuras</b> abre o painel: dano, cura, gastar e recuperar mana, CA, recursos, contadores, mana primordial e histórico com desfazer.</li>
+        <li>Em <b>Ajustes</b> cada pessoa escolhe a qualidade gráfica, os números, o tamanho e as cores, só no próprio aparelho.</li>
+        <li>O mestre decide o que os jogadores veem (aba <b>Mestre</b> ou em cada token) e quem edita cada personagem.</li>
+      </ol>
+      <p class="nt">Extensão oficial de Almas Impuras RPG. Ficha completa no aplicativo: <a href="https://almasimpurasofc.github.io/Almas-Impuras-APP/" target="_blank" rel="noopener">Almas Impuras · Ficha</a>.</p>
+    </section>
+  </main>
+  <script type="module" src="./src/principal.js"></script>
+</body>
+</html>

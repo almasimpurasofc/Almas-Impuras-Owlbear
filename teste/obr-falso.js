@@ -1,0 +1,92 @@
+/* Imitação do SDK do Owlbear Rodeo, só para os testes (npm run teste).
+   O estado fica em window.top.__obr, então a mesa de teste e as páginas da extensão
+   (em iframes, mesma origem) enxergam a mesma cena, como no Owlbear de verdade. */
+const T = window.top;
+if (!T.__obr) T.__obr = {
+  papel: 'GM', eu: 'eu', nome: 'Mestre', sel: [], dpi: 150, sala: {}, jogadores: [{ id: 'j1', name: 'Ana', color: '#e0a030', role: 'PLAYER' }],
+  itens: [], locais: [], menus: [], avisos: [], ouv: {}, atual: 0
+};
+const E = T.__obr;
+const ouve = (k, f) => { (E.ouv[k] = E.ouv[k] || []).push(f); return () => { E.ouv[k] = E.ouv[k].filter(x => x !== f); }; };
+const emite = (k, v) => (E.ouv[k] || []).slice().forEach(f => { try { f(v); } catch (e) { console.error(e); } });
+const copia = o => JSON.parse(JSON.stringify(o));
+const filtra = (lista, f) => !f ? lista : Array.isArray(f) ? lista.filter(i => f.includes(i.id)) : lista.filter(f);
+let seq = 0;
+const novoId = () => 'x' + (++seq) + Math.random().toString(36).slice(2, 6);
+
+function api(chave, evento) {
+  return {
+    async getItems(f) { return copia(filtra(E[chave], f)); },
+    async updateItems(f, fn, rapido) {
+      const alvo = Array.isArray(f) && f.length && typeof f[0] === 'object' ? f.map(i => i.id) : f;
+      const sel = filtra(E[chave], alvo), rascunho = copia(sel); fn(rascunho);
+      rascunho.forEach(d => { const i = E[chave].findIndex(x => x.id === d.id); if (i >= 0) E[chave][i] = { ...d, lastModified: new Date().toISOString() }; });
+      if (chave === 'locais') E.atual++;
+      emite(evento, copia(E[chave]));
+    },
+    async addItems(l) { E[chave].push(...copia(l)); emite(evento, copia(E[chave])); },
+    async deleteItems(ids) { E[chave] = E[chave].filter(i => !ids.includes(i.id)); emite(evento, copia(E[chave])); },
+    async getItemBounds() { return { min: { x: 0, y: 0 }, max: { x: 0, y: 0 }, width: 0, height: 0, center: { x: 0, y: 0 } }; },
+    async getItemAttachments() { return []; },
+    onChange: f => ouve(evento, f)
+  };
+}
+
+const OBR = {
+  isReady: true, isAvailable: true,
+  onReady(f) { setTimeout(f, 10); },
+  player: {
+    get id() { return E.eu; },
+    async getId() { return E.eu; }, async getName() { return E.nome; }, async getRole() { return E.papel; },
+    async getSelection() { return E.sel.slice(); }, async select(ids) { E.sel = ids; emite('player', OBR._eu()); },
+    async getColor() { return '#d8b25a'; }, onChange: f => ouve('player', f)
+  },
+  _eu: () => ({ id: E.eu, role: E.papel, name: E.nome, selection: E.sel.slice(), color: '#d8b25a', metadata: {} }),
+  party: { async getPlayers() { return copia(E.jogadores); }, onChange: f => ouve('party', f) },
+  room: {
+    id: 'sala', async getMetadata() { return copia(E.sala); },
+    async setMetadata(u) { Object.assign(E.sala, copia(u)); emite('sala', copia(E.sala)); },
+    onMetadataChange: f => ouve('sala', f), async getPermissions() { return []; }, onPermissionsChange: () => () => { }
+  },
+  scene: {
+    async isReady() { return true; }, onReadyChange: f => ouve('pronta', f),
+    grid: { async getDpi() { return E.dpi; }, onChange: f => ouve('grade', f) },
+    items: api('itens', 'itens'), local: api('locais', 'locais'),
+    async getMetadata() { return {}; }, async setMetadata() { }, onMetadataChange: () => () => { }
+  },
+  contextMenu: { async create(m) { E.menus = E.menus.filter(x => x.id !== m.id); E.menus.push(m); }, async remove(id) { E.menus = E.menus.filter(x => x.id !== id); } },
+  notification: { async show(m, t) { E.avisos.push([m, t || 'DEFAULT']); } },
+  popover: { async open() { }, async close() { } }, action: { async setBadgeText() { }, async open() { }, async close() { } },
+  broadcast: { async sendMessage() { }, onMessage: () => () => { } },
+  theme: { async getTheme() { return { mode: 'DARK' }; }, onChange: () => () => { } }
+};
+T.__obrEmite = emite;
+export default OBR;
+
+export const Command = { MOVE: 0, LINE: 1, QUAD: 2, CONIC: 3, CUBIC: 4, CLOSE: 5 };
+
+class Gen {
+  constructor(tipo, extra) { this.i = { id: novoId(), type: tipo, name: '', visible: true, locked: false, createdUserId: E.eu, zIndex: 0, position: { x: 0, y: 0 }, rotation: 0, scale: { x: 1, y: 1 }, metadata: {}, layer: 'DRAWING', ...extra }; }
+  id(v) { this.i.id = v; return this; } name(v) { this.i.name = v; return this; } position(v) { this.i.position = v; return this; }
+  layer(v) { this.i.layer = v; return this; } locked(v) { this.i.locked = v; return this; } visible(v) { this.i.visible = v; return this; }
+  zIndex(v) { this.i.zIndex = v; return this; } metadata(v) { this.i.metadata = v; return this; } attachedTo(v) { this.i.attachedTo = v; return this; }
+  disableHit(v) { this.i.disableHit = v; return this; } disableAutoZIndex(v) { this.i.disableAutoZIndex = v; return this; }
+  disableAttachmentBehavior(v) { this.i.disableAttachmentBehavior = v; return this; } scale(v) { this.i.scale = v; return this; } rotation(v) { this.i.rotation = v; return this; }
+  build() { return copia(this.i); }
+}
+class PathB extends Gen {
+  constructor() { super('PATH', { commands: [], fillRule: 'nonzero', style: { fillColor: '#000', fillOpacity: 1, strokeColor: '#000', strokeOpacity: 1, strokeWidth: 1, strokeDash: [] } }); }
+  commands(v) { this.i.commands = v; return this; }
+  fillColor(v) { this.i.style.fillColor = v; return this; } fillOpacity(v) { this.i.style.fillOpacity = v; return this; }
+  strokeColor(v) { this.i.style.strokeColor = v; return this; } strokeOpacity(v) { this.i.style.strokeOpacity = v; return this; }
+  strokeWidth(v) { this.i.style.strokeWidth = v; return this; } strokeDash(v) { this.i.style.strokeDash = v; return this; }
+}
+class TextB extends Gen {
+  constructor() { super('TEXT', { text: { plainText: '', richText: [], type: 'PLAIN', width: 'AUTO', height: 'AUTO', style: { fillColor: '#fff', fillOpacity: 1, strokeColor: '#000', strokeOpacity: 1, strokeWidth: 0, textAlign: 'LEFT', textAlignVertical: 'TOP', fontFamily: 'Roboto', fontSize: 24, fontWeight: 400, lineHeight: 1.5, padding: 8 } } }); }
+  plainText(v) { this.i.text.plainText = v; return this; } textType(v) { this.i.text.type = v; return this; }
+  width(v) { this.i.text.width = v; return this; } height(v) { this.i.text.height = v; return this; }
+}
+['fillColor', 'fillOpacity', 'strokeColor', 'strokeOpacity', 'strokeWidth', 'textAlign', 'textAlignVertical', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'padding']
+  .forEach(k => { TextB.prototype[k] = function (v) { this.i.text.style[k] = v; return this; }; });
+export const buildPath = () => new PathB();
+export const buildText = () => new TextB();

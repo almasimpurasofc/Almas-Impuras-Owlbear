@@ -1,0 +1,26 @@
+/* Mesa de teste: cria uma cena falsa e desenha itens da cena e itens locais num SVG. */
+import OBR from '@owlbear-rodeo/sdk';
+const E = window.__obr, q = new URLSearchParams(location.search);
+E.papel = q.get('papel') || 'GM'; E.eu = E.papel === 'GM' ? 'eu' : 'j1'; E.nome = E.papel === 'GM' ? 'Mestre' : 'Ana';
+const img = (id, nome, x, y, esc, ficha, extra = {}) => ({ id, type: 'IMAGE', name: nome, visible: true, locked: false, createdUserId: 'eu', zIndex: 1, position: { x, y }, rotation: 0, scale: { x: esc, y: esc },
+  metadata: ficha ? { 'br.almasimpuras/ficha': ficha } : {}, layer: 'CHARACTER', image: { width: 300, height: 300, mime: 'image/webp', url: '../logo.webp' }, grid: { dpi: 300, offset: { x: 150, y: 150 } }, ...extra });
+E.itens = [
+  img('t1', 'Cibelé Áurea', 170, 170, 1.4, { v: 1, pv: 17, pvm: 17, pvt: 10, pm: 13, pmm: 13, ca: 18, rec: [{ id: 'r1', n: 'Fúria', v: 2, m: 3, cor: '#e8622c' }], cont: [], mana: ['Terra', 'Fogo'], jog: ['j1'], vis: '', hist: [] }),
+  img('t2', 'Bandido', 470, 180, 1, { v: 1, pv: 3, pvm: 14, pvt: 0, pm: 0, pmm: 8, ca: 13, rec: [], cont: [], mana: [], jog: [], vis: '', hist: [] }),
+  img('t3', 'Lobo Sombrio', 330, 420, 1, null),
+  img('t4', 'Espião (escondido)', 590, 420, 1, { v: 1, pv: 9, pvm: 9, pvt: 0, pm: 4, pmm: 4, ca: 12, rec: [], cont: [], mana: [], jog: [], vis: '', hist: [] }, { visible: false })
+];
+E.sel = [q.get('sel') || 't1'];
+const svg = document.getElementById('cena'), d = c => c.map(k => k[0] === 0 ? `M${k[1]} ${k[2]}` : k[0] === 1 ? `L${k[1]} ${k[2]}` : 'Z').join('');
+function desenha() {
+  const it = [...E.itens].sort((a, b) => a.zIndex - b.zIndex), lo = [...E.locais].sort((a, b) => a.zIndex - b.zIndex);
+  svg.innerHTML = `<defs><pattern id="gr" width="75" height="75" patternUnits="userSpaceOnUse"><path d="M75 0H0V75" fill="none" stroke="#333b52"/></pattern></defs><rect width="720" height="560" fill="url(#gr)"/>` +
+    it.map(i => { const k = E.dpi / i.grid.dpi, w = i.image.width * k * i.scale.x; return `<image href="${i.image.url}" x="${i.position.x - w / 2}" y="${i.position.y - w / 2}" width="${w}" height="${w}" opacity="${i.visible ? 1 : 0.45}"/><text x="${i.position.x}" y="${i.position.y + w / 2 + 14}" text-anchor="middle" fill="#ccc" font-size="11">${i.name}</text>`; }).join('') +
+    lo.map(i => i.type === 'PATH' ? `<path d="${d(i.commands)}" transform="translate(${i.position.x} ${i.position.y})" fill="${i.style.fillColor}" fill-opacity="${i.style.fillOpacity}" stroke="${i.style.strokeColor}" stroke-opacity="${i.style.strokeWidth ? i.style.strokeOpacity : 0}" stroke-width="${i.style.strokeWidth}"/>`
+      : i.type === 'TEXT' ? `<text x="${i.position.x + (i.text.style.textAlign === 'RIGHT' ? (i.text.width) : 0)}" y="${i.position.y + i.text.style.fontSize}" font-size="${i.text.style.fontSize}" font-weight="${i.text.style.fontWeight}" text-anchor="${i.text.style.textAlign === 'RIGHT' ? 'end' : 'start'}" fill="${i.text.style.fillColor}" stroke="${i.text.style.strokeColor}" stroke-width="${i.text.style.strokeWidth}" paint-order="stroke">${i.text.plainText}</text>` : '').join('');
+}
+OBR.scene.items.onChange(desenha); OBR.scene.local.onChange(desenha); desenha();
+document.getElementById('fundo').src = '../fundo.html';
+document.getElementById('pop').src = '../index.html';
+document.getElementById('menu').src = '../painel.html';
+window.desenha = desenha;

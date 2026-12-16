@@ -1,0 +1,27 @@
+# Almas Impuras · Owlbear (extensão)
+
+Extensão do Owlbear Rodeo para Almas Impuras RPG. Responder em português. Mesmas regras do dono do APP:
+antes de mudar algo já definido (visual, comportamento, efeitos), perguntar; corrigir bug não é tirar coisas.
+Livro mais atualizado: repositório `almasimpurasofc/Almas-Impuras-Livro` (branch `claude/upbeat-sagan-3n26cz`, `diagramacao/fonte/AIMP_2e.docx`). Usar só regras e nomes do livro.
+Visual: o mesmo do aplicativo (`almasimpurasofc/Almas-Impuras-APP`: carmesim, ouro, Marcellus + Montserrat).
+
+## Estrutura
+- `public/manifest.json`: URLs absolutas do GitHub Pages (`https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/`). Subir `version` a cada publicação (e `VERSAO` em `src/comum.js`).
+- `fundo.html` → `src/fundo.js`: página de fundo (roda para cada pessoa). Desenha as barras como itens **locais** (`OBR.scene.local`) presos ao token (`attachedTo`, camada ATTACHMENT, abaixo da névoa), cria os menus de contexto. Reconcilia por assinatura (só muda o que mudou), anima com `updateItems(..., fastUpdate)`.
+- `src/geometria.js`: anéis (Path com LINE), `trecho` (esq = PV, enche de baixo para cima; dir = PM), `geoToken` (centro e raio a partir de image/grid/scale e o dpi da cena).
+- `src/painel.js`: painel do personagem (`criaPainel`), usado por `painel.html` (menu do token, compacto) e pelo popover (`index.html` → `src/principal.js`, abas Personagem/Ajustes/Mestre/Sobre).
+- `src/comum.js`: chaves, ficha padrão, regras da sala, ajustes locais, histórico/desfazer, dano/cura.
+- `teste/obr-falso.js` + `teste/mesa.html`: imitação do SDK e mesa de teste (`npm run teste`, servir `teste-dist/` e abrir `teste/mesa.html?papel=GM|PLAYER`).
+
+## Dados
+- Ficha no token: `metadata['br.almasimpuras/ficha'] = {v, pv, pvm, pvt, pm, pmm, ca, rec:[{id,n,v,m,cor}], cont:[{id,n,v}], mana:[], jog:[ids], vis:''|'tudo'|'pct'|'nada', hist:[{t,u,txt,m:[[campo,de,para]]}] (15)}`.
+- Sala: `metadata['br.almasimpuras/sala'] = {jogador, npc}` ('tudo' | 'pct' | 'nada'). Token "de jogador" = tem alguém em `jog`.
+- Ajustes da pessoa: `localStorage['ai-obr:cfg']` (qual, mostra, esp, dist, arco, opac, texto, cores). O fundo ouve o evento `storage`.
+- Itens locais das barras: `metadata['br.almasimpuras/barra'] = {tok}`; ids `<token>:<pv|pm|pvt|r<id>>:<t trilho|f barra|g fantasma|n número>`.
+- Editar: mestre, quem está em `jog` ou quem criou o token. Dano gasta primeiro o PV temporário (como no app).
+
+## Etapas
+1 Essencial (feita) · 2 Combate (condições, alvos, indicadores flutuantes) · 3 Magias (áreas) · 4 Efeitos (Surto Elemental, auras com `buildEffect`/SkSL) · 5 Integração com o app · 6 Finalização.
+
+## Registro
+Ao terminar qualquer mudança, acrescente uma entrada em `MUDANCAS.md` (data, branch, o que mudou, pendências).
