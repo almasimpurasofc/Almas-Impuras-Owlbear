@@ -64,7 +64,9 @@ export async function contaRodada() {
 /* ---------- interface (aba do popover e janela flutuante) ---------- */
 /* acao = aberta pelo ícone da extensão "Almas Impuras · Iniciativa" (manifest-iniciativa.json) na barra de cima */
 export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
-  let papel = 'PLAYER', eu = '', st = iniDe({}), porId = new Map();
+  let papel = 'PLAYER', eu = '', st = iniDe({}), porId = new Map(), ultimoHtml = '';
+  /* token animado (WebM do criador de token do app, MP4): vídeo mudo em loop no retrato */
+  const video = t => /^video\//.test(t.image.mime || '') || /\.(webm|mp4)(\?|$)/i.test(t.image.url || '');
   const pode = e => { const t = porId.get(e.tok); return papel === 'GM' || (t && podeEditar(t, fichaDe(t), papel, eu)); };
   const visivel = e => { const t = porId.get(e.tok); return papel === 'GM' || !e.tok || (t && t.visible); };
 
@@ -78,12 +80,12 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
       const t = porId.get(e.tok), img = t && t.type === 'IMAGE' ? t.image.url : '', ed = pode(e), vez = atual && e.id === atual.id;
       if (!visivel(e)) return '';
       return `<li class="${vez ? 'vez' : ''}${t && !t.visible ? ' oc' : ''}" data-ie="${e.id}">
-        <span class="av">${img ? `<img src="${esc(img)}" alt="">` : '<i></i>'}</span>
+        <span class="av">${!img ? '<i></i>' : video(t) ? `<video src="${esc(img)}" muted autoplay loop playsinline disablepictureinpicture></video>` : `<img src="${esc(img)}" alt="">`}</span>
         <span class="nm" title="${esc(e.txt || '')}">${esc(e.n)}${!compacto && e.txt ? `<small>${esc(e.txt)}</small>` : ''}</span>
         ${ed ? `<input type="number" inputmode="numeric" data-iv value="${esc(e.v)}" aria-label="Iniciativa de ${esc(e.n)}">` : `<b>${esc(e.v)}</b>`}
         ${ed && !compacto ? `<button data-ia="rola" title="Rolar de novo (d20 + bônus)">🎲</button><button data-ia="tira" title="Tirar da iniciativa">✕</button>` : ''}</li>`;
     };
-    el.innerHTML = `<div class="ini${compacto ? ' cmp' : ''}">
+    const html = `<div class="ini${compacto ? ' cmp' : ''}">
       <div class="ini-topo"><b>Iniciativa</b>${gm ? `<button data-ia="ordena" title="Ordenar">⇅</button>` : ''}<button data-ia="fecha" title="Fechar">✕</button></div>
       ${L.length ? `<ol class="ini-l">${L.map(linha).join('')}</ol>` : `<p class="nt">${compacto ? 'Ninguém na iniciativa.' : 'Ninguém na iniciativa. No menu do token: <b>Entrar ou sair da iniciativa</b>, ou use os botões abaixo.'}</p>`}
       <div class="ini-rod">${gm ? '<button data-ia="volta" title="Voltar a vez">⏮</button>' : ''}<span>Rodada ${st.rod}</span>${gm || minha ? `<button data-ia="prox" title="${gm ? 'Próximo' : 'Terminar a minha vez'}">⏭</button>` : ''}</div>
@@ -91,6 +93,8 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
       ${gm ? '<div class="g2"><button class="btn o" data-ia="rolanpc">Rolar os NPCs de novo</button><button class="btn o" data-ia="fim">Encerrar</button></div>' : ''}
       <p class="nt">Toque no número para mudar. O bônus de cada um (Destreza, Iniciativa Aprimorada…) fica no menu do token › Mais › Barras e contadores. Ao voltar ao primeiro, a rodada sobe e as durações contam (como Mestre › Próxima rodada).</p>`}
     </div>`;
+    if (html === ultimoHtml) return;   // nada mudou: não refaz (o vídeo dos tokens animados não reinicia)
+    ultimoHtml = html; el.innerHTML = html;
   }
 
   el.addEventListener('click', async e => {

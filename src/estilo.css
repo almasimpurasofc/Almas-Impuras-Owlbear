@@ -259,7 +259,7 @@ body.embed:not(.av) .painel { min-height: 100vh; }
 .ini-l li.vez { border-color: var(--ouro); box-shadow: 0 0 0 1px var(--ouro), 0 0 12px rgba(216,178,90,.35); background: linear-gradient(90deg, #5a3a12cc, var(--card2)); }
 .ini-l li.oc { opacity: .55; }
 .ini-l .av { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex: none; background: #0006; border: 1px solid var(--borda); }
-.ini-l .av img { width: 100%; height: 100%; object-fit: cover; }
+.ini-l .av img, .ini-l .av video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ini-l .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ini-l .nm small { display: block; color: var(--apagado); font-size: 11px; }
 .ini-l input { width: 46px; text-align: center; background: #0006; color: var(--texto); border: 1px solid var(--borda); border-radius: 6px; height: 28px; font-weight: 700; }
