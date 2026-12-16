@@ -2,10 +2,11 @@
 import OBR from '@owlbear-rodeo/sdk';
 const E = window.__obr, q = new URLSearchParams(location.search);
 E.papel = q.get('papel') || 'GM'; E.eu = E.papel === 'GM' ? 'eu' : 'j1'; E.nome = E.papel === 'GM' ? 'Mestre' : 'Ana';
+const TOK = q.get('img') ? { width: +q.get('w') || 1024, height: +q.get('w') || 1024, mime: 'image/webp', url: q.get('img') } : { width: 300, height: 300, mime: 'image/webp', url: '../logo.webp' };
 const img = (id, nome, x, y, esc, ficha, extra = {}) => ({ id, type: 'IMAGE', name: nome, visible: true, locked: false, createdUserId: 'eu', zIndex: 1, position: { x, y }, rotation: 0, scale: { x: esc, y: esc },
-  metadata: ficha ? { 'br.almasimpuras/ficha': ficha } : {}, layer: 'CHARACTER', image: { width: 300, height: 300, mime: 'image/webp', url: '../logo.webp' }, grid: { dpi: 300, offset: { x: 150, y: 150 } }, ...extra });
+  metadata: ficha ? { 'br.almasimpuras/ficha': ficha } : {}, layer: 'CHARACTER', image: TOK, grid: { dpi: TOK.width, offset: { x: TOK.width / 2, y: TOK.height / 2 } }, ...extra });
 E.itens = [
-  img('t1', 'Cibelé Áurea', 170, 170, 1.4, { v: 1, pv: 17, pvm: 17, pvt: 10, pm: 13, pmm: 13, ca: 18, rec: [{ id: 'r1', n: 'Fúria', v: 2, m: 3, cor: '#e8622c' }], cont: [], mana: ['Terra', 'Fogo'], jog: ['j1'], vis: '', hist: [] }),
+  img('t1', q.get('nome') || 'Cibelé Áurea', 170, 170, 1.4, { v: 1, pv: 17, pvm: 17, pvt: 10, pm: 13, pmm: 13, ca: 18, rec: [{ id: 'r1', n: 'Fúria', v: 2, m: 3, cor: '#e8622c' }], cont: [], mana: ['Terra', 'Fogo'], jog: ['j1'], vis: '', hist: [] }),
   img('t2', 'Bandido', 470, 180, 1, { v: 1, pv: 3, pvm: 14, pvt: 0, pm: 0, pmm: 8, ca: 13, rec: [], cont: [], mana: [], jog: [], vis: '', hist: [] }),
   img('t3', 'Lobo Sombrio', 330, 420, 1, null),
   img('t4', 'Espião (escondido)', 590, 420, 1, { v: 1, pv: 9, pvm: 9, pvt: 0, pm: 4, pmm: 4, ca: 12, rec: [], cont: [], mana: [], jog: [], vis: '', hist: [] }, { visible: false })

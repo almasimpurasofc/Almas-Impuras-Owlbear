@@ -55,7 +55,7 @@ export const CFG_PADRAO = () => ({
   qual: 'alta',          // 'alta' | 'equilibrado' | 'desempenho'
   mostra: 'valores',     // 'valores' | 'pct' | 'barras'
   esp: 0.1,              // espessura (fração do raio)
-  dist: 1.04,            // distância da borda (fração do raio)
+  dist: 0.9,            // distância da borda (fração do raio)
   arco: 130,             // abertura de cada barra em graus
   opac: 0.95,
   texto: 1,              // tamanho dos números

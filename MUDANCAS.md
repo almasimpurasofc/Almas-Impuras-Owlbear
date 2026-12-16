@@ -10,4 +10,5 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 - Painel: PV, PM, PV temp., CA, dano (gasta o temporário primeiro), cura, gastar/recuperar PM, recursos com barra, contadores (reordenar, tirar), mana primordial e afinidades, histórico (15) com desfazer.
 - Mestre: regra da sala (jogadores × NPCs) e por token (tudo, só %, nada); quem pode editar. Tokens escondidos não mostram barras aos jogadores.
 - Testado na mesa de teste (imitação do SDK): o Owlbear de verdade não abre deste ambiente.
+- Distância padrão das barras 0.9 do raio (testada com o token do Asmodeus, moldura do app: encosta na moldura sem cobrir); mesa de teste aceita `?img=` e `?nome=`.
 - Pendências: conferir no Owlbear real a fonte dos números, o tamanho das barras nos tokens do app e o desempenho no celular; os limites de metadata não estão nos tipos do SDK.
