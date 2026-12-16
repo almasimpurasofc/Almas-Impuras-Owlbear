@@ -4,6 +4,11 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.4.1
+- Cone (prints do dono, comparando com a extensão de referência): saía de um canto e ficava torto (faltava quadrado). Agora é sempre simétrico, de 45 em 45°: na reta sai do meio do lado do conjurador (4,5 m = 1, 3, 3 quadrados; 3 m = 1, 3), na diagonal sai do canto. Sem conjurador, sai do quadrado onde o arraste começou. Girar (Owlbear ou ⟲ ⟳) anda 45°.
+- Ícone da Concentração aparecia vazio no Owlbear (SVG com `circle`): redesenhado só com `path`.
+- Ficha: o dono confirmou +6/+2 (o app já mostra) e o nome Assassino (o app já usa).
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.4.0 (áreas na grade)
 - Pedido do dono (2 vídeos, comparando com outra extensão): desempenho ruim ao pôr as áreas, quadrados mal preenchidos, quadrado torto, balões demais, área posta não se mexia como objeto, ícones apagados.
 - Áreas agora são **itens da cena** (desenho na camada DRAWING): tocar com a ferramenta de mover do Owlbear seleciona, arrasta, gira, apaga (Delete/menu). Girar ou esticar refaz a área na grade; soltar fora do lugar encaixa no cruzamento.

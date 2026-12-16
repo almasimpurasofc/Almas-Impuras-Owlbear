@@ -3,7 +3,7 @@
    A área é sempre um conjunto de quadrados da grade, pela regra de distância do D&D 3.5
    (diagonal: o 1º quadrado vale 1,5 m, o 2º 3 m, e assim por diante):
    - círculo/explosão: raio a partir de um cruzamento da grade;
-   - cone: quarto de círculo (90°) saindo da borda do conjurador (ou de um cruzamento);
+   - cone: quarto de círculo (90°), simétrico, de 45 em 45°: sai do meio do lado do conjurador (na diagonal, do canto);
    - reta: um quadrado por passo (na diagonal, só os quadrados da diagonal);
    - quadrado/retângulo: alinhados à grade; emanação: em volta dos quadrados do conjurador;
    - personalizada: os quadrados cujo centro fica dentro do polígono marcado.
@@ -203,7 +203,8 @@ export function ajustaArea(x, dpi) {
   let m = { ...x.metadata[AREA] };
   const rot = x.rotation || 0, k = Math.max(Math.abs(x.scale?.x ?? 1), Math.abs(x.scale?.y ?? 1));
   if (Math.abs(rot) > 0.01) {
-    if (m.f === 'reta' || m.f === 'cone') m.ang = ((m.ang || 0) + rot + 360) % 360;
+    if (m.f === 'reta') m.ang = ((m.ang || 0) + rot + 360) % 360;
+    else if (m.f === 'cone') m.ang = ((Math.round(((m.ang || 0) + rot) / 45) * 45) % 360 + 360) % 360;
     else if (m.f === 'retangulo') {
       const q = Math.round(rot / 90); m.ang = ((m.ang || 0) + q * 90 + 360) % 360;
       if (!m.blk && m.box && q % 2) m.box = [m.box[0], m.box[1], m.box[3], m.box[2]];

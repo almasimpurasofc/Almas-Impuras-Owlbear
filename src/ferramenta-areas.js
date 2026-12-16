@@ -81,15 +81,24 @@ export async function ferramentaAreas(ctx) {
     const fixo = man ? op.t : mg ? mg.t : 0;       // medidas à mão valem mais que as do livro
     const e = { f, mc: M, n: mg ? mg.n : '', el: mg ? mg.el : '', el2: mg && mg.el2 || '', de: st.cj ? st.cj.id : '', al: man && op.al ? op.al : mg && mg.al || 0 };
     const [px, py] = emQ(p);
-    if (f === 'reta' || f === 'cone') {
+    if (f === 'cone') {
+      /* cone sempre simétrico: de 45 em 45°, saindo do meio do lado do conjurador (na diagonal, do canto).
+         Sem conjurador, sai do quadrado onde o arraste começou. */
+      const b = st.blk || { x: Math.floor(st.ini.x / D()), y: Math.floor(st.ini.y / D()), n: 1 };
+      const ang = ((Math.round(Math.atan2(py - (b.y + b.n / 2), px - (b.x + b.n / 2)) * 4 / Math.PI) * 45) + 360) % 360, o = saida(b, ang);
+      const R = fixo ? celulasDe(fixo, M) : Math.max(1, dist35(Math.round(Math.abs(px - o[0])), Math.round(Math.abs(py - o[1]))));
+      Object.assign(e, { o, ang, R, t: R * M, blk: b });
+      if (man && op.ab) e.ab = op.ab;
+      return e;
+    }
+    if (f === 'reta') {
       let o, ang;
       if (st.blk) { const b = st.blk; ang = Math.atan2(py - (b.y + b.n / 2), px - (b.x + b.n / 2)) * 180 / Math.PI; o = saida(b, ang); }
       else { o = cruz(st.ini); ang = Math.atan2(py - o[1], px - o[0]) * 180 / Math.PI; }
       const R = fixo ? celulasDe(fixo, M) : Math.max(1, dist35(Math.round(Math.abs(px - o[0])), Math.round(Math.abs(py - o[1]))));
       Object.assign(e, { o, ang, R, t: R * M });
       if (st.blk) e.blk = st.blk;
-      if (f === 'cone' && man && op.ab) e.ab = op.ab;
-      if (f === 'reta' && man && op.l) e.W = celulasDe(op.l, M);
+      if (man && op.l) e.W = celulasDe(op.l, M);
       return e;
     }
     if (f === 'retangulo') {

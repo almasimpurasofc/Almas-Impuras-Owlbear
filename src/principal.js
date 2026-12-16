@@ -125,7 +125,7 @@ document.addEventListener('click', async e => {
   if (b.dataset.gira || b.dataset.tam) {
     const [id, d] = (b.dataset.gira || b.dataset.tam).split(':'), n = +d, dpi = await OBR.scene.grid.getDpi();
     await OBR.scene.items.updateItems([id], l => l.forEach(x => mudaArea(x, dpi, m => b.dataset.gira
-      ? { ...m, ang: ((m.ang || 0) + (m.f === 'retangulo' ? Math.sign(n) * 90 : n) + 360) % 360, box: m.f === 'retangulo' && !m.blk && m.box ? [m.box[0], m.box[1], m.box[3], m.box[2]] : m.box }
+      ? { ...m, ang: ((m.ang || 0) + (m.f === 'retangulo' ? Math.sign(n) * 90 : m.f === 'cone' ? Math.sign(n) * 45 : n) + 360) % 360, box: m.f === 'retangulo' && !m.blk && m.box ? [m.box[0], m.box[1], m.box[3], m.box[2]] : m.box }
       : { ...m, t: Math.max(m.mc || 1.5, (m.t || 0) + Math.sign(n) * (m.mc || 1.5)) })));
     magias(); return;
   }
