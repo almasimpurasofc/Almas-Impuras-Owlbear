@@ -53,3 +53,5 @@ Visual: o mesmo do aplicativo (`almasimpurasofc/Almas-Impuras-APP`: carmesim, ou
 
 ## Registro
 Ao terminar qualquer mudança, acrescente uma entrada em `MUDANCAS.md` (data, branch, o que mudou, pendências).
+
+- 0.9.7 — Recursos com hab são saldos internos dos botões. Não desenhar como barras, não associar pelo nome. Total editado na extensão usa mf:1 da Ficha. Rodar também node teste/usos.mjs.

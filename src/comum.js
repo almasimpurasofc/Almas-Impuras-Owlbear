@@ -10,7 +10,7 @@ export const VINC = ID + '/vinc';     // metadata da cena: [{id, tipo, de, para,
 export const AREAS = ID + '/areas';  // metadata da cena: áreas de magia (ver areas.js)
 export const AVISO = ID + '/aviso';   // canal de mensagens: {tok, txt, cor}
 export const TAG = ID + '/barra';
-export const VERSAO = '0.9.6';
+export const VERSAO = '0.9.7';
 /* endereço de uma página da extensão com a marca da montagem (evita cópia velha no navegador) */
 export const pagina = (p, base = location.href) => { const u = new URL(p, base); u.searchParams.set('m', __MONTAGEM__); return u.href; };
 export const SITE = 'https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/';
@@ -75,8 +75,8 @@ export function alturaMenu(f, pode, so, nh = 0) {
   if (!f) return 200;
   if (so) return 170 + ((f.cond || []).some(c => !c.s) ? 38 : 0);
   const faixa = pode || (f.cond || []).length ? 38 : 0;
-  const linhas = Math.ceil((4 + (f.rec || []).length + (f.cont || []).length + 1) / 2);
-  const rols = (pode && f.app && f.app.tot ? 38 : 0) + (pode && nh ? 6 + 34 * Math.ceil(nh / 2) : 0);   // salvaguardas e habilidades
+  const linhas = Math.ceil((4 + (f.rec || []).filter(r => !r.hab).length + (f.cont || []).length + 1) / 2);
+  const rols = (pode && f.app && f.app.tot ? 38 : 0) + (pode && nh ? 6 + 48 * Math.ceil(nh / 2) : 0);   // salvaguardas e habilidades
   return Math.max(170, Math.min(640, 124 + faixa + linhas * 63 - (pode ? 0 : 75) + (naMorte(f) && !so ? 44 : 0) + (f.conc && !so ? 42 : 0) + rols));
 }
 

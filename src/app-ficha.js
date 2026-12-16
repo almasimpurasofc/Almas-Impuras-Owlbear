@@ -62,30 +62,33 @@ export function paraToken(x, f0 = {}) {
     cs.push({ v: d.v ? 1 : 0, o: '', s: false, ...velha, id: d.id, r: Math.max(0, nn(c.r) || 0) });
   }
   r.cond = x.ss ? cs : (f0.cond || []);   // com modo sessão, a ficha manda nas condições
-  /* contadores do modo sessão: com máximo viram barra; sem, contador */
+  /* habilidades viram botões; recursos manuais com máximo viram barras */
   /* barras e contadores do app (ap:1): cor e nome vêm de lá; o que sumiu do app sai do token */
-  const vem = new Set((ss.cont || []).filter(c => c && c.n).map(c => norm(c.n)));
-  const rec = (f0.rec || []).filter(k => !k.ap || !x.ss || vem.has(norm(k.n))), cont = (f0.cont || []).filter(k => !k.ap || !x.ss || vem.has(norm(k.n)));
+  const chave = c => c.hab ? 'hab:' + c.hab : 'nome:' + norm(c.n);
+  const vem = new Set((ss.cont || []).filter(c => c && c.n).map(chave));
+  const rec = (f0.rec || []).filter(k => !k.ap || !x.ss || vem.has(chave(k))), cont = (f0.cont || []).filter(k => !k.ap || !x.ss || vem.has(chave(k)));
   for (const c of ss.cont || []) {
     if (!c || !c.n) continue;
-    const mx = nn(c.max), v = nn(c.v) || 0, hb = c.hab ? { hab: c.hab, mAuto: false } : {}, cor = c.cor ? { cor: c.cor } : {};   // o app manda no máximo das habilidades
-    if (mx > 0) { const i = rec.findIndex(k => norm(k.n) === norm(c.n)); if (i >= 0) rec[i] = { ...rec[i], v, m: mx, ap: 1, ...hb, ...cor }; else rec.push({ id: novoId(), n: c.n, v, m: mx, cor: (habDe(c.hab) || {}).cor || '#d8b25a', ap: 1, ...hb, ...cor });
-      const k = cont.findIndex(q => q.ap && norm(q.n) === norm(c.n)); if (k >= 0) cont.splice(k, 1); }   // virou barra
+    const mx = c.hab ? Math.max(0, nn(c.max) || 0) : nn(c.max);
+    const v = c.hab ? Math.max(0, Math.min(mx, nn(c.v) || 0)) : nn(c.v) || 0;
+    const hb = c.hab ? { hab: c.hab, mAuto: false, mf: c.mf || 0 } : {}, cor = c.cor ? { cor: c.cor } : {};   // o app manda no máximo das habilidades
+    if (c.hab || mx > 0) { const i = rec.findIndex(k => chave(k) === chave(c)); if (i >= 0) rec[i] = { ...rec[i], v, m: mx, ap: 1, ...hb, ...cor }; else rec.push({ id: novoId(), n: c.n, v, m: mx, cor: (habDe(c.hab) || {}).cor || '#d8b25a', ap: 1, ...hb, ...cor });
+      const k = cont.findIndex(q => q.ap && chave(q) === chave(c)); if (k >= 0) cont.splice(k, 1); }   // virou barra
     else { const i = cont.findIndex(k => norm(k.n) === norm(c.n)); if (i >= 0) cont[i] = { ...cont[i], v, ap: 1, ...cor }; else cont.push({ id: novoId(), n: c.n, v, tk: true, ap: 1, ...cor });
-      const k = rec.findIndex(q => q.ap && norm(q.n) === norm(c.n)); if (k >= 0) rec.splice(k, 1); }
+      const k = rec.findIndex(q => q.ap && !q.hab && norm(q.n) === norm(c.n)); if (k >= 0) rec.splice(k, 1); }
   }
   r.rec = rec; r.cont = cont;
   r.app = {
     ...(f0.app || {}), monstro: monstro(x), fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '',
     tot: x.tot || (f0.app && f0.app.tot) || null, dv: x.dv || null, mag: [...new Set([...(x.known || []), ...(x.foco || [])])], tal: ((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), at: x.atualizado || Date.now()
   };
-  const hb = sincHab({ ...f0, ...r });   // barras das habilidades pelo nível novo
+  const hb = sincHab({ ...f0, ...r });   // usos das habilidades pelo nível novo
   if (hb) r.rec = hb;
   return r;
 }
 
 /* ---------- token → app (só o que muda na mesa) ---------- */
-export const assinatura = f => JSON.stringify([f.pv, f.pvm, f.pvt, f.pm, f.pmm, (f.cond || []).map(c => [c.id, c.r]), (f.rec || []).map(r => [r.n, r.v]), (f.cont || []).map(c => [c.n, c.v])]);
+export const assinatura = f => JSON.stringify([f.pv, f.pvm, f.pvt, f.pm, f.pmm, (f.cond || []).map(c => [c.id, c.r]), (f.rec || []).map(r => r.hab ? [r.hab, r.v, r.m, r.mf] : [r.n, r.v]), (f.cont || []).map(c => [c.n, c.v])]);
 export function doToken(x, f) {
   const y = JSON.parse(JSON.stringify(x)), g = y.f = y.f || {}, ss = y.ss = y.ss || {};
   g.pv = String(f.pv); g.pvt = f.pvt ? String(f.pvt) : ''; g.pm = String(f.pm);
@@ -93,7 +96,20 @@ export function doToken(x, f) {
   const ant = ss.cond || [];
   ss.cond = (f.cond || []).map(c => { const d = CONDICOES.find(k => k.id === c.id) || { n: c.id }, a = ant.find(k => norm(k.n) === norm(d.n)); return { n: d.n, d: (a && a.d) || '', r: c.r || 0 }; })
     .concat(ant.filter(a => !CONDICOES.some(d => norm(d.n) === norm(a.n))));   // condições inventadas na ficha ficam
-  ss.cont = (ss.cont || []).map(c => { const r = (f.rec || []).find(k => norm(k.n) === norm(c.n)) || (f.cont || []).find(k => norm(k.n) === norm(c.n)); return r ? { ...c, v: r.v } : c; });
+  const recursos = f.rec || [];
+  ss.cont = (ss.cont || []).map(c => {
+    if (c.hab) {
+      const r = recursos.find(k => k.hab === c.hab);
+      return r ? { ...c, v: r.v, ...(r.mf ? { max: r.m, mf: 1 } : {}) } : c;
+    }
+    const r = [...recursos, ...(f.cont || [])].find(k => !k.hab && norm(k.n) === norm(c.n));
+    return r ? { ...c, v: r.v } : c;
+  });
+  // Fichas antigas podem ainda não ter o contador criado pelo app.
+  for (const r of recursos) {
+    if (r.hab && !r.ap && !ss.cont.some(c => c.hab === r.hab))
+      ss.cont.push({ hab: r.hab, n: r.n, v: r.v, max: r.m, ...(r.mf ? { mf: 1 } : {}) });
+  }
   y.atualizado = Date.now();
   return y;
 }

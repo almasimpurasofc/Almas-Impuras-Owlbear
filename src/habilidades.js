@@ -1,9 +1,9 @@
 /* Usos de habilidades de classe e de talentos (livro, cap. 3 e 6).
-   Cada habilidade com usos vira uma barra em f.rec com `hab` (id daqui); o máximo vem do nível da classe
+   Cada habilidade com usos vira um recurso interno em f.rec com `hab` (id daqui); o máximo vem do nível da classe
    (f.app.cls, só com a ficha do app) e dos modificadores (f.app.tot.md). Mexer no máximo à mão
-   desliga a conta automática daquela barra (`mAuto:false`).
-   Usar = −1 (ou o que a habilidade gasta); cada aparelho vê a barra baixar e toca o efeito animado
-   (fundo.js, `gastos`), também quando a barra baixa pelo − ou pela ficha do app.
+   desliga a conta automática daquele recurso (`mAuto:false`).
+   Usar = −1 (ou o que a habilidade gasta); cada aparelho vê o saldo baixar e toca o efeito animado
+   (fundo.js, `gastos`), também quando o saldo baixa pelo − ou pela ficha do app.
    Habilidades de liga/desliga (Postura Defensiva, Arma Abençoada, Ataque Poderoso…) viram efeitos contínuos.
    Nada é rolado aqui: os testes são feitos na mesa ou pelo Dice+. */
 import { novoId, num } from './comum.js';
@@ -59,9 +59,6 @@ export const HABS = [
   H({ id: 't-arma-cons', n: 'Arma Consagrada', cu: 'Consagrada', c: 'Talento', tog: 1, k: 'arma', el: 'Luz', d: 'Empunhando a Arma Abençoada: +1 em todas as salvaguardas.' })
 ];
 export const habDe = id => HABS.find(h => h.id === id) || null;
-/* barra ou contador que é uma habilidade (pelo id ou pelo nome, para os contadores do modo sessão do app) */
-export const habDaBarra = r => r && (habDe(r.hab) || HABS.find(h => !h.tog && (nrm(h.n) === nrm(r.n) || (h.b && nrm(h.b) === nrm(r.n))))) || null;
-
 /* níveis por classe: "Caçador 3 / Paladino 2" (ficha do app) ou o texto escrito em Habilidades */
 export function niveis(f) {
   const t = (f.app && f.app.cls) || '', m = {};   // só com a ficha do app vinculada (classe e nível automáticos)
@@ -97,17 +94,15 @@ export function nomeEfx(f, h) {
   return h.n;
 }
 
-/* cria/atualiza as barras das habilidades; devolve a lista nova ou null se nada mudou */
+/* cria/atualiza os saldos das habilidades; devolve a lista nova ou null se nada mudou */
 export function sincHab(f) {
   const tem = new Set(), rec = [...(f.rec || [])]; let mudou = false;
   for (const h of disponiveis(f)) {
     if (h.tog) continue;
     tem.add(h.id);
-    const m = maxDe(f, h); let i = rec.findIndex(r => r.hab === h.id);
-    if (i < 0) i = rec.findIndex(r => !r.hab && habDaBarra(r) === h);   // contador do app com o mesmo nome
+    const m = maxDe(f, h), i = rec.findIndex(r => r.hab === h.id);
     if (i < 0) { rec.push({ id: novoId(), hab: h.id, n: h.b || h.n, v: m, m, cor: h.cor || '#d8b25a', lado: 'dir' }); mudou = true; continue; }
     const r = rec[i];
-    if (r.hab !== h.id) { rec[i] = { ...r, hab: h.id }; mudou = true; }
     if (r.mAuto !== false && num(r.m) !== m) { rec[i] = { ...rec[i], m, v: Math.min(num(r.v) + pos(m - num(r.m)), m) }; mudou = true; }
   }
   const l = rec.filter(r => !r.hab || tem.has(r.hab) || r.mAuto === false);

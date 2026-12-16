@@ -101,6 +101,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const b0 = (f0.rec || []).find(r => r.hab === h.id);
     if (!b0 || num(b0.v) < qt) return OBR.notification.show(`Sem usos de ${h.n}. Volta no Descanso.`, 'WARNING');
     return salva(f => {
+      if (!f.rec.some(x => x.hab === h.id && num(x.v) >= qt)) return;
       const r = { rec: f.rec.map(x => x.hab === h.id ? { ...x, v: num(x.v) - qt } : x) };
       if (h.id === 'surto') {
         const md = mods(f), nv = niveis(f).elementar || 1;
@@ -120,7 +121,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       if (h.tog) { const on = (f.efx || []).some(e => e.hab === h.id); return `<button class="hb tg${on ? ' on' : ''}" data-hu="${h.id}" title="${esc(h.d)}${on ? ' (toque para desfazer)' : ''}">${on ? '◉' : '○'} ${esc(h.cu || h.n)}</button>`; }
       const b = (f.rec || []).find(r => r.hab === h.id); if (!b) return '';
       const rs = h.id === 'resil' ? `<button class="hb mais" data-hres="1" title="Atingido por um ataque: recupera ${passoResil(f)}">＋${passoResil(f)}</button>` : '';
-      return `<span class="hbw"><button class="hb" data-hu="${h.id}" style="--c:${esc(b.cor || h.cor || '#d8b25a')}" ${num(b.v) > 0 ? '' : 'data-vazio="1"'} title="${esc(h.d)}">${esc(h.cu || h.b || h.n)} <b>${num(b.v)}/${num(b.m)}</b></button>${rs}</span>`;
+      return `<span class="hbw"><button class="hb" data-hu="${h.id}" style="--c:${esc(b.cor || h.cor || '#d8b25a')}" ${num(b.v) > 0 ? '' : 'data-vazio="1" disabled'} title="${esc(h.d)}"><span>${esc(h.cu || h.b || h.n)}</span><b>${Math.max(0, num(b.m) - num(b.v))}/${num(b.m)} usados</b></button>${rs}</span>`;
     }).join('')}</div>`;
   }
 
@@ -137,7 +138,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       ${fra('pv', 'PV', 'pv', 'pvm')}${fra('pm', 'PM', 'pm', 'pmm')}
       ${veCa(item, f, papel, sala, eu) ? `<div class="bl ca"><small>${ESCUDO}CA</small><span class="st">${menos('data-ca', -1)}${n('data-k="ca"', f.ca)}${menos('data-ca', 1)}</span></div>` : `<div class="bl ca"><small>${ESCUDO}CA</small><b class="pc" title="O mestre esconde a CA deste personagem">?</b></div>`}
       <div class="bl pvt"><small>PV temp.</small><span class="vv">${n('data-k="pvt"', f.pvt)}</span></div>
-      ${(f.rec || []).map(r => `<div class="bl" style="--c:${esc(r.cor || '#d8b25a')}" data-r="${r.id}"><small>${esc(r.n)}</small><span class="vv">${n('data-rk="v"', r.v)}<i>/</i>${n('data-rk="m"', r.m)}</span><span class="mi"><i style="width:${pct(r.v, r.m)}%"></i></span></div>`).join('')}
+      ${(f.rec || []).filter(r => !r.hab).map(r => `<div class="bl" style="--c:${esc(r.cor || '#d8b25a')}" data-r="${r.id}"><small>${esc(r.n)}</small><span class="vv">${n('data-rk="v"', r.v)}<i>/</i>${n('data-rk="m"', r.m)}</span><span class="mi"><i style="width:${pct(r.v, r.m)}%"></i></span></div>`).join('')}
       ${(f.cont || []).map((c, i) => `<div class="bl" style="--c:${esc(corCont(c, i))}" data-c="${c.id}"><small>${esc(c.n)}</small><span class="st">${menos('data-cv', -1)}${n('data-ck="v"', c.v)}${menos('data-cv', 1)}</span></div>`).join('')}
       ${menu ? maisBl : ''}
     </div>`;
@@ -186,10 +187,15 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       : h.id === 'gaia-perfume' ? `<label class="lin"><span>Vezes que escolheu</span><input type="number" min="1" data-hcfg="perf" value="${esc(cfg.perf || 1)}" ${dis}></label>` : '';
     const linha = h => {
       const b = (f.rec || []).find(r => r.hab === h.id), ef = (f.efx || []).find(e => e.hab === h.id), d = durDe(f, h);
-      const est = h.tog ? (ef ? `<b>ativa</b>${ef.r ? ' · ' + ef.r + ' rodada(s)' : ''}` : 'desligada') : b ? `<b>${num(b.v)}/${num(b.m)}</b> · ${(h.rec === 'meio' ? 'o Descanso devolve até a metade' : h.rec === 'combate' ? '1 por combate' : 'volta no Descanso')}${d ? ' · ' + d + ' rodada(s)' : ''}` : '';
+      const est = h.tog ? (ef ? `<b>ativa</b>${ef.r ? ' · ' + ef.r + ' rodada(s)' : ''}` : 'desligada') : b ? `<b>${Math.max(0, num(b.m) - num(b.v))} de ${num(b.m)} usados</b> · ${(h.rec === 'meio' ? 'o Descanso devolve até a metade' : h.rec === 'combate' ? '1 por combate' : 'volta no Descanso')}${d ? ' · ' + d + ' rodada(s)' : ''}` : '';
       const bt = !pode ? '' : h.tog ? `<button class="btn ${ef ? 'o' : 'main'}" data-hu="${h.id}">${ef ? 'Desativar' : 'Ativar'}</button>`
         : `<button class="btn main" data-hu="${h.id}" ${b && num(b.v) > 0 ? '' : 'disabled'}>${h.id === 'resil' ? 'Reduzir ' + Math.min(passoResil(f), num(b && b.v)) : 'Usar'}</button>${h.id === 'resil' ? `<button class="btn o" data-hres="1">Atingido +${passoResil(f)}</button>` : ''}`;
-      return `<div class="hab" style="--c:${esc((b && b.cor) || h.cor || '#d8b25a')}"><div class="hin"><b>${esc(h.n)}</b> <small>${est}</small><small class="hd">${esc(h.d)}</small>${extra(h)}</div>
+      return `<div class="hab" style="--c:${esc((b && b.cor) || h.cor || '#d8b25a')}"><div class="hin"><b>${esc(h.n)}</b> <small>${est}</small>
+        ${b && !h.tog ? `<div class="usos" data-r="${esc(b.id)}">
+          <label>Total<input type="number" min="0" inputmode="numeric" data-rk="m" value="${num(b.m)}" ${dis}></label>
+          <label>Restantes<input type="number" min="0" max="${num(b.m)}" inputmode="numeric" data-rk="v" value="${num(b.v)}" ${dis}></label>
+        </div>` : ''}
+        <small class="hd">${esc(h.d)}</small>${extra(h)}</div>
         <div class="hac">${bt}${on.includes(h.id) && pode ? `<button class="tira" data-hoff="${h.id}" title="Tirar">✕</button>` : ''}</div></div>`;
     };
     const op = pode ? opcionais(f) : [];
@@ -197,7 +203,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       ${l.length ? `<div class="lista">${l.map(linha).join('')}</div>` : `<p class="nt">${Object.keys(nv).length ? 'Nenhuma habilidade com usos nesses níveis.' : 'A ficha do app não tem classe.'}</p>`}
       ${op.length ? `<h4>Segredos da Natureza</h4><div class="chips">${op.map(h => `<button data-hon="${h.id}" title="${esc(h.d)}" style="--c:${esc(h.cor || '#d8b25a')}"><i></i>${esc(h.n)}</button>`).join('')}</div>` : ''}
       ${pode && l.length ? `<button class="btn o lg" data-desc="1">Descanso: recuperar os usos</button>` : ''}
-      <p class="nt">Os usos são barras (lado da mana). Usar ou baixar a barra toca o efeito para a mesa. Máximo pela classe e pelos modificadores da ficha do app; mudar o máximo à mão o deixa fixo. Os testes ficam com a mesa ou o Dice+.</p>`;
+      <p class="nt">Toque no botão para gastar um uso. Editar o total fixa o limite da habilidade. Os testes ficam com a mesa ou o Dice+.</p>`;
   }
 
   /* ---------- configurações avançadas ---------- */
@@ -219,7 +225,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         <p class="nt">Rodadas 0 = sem duração. O mestre conta as rodadas no botão da extensão › Mestre › Próxima rodada. ${NAO_ACUMULA}</p>`)}
       ${vs.length ? sec('vinc', 'Vínculos', `<div class="lista">${vs.map(v => `<div class="li vl"><span>${esc(acaoDe(v.tipo).n)}: ${esc(nomes.get(v.de) || '?')} → ${esc((v.para || []).map(p => nomes.get(p) || '?').join(', '))}</span>${pode || gm ? `<button data-vtira="${v.id}" title="Desfazer">✕</button>` : ''}</div>`).join('')}</div>`) : ''}
       ${sec('rec', 'Barras e contadores', `
-        <div class="lista">${(f.rec || []).map((r, i) => `<div class="li" data-r="${r.id}"><input class="nm" data-rk="n" value="${esc(r.n)}" ${dis} placeholder="Nome"><input type="number" data-rk="v" value="${r.v}" ${dis}><span>/</span><input type="number" data-rk="m" value="${r.m}" ${dis}>${pode ? `<input type="color" data-rk="cor" value="${esc(r.cor || '#d8b25a')}" title="Cor"><button data-lado="${i}" class="lado" title="Lado da barra no token: ${r.lado === 'esq' ? 'esquerda (vida)' : 'direita (mana)'}">${r.lado === 'esq' ? 'Esq' : 'Dir'}</button><button data-mv="rec:${i}:-1" title="Subir">↑</button><button data-mv="rec:${i}:1" title="Descer">↓</button><button data-del="rec:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}
+        <div class="lista">${(f.rec || []).map((r, i) => r.hab ? '' : `<div class="li" data-r="${r.id}"><input class="nm" data-rk="n" value="${esc(r.n)}" ${dis} placeholder="Nome"><input type="number" data-rk="v" value="${r.v}" ${dis}><span>/</span><input type="number" data-rk="m" value="${r.m}" ${dis}>${pode ? `<input type="color" data-rk="cor" value="${esc(r.cor || '#d8b25a')}" title="Cor"><button data-lado="${i}" class="lado" title="Lado da barra no token: ${r.lado === 'esq' ? 'esquerda (vida)' : 'direita (mana)'}">${r.lado === 'esq' ? 'Esq' : 'Dir'}</button><button data-mv="rec:${i}:-1" title="Subir">↑</button><button data-mv="rec:${i}:1" title="Descer">↓</button><button data-del="rec:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}
         ${(f.cont || []).map((c, i) => `<div class="li ct" data-c="${c.id}"><input class="nm" data-ck="n" value="${esc(c.n)}" ${dis} placeholder="Contador"><input type="number" data-ck="v" value="${c.v}" ${dis}>${pode ? `<input type="color" data-ck="cor" value="${esc(corCont(c, i))}" title="Cor"><button data-tk="${i}" class="tg ${c.tk === false ? '' : 'on'}" title="Mostrar no token">◉</button><button data-mv="cont:${i}:-1" title="Subir">↑</button><button data-mv="cont:${i}:1" title="Descer">↓</button><button data-del="cont:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}</div>
         ${f.app && f.app.tot ? '' : `<div class="li ini-b"><span class="nm">Bônus de concentração</span><input type="number" inputmode="numeric" data-concb value="${esc(f.concB || 0)}" ${dis} title="Somado ao d20 no teste de concentração (Fortitude + Estabilidade Arcana…). Com a ficha do app, vem dela."></div>`}
         <div class="li ini-b"><span class="nm">Bônus de iniciativa</span><input type="number" inputmode="numeric" data-inib value="${esc(f.inib || 0)}" ${dis} title="Somado ao d20 ao entrar na iniciativa (Destreza, Iniciativa Aprimorada +3…)"></div>
@@ -257,7 +263,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     }
     const f = fichaDe(item), pode = podeEditar(item, f, papel, eu), v = visao(item, f, papel, sala);
     if (!pode && v === 'nada') { el.innerHTML = `<div class="vazio"><p>O mestre escondeu os dados deste personagem.</p></div>`; return; }
-    /* barras das habilidades: cria/ajusta pelo nível (uma vez por mudança, sem histórico) */
+    /* saldos das habilidades: cria/ajusta pelo nível (uma vez por mudança, sem histórico) */
     if (pode) { const n = sincHab(f); if (n) { const sg = tokId + JSON.stringify(n.map(r => [r.hab, r.m])); if (sg !== ultHab) { ultHab = sg; setTimeout(() => salva(g => { const x = sincHab(g); if (x) g.rec = x; }, ''), 0); } } }
     const so = !pode && (v === 'pct' || v === 'barra') ? v : false, aviso = `<p class="nt">Você vê só ${so === 'barra' ? 'as barras' : 'a porcentagem'} deste personagem.</p>`;
     const mana = f.mana.length ? `<span class="mn">${f.mana.map(m => `<i style="--c:${(ELEMENTOS.find(e => e[0] === m) || [, '#999'])[1]}" title="${esc(m)}"></i>`).join('')}</span>` : '';
@@ -313,7 +319,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (b.dataset.cv) { const id = b.closest('[data-c]').dataset.c, d = num(b.dataset.cv); return salva(f => ({ cont: f.cont.map(c => c.id === id ? { ...c, v: num(c.v) + d } : c) }), `${((f0.cont || []).find(c => c.id === id) || {}).n || 'Contador'} ${d > 0 ? '+1' : '−1'}`); }
     if (b.dataset.lado) { const i = +b.dataset.lado; return salva(f => ({ rec: f.rec.map((r, j) => j === i ? { ...r, lado: r.lado === 'esq' ? 'dir' : 'esq' } : r) }), `${(f0.rec[i] || {}).n || 'Barra'}: ${(f0.rec[i] || {}).lado === 'esq' ? 'direita' : 'esquerda'}`); }
     if (b.dataset.tk) { const i = +b.dataset.tk; return salva(f => ({ cont: f.cont.map((c, j) => j === i ? { ...c, tk: c.tk === false } : c) }), 'Contador no token'); }
-    if (b.dataset.mv) { const [k, i, d] = b.dataset.mv.split(':'), a2 = +i, b2 = +i + +d; return salva(f => { const l = [...f[k]]; if (b2 < 0 || b2 >= l.length) return; [l[a2], l[b2]] = [l[b2], l[a2]]; return { [k]: l }; }, 'Ordem mudou'); }
+    if (b.dataset.mv) { const [k, i, d] = b.dataset.mv.split(':'), a2 = +i; return salva(f => { const l = [...f[k]]; let b2 = a2 + +d; while (k === 'rec' && l[b2]?.hab) b2 += +d; if (b2 < 0 || b2 >= l.length) return; [l[a2], l[b2]] = [l[b2], l[a2]]; return { [k]: l }; }, 'Ordem mudou'); }
     if (b.dataset.del) { const [k, i] = b.dataset.del.split(':'); return salva(f => ({ [k]: f[k].filter((_, j) => j !== +i) }), 'Tirou ' + ((f0[k][+i] || {}).n || 'item')); }
     if (a === 'efxs') { return OBR.modal.open({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId) + '&sec=efx'), width: 420, height: 620 }); }
     if (b.dataset.efn || b.dataset.eft) {
@@ -349,6 +355,16 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const li = t.closest('[data-r],[data-c]');
     if (li && (t.dataset.rk || t.dataset.ck)) {
       const lista = li.dataset.r ? 'rec' : 'cont', id = li.dataset.r || li.dataset.c, k = t.dataset.rk || t.dataset.ck, v = k === 'n' || k === 'cor' ? t.value : num(t.value);
+      if (li.classList.contains('usos')) {
+        if (t.disabled || !item || !podeEditar(item, fichaDe(item), papel, eu) || t.value === '') { t.value = t.defaultValue; return; }
+        const valor = Math.max(0, Math.round(v));
+        return salva(f => ({ rec: f.rec.map(x => {
+          if (x.id !== id || !x.hab) return x;
+          const ajuste = num(x.ajuste) + 1;
+          return k === 'm' ? { ...x, ajuste, m: valor, mAuto: false, mf: 1, v: Math.min(valor, num(x.v)) }
+            : { ...x, ajuste, v: Math.min(valor, num(x.m)) };
+        }) }), k === 'm' ? 'Ajustou total de usos' : 'Ajustou usos restantes');
+      }
       return salva(f => ({ [lista]: f[lista].map(x => x.id === id ? { ...x, [k]: v, ...(k === 'm' && x.v > v ? { v } : {}), ...(k === 'm' && x.hab ? { mAuto: false } : {}) } : x) }), `${k === 'n' ? 'Nome' : k === 'cor' ? 'Cor' : 'Valor'}: ${v}`);
     }
     if (t.dataset.ck2) { const id = t.closest('[data-cid]').dataset.cid, k = t.dataset.ck2, v = k === 's' ? t.checked : k === 'o' ? t.value.slice(0, 40) : Math.max(0, Math.round(num(t.value)));

@@ -14,7 +14,7 @@ import { planejaFerida, planejaMana, planejaMorte, FERIDA_SKSL, MANA_SKSL } from
 import { planejaEfx, EFX_SKSL, EFX, uniformesEfx, coresEfx, shaderDe, DUR_INST } from './efeitos.js';
 import { DIVINA_SKSL } from './divina.js';
 import * as Sinc from './sinc.js';
-import { disponiveis, habDaBarra, visual, nomeEfx } from './habilidades.js';
+import { disponiveis, habDe, visual, nomeEfx } from './habilidades.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
 const mostrado = new Map();   // id da barra → fração na tela (para animar)
@@ -54,7 +54,7 @@ function planeja(tokens, todos) {
        na esquerda, começam por fora da vida temporária */
     const pilha = { esq: f.pvt > 0 ? 1 : 0, dir: 0 };
     (f.rec || []).forEach(x => {
-      if (!x || !(x.m > 0)) return;
+      if (!x || x.hab || !(x.m > 0)) return;
       const lado = x.lado === 'esq' ? 'esq' : 'dir', ra = r2 + gap + pilha[lado]++ * (fina + gap);
       barra('r' + x.id, lado, x.v, x.m, x.cor || '#d8b25a', ra, ra + fina, '');
     });
@@ -104,15 +104,15 @@ function flutua(tokens) {
 /* usos de habilidades (habilidades.js): barras e contadores que são habilidades → valor */
 function usosDe(f) {
   const m = {};
-  for (const r of [...(f.rec || []), ...(f.cont || [])]) { const h = habDaBarra(r); if (h) m[r.id] = { v: Number(r.v) || 0, h, n: r.n, mx: r.m }; }
+  for (const r of [...(f.rec || []), ...(f.cont || [])]) { const h = r.hab && habDe(r.hab); if (h) m[r.id] = { v: Number(r.v) || 0, h, n: r.n, mx: r.m, ajuste: r.ajuste }; }
   return m;
 }
-/* uma barra de habilidade baixou (Usar, −, ficha do app): toca o efeito animado da habilidade */
+/* o saldo baixou por uso e não por ajuste manual: toca o efeito animado da habilidade */
 function gastos(t, f, antes, agora) {
   if (!antes || C.efxv === false) return;
   const v = visao(t, f, papel, sala); if (v === 'nada' || (!t.visible && papel !== 'GM')) return;
   for (const [id, x] of Object.entries(agora)) {
-    const a = antes[id]; if (!a || !(x.v < a.v)) continue;
+    const a = antes[id]; if (!a || a.ajuste !== x.ajuste || !(x.v < a.v)) continue;
     const vi = visual(f, x.h);
     tocaEfx(t, { k: vi.k, el: vi.el, mana: f.mana, n: `${/^pal-/.test(x.h.id) ? nomeEfx(f, x.h) : x.h.b || x.h.n}${x.mx != null && v === 'tudo' ? ` ${x.v}/${x.mx}` : ''}` });
   }

@@ -46,6 +46,42 @@ servidor.listen(0, async () => {
     const pop = p.frameLocator('#pop');
     await pop.locator('[data-aba=mestre]').click(); await espera(300); await pop.locator('[data-a=rodada]').click(); await espera(600);
     confere('Próxima rodada acaba a condição de 1 rodada', !(await ficha(p, 't1')).cond.length);
+    await p.close(); p = await pagina('/teste/mesa.html?papel=PLAYER&sel=t1');
+    const jogador = p.frameLocator('#menu');
+    /* Habilidades de uma ficha vinculada e barra manual de mesmo nome. */
+    await p.evaluate(() => {
+      const f = window.__obr.itens.find(x => x.id === 't1').metadata['br.almasimpuras/ficha'];
+      f.app = { cls: 'Paladino 2' };
+      f.rec = [{ id: 'auto', hab: 'pal-divina', n: 'Divina', m: 1, v: 1, ap: 1, mAuto: false },
+        { id: 'manual', n: 'Divina', v: 2, m: 3 }];
+    });
+    await emite(p, 'itens'); await espera(700);
+    const divina = jogador.locator('[data-hu="pal-divina"]');
+    confere('botão de usos sem bloco duplicado', (await divina.innerText()).includes('0/1 usados') && await jogador.locator('.bl[data-r]').count() === 1);
+    confere('só a barra manual no mapa', await p.evaluate(() => {
+      const ids = window.__obr.locais.map(i => i.id);
+      return ids.includes('t1:rmanual:f') && !ids.includes('t1:rauto:f');
+    }));
+    await divina.click(); await espera(400);
+    confere('gastou o último uso', await divina.isDisabled() && (await divina.innerText()).includes('1/1 usados'));
+    await jogador.locator('[data-a=avancado]').click();
+    await p.locator('#modal').evaluate(el => el.width = '320');
+    const av = p.frameLocator('#modal');
+    await av.locator('[data-sec=hab] summary').click();
+    confere('usos visíveis no celular', await av.locator('.usos[data-r=auto]').evaluate(el =>
+      [...el.querySelectorAll('input')].every(i => i.getBoundingClientRect().right <= innerWidth)) &&
+      await divina.locator('b').evaluate(el => el.scrollWidth <= el.clientWidth));
+    const edita = async (k, v) => {
+      const campo = av.locator('.usos[data-r=auto] [data-rk=' + k + ']');
+      await campo.fill(v); await campo.blur(); await espera(400);
+    };
+    await edita('m', '5'); await edita('v', '3');
+    confere('total e saldo manuais', (await divina.innerText()).includes('2/5 usados'));
+    await edita('m', '2');
+    confere('limita saldo ao reduzir total', (await divina.innerText()).includes('0/2 usados'));
+    await edita('v', '0');
+    await av.locator('[data-desc]').click(); await espera(400);
+    confere('descanso recupera total manual', (await divina.innerText()).includes('0/2 usados'));
     /* 5. visibilidade "Só a barra" (jogador) */
     await p.close(); p = await pagina('/teste/mesa.html?papel=PLAYER&sel=t2');
     await p.evaluate(() => { window.__obr.itens.find(x => x.id === 't2').metadata['br.almasimpuras/ficha'].vis = 'barra'; }); await emite(p, 'itens'); await espera(800);

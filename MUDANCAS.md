@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Codex · branch `main` · 0.9.7 — Usos de habilidades nos botões
+
+- `fundo.js`, `comum.js`, `painel.js` e `estilo.css` mantêm recursos com `hab` em `f.rec` por compatibilidade, sem desenhar arcos nem blocos ou linhas de barra. A altura do menu conta as linhas dos botões. Ordenar barras pula recursos ocultos. O nome sozinho não identifica mais uma habilidade.
+- Os botões exibem gastos/total, bloqueiam o uso sem saldo e mantêm as ações de ativação e Resiliência. Em Mais → Habilidades com usos, Total fixa o limite e Restantes ajusta o saldo entre zero e o máximo. `ajuste` distingue correção de gasto para não disparar efeitos. Descanso continua usando as regras de cada habilidade.
+- `app-ficha.js` relaciona habilidades pelo ID de `ss.cont[].hab`. A assinatura considera mudanças só de limite. A edição do total envia `max` e `mf:1` além de `v`. A Ficha 0.9.6 (1667c8b, src/usos.js) já lê esses campos. O vínculo por conta é necessário para o retorno automático. Importação por arquivo ou link continua sendo uma cópia.
+- Validação com `node teste/usos.mjs`, `npm run e2e` e `npm run build`. Cobertura de Paladino 2 como jogador, janela de 320 px, edição, descanso, limite zero, homônimos e ida e volta dos dados. Pendentes apenas a conferência em sala real e com conta Firebase em aparelho físico.
+
 ## 2026-12-16 · Codex · branch `main` · 0.9.6 — Importação do Mestre
 - Pages em dois jobs com nome por tentativa. O deploy só começa após finalizar o envio e pode ser reexecutado sem duplicar artefatos.
 - Em Ficha do app, `src/app-pagina.js` separa Personagens e Monstros para códigos, JSON e conta. Cada aba preserva seu texto durante a sessão. Pacotes mistos exibem só as fichas compatíveis, com escolha explícita. Trocar de aba não altera o vínculo ativo.
