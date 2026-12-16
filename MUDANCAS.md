@@ -12,7 +12,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 - Ícones: `acao/area.svg` e `acao/circulo.svg` tinham `stroke-width` repetido (SVG inválido = em branco).
 - Taqat Thenebris I: reta de 6 m (era 4,5; livro final). As outras 13 magias conferidas no livro.
 - Saíram do mapa (desempenho, perguntar ao dono se quer de volta): rótulos fixos de nome/quantos na área e efeitos por elemento dentro da área. Os aros nos tokens ficam.
-- Mesa de teste: desenha itens PATH da cena, `fillRule`, `?dpi=`. Testado sem erros (cone, reta, quadrado, emanação, círculo livre, girar/arrastar, aros, prévia). Pendência: conferir no Owlbear real o encaixe depois de arrastar e as permissões de jogador para mover/apagar.
+- Mesa de teste: desenha itens PATH da cena, `fillRule`, `?dpi=`. Testado sem erros (cone, reta, quadrado, emanação, círculo livre, girar/arrastar, aros, prévia). Publicada no `main` com a autorização do dono (GitHub Pages 0.4.0 no ar). Pendência: conferir no Owlbear real o encaixe depois de arrastar e as permissões de jogador para mover/apagar.
 
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.3.1 (Etapa 3 completa)
 - Bug (vídeo do dono): não dava para arrastar nenhuma área. Causa: `preventDrag: {}` nos modos, que no Owlbear real segura os eventos de arrastar. Agora apertar/mover/soltar do ponteiro e os eventos de arrastar chamam a mesma lógica (`aperta`/`move`/`solta`, `src/ferramenta-areas.js`); mexer menos de 0,2 quadrado vale como toque. Tirado também da ferramenta Alvos (`src/ferramenta.js`).
