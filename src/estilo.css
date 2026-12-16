@@ -28,6 +28,7 @@ main { padding: 10px 12px 24px; }
 .btn.main { background: linear-gradient(180deg, #f1d38c, #c9973f); color: #1a0a05; border-color: #f5dc9c; font-weight: 600; }
 .btn.o:hover { border-color: var(--ouro); }
 .btn.lg { width: 100%; margin-top: 8px; }
+.sec > .btn.lg { width: calc(100% - 20px); }  /* a seção tem 10 px de margem de cada lado */
 .btn.d { background: linear-gradient(180deg, #7a1424, #3d0811); border-color: #c8283a; }
 .btn.c { background: linear-gradient(180deg, #1f6b3a, #0d3019); border-color: #3fae66; }
 .btn.m { background: linear-gradient(180deg, #1b3f7a, #0b1d3d); border-color: #2f74e0; }
@@ -219,3 +220,13 @@ body.embed:not(.av) .painel { min-height: 100vh; }
 .lin small { display: block; }
 .seg.sn { flex: 0 0 auto; flex-wrap: nowrap; } .seg.sn button { flex: 0 0 auto; padding: 6px 12px; }
 .li.vl { flex-wrap: nowrap; }
+
+/* magias com área (aba Magias) */
+.mgs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mgs button { display: grid; grid-template-columns: 14px 1fr; column-gap: 6px; align-items: center; text-align: left; border: 1px solid var(--borda); border-radius: 10px; background: #1a050b; padding: 6px 8px; min-height: 44px; min-width: 0; }
+.mgs button i { grid-row: span 2; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8, var(--c) 55%, var(--c2, #0008)); }
+.mgs button b { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgs button small { color: var(--apagado); font-size: 11px; }
+.mgs button.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset, 0 0 10px color-mix(in srgb, var(--c) 45%, transparent); }
+.li .pt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 6px; vertical-align: middle; }
+.nt.dica { margin: -4px 0 6px; }

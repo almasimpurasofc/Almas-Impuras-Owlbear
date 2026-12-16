@@ -64,7 +64,7 @@ const OBR = {
   _ouve: ouve, action: { async setBadgeText() { }, async open() { }, async close() { } },
   broadcast: { async sendMessage(c, data, o) { E.msgs.push([c, data]); emite('msg:' + c, { data, connectionId: 'x' }); }, onMessage: (c, f) => ouve('msg:' + c, f) },
   tool: { async create(t) { E.ferr = t; }, async createMode(m) { E.modos[m.id] = m; }, async createAction(a) { E.acoesF[a.id] = a; },
-    onToolChange: f => ouve('ferr', f), async activateTool(id) { emite('ferr', id); }, async getActiveTool() { return 'x'; } },
+    onToolChange: f => ouve('ferr', f), async activateTool(id) { E.ferrAtiva = id; emite('ferr', id); }, async activateMode(t, m) { E.modoAtivo = m; }, async getActiveTool() { return 'x'; } },
   theme: { async getTheme() { return { mode: 'DARK' }; }, onChange: () => () => { } }
 };
 T.__obrEmite = emite;

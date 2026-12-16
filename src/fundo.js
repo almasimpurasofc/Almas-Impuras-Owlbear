@@ -4,15 +4,18 @@
    mestre vê os números de todos enquanto os jogadores veem só o que a regra da sala permite.
    As barras ficam na camada ATTACHMENT (abaixo da névoa) e seguem o token (attachedTo). */
 import OBR, { buildPath, buildText, buildImage, Command } from '@owlbear-rodeo/sdk';
-import { META, TAG, ID, ALVOS, VINC, AVISO, fichaDe, salaDe, visao, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
+import { META, TAG, ID, ALVOS, VINC, AREAS, AVISO, fichaDe, salaDe, visao, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
 import { anel, trecho, ponto, geoToken, estado } from './geometria.js';
 import { planejaCond, planejaAlvos } from './combate.js';
 import { ferramenta } from './ferramenta.js';
+import { planejaAreas, metrosCelula } from './areas.js';
+import { ferramentaAreas } from './ferramenta-areas.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
 const mostrado = new Map();   // id da barra → fração na tela (para animar)
 const anims = new Map();      // id → animação em curso
 let pulso = null;
+let rasc = null;               // área de magia sendo desenhada agora (só neste aparelho)
 
 const ativo = it => (it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP') && it.metadata && it.metadata[META];
 
@@ -66,6 +69,7 @@ function planeja(tokens, todos, dist) {
     /* condições: por fora de tudo (barras finas incluídas) */
     planejaCond(out, t, f, g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, papel === 'GM' || podeEditar(t, f, papel, eu));
   }
+  if (C.areas || rasc) planejaAreas(out, { areas: C.areas ? cena[AREAS] : [], rasc, tokens: todos, dpi, u: dpi / metrosCelula(escala), papel, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])) });
   if (C.alvos) planejaAlvos(out, { alvos: cena[ALVOS], vinc: cena[VINC], tokens: todos, dpi, papel, dist, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])) });
   return out;
 }
@@ -124,7 +128,7 @@ async function aviso(t, txt, cor, extra = 0, grande = false) {
 }
 
 /* ---------- transforma o plano em itens do Owlbear ---------- */
-const comum = (b, it) => (it.tok ? b.attachedTo(it.tok) : b).id(it.id).name('Almas Impuras').position({ x: it.x, y: it.y }).layer('ATTACHMENT')
+const comum = (b, it) => (it.tok ? b.attachedTo(it.tok) : b).id(it.id).name('Almas Impuras').position({ x: it.x, y: it.y }).layer(it.camada || 'ATTACHMENT')
   .locked(true).disableHit(true).disableAutoZIndex(true).zIndex(it.z).visible(true)
   .disableAttachmentBehavior(['SCALE', 'ROTATION', 'COPY', 'LOCKED']).metadata({ [TAG]: { tok: it.tok } });
 
@@ -136,7 +140,7 @@ const circulo = (rc, x, y) => Array.from({ length: 24 }, (_, i) => { const [a, b
 
 function constroi(it, fr) {
   if (it.tipo === 'texto' && it.lado === 'c') {
-    const w = it.fs * 4, h = it.fs * 1.4;
+    const w = it.w || it.fs * 4, h = it.fs * 1.4;
     return comum(buildText(), it).plainText(it.txt).textType('PLAIN').width(w).height(h).fontSize(it.fs).fontWeight(700)
       .textAlign('CENTER').textAlignVertical('MIDDLE')
       .fillColor(it.cor).strokeColor('#000000').strokeOpacity(0.8).strokeWidth(Math.max(1, it.fs * 0.1)).padding(0)
@@ -196,8 +200,10 @@ async function reconcilia() {
       if (muda.length) {
         const fixos = muda.filter(p => p.tipo !== 'barra' || !anima(p));
         if (fixos.length) {
-          const porId = new Map(fixos.map(p => [p.id, constroi(p)]));
-          await OBR.scene.local.updateItems([...porId.keys()], d => d.forEach(x => copia(x, porId.get(x.id))));
+          const porId = new Map(fixos.map(p => [p.id, constroi(p)])), ids = [...porId.keys()];
+          const rap = ids.filter(id => id.startsWith('P')), resto = ids.filter(id => !id.startsWith('P'));
+          if (resto.length) await OBR.scene.local.updateItems(resto, d => d.forEach(x => copia(x, porId.get(x.id))));
+          if (rap.length) await OBR.scene.local.updateItems(rap, d => d.forEach(x => copia(x, porId.get(x.id))), true);
         }
       }
       ajustaPulso(plano);
@@ -295,7 +301,7 @@ OBR.onReady(async () => {
     if (ok) { dpi = await OBR.scene.grid.getDpi(); await lerEscala(); cena = await OBR.scene.getMetadata(); reconcilia(); }
     else { vistos.clear(); mostrado.clear(); ultimo.clear(); }
   };
-  OBR.scene.onMetadataChange(m => { const a = JSON.stringify([cena[ALVOS], cena[VINC]]); cena = m; if (JSON.stringify([m[ALVOS], m[VINC]]) !== a) reconcilia(); });
+  OBR.scene.onMetadataChange(m => { const a = JSON.stringify([cena[ALVOS], cena[VINC], cena[AREAS]]); cena = m; if (JSON.stringify([m[ALVOS], m[VINC], m[AREAS]]) !== a) reconcilia(); });
   OBR.broadcast.onMessage(AVISO, async ({ data }) => {
     if (!data || !data.tok) return;
     const t = (await OBR.scene.items.getItems([data.tok]))[0]; if (!t) return;
@@ -304,6 +310,7 @@ OBR.onReady(async () => {
     aviso(t, String(data.txt).slice(0, 24), data.cor || '#f4d77a', 0, true);
   });
   ferramenta(() => papel);
+  ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala, previa: a => { rasc = a; reconcilia(); } });
   OBR.scene.onReadyChange(pronta);
   OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });
   OBR.scene.items.onChange(() => { reconcilia(); ajustaMenu(); });

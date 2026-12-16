@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/upbeat-sagan-3n26cz` · 0.3.0 (Etapa 3 — áreas de magia)
+- Pedido do dono (print da janela ⚙): tirar a seção "Avisos de combate" (CRÍTICO!/RESISTIU!/IMUNE!/ESQUIVOU!) da janela ⚙; o botão "Desfazer a última" saía da caixa (largura 100% + margem da seção): `.sec > .btn.lg` com `calc(100% - 20px)`. O canal `AVISO` continua no fundo, sem botão.
+- Etapa 3: ferramenta **Áreas de magia** na barra do Owlbear (`src/ferramenta-areas.js`), modos Reta, Cone, Emanação, Círculo e Quadrado; desenho em `src/areas.js` (camada DRAWING, abaixo dos tokens; nome, tamanho e "N na área" por cima; aro nos tokens que parecem estar na área). Metadata da cena `AREAS` (até 30), apagadas por duplo toque, pelo botão da ferramenta, pela aba Magias ou por Mestre › Encerrar combate.
+- Aba **Magias** no popover: as 14 magias do livro com área (nome, forma, tamanho, alcance e elemento conferidos no livro, cap. 7), escolher abre a ferramenta na forma certa (`localStorage['ai-obr:area']`); área livre (tamanho pelo arraste, de 1,5 em 1,5 m); lista das áreas da cena. Círculo e quadrado com magia acompanham o ponteiro e mostram a distância até o conjurador e o alcance (vermelho se passar).
+- Ajustes › No token: liga/desliga as áreas. Grade em pés: 5 ft = 1,5 m.
+- O livro não define a largura da reta nem a abertura do cone: usei reta de 1,5 m e cone que termina tão largo quanto é comprido (perguntar ao dono). Emanação conta da borda do token.
+- Testado na mesa de teste (reta, cone, emanação, prévia do quadrado com alcance, janela ⚙) sem erros. Pendências: conferir no Owlbear real o arraste da ferramenta (preventDrag) e o encaixe na grade (`snapPosition`); publicar no `main` quando o dono autorizar.
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.2.0 (Etapa 2 — combate)
 - Condições do livro (cap. de combate): Agarrado, Caído, Cego, Contido (com regra) + citadas sem regra (Amedrontado, Confuso, Envenenado, Exaustão, Incapacitado, Inconsciente, Morrendo, Surdo) + Sangramento (talento Ataque Furtivo, com valor). Ícones próprios. No token: anel por fora das barras (alto e lados), rodadas e valor em selinhos; aro de efeito (Morrendo pulsa). Menu: faixa de condições + ＋; janela ⚙: aplicar/tirar, rodadas, valor, origem, "só o mestre vê", descrição do livro. Mestre › Próxima rodada / Encerrar combate.
 - Ferramenta Alvos (barra do Owlbear), 8 modos: ataque (mira), magia ofensiva (círculo rúnico na cor da mana primordial), cura, proteção (escudo), agarrão (correntes, vínculo), fortalecimento (▲), enfraquecimento (▼), concentração (fio mágico, vínculo). Vários alvos, distância em metros pela escala da grade, cancelar (✕, Esc, duplo toque no vazio). Respeita tokens escondidos.

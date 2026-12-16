@@ -4,7 +4,7 @@
    - 'av'    (painel.html?av=<token>, janela do Owlbear): só as configurações avançadas.
    Lê e grava a ficha em metadata[META] do token. */
 import OBR from '@owlbear-rodeo/sdk';
-import { ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC, AVISO } from './comum.js';
+import { ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
 import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoes.js';
 import { acaoDe } from './acoes.js';
 
@@ -83,7 +83,6 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
           ${gm ? `<label class="cs"><input type="checkbox" data-ck2="s" ${c.s ? 'checked' : ''}> Só o mestre vê</label>` : ''}</div>
           ${pode ? `<button class="tira" data-ctira="${c.id}" title="Tirar ${esc(d.n)}">✕</button>` : ''}</div>`; }).join('')}</div>` : '<p class="nt">Nenhuma condição.</p>'}
         <p class="nt">Rodadas 0 = sem duração. O mestre conta as rodadas no botão da extensão › Mestre › Próxima rodada. ${NAO_ACUMULA}</p>`)}
-      ${pode || gm ? sec('avisos', 'Avisos de combate', `<div class="avs">${[['CRÍTICO!', '#ffcf4a'], ['RESISTIU!', '#9fd0ff'], ['IMUNE!', '#d8d8e8'], ['ESQUIVOU!', '#8ff0c0']].map(([t, c]) => `<button class="btn o" data-aviso="${t}" style="--c:${c}">${t}</button>`).join('')}</div><p class="nt">Aparece sobre o token para toda a mesa e some sozinho.</p>`) : ''}
       ${vs.length ? sec('vinc', 'Vínculos', `<div class="lista">${vs.map(v => `<div class="li vl"><span>${esc(acaoDe(v.tipo).n)}: ${esc(nomes.get(v.de) || '?')} → ${esc((v.para || []).map(p => nomes.get(p) || '?').join(', '))}</span>${pode || gm ? `<button data-vtira="${v.id}" title="Desfazer">✕</button>` : ''}</div>`).join('')}</div>`) : ''}
       ${sec('rec', 'Barras e contadores', `
         <div class="lista">${(f.rec || []).map((r, i) => `<div class="li" data-r="${r.id}"><input class="nm" data-rk="n" value="${esc(r.n)}" ${dis} placeholder="Nome"><input type="number" data-rk="v" value="${r.v}" ${dis}><span>/</span><input type="number" data-rk="m" value="${r.m}" ${dis}>${pode ? `<input type="color" data-rk="cor" value="${esc(r.cor || '#d8b25a')}" title="Cor"><button data-lado="${i}" class="lado" title="Lado da barra no token: ${r.lado === 'esq' ? 'esquerda (vida)' : 'direita (mana)'}">${r.lado === 'esq' ? 'Esq' : 'Dir'}</button><button data-mv="rec:${i}:-1" title="Subir">↑</button><button data-mv="rec:${i}:1" title="Descer">↓</button><button data-del="rec:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}
@@ -127,7 +126,6 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     if (b.dataset.ctira) { const id = b.dataset.ctira; return salva(f => tiraCond(f, id), 'Tirou ' + condDe(id).n); }
     if (b.dataset.cr || b.dataset.cvv) { const id = b.closest('[data-cid]').dataset.cid, k = b.dataset.cr ? 'r' : 'v', d = num(b.dataset.cr || b.dataset.cvv);
       return salva(f => ({ cond: f.cond.map(c => c.id === id ? { ...c, [k]: Math.max(0, num(c[k]) + d) } : c) }), `${condDe(id).n}: ${k === 'r' ? 'rodadas' : 'valor'} ${d > 0 ? '+1' : '−1'}`); }
-    if (b.dataset.aviso) return OBR.broadcast.sendMessage(AVISO, { tok: tokId, txt: b.dataset.aviso, cor: getComputedStyle(b).getPropertyValue('--c').trim() }, { destination: 'ALL' });
     if (b.dataset.vtira) return OBR.scene.getMetadata().then(m => OBR.scene.setMetadata({ [VINC]: (m[VINC] || []).filter(v => v.id !== b.dataset.vtira) }));
     if (a === 'avancado') return OBR.modal.open({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId)), width: 420, height: 620 });
     if (a === 'fechar') return OBR.modal.close(MODAL);
