@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.1
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.1, publicado no `main`
 - O dono corrigiu: a iniciativa era para a **barra de cima à esquerda** (ícones das extensões), não a de ferramentas. O Owlbear dá um ícone por extensão, então a iniciativa virou uma segunda extensão no mesmo site: `public/manifest-iniciativa.json` (ação = `iniciativa.html?acao=1`, ✕ chama `OBR.action.close`; ícone `acao/iniciativa-cor.svg`). Instala-se uma vez pelo link `…/manifest-iniciativa.json` (aba Sobre tem o link e Copiar). Saiu o ícone da barra de ferramentas (`ferramentaIniciativa`). Os dados continuam na metadata da cena (`INI`), o menu do token e o "Sua vez!" seguem na extensão principal.
 - Visibilidade nova **"Só a barra"** (`vis`/regra da sala `'barra'`): o jogador vê as barras sem números nem porcentagem (fundo: `numeros = 'barras'`, sem selos; menu: blocos sem número; avisos flutuantes sem valor).
 - Print do dono: tokens animados (WebM do criador de token do app) ficavam sem retrato na iniciativa (`<img>` não toca vídeo). Agora vídeo mudo em loop (`video(t)` pelo `mime`/extensão) e a lista só é refeita quando o HTML muda (`ultimoHtml`), para o vídeo não reiniciar.
