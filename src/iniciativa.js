@@ -144,7 +144,7 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
 /* menu do token: entrar ou sair da iniciativa */
 export async function menuIniciativa(papel) {
   await OBR.contextMenu.create({
-    id: ID + '/ini',
+    id: ID + '/ini-menu',
     icons: [{ icon: new URL('./acao/iniciativa.svg', location.href).href, label: 'Entrar ou sair da iniciativa', filter: { every: [{ key: 'layer', value: 'CHARACTER', coordinator: '||' }, { key: 'layer', value: 'MOUNT' }], permissions: ['UPDATE'] } }],
     async onClick(ctx) { await alternaTokens(ctx.items.filter(tokenOk)); }
   });

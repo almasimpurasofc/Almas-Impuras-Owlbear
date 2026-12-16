@@ -6,7 +6,7 @@ import { criaPainel } from './painel.js';
 import { passaRodada, condDe } from './condicoes.js';
 import { FORMAS, MAGIAS, rotuloForma, metros, OPCOES, opcoes, AREA, nomeArea, mudaArea } from './areas.js';
 import { AURA_PADRAO } from './aura.js';
-import { contaRodada, INI } from './iniciativa.js';
+import { contaRodada } from './iniciativa.js';
 import { FERR_AREA, modoArea, ESCOLHA, escolha, apagaArea, itensArea } from './ferramenta-areas.js';
 import { ELEMENTOS } from './comum.js';
 
@@ -106,7 +106,7 @@ async function mestre() {
     <button class="btn main lg" data-a="rodada">Próxima rodada</button>
     <p class="nt">Conta 1 rodada em todas as condições com duração e no Surto Elemental, e tira o que acabou (e as áreas de magia temporárias).</p>
     <button class="btn o lg" data-a="encerra">Encerrar combate</button>
-    <p class="nt">Tira os alvos marcados, os vínculos (agarrões, concentrações), as áreas de magia e a iniciativa da cena. As condições ficam.</p>
+    <p class="nt">Tira os alvos marcados, os vínculos (agarrões, concentrações), e as áreas de magia da cena. As condições ficam.</p>
     <h3>Atalhos</h3><button class="btn o lg" data-a="ativartodos">Ativar ficha em todos os personagens da cena</button>`;
 }
 
@@ -162,13 +162,12 @@ document.addEventListener('click', async e => {
   if (b.dataset.o) { const [k, v] = b.dataset.o.split(':'); mudaCfg(C => { C[k] = ['selos', 'conds', 'efx', 'flut', 'alvos', 'areas', 'efxv'].includes(k) ? v === '1' : v; }); return; }
   if (b.dataset.a === 'padrao') { salvaCfg(CFG_PADRAO()); ajustes(); return; }
   if (b.dataset.s) { const [k, v] = b.dataset.s.split(':'), s = salaDe(await OBR.room.getMetadata()); s[k] = v; await OBR.room.setMetadata({ [SALA]: s }); mestre(); return; }
-  if (b.dataset.a === 'copiaIni') { const i = $('#linkIni'); i.select(); navigator.clipboard.writeText(i.value).then(() => OBR.notification.show('Link copiado.'), () => document.execCommand('copy')); return; }
   if (b.dataset.a === 'rodada') {
     const { fins, n } = await contaRodada();
     OBR.notification.show(fins.length ? 'Acabou: ' + fins.join(', ') : n ? 'Rodada contada.' : 'Nenhuma condição com duração.');
     return;
   }
-  if (b.dataset.a === 'encerra') { const ar = await itensArea(); if (ar.length) await OBR.scene.items.deleteItems(ar.map(i => i.id)); await OBR.scene.setMetadata({ [ALVOS]: {}, [VINC]: [], [INI]: undefined }); OBR.notification.show('Combate encerrado: alvos, vínculos e áreas de magia tirados.'); return; }
+  if (b.dataset.a === 'encerra') { const ar = await itensArea(); if (ar.length) await OBR.scene.items.deleteItems(ar.map(i => i.id)); await OBR.scene.setMetadata({ [ALVOS]: {}, [VINC]: [] }); OBR.notification.show('Combate encerrado: alvos, vínculos e áreas de magia tirados.'); return; }
   if (b.dataset.a === 'ativartodos') {
     const its = await OBR.scene.items.getItems(i => i.type === 'IMAGE' && i.layer === 'CHARACTER' && !(i.metadata && i.metadata[META]));
     if (its.length) await OBR.scene.items.updateItems(its.map(i => i.id), d => d.forEach(x => { x.metadata[META] = FICHA_PADRAO(); }));
