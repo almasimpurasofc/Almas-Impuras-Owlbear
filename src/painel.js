@@ -4,7 +4,8 @@
    - 'av'    (painel.html?av=<token>, janela do Owlbear): só as configurações avançadas.
    Lê e grava a ficha em metadata[META] do token. */
 import OBR from '@owlbear-rodeo/sdk';
-import { ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
+import { MORTE_PADRAO, rolaMorte } from './ferida.js';
+import { naMorte, ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
 import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoes.js';
 import { acaoDe } from './acoes.js';
 import { AURA_EL, ligaSurto, tiraSurto } from './aura.js';
@@ -64,6 +65,17 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
       ${pode ? `<button class="cd mais" data-a="conds" title="Aplicar ou tirar condições">＋</button>` : ''}${!l.length && pode ? '<small>Condições</small>' : ''}
       ${pode || f.surto ? `<button class="cd surto${f.surto ? ' on' : ''}" data-a="surto" ${pode ? '' : 'disabled'} style="--c:${corSurto(f)}" title="${f.surto ? 'Surto Elemental ativo' + (f.surto.r ? ' · ' + f.surto.r + ' rodada(s)' : '') + (pode ? ' (toque para encerrar)' : '') : 'Entrar em Surto Elemental'}">✦${f.surto && f.surto.r ? `<i>${f.surto.r}</i>` : ''}</button>` : ''}
       ${pode || (f.efx || []).length ? `<button class="cd surto efx${(f.efx || []).length ? ' on' : ''}" data-a="efxs" style="--c:${coresEfx((f.efx || [])[0]?.el, f.mana)[0]}" title="Efeitos de magias e habilidades${(f.efx || []).length ? ': ' + esc(f.efx.map(e => e.n).join(', ')) : ''}">✧${(f.efx || []).length ? `<i>${f.efx.length}</i>` : ''}</button>` : ''}</div>`;
+  }
+
+  /* salvaguardas contra a morte: 3 sucessos ou 3 falhas (toque marca/desmarca; d20 rola) */
+  function morte(f, pode) {
+    if (!naMorte(f)) return '';
+    const m = { ...MORTE_PADRAO(), ...(f.morte || {}) }, dis = pode ? '' : 'disabled';
+    const b = (k, i) => `<button class="mt ${k}${i < m[k] ? ' on' : ''}" data-mt="${k}:${i}" ${dis} aria-label="${k === 's' ? 'Sucesso' : 'Falha'} ${i + 1}">${k === 's' ? '✓' : '✕'}</button>`;
+    const fim = m.f >= 3 ? '<b class="mfim f">Morto</b>' : m.s >= 3 ? '<b class="mfim s">Estável</b>' : '';
+    return `<div class="morte" title="Salvaguardas contra a morte: d20, 10 ou mais = sucesso, 1 = duas falhas, 20 = volta com 1 PV">
+      <span class="mtl">Contra a morte</span><span class="mts">${[0, 1, 2].map(i => b('s', i)).join('')}</span><span class="mts">${[0, 1, 2].map(i => b('f', i)).join('')}</span>
+      ${fim || (pode ? '<button class="btn o mrola" data-a="rolamorte">d20</button>' : '')}</div>`;
   }
 
   function rapido() {
@@ -135,7 +147,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     const topo = `<header class="tk"><h1>${esc(item.name || 'Personagem')}</h1>${mana}${av ? '<button class="fecha" data-a="fechar" aria-label="Fechar">✕</button>' : ''}</header>`;
     if (av) { el.innerHTML = topo + (so ? aviso : avancado(f, pode)); return; }
     const sec = papel === 'GM' || pode;
-    el.innerHTML = topo + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : (pode ? rapido() : '') +
+    el.innerHTML = topo + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : morte(f, pode) + (pode ? rapido() : '') +
       (menu ? '' : avancado(f, pode)));
   }
 
@@ -159,6 +171,8 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     if (a === 'cura') return salva(f => cura(f, n), `+${n} PV (cura)`);
     if (a === 'gasta') return salva(f => gasta(f, n), `−${n} PM`);
     if (a === 'recupera') return salva(f => recupera(f, n), `+${n} PM`);
+    if (b.dataset.mt) { const [k, i] = b.dataset.mt.split(':'); return salva(f => { const m = { ...MORTE_PADRAO(), ...(f.morte || {}) }; m[k] = m[k] === +i + 1 ? +i : +i + 1; return { morte: m }; }, `Contra a morte: ${k === 's' ? 'sucessos' : 'falhas'}`); }
+    if (a === 'rolamorte') { const d = 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 20), x = rolaMorte(f0, d); OBR.notification.show('Contra a morte: ' + x.txt, d === 20 || d >= 10 ? 'SUCCESS' : 'ERROR'); return salva(() => x.r, 'Contra a morte: ' + x.txt); }
     if (a === 'desfaz') return salva(f => { const h = desfaz(f); if (h) OBR.notification.show('Desfeito: ' + h.txt); }, '');
     if (a === 'novorec') { abertos.rec = true; return salva(f => ({ rec: [...f.rec, { id: novoId(), n: 'Recurso', v: 3, m: 3, cor: '#d8b25a' }] }), 'Nova barra'); }
     if (a === 'novocont') { abertos.rec = true; return salva(f => ({ cont: [...f.cont, { id: novoId(), n: 'Contador', v: 0, cor: corCont({}, f.cont.length), tk: true }] }), 'Novo contador'); }
@@ -193,7 +207,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     if (t.dataset.efrod != null) { const v = Math.max(0, Math.round(num(t.value))); return salva(() => ({ efxR: v }), 'Rodadas do efeito = ' + v); }
     if (t.dataset.sr != null) { const v = Math.max(0, Math.round(num(t.value))); return salva(() => ({ surtoR: v }), 'Rodadas do Surto = ' + v); }
     if (t.dataset.inib != null) { const v = Math.round(num(t.value)); return salva(() => ({ inib: v }), 'Bônus de iniciativa = ' + v); }
-    if (t.dataset.k) { const k = t.dataset.k, v = Math.max(0, Math.round(num(t.value))); return salva(f => { const r = { [k]: v }; if (k === 'pv') r.pv = Math.min(v, f.pvm); if (k === 'pm') r.pm = Math.min(v, f.pmm); if (k === 'pvm' && f.pv > v) r.pv = v; if (k === 'pmm' && f.pm > v) r.pm = v; return r; }, ({ pv: 'PV', pvm: 'PV máx.', pvt: 'PV temp.', pm: 'PM', pmm: 'PM máx.', ca: 'CA' }[k]) + ' = ' + v); }
+    if (t.dataset.k) { const k = t.dataset.k, v = Math.max(0, Math.round(num(t.value))); return salva(f => { const r = { [k]: v }; if (k === 'pv') { r.pv = Math.min(v, f.pvm); if (r.pv > 0 && f.morte) r.morte = null; } if (k === 'pm') r.pm = Math.min(v, f.pmm); if (k === 'pvm' && f.pv > v) r.pv = v; if (k === 'pmm' && f.pm > v) r.pm = v; return r; }, ({ pv: 'PV', pvm: 'PV máx.', pvt: 'PV temp.', pm: 'PM', pmm: 'PM máx.', ca: 'CA' }[k]) + ' = ' + v); }
     const li = t.closest('[data-r],[data-c]');
     if (li && (t.dataset.rk || t.dataset.ck)) {
       const lista = li.dataset.r ? 'rec' : 'cont', id = li.dataset.r || li.dataset.c, k = t.dataset.rk || t.dataset.ck, v = k === 'n' || k === 'cor' ? t.value : num(t.value);

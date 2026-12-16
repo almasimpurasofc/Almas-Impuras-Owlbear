@@ -291,3 +291,14 @@ body.janela-ini .ini { padding-top: 2px; }
 .tkseta { position: absolute; top: 0; bottom: 14px; z-index: 1; width: 26px; border: 0; color: var(--ouro); font-size: 22px; line-height: 1; cursor: pointer; left: 0; border-radius: 10px 0 0 10px; background: linear-gradient(90deg, var(--fundo2) 55%, transparent); }
 .tkseta.dir { left: auto; right: 0; border-radius: 0 10px 10px 0; background: linear-gradient(270deg, var(--fundo2) 55%, transparent); }
 .tokens { cursor: grab; }
+
+/* salvaguardas contra a morte (0.7.4) */
+.morte { display: flex; align-items: center; gap: 6px; margin: 0 0 7px; padding: 5px 8px; border: 1px solid #5a1a22; border-radius: 9px; background: linear-gradient(90deg, #1a0709, #0e0608); }
+.morte .mtl { font-size: 11px; color: var(--apagado); flex: 1; letter-spacing: .3px; }
+.morte .mts { display: flex; gap: 3px; }
+.morte .mt { width: 22px; height: 22px; border-radius: 50%; padding: 0; font-size: 12px; line-height: 1; cursor: pointer; background: #140a0c; color: transparent; }
+.morte .mt.s { border: 1.5px solid #3fcf6e; } .morte .mt.f { border: 1.5px solid #e0303f; }
+.morte .mt.s.on { background: #3fcf6e; color: #08200f; } .morte .mt.f.on { background: #e0303f; color: #2a0408; }
+.morte .mrola { min-height: 0; padding: 3px 9px; font-size: 12px; }
+.morte .mfim { font-size: 12px; letter-spacing: .5px; text-transform: uppercase; } .morte .mfim.s { color: #7af0a0; } .morte .mfim.f { color: #ff6a76; }
+@media (max-width: 320px) { .morte { flex-wrap: wrap; gap: 4px 6px; } .morte .mtl { flex: 1 0 100%; } .morte .mt { width: 20px; height: 20px; } }

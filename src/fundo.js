@@ -11,7 +11,7 @@ import { ferramenta } from './ferramenta.js';
 import { planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
 import { ferramentaAreas } from './ferramenta-areas.js';
 import { planejaAura, AURA_SKSL } from './aura.js';
-import { planejaFerida, FERIDA_SKSL } from './ferida.js';
+import { planejaFerida, planejaMana, planejaMorte, FERIDA_SKSL, MANA_SKSL } from './ferida.js';
 import { planejaEfx, EFX_SKSL, EFX, uniformesEfx, coresEfx, DUR_INST } from './efeitos.js';
 import * as Sinc from './sinc.js';
 
@@ -72,6 +72,8 @@ function planeja(tokens, todos, dist) {
     }
     /* condições: por fora de tudo (barras finas incluídas) */
     planejaFerida(out, t, f, g, C, anel);
+    planejaMana(out, t, f, g, C);
+    planejaMorte(out, t, f, g, C);
     planejaAura(out, t, f, g, C, anel);
     planejaEfx(out, t, f, g, C);
     planejaCond(out, t, f, g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, papel === 'GM' || podeEditar(t, f, papel, eu));
@@ -161,7 +163,7 @@ function constroi(it, fr) {
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
   if (it.tipo === 'aura') {
-    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl({ efx: EFX_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl({ efx: EFX_SKSL, ferida: FERIDA_SKSL, mana: MANA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;

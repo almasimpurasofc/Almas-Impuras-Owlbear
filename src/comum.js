@@ -11,7 +11,7 @@ export const VINC = ID + '/vinc';     // metadata da cena: [{id, tipo, de, para,
 export const AREAS = ID + '/areas';  // metadata da cena: áreas de magia (ver areas.js)
 export const AVISO = ID + '/aviso';   // canal de mensagens: {tok, txt, cor}
 export const TAG = ID + '/barra';
-export const VERSAO = '0.7.3';
+export const VERSAO = '0.7.4';
 /* endereço de uma página da extensão com a marca da montagem (evita cópia velha no navegador) */
 export const pagina = (p, base = location.href) => { const u = new URL(p, base); u.searchParams.set('m', __MONTAGEM__); return u.href; };
 export const SITE = 'https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/';
@@ -62,12 +62,14 @@ export const podeEditar = (item, ficha, papel, eu) =>
 
 /* altura do menu do token (o Owlbear pede um número fixo): blocos em 2 colunas de 63 px,
    cabeçalho e ações rápidas; medida na mesa de teste */
+/* salvaguardas contra a morte aparecem com 0 PV ou a condição Morrendo */
+export const naMorte = f => !!f && ((f.pvm > 0 && !f.semPv && (Number(f.pv) || 0) <= 0) || (f.cond || []).some(c => c.id === 'morrendo'));
 export function alturaMenu(f, pode, so) {
   if (!f) return 200;
   if (so) return 170 + ((f.cond || []).some(c => !c.s) ? 38 : 0);
   const faixa = pode || (f.cond || []).length ? 38 : 0;
   const linhas = Math.ceil((4 + (f.rec || []).length + (f.cont || []).length + 1) / 2);
-  return Math.max(170, Math.min(640, 124 + faixa + linhas * 63 - (pode ? 0 : 75)));
+  return Math.max(170, Math.min(640, 124 + faixa + linhas * 63 - (pode ? 0 : 75) + (naMorte(f) && !so ? 44 : 0)));
 }
 
 /* ---------- ajustes de cada pessoa ---------- */
@@ -114,6 +116,6 @@ export function dano(f, n) {
   const t = Math.min(f.pvt, n), r = n - t;
   return { pvt: f.pvt - t, pv: Math.max(0, f.pv - r) };
 }
-export const cura = (f, n) => ({ pv: Math.min(f.pvm, f.pv + n) });
+export const cura = (f, n) => { const pv = Math.min(f.pvm, f.pv + n); return pv > 0 && f.morte ? { pv, morte: null } : { pv }; };   // voltou: zera as salvaguardas contra a morte
 export const gasta = (f, n) => ({ pm: Math.max(0, f.pm - n) });
 export const recupera = (f, n) => ({ pm: Math.min(f.pmm, f.pm + n) });
