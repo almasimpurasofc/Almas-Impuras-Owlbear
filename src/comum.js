@@ -55,6 +55,15 @@ export function visao(item, ficha, papel, sala) {
 export const podeEditar = (item, ficha, papel, eu) =>
   papel === 'GM' || (ficha && ficha.jog && ficha.jog.includes(eu)) || (item && item.createdUserId === eu);
 
+/* altura do menu do token (o Owlbear pede um número fixo): blocos em 2 colunas de 63 px,
+   cabeçalho e ações rápidas; medida na mesa de teste */
+export function alturaMenu(f, pode, so) {
+  if (!f) return 200;
+  if (so) return 170;
+  const linhas = Math.ceil((4 + (f.rec || []).length + (f.cont || []).length + 1) / 2);
+  return Math.max(170, Math.min(640, 124 + linhas * 63 - (pode ? 0 : 75)));
+}
+
 /* ---------- ajustes de cada pessoa ---------- */
 const CFG = 'ai-obr:cfg';
 export const CFG_PADRAO = () => ({

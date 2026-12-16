@@ -10,6 +10,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const pct = (v, m) => m > 0 ? Math.max(0, Math.min(100, v / m * 100)) : 0;
 const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 export const MODAL = ID + '/avancado';
+const ENGRENAGEM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
 const ESCUDO = '<svg viewBox="0 0 24 24" class="esc" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>';
 
 export function criaPainel(el, { modo = 'cheio' } = {}) {
@@ -34,6 +35,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     const fra = (cls, rot, k, km) => `<div class="bl ${cls}"><small>${rot}</small>
       ${so ? `<b class="pc">${Math.round(pct(f[k], f[km]))}%</b>` : `<span class="vv">${n(`data-k="${k}"`, f[k])}<i>/</i>${n(`data-k="${km}"`, f[km])}</span>`}<span class="mi"><i style="width:${pct(f[k], f[km])}%"></i></span></div>`;
     if (so) return `<div class="bls">${fra('pv', 'PV', 'pv', 'pvm')}${fra('pm', 'PM', 'pm', 'pmm')}</div>`;
+    const maisBl = `<button class="bl mais" data-a="avancado" title="Configurações avançadas: barras, contadores, mana, mestre e histórico">${ENGRENAGEM}<small>Mais</small></button>`;
     const menos = (a, v) => pode ? `<button ${a}="${v}" aria-label="${v < 0 ? 'menos' : 'mais'}">${v < 0 ? '−' : '＋'}</button>` : '';
     return `<div class="bls">
       ${fra('pv', 'PV', 'pv', 'pvm')}${fra('pm', 'PM', 'pm', 'pmm')}
@@ -41,6 +43,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
       <div class="bl pvt"><small>PV temp.</small><span class="vv">${n('data-k="pvt"', f.pvt)}</span></div>
       ${(f.rec || []).map(r => `<div class="bl" style="--c:${esc(r.cor || '#d8b25a')}" data-r="${r.id}"><small>${esc(r.n)}</small><span class="vv">${n('data-rk="v"', r.v)}<i>/</i>${n('data-rk="m"', r.m)}</span><span class="mi"><i style="width:${pct(r.v, r.m)}%"></i></span></div>`).join('')}
       ${(f.cont || []).map((c, i) => `<div class="bl" style="--c:${esc(corCont(c, i))}" data-c="${c.id}"><small>${esc(c.n)}</small><span class="st">${menos('data-cv', -1)}${n('data-ck="v"', c.v)}${menos('data-cv', 1)}</span></div>`).join('')}
+      ${menu ? maisBl : ''}
     </div>`;
   }
 
@@ -85,7 +88,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     const topo = `<header class="tk"><h1>${esc(item.name || 'Personagem')}</h1>${mana}${av ? '<button class="fecha" data-a="fechar" aria-label="Fechar">✕</button>' : ''}</header>`;
     if (av) { el.innerHTML = topo + (so ? aviso : avancado(f, pode)); return; }
     el.innerHTML = topo + blocos(f, pode, so) + (so ? aviso : (pode ? rapido() : '') +
-      (menu ? `<div class="pe"><button class="cfgb" data-a="avancado" title="Configurações avançadas" aria-label="Configurações avançadas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>` : avancado(f, pode)));
+      (menu ? '' : avancado(f, pode)));
   }
 
   el.addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('details[data-sec]'); if (d) abertos[d.dataset.sec] = d.open; }, true);

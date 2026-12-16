@@ -4,7 +4,7 @@
    mestre vê os números de todos enquanto os jogadores veem só o que a regra da sala permite.
    As barras ficam na camada ATTACHMENT (abaixo da névoa) e seguem o token (attachedTo). */
 import OBR, { buildPath, buildText, Command } from '@owlbear-rodeo/sdk';
-import { META, TAG, ID, fichaDe, salaDe, visao, cfg, limita, corCont, pagina, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
+import { META, TAG, ID, fichaDe, salaDe, visao, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
 import { anel, trecho, ponto, geoToken, estado } from './geometria.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg();
@@ -180,13 +180,30 @@ function ajustaPulso(plano) {
 }
 
 /* ---------- menu de contexto ---------- */
-async function menus() {
-  const url = p => new URL(p, location.href).href;
+const url = p => new URL(p, location.href).href;
+let alturaAtual = 0;
+/* o menu do token tem altura fixa no Owlbear: recria com a altura certa para o token selecionado,
+   assim não sobra espaço vazio nem aparece barra de rolagem */
+async function menuPainel(altura) {
+  if (altura === alturaAtual) return;
+  alturaAtual = altura;
   await OBR.contextMenu.create({
     id: ID + '/painel',
     icons: [{ icon: url('icone.svg'), label: 'Almas Impuras', filter: { every: [{ key: ['metadata', META], value: undefined, operator: '!=' }] } }],
-    embed: { url: pagina('painel.html'), height: 420 }
+    embed: { url: pagina('painel.html'), height: altura }
   });
+}
+async function ajustaMenu(sel) {
+  try {
+    const id = (sel || (await OBR.player.getSelection()) || [])[0];
+    const it = id ? (await OBR.scene.items.getItems([id]))[0] : null, f = it && fichaDe(it);
+    if (!f) return;
+    const pode = podeEditar(it, f, papel, OBR.player.id), v = visao(it, f, papel, sala);
+    await menuPainel(alturaMenu(f, pode, v === 'pct' && !pode));
+  } catch (e) { }
+}
+async function menus() {
+  await menuPainel(alturaMenu(FICHA_PADRAO(), true, false));
   await OBR.contextMenu.create({
     id: ID + '/ativar',
     icons: [{ icon: url('icone.svg'), label: 'Ativar ficha de Almas Impuras', filter: { every: [{ key: 'type', value: 'IMAGE' }, { key: 'layer', value: 'MAP', operator: '!=' }, { key: ['metadata', META], value: undefined }], permissions: ['UPDATE'] } }],
@@ -204,11 +221,11 @@ OBR.onReady(async () => {
   const lerSala = m => { sala = salaDe(m); };
   lerSala(await OBR.room.getMetadata());
   OBR.room.onMetadataChange(m => { const a = JSON.stringify(sala); lerSala(m); if (JSON.stringify(sala) !== a) reconcilia(); });
-  OBR.player.onChange(async p => { if (p.role !== papel) { papel = p.role; reconcilia(); } });
+  OBR.player.onChange(async p => { if (p.role !== papel) { papel = p.role; reconcilia(); } ajustaMenu(p.selection); });
   const pronta = async ok => { if (ok) { dpi = await OBR.scene.grid.getDpi(); reconcilia(); } else { vistos.clear(); mostrado.clear(); } };
   OBR.scene.onReadyChange(pronta);
   OBR.scene.grid.onChange(g => { if (g && g.dpi && g.dpi !== dpi) { dpi = g.dpi; reconcilia(); } });
-  OBR.scene.items.onChange(() => reconcilia());
+  OBR.scene.items.onChange(() => { reconcilia(); ajustaMenu(); });
   window.addEventListener('storage', e => { if (e.key === 'ai-obr:cfg') { C = cfg(); vistos.clear(); reconcilia(); } });
   if (await OBR.scene.isReady()) pronta(true);
 });
