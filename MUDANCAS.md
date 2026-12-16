@@ -4,6 +4,16 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.4.0 (áreas na grade)
+- Pedido do dono (2 vídeos, comparando com outra extensão): desempenho ruim ao pôr as áreas, quadrados mal preenchidos, quadrado torto, balões demais, área posta não se mexia como objeto, ícones apagados.
+- Áreas agora são **itens da cena** (desenho na camada DRAWING): tocar com a ferramenta de mover do Owlbear seleciona, arrasta, gira, apaga (Delete/menu). Girar ou esticar refaz a área na grade; soltar fora do lugar encaixa no cruzamento.
+- Sempre quadrados inteiros, pela regra de distância do D&D 3.5 (diagonal 1,5 m, 3 m, 1,5 m…): círculo/explosão a partir de um cruzamento, cone em quarto de círculo (90°) saindo da borda do conjurador, reta com um quadrado por passo (na diagonal, só os da diagonal), quadrado e retângulo alinhados, emanação em volta dos quadrados do token, personalizada = quadrados de dentro.
+- Prévia rápida: itens locais só atualizados quando os quadrados mudam (teste: 2 atualizações em 40 movimentos), rótulo com nome, tamanho, quantos na área e alcance (vermelho fora do alcance). Sem balões (só aviso de erro e "Emanação: toque no seu personagem").
+- Ícones: `acao/area.svg` e `acao/circulo.svg` tinham `stroke-width` repetido (SVG inválido = em branco).
+- Taqat Thenebris I: reta de 6 m (era 4,5; livro final). As outras 13 magias conferidas no livro.
+- Saíram do mapa (desempenho, perguntar ao dono se quer de volta): rótulos fixos de nome/quantos na área e efeitos por elemento dentro da área. Os aros nos tokens ficam.
+- Mesa de teste: desenha itens PATH da cena, `fillRule`, `?dpi=`. Testado sem erros (cone, reta, quadrado, emanação, círculo livre, girar/arrastar, aros, prévia). Pendência: conferir no Owlbear real o encaixe depois de arrastar e as permissões de jogador para mover/apagar.
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.3.1 (Etapa 3 completa)
 - Bug (vídeo do dono): não dava para arrastar nenhuma área. Causa: `preventDrag: {}` nos modos, que no Owlbear real segura os eventos de arrastar. Agora apertar/mover/soltar do ponteiro e os eventos de arrastar chamam a mesma lógica (`aperta`/`move`/`solta`, `src/ferramenta-areas.js`); mexer menos de 0,2 quadrado vale como toque. Tirado também da ferramenta Alvos (`src/ferramenta.js`).
 - Formas novas: Retângulo (comprimento pelo arraste, largura nas opções), Explosão (raio num ponto) e Personalizada (toques marcam os cantos; duplo toque ou Enter fecha; Esc cancela). Ícones `public/acao/retangulo|explosao|livre.svg`.

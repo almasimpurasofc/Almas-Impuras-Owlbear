@@ -83,7 +83,7 @@ class Gen {
 }
 class PathB extends Gen {
   constructor() { super('PATH', { commands: [], fillRule: 'nonzero', style: { fillColor: '#000', fillOpacity: 1, strokeColor: '#000', strokeOpacity: 1, strokeWidth: 1, strokeDash: [] } }); }
-  commands(v) { this.i.commands = v; return this; }
+  commands(v) { this.i.commands = v; return this; } fillRule(v) { this.i.fillRule = v; return this; }
   fillColor(v) { this.i.style.fillColor = v; return this; } fillOpacity(v) { this.i.style.fillOpacity = v; return this; }
   strokeColor(v) { this.i.style.strokeColor = v; return this; } strokeOpacity(v) { this.i.style.strokeOpacity = v; return this; }
   strokeWidth(v) { this.i.style.strokeWidth = v; return this; } strokeDash(v) { this.i.style.strokeDash = v; return this; }

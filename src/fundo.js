@@ -8,14 +8,14 @@ import { META, TAG, ID, ALVOS, VINC, AREAS, AVISO, fichaDe, salaDe, visao, cfg, 
 import { anel, trecho, ponto, geoToken, estado } from './geometria.js';
 import { planejaCond, planejaAlvos } from './combate.js';
 import { ferramenta } from './ferramenta.js';
-import { planejaAreas, metrosCelula } from './areas.js';
+import { planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
 import { ferramentaAreas } from './ferramenta-areas.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
 const mostrado = new Map();   // id da barra → fração na tela (para animar)
 const anims = new Map();      // id → animação em curso
 let pulso = null;
-let rasc = null;               // área de magia sendo desenhada agora (só neste aparelho)
+let areaItens = [];            // áreas de magia (itens da cena com AREA)
 
 const ativo = it => (it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP') && it.metadata && it.metadata[META];
 
@@ -69,7 +69,7 @@ function planeja(tokens, todos, dist) {
     /* condições: por fora de tudo (barras finas incluídas) */
     planejaCond(out, t, f, g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, papel === 'GM' || podeEditar(t, f, papel, eu));
   }
-  if (C.areas || rasc) planejaAreas(out, { areas: C.areas ? cena[AREAS] : [], rasc, tokens: todos, dpi, u: dpi / metrosCelula(escala), papel, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])) });
+  if (C.areas && areaItens.length) planejaAreas(out, { itens: areaItens, tokens: todos, dpi, papel, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])) });
   if (C.alvos) planejaAlvos(out, { alvos: cena[ALVOS], vinc: cena[VINC], tokens: todos, dpi, papel, dist, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])) });
   return out;
 }
@@ -181,6 +181,7 @@ async function reconcilia() {
       if (!(await OBR.scene.isReady())) { vistos.clear(); continue; }
       const todos = await OBR.scene.items.getItems(it => it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP');
       const tokens = todos.filter(ativo);
+      areaItens = await OBR.scene.items.getItems(i => !!(i.metadata && i.metadata[AREA]));
       flutua(tokens);
       const dist = await distancias(todos);
       const plano = planeja(tokens, todos, dist), quer = new Map(plano.map(p => [p.id, p]));
@@ -288,6 +289,13 @@ async function menus() {
   });
 }
 
+/* área de magia girada, esticada ou solta fora do cruzamento: volta para os quadrados da grade
+   (quem pôs ou o mestre; o resultado é o mesmo, então não briga) */
+async function corrigeAreas(its) {
+  const l = (its || []).filter(i => i.metadata && i.metadata[AREA] && (papel === 'GM' || i.metadata[AREA].por === OBR.player.id) && precisaAjuste(i, dpi));
+  if (l.length) await OBR.scene.items.updateItems(l.map(i => i.id), d => d.forEach(x => ajustaArea(x, dpi))).catch(() => { });
+}
+
 /* ---------- liga tudo ---------- */
 OBR.onReady(async () => {
   papel = await OBR.player.getRole();
@@ -298,10 +306,13 @@ OBR.onReady(async () => {
   OBR.player.onChange(async p => { if (p.role !== papel) { papel = p.role; reconcilia(); } ajustaMenu(p.selection); });
   const lerEscala = async () => { try { const e = await OBR.scene.grid.getScale(); escala = { m: e.parsed.multiplier, u: e.parsed.unit, d: e.parsed.digits }; } catch (e) { } };
   const pronta = async ok => {
-    if (ok) { dpi = await OBR.scene.grid.getDpi(); await lerEscala(); cena = await OBR.scene.getMetadata(); reconcilia(); }
+    if (ok) {
+      dpi = await OBR.scene.grid.getDpi(); await lerEscala(); cena = await OBR.scene.getMetadata(); reconcilia();
+      if (papel === 'GM' && cena[AREAS]) OBR.scene.setMetadata({ [AREAS]: undefined }).catch(() => { });   // áreas da 0.3 (metadata) saem
+    }
     else { vistos.clear(); mostrado.clear(); ultimo.clear(); }
   };
-  OBR.scene.onMetadataChange(m => { const a = JSON.stringify([cena[ALVOS], cena[VINC], cena[AREAS]]); cena = m; if (JSON.stringify([m[ALVOS], m[VINC], m[AREAS]]) !== a) reconcilia(); });
+  OBR.scene.onMetadataChange(m => { const a = JSON.stringify([cena[ALVOS], cena[VINC]]); cena = m; if (JSON.stringify([m[ALVOS], m[VINC]]) !== a) reconcilia(); });
   OBR.broadcast.onMessage(AVISO, async ({ data }) => {
     if (!data || !data.tok) return;
     const t = (await OBR.scene.items.getItems([data.tok]))[0]; if (!t) return;
@@ -311,15 +322,14 @@ OBR.onReady(async () => {
   });
   /* áreas temporárias: quem pôs (ou o mestre) tira da cena quando o tempo acaba */
   setInterval(async () => {
-    const l = cena[AREAS] || [], agora = Date.now();
-    if (!l.some(a => a.ate && a.ate < agora && (a.por === OBR.player.id || papel === 'GM'))) return;
-    try { const m = await OBR.scene.getMetadata(); await OBR.scene.setMetadata({ [AREAS]: (m[AREAS] || []).filter(a => !(a.ate && a.ate < agora)) }); } catch (e) { }
+    const agora = Date.now(), fim = areaItens.filter(i => { const m = i.metadata[AREA]; return m.ate && m.ate < agora && (m.por === OBR.player.id || papel === 'GM'); });
+    if (fim.length) OBR.scene.items.deleteItems(fim.map(i => i.id)).catch(() => { });
   }, 5000);
   ferramenta(() => papel);
-  ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala, previa: a => { rasc = a; reconcilia(); } });
+  ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala });
   OBR.scene.onReadyChange(pronta);
   OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });
-  OBR.scene.items.onChange(() => { reconcilia(); ajustaMenu(); });
+  OBR.scene.items.onChange(its => { corrigeAreas(its); reconcilia(); ajustaMenu(); });
   window.addEventListener('storage', e => { if (e.key === 'ai-obr:cfg') { C = cfg(); vistos.clear(); reconcilia(); } });
   if (await OBR.scene.isReady()) pronta(true);
 });
