@@ -1,27 +1,53 @@
 # Almas Impuras · Owlbear Rodeo
 
 Extensão oficial de **Almas Impuras RPG** para o [Owlbear Rodeo](https://www.owlbear.rodeo/).
-Funciona no celular, no tablet e no computador.
+Funciona no celular, no tablet e no computador. Grátis: hospedada no GitHub Pages, sem servidor próprio.
 
 ## Instalar na sala
-1. No Owlbear Rodeo, abra a sala e toque no ícone de extensões (peça de quebra-cabeça) › **Add Custom Extension**.
-2. Cole o endereço do manifest:
-   `https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/manifest.json`
-3. Ative a extensão **Almas Impuras** na sala.
+São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 
-## O que já faz (Etapa 1)
-- **Barras curvas** presas à moldura do token: vida na lateral esquerda, mana na direita, vida temporária e recursos de classe em arcos finos por fora. Acompanham o token ao mover e ao mudar de tamanho.
-- **Animação** ao receber dano, curar, gastar ou recuperar mana (o pedaço perdido some aos poucos); vida e mana críticas (≤ 25%) piscam.
-- **Painel do personagem** (menu do token › Almas Impuras, ou o botão da extensão): PV, PV máx., PV temp., PM, PM máx., CA, botões rápidos de dano/cura/mana, recursos com barra, contadores, mana primordial e afinidades, histórico com desfazer.
-- **Ajustes de cada pessoa** (só no próprio aparelho): qualidade gráfica (Alta, Equilibrado, Desempenho), números (valores, porcentagem ou só barras), espessura, distância, comprimento, opacidade, tamanho dos números e cores.
-- **Mestre**: decide o que os jogadores veem (barras e números, só %, nada) para personagens dos jogadores e para NPCs, e por token; escolhe quem pode editar cada personagem.
-- Tokens escondidos e sob a névoa não mostram barras para os jogadores.
+| Extensão | Link do manifest | O que faz |
+|---|---|---|
+| **Almas Impuras** | `https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/manifest.json` | barras, painel, condições, alvos, áreas, efeitos, ficha do app |
+| **Almas Impuras · Iniciativa** | `https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/manifest-iniciativa.json` | ordem de iniciativa, rodadas, "Sua vez!" |
+
+1. Na sala, abra **Extensões** (peça de quebra-cabeça) › **Adicionar extensão personalizada** e cole o link.
+2. Ative a extensão na sala. O mestre instala; os jogadores da sala recebem junto.
+
+## O que faz
+- **Barras curvas** presas à moldura do token: vida à esquerda, mana à direita, vida temporária e recursos de classe em arcos finos por fora. Acompanham o token, animam ao mudar (o pedaço perdido some aos poucos), vida/mana críticas piscam. Tokens estáticos e animados.
+- **Painel do personagem** (menu do token): PV, PM, CA, PV temp., dano/cura/mana rápidos, barras e contadores, condições, mana primordial e afinidades, histórico com desfazer. As seções lembram se ficaram fechadas.
+- **Condições** do livro com ícones ao redor do token, rodadas, valor (Sangramento), origem e "só o mestre vê".
+- **Alvos**: ferramenta com 8 ações (ataque, magia ofensiva, cura, proteção, agarrão, fortalecimento, enfraquecimento, concentração); agarrão e concentração viram vínculos que seguem os tokens; distância na linha.
+- **Números flutuantes**: −15 PV, +8 PM, CRÍTICO!, RESISTIU!, IMUNE!, ESQUIVOU!.
+- **Áreas de magia** nos quadrados da grade (regra de distância do 3.5): reta, cone, emanação, círculo, quadrado, retângulo, explosão e personalizada; magias do livro já com forma e tamanho; temporárias ou persistentes, fixas ou presas ao conjurador; nome, quem está na área (aliado/inimigo/conjurador) e enfeite do elemento.
+- **Surto Elemental**: aura animada por mana (8 elementos, dois combinados), runas, entrada e saída animadas, ajustes de intensidade, velocidade, alcance e opacidade.
+- **Efeitos** de 65 magias, habilidades de classe e talentos (9 tipos visuais), instantâneos (toda a mesa vê) ou contínuos com rodadas.
+- **Iniciativa** (extensão própria): d20 + bônus, ordem, vez, rodadas que contam as durações, retratos (animados também), janela que fica aberta, "Sua vez!" sobre o token.
+- **Ficha do app**: trazer o personagem do app pelo código/link de compartilhar ou pelo .json; com a conta do app, PV, PM, condições e contadores sincronizam nos dois sentidos. Exportar o token em .json.
+- **Mestre e permissões**: o mestre edita tudo e escolhe quem edita cada personagem; o que os jogadores veem (barras e números, só %, só a barra, nada) por sala e por token; tokens escondidos e sob a névoa não revelam nada.
+- **Desempenho**: três qualidades (Alta, Equilibrado, Desempenho) e cada efeito liga/desliga em Ajustes, só no aparelho de cada pessoa.
+
+## Hospedar a sua cópia (grátis)
+1. Faça um fork deste repositório no GitHub.
+2. Troque `almasimpurasofc.github.io/Almas-Impuras-Owlbear` pelo endereço do seu site nos dois `public/manifest*.json` e em `SITE` (`src/comum.js`).
+3. Em **Settings › Pages › Source**, escolha **GitHub Actions**: o `.github/workflows/pages.yml` monta e publica o `dist/` a cada push no `main`.
+4. Instale na sala pelo seu `https://<usuário>.github.io/<repositório>/manifest.json`.
+
+## Atualizar
+1. Suba a versão em `src/comum.js` (`VERSAO`), `public/manifest.json`, `public/manifest-iniciativa.json` (campo `version` e os `?v=`) e `package.json`.
+2. Anote em `MUDANCAS.md` e faça o push no `main`. Em uns minutos o site novo está no ar; quem está na sala recarrega a página para pegar.
 
 ## Desenvolvimento
 ```
 npm install
-npm run dev      # servidor local (para testar no Owlbear: Add Custom Extension com http://localhost:5173/manifest.json)
-npm run build    # gera dist/ (o GitHub Pages publica sozinho a cada push no main)
-npm run teste    # gera teste-dist/ com a mesa de teste (teste/mesa.html), que imita o Owlbear
+npm run dev      # servidor local (no Owlbear: Adicionar extensão com http://localhost:5173/manifest.json)
+npm run build    # gera dist/
+npm run teste    # gera teste-dist/ com a mesa de teste (teste/mesa.html?papel=GM|PLAYER), que imita o Owlbear
+npm run e2e      # monta a mesa de teste e roda os testes automáticos (precisa do Playwright)
+npm run docs     # gera docs/BIBLIOTECA.md (condições, ações, áreas, efeitos, elementos)
 ```
-Veja `CLAUDE.md` para a organização do código e `MUDANCAS.md` para o histórico.
+- `docs/BIBLIOTECA.md`: biblioteca de efeitos e símbolos.
+- `docs/EXPANDIR.md`: como acrescentar condições, magias com área, efeitos, elementos e páginas.
+- `CLAUDE.md`: organização do código; `MUDANCAS.md`: histórico.
+- Assets: `public/cond/` (condições), `public/acao/` (ações, formas, iniciativa), `public/fontes/` (Marcellus e Montserrat), `public/icone.svg` e `public/logo.webp`.

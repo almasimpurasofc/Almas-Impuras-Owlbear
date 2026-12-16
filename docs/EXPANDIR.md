@@ -1,0 +1,67 @@
+# Como expandir a extensão
+
+Guia para acrescentar coisas novas sem quebrar o que existe. Antes de publicar: `npm run e2e` (testes), `npm run docs` (biblioteca) e suba a versão (veja o README).
+Nomes e regras vêm do livro *Almas Impuras 2e*: não invente mecânica nova.
+
+## Onde fica cada coisa
+| Arquivo | O quê |
+|---|---|
+| `src/comum.js` | chaves de metadata, ficha padrão (`FICHA_PADRAO`), elementos (`ELEMENTOS`), ajustes do aparelho (`CFG_PADRAO`), visibilidade (`visao`), permissão (`podeEditar`), histórico |
+| `src/fundo.js` | página de fundo: desenha tudo no mapa como itens **locais** (cada pessoa desenha o seu), menus do token, animações |
+| `src/painel.js` | painel do personagem (menu do token, popover e janela ⚙) |
+| `src/principal.js` | popover do botão da extensão (abas Personagem, Magias, Ajustes, Mestre, Sobre) |
+| `src/condicoes.js` | condições do livro |
+| `src/acoes.js`, `src/ferramenta.js`, `src/combate.js` | ferramenta Alvos, vínculos, ícones das condições no token |
+| `src/areas.js`, `src/ferramenta-areas.js` | áreas de magia (geometria da grade, magias com área, ferramenta) |
+| `src/aura.js` | Surto Elemental (shader `AURA_SKSL`) |
+| `src/efeitos.js` | efeitos de magias/habilidades/talentos (shader `EFX_SKSL`, `BIBLIOTECA`) |
+| `src/iniciativa.js`, `src/iniciativa-fundo.js` | extensão Iniciativa (janela e página de fundo) |
+| `src/app-ficha.js`, `src/sinc.js`, `src/app-pagina.js` | integração com o app de ficha |
+| `teste/obr-falso.js`, `teste/mesa.js` | imitação do SDK do Owlbear e mesa de teste |
+
+## Dados guardados
+- Ficha no token: `metadata['br.almasimpuras/ficha']` (veja `FICHA_PADRAO` e `CLAUDE.md`). Campos novos: acrescente em `FICHA_PADRAO` com valor padrão; fichas antigas recebem o padrão ao abrir (`{...FICHA_PADRAO(), ...ficha}`).
+- Cena: `…/alvos`, `…/vinc`, `…/ini`. Sala: `…/sala`. Itens de área: `…/area`.
+- Do aparelho: `localStorage` com prefixo `ai-obr:`.
+- Toda mudança de ficha passa por `salva(fn, texto)` no painel: entra no histórico (desfazer) e aparece para todos.
+
+## Nova condição
+1. Em `src/condicoes.js`, acrescente em `CONDICOES`: `{ id: 'atordoado', n: 'Atordoado', cor: '#…', d: 'regra do livro' }` (`v: true` se tiver valor, como Sangramento).
+2. Desenhe `public/cond/<id>.svg` (64×64, mesmo estilo das outras) e gere o PNG: `node ferramentas/icones.cjs <id>`.
+3. O app de ficha casa as condições pelo **nome** (`n`): use o mesmo nome do livro/da ficha.
+
+## Nova magia com área
+Em `src/areas.js`, acrescente em `MAGIAS`: `{ n: 'Nome do livro', f: 'cone', t: 4.5, el: 'Fogo' }`.
+- `f`: `reta`, `cone`, `emanacao`, `circulo`, `quadrado`, `retangulo`, `explosao` (veja `FORMAS`).
+- `t`: tamanho em metros (raio, lado ou comprimento); `al`: alcance em metros (opcional); `el`/`el2`: elementos (cor e enfeite).
+- Medidas fora do padrão (largura da reta, abertura do cone) entram pelas opções "Medidas à mão" da aba Magias.
+
+## Novo efeito de magia, habilidade ou talento
+Em `src/efeitos.js`, acrescente em `BIBLIOTECA`: `L('Nome', 'tipo', 'Elemento', contínuo 0|1, 'Magia' | 'Talento' | nome da classe)`.
+- `tipo`: um dos `TIPOS` (`cura`, `escudo`, `forca`, `fraco`, `tele`, `invoca`, `transf`, `impacto`, `arma`). Elemento vazio = a mana do personagem.
+- Um tipo visual novo: acrescente em `TIPOS` com o próximo `k` e o ramo `else if (k < …)` no `EFX_SKSL`.
+- Classe nova: acrescente o nome na lista de grupos da seção Efeitos em `src/painel.js`.
+
+## Novo elemento de mana
+1. `ELEMENTOS` em `src/comum.js` (nome e cor da barra/área).
+2. `AURA_EL` em `src/aura.js` (índice, cor e brilho) e o desenho do elemento no `AURA_SKSL` (ramo do índice).
+3. `MOTIVO` em `src/areas.js` (enfeite da área por quadrado).
+
+## Shaders (SkSL)
+- Entram `uniform float time; uniform vec2 size;` (do Owlbear) e `half4 main(float2 coord)`; `coord` vai de 0 a `size`; a cor volta pré-multiplicada (`rgb * a`).
+- Confira se compila e como fica fora do Owlbear com o `canvaskit-wasm` (`CanvasKit.RuntimeEffect.Make(sksl)`): a mesa de teste não roda shader (desenha um anel no lugar).
+- Cada pessoa escolhe a qualidade: em `desempenho` nada de shader (anel parado ou nada).
+
+## Nova página (janela)
+1. Crie `<nome>.html` na raiz e `src/<nome>.js`.
+2. Acrescente a entrada em `vite.config.js` (`build.rollupOptions.input`).
+3. Abra com `OBR.modal.open({ url: pagina('<nome>.html?...') })` (ou `OBR.popover.open`). `pagina()` põe a marca da montagem no endereço (sem cópia velha no navegador).
+
+## Ícones da barra do Owlbear
+SVG só com `path`, sem atributo repetido (com `circle` o ícone pode aparecer vazio no Owlbear).
+
+## Cuidados
+- O painel e a iniciativa só redesenham quando o próprio token/lista muda e esperam o campo em edição: mantenha isso ao mexer nos `onChange`.
+- No painel, `data-q` é dos botões de quantidade: não reutilize.
+- Respeite a visibilidade: nada de token escondido ou sob a névoa para jogador (`visivel`, `visao`).
+- Desenhos no mapa são itens locais com `metadata[TAG]` e id estável; o `reconcilia` cria, muda e apaga só o que mudou (assinatura).

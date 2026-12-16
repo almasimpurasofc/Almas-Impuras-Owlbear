@@ -19,6 +19,7 @@ Visual: o mesmo do aplicativo (`almasimpurasofc/Almas-Impuras-APP`: carmesim, ou
 - Metadata da cena: `ALVOS` {jogadorId:{tipo,de,para}} (some ao sair da ferramenta), `VINC` [{id,tipo,de,para,por}] (agarrão/concentração, até desfazer ou Mestre › Encerrar combate). Ficha: `cond:[{id,r rodadas,v valor,o origem,s só mestre}]`.
 - Selos no token (`fundo.js`, `C.selos`): CA num escudo no vão de baixo e contadores com `tk` em círculos no vão de cima; só com visão 'tudo'.
 - `src/comum.js`: chaves, ficha padrão, regras da sala, ajustes locais, histórico/desfazer, dano/cura.
+- Etapa 6: `npm run e2e` (testes, `teste/e2e.cjs`, rodar antes de publicar), `npm run docs` (gera `docs/BIBLIOTECA.md`), `ferramentas/icones.cjs` (PNG das condições), `docs/EXPANDIR.md` (guia de expansão: manter em dia ao mudar a estrutura).
 - `teste/obr-falso.js` + `teste/mesa.html`: imitação do SDK e mesa de teste (`npm run teste`, servir `teste-dist/` e abrir `teste/mesa.html?papel=GM|PLAYER`).
 
 ## Dados

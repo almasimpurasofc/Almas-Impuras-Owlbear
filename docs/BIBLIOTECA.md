@@ -1,0 +1,166 @@
+# Biblioteca de efeitos e símbolos
+
+Gerado de `src/` por `npm run docs`: não edite à mão. Os nomes e regras são os do livro *Almas Impuras 2e*.
+
+## Condições (13)
+Ícones em `public/cond/<id>.svg` (e `.png`, que é o usado no Owlbear).
+
+| Ícone | Id | Nome | Cor | Regra |
+|---|---|---|---|---|
+| ![](../public/cond/agarrado.svg) | agarrado | Agarrado | #9a6b32 | Deslocamento reduzido a 0 e sem bônus de deslocamento. −2 nas jogadas de ataque. Termina se o agarrador ficar Incapacitado ou se um efeito tirar a criatura do alcance dele. |
+| ![](../public/cond/caido.svg) | caido | Caído | #7a5a3a | −2 nas jogadas de ataque. Criaturas a até 1,5 m recebem +2 para atacá-la; ataques à distância contra ela sofrem −2. Pode rastejar (cada quadrado custa 1,5 m a mais). Levantar-se gasta metade do deslocamento máximo. |
+| ![](../public/cond/cego.svg) | cego | Cego | #4a4f6a | Não enxerga: falha automaticamente em testes de Sabedoria (Percepção) ligados à visão. −2 nas jogadas de ataque; ataques contra ela recebem +2 (menos de quem também está cego). |
+| ![](../public/cond/contido.svg) | contido | Contido | #3f6f86 | Preso, congelado ou impedido de se mover: deslocamento 0, −2 nas jogadas de ataque e criaturas recebem +2 para atacá-la. |
+| ![](../public/cond/amedrontado.svg) | amedrontado | Amedrontado | #6a3fa0 | Citada no livro sem regra própria: siga o que diz o efeito que a causou. |
+| ![](../public/cond/confuso.svg) | confuso | Confuso | #a0508a | Citada no livro sem regra própria: siga o que diz o efeito que a causou. |
+| ![](../public/cond/envenenado.svg) | envenenado | Envenenado | #3f8a3a | Citada no livro sem regra própria: siga o que diz o efeito que a causou. |
+| ![](../public/cond/exaustao.svg) | exaustao | Exaustão | #8a7a3a | Citada no livro sem regra própria: siga o que diz o efeito que a causou. |
+| ![](../public/cond/incapacitado.svg) | incapacitado | Incapacitado | #6a6a6a | Citada no livro sem regra própria: siga o que diz o efeito que a causou. Um agarrador Incapacitado solta quem estava agarrado. |
+| ![](../public/cond/inconsciente.svg) | inconsciente | Inconsciente | #3a4f8a | Citada no livro sem regra própria: siga o que diz o efeito que a causou. |
+| ![](../public/cond/morrendo.svg) | morrendo | Morrendo | #a3182b | Recebida quando os Pontos de Vida chegam a 0. |
+| ![](../public/cond/surdo.svg) | surdo | Surdo | #5a6a7a | Citada no livro sem regra própria: siga o que diz o efeito que a causou. |
+| ![](../public/cond/sangramento.svg) | sangramento | Sangramento | #8a1020 | Ataque Furtivo (talento): perde, no início de cada turno, Pontos de Vida iguais ao valor (d6 sacrificados), por metade do nível + 1 rodadas, a menos que recupere todos os PV. |
+
+## Ações da ferramenta Alvos (8)
+Ícones em `public/acao/<id>.svg`. Contínuas viram vínculo na cena.
+
+| Ícone | Id | Nome | Contínua | Visual |
+|---|---|---|---|---|
+| ![](../public/acao/ataque.svg) | ataque | Ataque |  | Mira vermelha no alvo. |
+| ![](../public/acao/magia.svg) | magia | Magia ofensiva |  | Círculo rúnico na cor da mana primordial de quem conjura. |
+| ![](../public/acao/cura.svg) | cura | Cura |  | Brilho verde no alvo. |
+| ![](../public/acao/protecao.svg) | protecao | Proteção |  | Escudo translúcido sobre o alvo. |
+| ![](../public/acao/agarrao.svg) | agarrao | Agarrão | sim | Correntes ligando os dois enquanto durar. |
+| ![](../public/acao/fortalecimento.svg) | fortalecimento | Fortalecimento |  | Símbolo para cima no alvo. |
+| ![](../public/acao/enfraquecimento.svg) | enfraquecimento | Enfraquecimento |  | Símbolo para baixo no alvo. |
+| ![](../public/acao/concentracao.svg) | concentracao | Concentração | sim | Vínculo mágico enquanto durar. |
+
+## Formas de área (8)
+| Ícone | Id | Nome | Como pôr |
+|---|---|---|---|
+| ![](../public/acao/reta.svg) | reta | Reta | Arraste do conjurador na direção da magia. |
+| ![](../public/acao/cone.svg) | cone | Cone | Arraste do conjurador na direção da magia (quarto de círculo, 90°). |
+| ![](../public/acao/emanacao.svg) | emanacao | Emanação | Toque no conjurador: a área sai dos quadrados dele e o acompanha. |
+| ![](../public/acao/circulo.svg) | circulo | Círculo | Esfera ou área circular: toque no cruzamento do centro (área livre: arraste para escolher o raio). |
+| ![](../public/acao/quadrado.svg) | quadrado | Quadrado | Cubo ou quadrado: toque no centro (área livre: arraste de um canto ao outro). |
+| ![](../public/acao/retangulo.svg) | retangulo | Retângulo | Arraste do conjurador na direção (largura nas opções) ou, sem conjurador, de um canto ao outro. |
+| ![](../public/acao/explosao.svg) | explosao | Explosão | Raio a partir de um ponto: toque no centro (área livre: arraste para escolher o raio). |
+| ![](../public/acao/livre.svg) | livre | Personalizada | Toque para marcar cada canto; duplo toque (ou Enter) fecha a área; Esc cancela. Valem os quadrados de dentro. |
+
+## Magias com área (14)
+| Magia | Área | Elemento | Alcance |
+|---|---|---|---|
+| Taqat Thenebris I | Reta 6 m | Trevas |  |
+| Taqat Thenebris II | Reta 6 m | Trevas |  |
+| Explosão Ígnea | Cone 1,5 m | Fogo |  |
+| Mãos Flamejantes | Cone 4,5 m | Fogo |  |
+| Névoa Congelante | Cone 4,5 m | Água |  |
+| Estouro Flamejante | Emanação 1,5 m | Fogo |  |
+| Explosão Distorcida | Emanação 1,5 m | Trevas |  |
+| Thenebris Hudur | Emanação 3 m | Trevas |  |
+| Fado | Emanação 9 m | Luz |  |
+| Nuvem de Neblina | Círculo r 3 m | Água | 9 m |
+| Equinócio | Círculo r 6 m | Luz + Trevas | 9 m |
+| Chão Escorregadio | Quadrado 3 m | Água | 9 m |
+| Estouro Gélido | Quadrado 3 m | Água | 9 m |
+| Palma de Thenebris | Quadrado 3 m | Trevas | 12 m |
+
+## Tipos de efeito visual (9)
+Shader `EFX_SKSL` em `src/efeitos.js` (uniforme `k`).
+
+| k | Id | Nome | Visual |
+|---|---|---|---|
+| 0 | cura | Cura | Brilho que sobe e fecha as feridas. |
+| 1 | escudo | Escudo / barreira | Cúpula de placas em volta do personagem. |
+| 2 | forca | Fortalecimento | Símbolos subindo. |
+| 3 | fraco | Enfraquecimento | Símbolos descendo, sombra. |
+| 4 | tele | Teletransporte / portal | Redemoinho que puxa para dentro. |
+| 5 | invoca | Invocação | Círculo de runas no chão. |
+| 6 | transf | Transformação | Anel de garras girando. |
+| 7 | impacto | Impacto / ataque mágico | Onda de choque e faíscas. |
+| 8 | arma | Arma encantada | Arco de energia girando em volta. |
+
+## Efeitos de magias, habilidades e talentos (65)
+Contínuo = fica no token (até 3, com rodadas); senão toca uma vez para toda a mesa.
+
+| Nome | Origem | Tipo | Elemento | Contínuo |
+|---|---|---|---|---|
+| Absorção Sanguínea | Magia | Cura | Água |  |
+| Ajudante de Terra | Magia | Invocação | Terra |  |
+| Aprimorar Carisma | Magia | Fortalecimento | Trevas | sim |
+| Aprimorar Constituição | Magia | Fortalecimento | Trevas | sim |
+| Aprimorar Destreza | Magia | Fortalecimento | Trevas | sim |
+| Aprimorar Força | Magia | Fortalecimento | Trevas | sim |
+| Aprimorar Inteligência | Magia | Fortalecimento | Trevas | sim |
+| Aprimorar Sabedoria | Magia | Fortalecimento | Trevas | sim |
+| Armadura de Terra | Magia | Escudo / barreira | Terra | sim |
+| Arremessar Rocha | Magia | Impacto / ataque mágico | Terra |  |
+| Ataque Guiado | Magia | Fortalecimento | Trevas | sim |
+| Bênção de Aqua | Magia | Cura | Água |  |
+| Cacos de Gelo | Magia | Impacto / ataque mágico | Água |  |
+| Casca Rochosa | Magia | Escudo / barreira | Terra | sim |
+| Confundir Mente | Magia | Enfraquecimento | Trevas | sim |
+| Dança das Lâminas | Magia | Arma encantada | Terra | sim |
+| Deteriorar Ferimento | Magia | Enfraquecimento | Água | sim |
+| Espírito da Sorte | Magia | Fortalecimento | Luz | sim |
+| Escudo Pétreo | Magia | Escudo / barreira | Terra |  |
+| Espelho Negro | Magia | Teletransporte / portal | Trevas |  |
+| Estouro Flamejante | Magia | Impacto / ataque mágico | Fogo |  |
+| Fado | Magia | Fortalecimento | Luz | sim |
+| Flecha de Sangue | Magia | Impacto / ataque mágico | Água |  |
+| Flecha Gélida | Magia | Impacto / ataque mágico | Água |  |
+| Fissura no Ar | Magia | Impacto / ataque mágico | Ar |  |
+| Golpe Elétrico | Magia | Impacto / ataque mágico | Eletricidade |  |
+| Golpe Veloz | Magia | Arma encantada | Eletricidade | sim |
+| Invocar Espírito da Natureza I | Magia | Invocação | mana do personagem |  |
+| Lanças de Terra | Magia | Impacto / ataque mágico | Terra |  |
+| Lâmina de Fogo | Magia | Arma encantada | Fogo | sim |
+| Lâmina de Sangue | Magia | Arma encantada | Água | sim |
+| Palma de Thenebris | Magia | Impacto / ataque mágico | Trevas |  |
+| Passo Nebuloso Básico | Magia | Teletransporte / portal | Trevas |  |
+| Portal | Magia | Teletransporte / portal | Trevas |  |
+| Portal do Destino | Magia | Teletransporte / portal | Trevas |  |
+| Redirecionar Ataque | Magia | Teletransporte / portal | Trevas |  |
+| Retorno | Magia | Impacto / ataque mágico | Ar |  |
+| Taqat Thenebris I | Magia | Impacto / ataque mágico | Trevas |  |
+| Taqat Thenebris II | Magia | Impacto / ataque mágico | Trevas |  |
+| Thenebris Hudur | Magia | Impacto / ataque mágico | Trevas |  |
+| Transmutação Bestial I | Magia | Transformação | Trevas | sim |
+| Transmutação Bestial II | Magia | Transformação | Trevas | sim |
+| Troca de Portais | Magia | Teletransporte / portal | Trevas |  |
+| Volí Tyfónas | Magia | Impacto / ataque mágico | Ar |  |
+| Ataque Furtivo | Assassino | Impacto / ataque mágico | Neutro |  |
+| Aparar | Assassino | Escudo / barreira | Neutro |  |
+| Estudar Alvo | Assassino | Enfraquecimento | Neutro | sim |
+| Fúria Incontrolável | Berserker | Transformação | Fúria | sim |
+| Foco de Caça | Caçador | Enfraquecimento | Neutro | sim |
+| Ataque com Escudo | Escudeiro | Impacto / ataque mágico | Neutro |  |
+| Postura Defensiva | Escudeiro | Escudo / barreira | Neutro | sim |
+| Grito de Guerra | Guerreiro | Fortalecimento | Neutro |  |
+| Guarda Fechada | Guerreiro | Escudo / barreira | Neutro | sim |
+| Impulso Decisivo | Guerreiro | Fortalecimento | Neutro |  |
+| Arma Abençoada | Paladino | Arma encantada | Luz | sim |
+| KIAI | Samurai | Impacto / ataque mágico | Neutro |  |
+| Sentō no Kata | Samurai | Transformação | Neutro | sim |
+| Arma Consagrada | Talento | Arma encantada | Luz | sim |
+| Canalização Divina | Talento | Cura | Luz |  |
+| Égide | Talento | Escudo / barreira | Neutro |  |
+| Impacto Elemental | Talento | Impacto / ataque mágico | mana do personagem |  |
+| Lâmina Arcana | Talento | Arma encantada | mana do personagem | sim |
+| Ataque Poderoso | Talento | Fortalecimento | Neutro |  |
+| Investida Aprimorada | Talento | Impacto / ataque mágico | Neutro |  |
+| Golpe Pesado | Talento | Impacto / ataque mágico | Neutro |  |
+
+## Elementos e Surto Elemental (8)
+Shader `AURA_SKSL` em `src/aura.js` (uniforme `el1`/`el2` = índice).
+
+| Índice | Elemento | Cor da barra/área | Cor da aura | Brilho |
+|---|---|---|---|---|
+| 0 | Fogo | #e8622c | #d8301a | #ffd25a |
+| 1 | Água | #3a8fe0 | #2f9bff | #bff0ff |
+| 2 | Terra | #a8874a | #b07a3c | #e8c890 |
+| 3 | Ar | #8fd6d0 | #9fe8e0 | #ffffff |
+| 4 | Eletricidade | #8a6cff | #8f7bff | #e6e0ff |
+| 5 | Luz | #f4d77a | #ffd76a | #fffbe6 |
+| 6 | Trevas | #6a3fa0 | #6a2bb0 | #1a0630 |
+| 7 | Criação | #d77ae0 | #ff8ad8 | #e8fff8 |

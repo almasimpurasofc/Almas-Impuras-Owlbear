@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "teste": "vite build --mode teste --outDir teste-dist"
+    "teste": "vite build --mode teste --outDir teste-dist",
+    "docs": "node ferramentas/biblioteca.mjs",
+    "e2e": "vite build --mode teste --outDir teste-dist && node teste/e2e.cjs"
   },
   "dependencies": {
     "@owlbear-rodeo/sdk": "^3.1.0"

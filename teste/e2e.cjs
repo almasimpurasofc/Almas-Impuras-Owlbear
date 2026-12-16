@@ -1,0 +1,80 @@
+/* Testes de ponta a ponta na mesa de teste (imitação do Owlbear): npm run e2e
+   Monta teste-dist (npm run teste), serve numa porta livre e confere os comportamentos principais.
+   Precisa do Playwright com o Chromium (npm i -D playwright && npx playwright install chromium). */
+const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib');
+let chromium;
+try { ({ chromium } = require('playwright')); } catch (e) { console.error('Instale o Playwright: npm i -D playwright && npx playwright install chromium'); process.exit(2); }
+
+const RAIZ = path.join(__dirname, '..', 'teste-dist');
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
+const servidor = http.createServer((q, r) => {
+  const f = path.join(RAIZ, decodeURIComponent(q.url.split('?')[0]));
+  if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+});
+
+const resultados = [];
+const confere = (nome, ok, extra = '') => { resultados.push(ok); console.log(`${ok ? '✓' : '✗'} ${nome}${extra ? ' — ' + extra : ''}`); };
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const emite = (p, k) => p.evaluate(k => { const E = window.__obr; (E.ouv[k] || []).forEach(f => f(JSON.parse(JSON.stringify(k === 'cena' ? E.cena : E.itens)))); }, k);
+const ficha = (p, id) => p.evaluate(id => window.__obr.itens.find(x => x.id === id).metadata['br.almasimpuras/ficha'], id);
+
+servidor.listen(0, async () => {
+  const B = `http://localhost:${servidor.address().port}`, b = await chromium.launch(), erros = [];
+  const pagina = async (url, vp = { width: 1300, height: 800 }) => { const p = await b.newPage({ viewport: vp }); p.on('pageerror', e => erros.push(e.message)); await p.goto(B + url); await espera(1300); return p; };
+  try {
+    /* 1. barras no token */
+    let p = await pagina('/teste/mesa.html');
+    const barras = await p.evaluate(() => window.__obr.locais.filter(i => /^t1:(pv|pm):f$/.test(i.id)).length);
+    confere('barras de PV e PM no token', barras === 2);
+    /* 2. dano pelo menu do token */
+    const m = p.frameLocator('#menu');
+    await m.locator('[data-a=dano]').click(); await espera(400);
+    confere('dano tira 1 do PV temporário primeiro', (await ficha(p, 't1')).pvt === 9);
+    /* 3. digitar com a cena mudando (bug 0.7.0) */
+    await p.evaluate(() => { window.__mexe = setInterval(() => { const E = window.__obr, i = E.itens.find(x => x.id === 't2'); i.position.x += 1; (E.ouv.itens || []).forEach(f => f(JSON.parse(JSON.stringify(E.itens)))); }, 150); });
+    await m.locator('input[data-k=pv]').click(); await p.keyboard.press('Control+A'); await p.keyboard.type('12', { delay: 250 }); await p.keyboard.press('Enter'); await espera(400);
+    await p.evaluate(() => clearInterval(window.__mexe));
+    confere('campo não perde o que se digita', (await ficha(p, 't1')).pv === 12);
+    /* 4. condição e rodada */
+    await p.evaluate(() => { const i = window.__obr.itens.find(x => x.id === 't1'); i.metadata['br.almasimpuras/ficha'].cond = [{ id: 'caido', r: 1 }]; });
+    await emite(p, 'itens'); await espera(400);
+    const pop = p.frameLocator('#pop');
+    await pop.locator('[data-aba=mestre]').click(); await espera(300); await pop.locator('[data-a=rodada]').click(); await espera(600);
+    confere('Próxima rodada acaba a condição de 1 rodada', !(await ficha(p, 't1')).cond.length);
+    /* 5. visibilidade "Só a barra" (jogador) */
+    await p.close(); p = await pagina('/teste/mesa.html?papel=PLAYER&sel=t2');
+    await p.evaluate(() => { window.__obr.itens.find(x => x.id === 't2').metadata['br.almasimpuras/ficha'].vis = 'barra'; }); await emite(p, 'itens'); await espera(800);
+    const txt = await p.evaluate(() => window.__obr.locais.filter(i => i.id.startsWith('t2:') && i.type === 'TEXT').length);
+    confere('Só a barra: jogador não vê números', txt === 0);
+    /* 6. áreas: nome e enfeite do elemento */
+    await p.close(); p = await pagina('/teste/mesa.html');
+    await p.evaluate(() => { const E = window.__obr; E.itens.push({ id: 'A1', type: 'PATH', name: 'Área', visible: true, locked: false, createdUserId: 'eu', zIndex: 5, position: { x: 300, y: 300 }, rotation: 0, scale: { x: 1, y: 1 }, layer: 'DRAWING', commands: [[0, 0, 0], [5]], style: { fillColor: '#f00', fillOpacity: .2, strokeColor: '#f00', strokeOpacity: 1, strokeWidth: 2, strokeDash: [] }, fillRule: 'evenodd', metadata: { 'br.almasimpuras/area': { f: 'circulo', R: 2, t: 3, o: [0, 0], el: 'Fogo', n: 'Teste', mc: 1.5 } } }); });
+    await emite(p, 'itens'); await espera(900);
+    const ar = await p.evaluate(() => window.__obr.locais.filter(i => i.id.startsWith('Z:A1:')).map(i => i.id.split(':').pop()));
+    confere('área com nome, quem está nela e enfeite', ['n', 'q', 'e0'].every(k => ar.includes(k)), ar.join(','));
+    /* 7. importar ficha do app pelo link */
+    const f = { nome: 'Kael', pv: '12', pvm: '20', pm: '7', pmm: '15', ca: '16', des: '14', mana: 'Trevas' };
+    const cod = 'AIF1.' + zlib.gzipSync(JSON.stringify({ t: 'ficha-almas-impuras', v: 1, ficha: { f, known: ['Fado'], cls: [{ n: 'Assassino', l: 3 }], ss: { cond: [{ n: 'Envenenado', r: 2 }] } }, magias: [] })).toString('base64url');
+    await p.evaluate(() => { const fr = document.getElementById('modal'); fr.hidden = false; fr.src = '../app.html?tok=t2'; }); await espera(1000);
+    const mo = p.frameLocator('#modal'); await mo.locator('#cod').fill('https://almasimpurasofc.github.io/Almas-Impuras-APP/#ficha=' + cod); await mo.locator('[data-a=cola]').click(); await espera(800);
+    const fi = await ficha(p, 't2');
+    confere('importar pelo link do app', fi.pv === 12 && fi.pvm === 20 && fi.ca === 16 && fi.inib === 2 && fi.mana[0] === 'Trevas' && fi.cond[0].id === 'envenenado' && fi.app.cls === 'Assassino 3');
+    await p.close();
+    /* 8. iniciativa (extensão própria) */
+    p = await pagina('/iniciativa.html?acao=1', { width: 300, height: 480 });
+    await p.evaluate(() => { const E = window.__obr, tok = (id, n) => ({ id, type: 'IMAGE', name: n, visible: true, layer: 'CHARACTER', createdUserId: 'eu', position: { x: 0, y: 0 }, scale: { x: 1, y: 1 }, image: { url: '', mime: 'image/png', width: 1, height: 1 }, grid: { dpi: 1, offset: { x: 0, y: 0 } }, metadata: { 'br.almasimpuras/ficha': { pv: 1, pvm: 1, pm: 0, pmm: 0, inib: 2, jog: [], cond: [{ id: 'cego', r: 1 }] } } }); E.itens.push(tok('a', 'Ana'), tok('b', 'Bruno')); });
+    await emite(p, 'itens'); await espera(300);
+    await p.locator('[data-ia=todos]').click(); await espera(400);
+    const n = await p.locator('.ini-l li').count();
+    for (let i = 0; i < n; i++) { await p.locator('[data-ia=prox]').click(); await espera(300); }
+    confere('iniciativa: todos entram e a rodada sobe', n === 2 && /2/.test(await p.locator('.ini-rod span').innerText()));
+    confere('iniciativa: a rodada conta as condições', !(await ficha(p, 'a')).cond.length);
+    await p.close();
+  } catch (e) { confere('o teste rodou até o fim', false, e.message); }
+  confere('nenhum erro nas páginas', !erros.length, erros.slice(0, 3).join(' | '));
+  await b.close(); servidor.close();
+  const falhas = resultados.filter(x => !x).length;
+  console.log(falhas ? `\n${falhas} falha(s).` : `\nTudo certo (${resultados.length}).`);
+  process.exit(falhas ? 1 : 0);
+});
