@@ -5,7 +5,7 @@
    Lê e grava a ficha em metadata[META] do token. */
 import OBR from '@owlbear-rodeo/sdk';
 import { MORTE_PADRAO, rolaMorte } from './ferida.js';
-import { naMorte, ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
+import { naMorte, veCa, ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
 import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoes.js';
 import { acaoDe } from './acoes.js';
 import { AURA_EL, ligaSurto, tiraSurto } from './aura.js';
@@ -50,7 +50,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     const menos = (a, v) => pode ? `<button ${a}="${v}" aria-label="${v < 0 ? 'menos' : 'mais'}">${v < 0 ? '−' : '＋'}</button>` : '';
     return `<div class="bls">
       ${fra('pv', 'PV', 'pv', 'pvm')}${fra('pm', 'PM', 'pm', 'pmm')}
-      <div class="bl ca"><small>${ESCUDO}CA</small><span class="st">${menos('data-ca', -1)}${n('data-k="ca"', f.ca)}${menos('data-ca', 1)}</span></div>
+      ${veCa(item, f, papel, sala, eu) ? `<div class="bl ca"><small>${ESCUDO}CA</small><span class="st">${menos('data-ca', -1)}${n('data-k="ca"', f.ca)}${menos('data-ca', 1)}</span></div>` : `<div class="bl ca"><small>${ESCUDO}CA</small><b class="pc" title="O mestre esconde a CA deste personagem">?</b></div>`}
       <div class="bl pvt"><small>PV temp.</small><span class="vv">${n('data-k="pvt"', f.pvt)}</span></div>
       ${(f.rec || []).map(r => `<div class="bl" style="--c:${esc(r.cor || '#d8b25a')}" data-r="${r.id}"><small>${esc(r.n)}</small><span class="vv">${n('data-rk="v"', r.v)}<i>/</i>${n('data-rk="m"', r.m)}</span><span class="mi"><i style="width:${pct(r.v, r.m)}%"></i></span></div>`).join('')}
       ${(f.cont || []).map((c, i) => `<div class="bl" style="--c:${esc(corCont(c, i))}" data-c="${c.id}"><small>${esc(c.n)}</small><span class="st">${menos('data-cv', -1)}${n('data-ck="v"', c.v)}${menos('data-cv', 1)}</span></div>`).join('')}
@@ -132,6 +132,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
         <button class="btn ${f.app ? 'o' : 'main'} lg" data-a="appf">${f.app ? 'Ficha do app…' : 'Importar da ficha do app'}</button>`, f.app ? ' <small>' + (f.app.uid ? 'vinculada' : 'importada') + '</small>' : '')}
       ${sec('mana', 'Mana primordial e afinidades', `<div class="chips">${ELEMENTOS.map(([n, c]) => `<button data-mana="${esc(n)}" class="${f.mana.includes(n) ? 'on' : ''}" style="--c:${c}" ${dis}><i></i>${esc(n)}${f.mana[0] === n ? ' ★' : ''}</button>`).join('')}</div><p class="nt">A primeira marcada (★) é a mana primordial.</p>`)}
       ${gm ? sec('perm', 'Mestre: quem edita e o que os jogadores veem', `
+        <label class="lin"><span>CA para os jogadores</span><select data-cav>${[['', 'Regra da sala (' + (((f.jog.length ? sala.caJog : sala.caNpc) === 'esconde') ? 'escondida' : 'à mostra') + ')'], ['mostra', 'À mostra'], ['esconde', 'Escondida']].map(([k, n]) => `<option value="${k}" ${(f.caV || '') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <label class="lin"><span>Os jogadores veem</span><select data-vis>${[['', 'Regra da sala (' + ({ tudo: 'tudo', pct: 'só %', barra: 'só a barra', nada: 'nada' }[(f.jog.length ? sala.jogador : sala.npc)]) + ')'], ['tudo', 'Barras e números'], ['pct', 'Só a porcentagem'], ['barra', 'Só a barra'], ['nada', 'Nada (escondido)']].map(([k, n]) => `<option value="${k}" ${f.vis === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <div class="jog">${jogadores.length ? jogadores.map(p => `<label><input type="checkbox" data-jog="${esc(p.id)}" ${f.jog.includes(p.id) ? 'checked' : ''}><i style="background:${esc(p.color)}"></i>${esc(p.name)}</label>`).join('') : '<p class="nt">Nenhum jogador na sala agora.</p>'}</div>
         <p class="nt">Marque quem pode editar este personagem. Quem criou o token também pode.</p>`) : ''}
@@ -219,6 +220,7 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     }
     if (t.dataset.ck2) { const id = t.closest('[data-cid]').dataset.cid, k = t.dataset.ck2, v = k === 's' ? t.checked : k === 'o' ? t.value.slice(0, 40) : Math.max(0, Math.round(num(t.value)));
       return salva(f => ({ cond: f.cond.map(c => c.id === id ? { ...c, [k]: v } : c) }), `${condDe(id).n}: ${{ r: 'rodadas', v: 'valor', o: 'origem', s: 'segredo' }[k]} ${k === 's' ? (v ? 'sim' : 'não') : v}`); }
+    if (t.dataset.cav != null) return salva(() => ({ caV: t.value }), 'CA para os jogadores: ' + (t.value === 'esconde' ? 'escondida' : t.value === 'mostra' ? 'à mostra' : 'regra da sala'));
     if (t.dataset.vis != null) return salva(() => ({ vis: t.value }), 'Visibilidade: ' + (t.value || 'regra da sala'));
     if (t.dataset.jog) { const id = t.dataset.jog, on = t.checked; return salva(f => ({ jog: on ? [...new Set([...f.jog, id])] : f.jog.filter(x => x !== id) }), (on ? 'Pode editar: ' : 'Não edita mais: ') + ((jogadores.find(p => p.id === id) || {}).name || '')); }
   });

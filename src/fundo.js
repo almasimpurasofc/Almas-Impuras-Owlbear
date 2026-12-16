@@ -4,7 +4,7 @@
    mestre vê os números de todos enquanto os jogadores veem só o que a regra da sala permite.
    As barras ficam na camada ATTACHMENT (abaixo da névoa) e seguem o token (attachedTo). */
 import OBR, { buildPath, buildText, buildImage, buildEffect, Command } from '@owlbear-rodeo/sdk';
-import { META, TAG, ID, ALVOS, VINC, AREAS, AVISO, fichaDe, salaDe, visao, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
+import { META, TAG, ID, ALVOS, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
 import { anel, trecho, ponto, geoToken, estado } from './geometria.js';
 import { planejaCond, planejaAlvos } from './combate.js';
 import { ferramenta } from './ferramenta.js';
@@ -61,8 +61,10 @@ function planeja(tokens, todos, dist) {
     /* selos: CA num escudo no vão de baixo, contadores em círculos no vão de cima */
     if (C.selos && v === 'tudo') {
       const rm = (r1 + r2) / 2, s = r * 0.17 * C.texto, bw = Math.max(1, r * 0.018);
-      out.push({ ...base, id: `${t.id}:ca:e`, tipo: 'forma', cmd: escudo(s, 0, rm), cor: '#12202a', borda: C.cores.borda, bw, opac: 0.95, z: 5 });
-      out.push({ ...base, id: `${t.id}:ca:n`, tipo: 'texto', txt: String(f.ca), fs: s * 0.95, lado: 'c', px: 0, py: rm - s * 0.05, cor: '#fff8ec', z: 6 });
+      if (veCa(t, f, papel, sala, eu)) {   // o mestre pode esconder a CA dos jogadores
+        out.push({ ...base, id: `${t.id}:ca:e`, tipo: 'forma', cmd: escudo(s, 0, rm), cor: '#12202a', borda: C.cores.borda, bw, opac: 0.95, z: 5 });
+        out.push({ ...base, id: `${t.id}:ca:n`, tipo: 'texto', txt: String(f.ca), fs: s * 0.95, lado: 'c', px: 0, py: rm - s * 0.05, cor: '#fff8ec', z: 6 });
+      }
       const cs = (f.cont || []).map((c, i) => ({ c, i })).filter(({ c }) => c.tk !== false).slice(0, 5);
       const rc = r * 0.12 * C.texto, passo = (2.35 * rc / rm) * 180 / Math.PI;
       cs.forEach(({ c, i }, k) => {

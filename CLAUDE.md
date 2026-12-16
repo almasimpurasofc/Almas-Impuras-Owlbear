@@ -37,6 +37,7 @@ Visual: o mesmo do aplicativo (`almasimpurasofc/Almas-Impuras-APP`: carmesim, ou
 - 0.7.3: números de PV/PM na cor da barra clareada (`tinta` em `fundo.js`); `src/ferida.js` (efeito de ferimento: `nivelFerida` 1 ≤50%, 2 ≤25%, 3 PV 0/Morrendo; `FERIDA_SKSL`, tipo `aura` com `sksl:'ferida'`, id `tok:ferida`; desempenho `tok:ferp`; `C.ferida` em Ajustes).
 - 0.7.4: pouca mana (`MANA_SKSL`, `planejaMana`, id `tok:mana`: ≤25% faíscas, 0 aro falhando); salvaguardas contra a morte `f.morte = {s,f}` (`naMorte` em `comum.js`, `rolaMorte`/`planejaMorte` em `ferida.js`, ids `tok:mt:*`; painel `morte()`, `data-mt`, `data-a="rolamorte"`; curar zera). Não reutilizar `data-mt`.
 - 0.7.5: `src/divina.js` (habilidades divinas do Paladino, `TIPOS_DV` ids `dv-*`, `DIVINA_SKSL`; `shaderDe` em `efeitos.js`); `AURA_SKSL` com `padrao(e, p, r, a, u, t)` novo por elemento (`anelR` = ruído sem emenda); "vez" da iniciativa = placa PATH `…/ini-vez:p` + texto `…/ini-vez`.
+- 0.7.6: CA escondida (`veCa` em `comum.js`; `sala.caJog`/`caNpc`; `f.caV`; `data-cav` no painel); `FERIDA_SKSL`/`MANA_SKSL` refeitos (arranhões `corte`, `mancha`, gotas que caem, almas; cacos e faíscas da mana).
 1 Essencial (feita) · 2 Combate (condições, alvos, indicadores flutuantes) · 3 Magias (áreas) · 4 Efeitos (Surto Elemental, auras com `buildEffect`/SkSL) · 5 Integração com o app · 6 Finalização.
 
 ## Registro

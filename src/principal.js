@@ -99,9 +99,12 @@ function mudaCfg(fn) { const C = cfg(); fn(C); salvaCfg(C); ajustes(); }
 async function mestre() {
   const s = salaDe(await OBR.room.getMetadata()), box = $('#mestre');
   const sel = (k, rot, d) => `<label class="lin col"><span>${rot}</span><small>${d}</small><div class="seg">${[['tudo', 'Barras e números'], ['pct', 'Só %'], ['barra', 'Só a barra'], ['nada', 'Nada']].map(([v, n]) => `<button data-s="${k}:${v}" class="${s[k] === v ? 'on' : ''}">${n}</button>`).join('')}</div></label>`;
+  const selCa = (k, rot) => `<label class="lin col"><span>${rot}</span><small>Quem edita o token e o mestre sempre veem.</small><div class="seg">${[['mostra', 'À mostra'], ['esconde', 'Escondida']].map(([v, n]) => `<button data-s="${k}:${v}" class="${s[k] === v ? 'on' : ''}">${n}</button>`).join('')}</div></label>`;
   box.innerHTML = `<h3>O que os jogadores veem</h3>
     ${sel('jogador', 'Personagens dos jogadores', 'Tokens com algum jogador autorizado a editar.')}
     ${sel('npc', 'NPCs e inimigos', 'Tokens que só o mestre controla.')}
+    ${selCa('caJog', 'CA dos personagens dos jogadores')}
+    ${selCa('caNpc', 'CA dos NPCs e inimigos')}
     <p class="nt">Cada token pode ter a sua própria regra no painel (menu do token › Almas Impuras). Tokens escondidos e sob a névoa nunca mostram barras para os jogadores.</p>
     <h3>Combate</h3>
     <button class="btn main lg" data-a="rodada">Próxima rodada</button>
