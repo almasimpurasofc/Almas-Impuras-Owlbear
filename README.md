@@ -15,6 +15,7 @@ São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 2. Ative a extensão na sala. O mestre instala; os jogadores da sala recebem junto.
 
 ## O que faz
+- **Iniciativa** — toque no número para editar ou no retrato para retirar o personagem da ordem. O token continua no mapa. O mestre pode remover qualquer participante e os jogadores podem remover apenas os que controlam.
 - **Barras curvas** presas à moldura do token: vida à esquerda, mana à direita, vida temporária e recursos de classe em arcos finos por fora. Acompanham o token, animam ao mudar (o pedaço perdido some aos poucos), vida/mana críticas piscam. Tokens estáticos e animados.
 - **Painel do personagem** (menu do token): PV, PM, CA, PV temp., dano/cura/mana rápidos, barras e contadores, condições, mana primordial e afinidades, histórico com desfazer. As seções lembram se ficaram fechadas.
 - **Condições** do livro com ícones ao redor do token, rodadas, valor (Sangramento), origem e "só o mestre vê".

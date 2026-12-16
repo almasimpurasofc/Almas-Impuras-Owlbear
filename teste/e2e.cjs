@@ -20,8 +20,8 @@ const emite = (p, k) => p.evaluate(k => { const E = window.__obr; (E.ouv[k] || [
 const ficha = (p, id) => p.evaluate(id => window.__obr.itens.find(x => x.id === id).metadata['br.almasimpuras/ficha'], id);
 
 servidor.listen(0, async () => {
-  const B = `http://localhost:${servidor.address().port}`, b = await chromium.launch(), erros = [];
-  const pagina = async (url, vp = { width: 1300, height: 800 }) => { const p = await b.newPage({ viewport: vp }); p.on('pageerror', e => erros.push(e.message)); await p.goto(B + url); await espera(1300); return p; };
+  const B = `http://localhost:${servidor.address().port}`, b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH }), erros = [];
+  const pagina = async (url, vp = { width: 1300, height: 800 }) => { const p = await b.newPage({ viewport: vp, hasTouch: url.startsWith('/iniciativa.html') }); p.on('pageerror', e => erros.push(e.message)); await p.goto(B + url); await espera(1300); return p; };
   try {
     /* 1. barras no token */
     let p = await pagina('/teste/mesa.html');
@@ -63,13 +63,29 @@ servidor.listen(0, async () => {
     await p.close();
     /* 8. iniciativa (extensão própria) */
     p = await pagina('/iniciativa.html?acao=1', { width: 300, height: 480 });
-    await p.evaluate(() => { const E = window.__obr, tok = (id, n) => ({ id, type: 'IMAGE', name: n, visible: true, layer: 'CHARACTER', createdUserId: 'eu', position: { x: 0, y: 0 }, scale: { x: 1, y: 1 }, image: { url: '', mime: 'image/png', width: 1, height: 1 }, grid: { dpi: 1, offset: { x: 0, y: 0 } }, metadata: { 'br.almasimpuras/ficha': { pv: 1, pvm: 1, pm: 0, pmm: 0, inib: 2, jog: [], cond: [{ id: 'cego', r: 1 }] } } }); E.itens.push(tok('a', 'Ana'), tok('b', 'Bruno')); });
+    await p.evaluate(() => { const E = window.__obr, tok = (id, n) => ({ id, type: 'IMAGE', name: n, visible: true, layer: 'CHARACTER', createdUserId: 'outro', position: { x: 0, y: 0 }, scale: { x: 1, y: 1 }, image: { url: '/acao/iniciativa.svg', mime: 'image/svg+xml', width: 1, height: 1 }, grid: { dpi: 1, offset: { x: 0, y: 0 } }, metadata: { 'br.almasimpuras/ficha': { pv: 1, pvm: 1, pm: 0, pmm: 0, inib: 2, jog: [], cond: [{ id: 'cego', r: 1 }] } } }); E.itens.push(tok('a', 'Asmodeus Mefistófeles Montclair'), tok('b', 'Bruno')); });
     await emite(p, 'itens'); await espera(300);
     await p.locator('[data-ia=todos]').click(); await espera(400);
     const n = await p.locator('.ini-l li').count();
     for (let i = 0; i < n; i++) { await p.locator('[data-ia=prox]').click(); await espera(300); }
     confere('iniciativa: todos entram e a rodada sobe', n === 2 && /2/.test(await p.locator('.ini-rod span').innerText()));
     confere('iniciativa: a rodada conta as condições', !(await ficha(p, 'a')).cond.length);
+    for (const width of [300, 260, 480]) {
+      await p.setViewportSize({ width, height: 480 });
+      confere('iniciativa: número e ações visíveis a ' + width + ' px', await p.evaluate(() =>
+        document.documentElement.scrollWidth <= innerWidth &&
+        [...document.querySelectorAll('.ini-l input, .ini-l button')].every(el => el.getBoundingClientRect().right <= innerWidth)));
+    }
+    await p.setViewportSize({ width: 300, height: 480 });
+    const vez = await p.locator('.ini-l li.vez').getAttribute('data-ie');
+    await p.locator('.ini-l li.vez button.av').tap();
+    await espera(200);
+    confere('retrato remove só da iniciativa e a vez passa ao próximo',
+      await p.locator('.ini-l li').count() === 1 && await p.locator('.ini-l li.vez').count() === 1 &&
+      await p.locator('.ini-l li.vez').getAttribute('data-ie') !== vez && !!(await ficha(p, vez)));
+    await p.evaluate(() => window.__obr.ouv.player.forEach(f => f({ role: 'PLAYER', id: 'outro' })));
+    await espera(200);
+    confere('jogador sem controle não recebe botão no retrato', await p.locator('.ini-l .av[data-ia]').count() === 0);
     await p.close();
   } catch (e) { confere('o teste rodou até o fim', false, e.message); }
   confere('nenhum erro nas páginas', !erros.length, erros.slice(0, 3).join(' | '));

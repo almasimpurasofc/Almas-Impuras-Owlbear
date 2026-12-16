@@ -45,5 +45,7 @@ Visual: o mesmo do aplicativo (`almasimpurasofc/Almas-Impuras-APP`: carmesim, ou
 - 0.9.2: barras/contadores do app com `cor` e `ap:1` (o que some do app sai do token).
 1 Essencial (feita) · 2 Combate (condições, alvos, indicadores flutuantes) · 3 Magias (áreas) · 4 Efeitos (Surto Elemental, auras com `buildEffect`/SkSL) · 5 Integração com o app · 6 Finalização.
 
+- 0.9.3 — A grade .ini-l usa minmax(0, 1fr) para nomes longos não empurrarem a iniciativa para fora. O retrato editável reutiliza data-ia="tira". Preserve a verificação pode(e) e o teste de toque em teste/e2e.cjs.
+
 ## Registro
 Ao terminar qualquer mudança, acrescente uma entrada em `MUDANCAS.md` (data, branch, o que mudou, pendências).

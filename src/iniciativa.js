@@ -107,8 +107,9 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
     const linha = (e) => {
       const t = porId.get(e.tok), img = t && t.type === 'IMAGE' ? t.image.url : '', ed = pode(e), vez = atual && e.id === atual.id;
       if (!visivel(e)) return '';
+      const retrato = !img ? '<i></i>' : video(t) ? `<video src="${esc(img)}" muted autoplay loop playsinline disablepictureinpicture></video>` : `<img src="${esc(img)}" alt="">`;
       return `<li class="${vez ? 'vez' : ''}${t && !t.visible ? ' oc' : ''}" data-ie="${e.id}">
-        <span class="av">${!img ? '<i></i>' : video(t) ? `<video src="${esc(img)}" muted autoplay loop playsinline disablepictureinpicture></video>` : `<img src="${esc(img)}" alt="">`}</span>
+        ${ed ? `<button type="button" class="av" data-ia="tira" title="Tirar da iniciativa" aria-label="Tirar ${esc(e.n)} da iniciativa">${retrato}</button>` : `<span class="av">${retrato}</span>`}
         <span class="nm" title="${esc(e.txt || '')}">${esc(e.n)}${!compacto && e.txt ? `<small>${esc(e.txt)}</small>` : ''}</span>
         ${ed ? `<input type="number" inputmode="numeric" data-iv value="${esc(e.v)}" aria-label="Iniciativa de ${esc(e.n)}">` : `<b>${esc(e.v)}</b>`}
         ${ed && !compacto ? `<button data-ia="rola" title="Rolar de novo (d20 + bônus)">🎲</button><button data-ia="tira" title="Tirar da iniciativa">✕</button>` : ''}</li>`;
@@ -119,7 +120,7 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
       <div class="ini-rod">${gm ? '<button data-ia="volta" title="Voltar a vez">⏮</button>' : ''}<span>Rodada ${st.rod}</span>${gm || minha ? `<button data-ia="prox" title="${gm ? 'Próximo' : 'Terminar a minha vez'}">⏭</button>` : ''}</div>
       ${compacto ? '' : `<div class="g2"><button class="btn o" data-ia="sel">Entrar / sair: selecionados</button>${gm ? '<button class="btn o" data-ia="todos">Todos com ficha</button>' : ''}</div>
       ${gm ? '<div class="g2"><button class="btn o" data-ia="rolanpc">Rolar os NPCs de novo</button><button class="btn o" data-ia="fim">Encerrar</button></div>' : ''}
-      <p class="nt">Toque no número para mudar. O bônus de cada um (Destreza, Iniciativa Aprimorada…) fica no menu do token › Mais › Barras e contadores. Na vez de cada um, as durações dele contam 1 rodada, a Cura Acelerada dá 1 PV e, com 0 PV, vem o lembrete do teste contra a morte. Ao voltar ao primeiro, a rodada sobe (quem não está na lista conta aí).</p>`}
+      <p class="nt">Toque no número para mudar ou no retrato para tirar da iniciativa. O bônus de cada um (Destreza, Iniciativa Aprimorada…) fica no menu do token › Mais › Barras e contadores. Na vez de cada um, as durações dele contam 1 rodada, a Cura Acelerada dá 1 PV e, com 0 PV, vem o lembrete do teste contra a morte. Ao voltar ao primeiro, a rodada sobe (quem não está na lista conta aí).</p>`}
     </div>`;
     if (html === ultimoHtml) return;   // nada mudou: não refaz (o vídeo dos tokens animados não reinicia)
     ultimoHtml = html; el.innerHTML = html;
@@ -134,7 +135,7 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
     let fins = null;
     await mudaIni(async st => {
       const atual = st.lista[st.vez];
-      if (a === 'tira') { const i = st.lista.findIndex(x => x.id === id); if (i >= 0) { st.lista.splice(i, 1); if (st.vez > i) st.vez--; } }
+      if (a === 'tira') { const i = st.lista.findIndex(x => x.id === id); if (i >= 0 && pode(st.lista[i])) { st.lista.splice(i, 1); if (st.vez > i) st.vez--; } }
       if (a === 'rola') { const x = st.lista.find(y => y.id === id), t = x && porId.get(x.tok); if (x && t) Object.assign(x, rolaToken(t), { id: x.id }); ordena(st, atual); }
       if (a === 'rolanpc') { for (const x of st.lista) { const t = porId.get(x.tok), f = t && fichaDe(t); if (t && !(f && f.jog && f.jog.length)) Object.assign(x, rolaToken(t), { id: x.id }); } ordena(st, atual); }
       if (a === 'ordena') ordena(st, atual);

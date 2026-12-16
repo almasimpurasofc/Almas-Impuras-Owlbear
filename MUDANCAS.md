@@ -4,6 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Codex · branch `main` · 0.9.3 — Iniciativa no celular
+- Reproduzido o corte com nome comprido nas larguras 260 e 300 px. Em `src/estilo.css`, a coluna da grade pode encolher até zero, o nome recebe reticências, o valor mantém a largura e os botões ficam mais próximos em painéis de até 320 px.
+- Em `src/iniciativa.js`, tocar na foto (inclusive animada) executa a mesma remoção imediata do ✕. Quem não controla o token vê só a imagem. A ação confere a permissão novamente. Preserva ficha e token na cena e mantém a regra de vez existente, sem cobrar uma rodada extra.
+- `teste/e2e.cjs` aceita CHROMIUM_PATH opcional. Build e 15 verificações passaram na mesa simulada em Chromium, incluindo larguras 260, 300 e 480 px, toque no participante ativo e visualização sem permissão. Sem mudança de metadata. Pendente conferir em aparelho físico com Owlbear.
+- Versões dos dois manifestos, VERSAO e pacote atualizadas. Lockfile alinhado ao pacote, sem troca de dependências.
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.2, publicado no `main`
 - Com o APP 0.9.6 (barras com cor e contadores em "Vida, Mana, Defesa e Outros"): `paraToken` usa a `cor` do app e marca o que veio de lá com `ap:1`; barra/contador apagado no app sai do token; trocar barra ↔ contador no app troca no token.
 
