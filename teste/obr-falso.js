@@ -4,7 +4,7 @@
 const T = window.top;
 if (!T.__obr) T.__obr = {
   papel: 'GM', eu: 'eu', nome: 'Mestre', sel: [], dpi: 150, sala: {}, jogadores: [{ id: 'j1', name: 'Ana', color: '#e0a030', role: 'PLAYER' }],
-  itens: [], locais: [], menus: [], avisos: [], ouv: {}, atual: 0
+  itens: [], locais: [], menus: [], avisos: [], ouv: {}, atual: 0, cena: {}, ferr: null, modos: {}, acoesF: {}, msgs: []
 };
 const E = T.__obr;
 const ouve = (k, f) => { (E.ouv[k] = E.ouv[k] || []).push(f); return () => { E.ouv[k] = E.ouv[k].filter(x => x !== f); }; };
@@ -50,16 +50,21 @@ const OBR = {
   },
   scene: {
     async isReady() { return true; }, onReadyChange: f => ouve('pronta', f),
-    grid: { async getDpi() { return E.dpi; }, onChange: f => ouve('grade', f) },
+    grid: { async getDpi() { return E.dpi; }, onChange: f => ouve('grade', f),
+      async getScale() { return { raw: '1.5m', parsed: { multiplier: 1.5, unit: 'm', digits: 1 } }; },
+      async getDistance(a, b) { return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) / E.dpi; } },
     items: api('itens', 'itens'), local: api('locais', 'locais'),
-    async getMetadata() { return {}; }, async setMetadata() { }, onMetadataChange: () => () => { }
+    async getMetadata() { return copia(E.cena); }, async setMetadata(u) { Object.assign(E.cena, copia(u)); emite('cena', copia(E.cena)); },
+    onMetadataChange: f => ouve('cena', f)
   },
   contextMenu: { async create(m) { E.menus = E.menus.filter(x => x.id !== m.id); E.menus.push(m); }, async remove(id) { E.menus = E.menus.filter(x => x.id !== id); } },
   notification: { async show(m, t) { E.avisos.push([m, t || 'DEFAULT']); } },
   popover: { async open() { }, async close() { } },
   modal: { async open(m) { E.modal = m; emite('modal', m); }, async close() { E.modal = null; emite('modal', null); } },
   _ouve: ouve, action: { async setBadgeText() { }, async open() { }, async close() { } },
-  broadcast: { async sendMessage() { }, onMessage: () => () => { } },
+  broadcast: { async sendMessage(c, data, o) { E.msgs.push([c, data]); emite('msg:' + c, { data, connectionId: 'x' }); }, onMessage: (c, f) => ouve('msg:' + c, f) },
+  tool: { async create(t) { E.ferr = t; }, async createMode(m) { E.modos[m.id] = m; }, async createAction(a) { E.acoesF[a.id] = a; },
+    onToolChange: f => ouve('ferr', f), async activateTool(id) { emite('ferr', id); }, async getActiveTool() { return 'x'; } },
   theme: { async getTheme() { return { mode: 'DARK' }; }, onChange: () => () => { } }
 };
 T.__obrEmite = emite;
@@ -92,3 +97,7 @@ class TextB extends Gen {
   .forEach(k => { TextB.prototype[k] = function (v) { this.i.text.style[k] = v; return this; }; });
 export const buildPath = () => new PathB();
 export const buildText = () => new TextB();
+class ImgB extends Gen {
+  constructor(img, grid) { super('IMAGE', { image: img, grid, text: undefined }); }
+}
+export const buildImage = (img, grid) => new ImgB(img, grid);

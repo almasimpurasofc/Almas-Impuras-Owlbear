@@ -6,8 +6,11 @@
 export const ID = 'br.almasimpuras';
 export const META = ID + '/ficha';
 export const SALA = ID + '/sala';
+export const ALVOS = ID + '/alvos';   // metadata da cena: {jogadorId: {tipo, de, para:[ids], t}}
+export const VINC = ID + '/vinc';     // metadata da cena: [{id, tipo, de, para, t, por}] (agarrão, concentração)
+export const AVISO = ID + '/aviso';   // canal de mensagens: {tok, txt, cor}
 export const TAG = ID + '/barra';
-export const VERSAO = '0.1.3';
+export const VERSAO = '0.2.0';
 /* endereço de uma página da extensão com a marca da montagem (evita cópia velha no navegador) */
 export const pagina = (p, base = location.href) => { const u = new URL(p, base); u.searchParams.set('m', __MONTAGEM__); return u.href; };
 export const SITE = 'https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/';
@@ -22,6 +25,7 @@ export const FICHA_PADRAO = () => ({
   v: 1, pv: 10, pvm: 10, pvt: 0, pm: 10, pmm: 10, ca: 10,
   rec: [],      // recursos com barra: {id, n, v, m, cor, lado: 'dir' (padrão) | 'esq'}
   cont: [],     // contadores: {id, n, v, cor, tk (mostrar no token, padrão sim)}
+  cond: [],     // condições: {id, r, v, o, s} (ver condicoes.js)
   mana: [],     // elementos (mana primordial primeiro)
   jog: [],      // ids dos jogadores que podem editar
   vis: '',      // '' = regra da sala, 'tudo' | 'pct' | 'nada' (o que os jogadores veem)
@@ -59,9 +63,10 @@ export const podeEditar = (item, ficha, papel, eu) =>
    cabeçalho e ações rápidas; medida na mesa de teste */
 export function alturaMenu(f, pode, so) {
   if (!f) return 200;
-  if (so) return 170;
+  if (so) return 170 + ((f.cond || []).some(c => !c.s) ? 38 : 0);
+  const faixa = pode || (f.cond || []).length ? 38 : 0;
   const linhas = Math.ceil((4 + (f.rec || []).length + (f.cont || []).length + 1) / 2);
-  return Math.max(170, Math.min(640, 124 + linhas * 63 - (pode ? 0 : 75)));
+  return Math.max(170, Math.min(640, 124 + faixa + linhas * 63 - (pode ? 0 : 75)));
 }
 
 /* ---------- ajustes de cada pessoa ---------- */
@@ -75,6 +80,10 @@ export const CFG_PADRAO = () => ({
   opac: 0.95,
   texto: 1,              // tamanho dos números
   selos: true,           // CA (escudo embaixo) e contadores (no alto) sobre o token
+  conds: true,           // ícones das condições ao redor do token
+  efx: true,             // efeitos de condição (aro colorido; Morrendo pulsa)
+  flut: true,            // números e avisos flutuantes (−5 PV, CRÍTICO!…)
+  alvos: true,           // marcas de alvo e vínculos
   cores: { pv: '#c8283a', pm: '#2f74e0', pvt: '#b85ad8', trilho: '#160a10', borda: '#d8b25a' }
 });
 export function cfg() {

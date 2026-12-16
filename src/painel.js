@@ -4,7 +4,9 @@
    - 'av'    (painel.html?av=<token>, janela do Owlbear): só as configurações avançadas.
    Lê e grava a ficha em metadata[META] do token. */
 import OBR from '@owlbear-rodeo/sdk';
-import { ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina } from './comum.js';
+import { ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC, AVISO } from './comum.js';
+import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoes.js';
+import { acaoDe } from './acoes.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (v, m) => m > 0 ? Math.max(0, Math.min(100, v / m * 100)) : 0;
@@ -14,7 +16,7 @@ const ENGRENAGEM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 1
 const ESCUDO = '<svg viewBox="0 0 24 24" class="esc" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>';
 
 export function criaPainel(el, { modo = 'cheio' } = {}) {
-  let eu = '', nome = '', papel = 'PLAYER', jogadores = [], sala = salaDe({}), tokId = null, item = null, qtd = 1, abertos = {};
+  let eu = '', nome = '', papel = 'PLAYER', jogadores = [], sala = salaDe({}), tokId = null, item = null, qtd = 1, abertos = {}, vinc = [], nomes = new Map();
   const menu = modo === 'menu', av = modo === 'av';
 
   async function salva(fn, txt) {
@@ -47,6 +49,13 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     </div>`;
   }
 
+  /* faixa de condições do menu: ícones das ativas (rodadas no canto) e ＋ que abre a janela */
+  function faixa(f, pode, sec) {
+    const l = (f.cond || []).filter(c => sec || !c.s);
+    return `<div class="cds">${l.map(c => `<button class="cd" data-a="conds" title="${esc(condDe(c.id).n)}${c.r ? ' · ' + c.r + ' rodada(s)' : ''}${c.o ? ' · ' + esc(c.o) : ''}"><img src="./cond/${c.id}.png" alt="${esc(condDe(c.id).n)}">${c.r ? `<i>${c.r}</i>` : ''}${condDe(c.id).v && c.v ? `<i class="v">${c.v}</i>` : ''}</button>`).join('')}
+      ${pode ? `<button class="cd mais" data-a="conds" title="Aplicar ou tirar condições">＋</button>` : ''}${!l.length && pode ? '<small>Condições</small>' : ''}</div>`;
+  }
+
   function rapido() {
     return `<div class="rap2">
       <button class="btn d" data-a="dano">Dano</button>
@@ -61,7 +70,21 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
   function avancado(f, pode) {
     const dis = pode ? '' : 'disabled', gm = papel === 'GM';
     const sec = (id, tit, corpo, extra = '') => `<details class="sec" data-sec="${id}" ${(abertos[id] ?? true) ? 'open' : ''}><summary>${tit}${extra}</summary>${corpo}</details>`;
+    const seg = gm || pode, ativas = (f.cond || []).filter(c => seg || !c.s);
+    const vs = vinc.filter(v => v.de === tokId || (v.para || []).includes(tokId));
     return `
+      ${sec('cond', 'Condições', `
+        ${pode ? `<div class="cgrid">${CONDICOES.map(c => { const on = (f.cond || []).some(x => x.id === c.id); return `<button data-cond="${c.id}" class="${on ? 'on' : ''}" style="--c:${c.cor}" title="${esc(c.d)}" aria-pressed="${on}"><img src="./cond/${c.id}.png" alt=""><span>${esc(c.n)}</span></button>`; }).join('')}</div>` : ''}
+        ${ativas.length ? `<div class="clis">${ativas.map(c => { const d = condDe(c.id); return `<div class="cli" data-cid="${c.id}" style="--c:${d.cor}">
+          <img src="./cond/${c.id}.png" alt=""><div class="cin"><b>${esc(d.n)}${c.s ? ' <small>· só o mestre vê</small>' : ''}</b><small>${esc(d.d)}</small>
+          <div class="cct"><span>Rodadas</span><span class="st">${pode ? '<button data-cr="-1">−</button>' : ''}<input type="number" inputmode="numeric" data-ck2="r" value="${c.r || 0}" ${dis}>${pode ? '<button data-cr="1">＋</button>' : ''}</span>
+          ${d.v ? `<span>Valor</span><span class="st">${pode ? '<button data-cvv="-1">−</button>' : ''}<input type="number" inputmode="numeric" data-ck2="v" value="${c.v || 0}" ${dis}>${pode ? '<button data-cvv="1">＋</button>' : ''}</span>` : ''}</div>
+          <input class="co" data-ck2="o" value="${esc(c.o)}" placeholder="Origem (quem ou o que causou)" ${dis}>
+          ${gm ? `<label class="cs"><input type="checkbox" data-ck2="s" ${c.s ? 'checked' : ''}> Só o mestre vê</label>` : ''}</div>
+          ${pode ? `<button class="tira" data-ctira="${c.id}" title="Tirar ${esc(d.n)}">✕</button>` : ''}</div>`; }).join('')}</div>` : '<p class="nt">Nenhuma condição.</p>'}
+        <p class="nt">Rodadas 0 = sem duração. O mestre conta as rodadas no botão da extensão › Mestre › Próxima rodada. ${NAO_ACUMULA}</p>`)}
+      ${pode || gm ? sec('avisos', 'Avisos de combate', `<div class="avs">${[['CRÍTICO!', '#ffcf4a'], ['RESISTIU!', '#9fd0ff'], ['IMUNE!', '#d8d8e8'], ['ESQUIVOU!', '#8ff0c0']].map(([t, c]) => `<button class="btn o" data-aviso="${t}" style="--c:${c}">${t}</button>`).join('')}</div><p class="nt">Aparece sobre o token para toda a mesa e some sozinho.</p>`) : ''}
+      ${vs.length ? sec('vinc', 'Vínculos', `<div class="lista">${vs.map(v => `<div class="li vl"><span>${esc(acaoDe(v.tipo).n)}: ${esc(nomes.get(v.de) || '?')} → ${esc((v.para || []).map(p => nomes.get(p) || '?').join(', '))}</span>${pode || gm ? `<button data-vtira="${v.id}" title="Desfazer">✕</button>` : ''}</div>`).join('')}</div>`) : ''}
       ${sec('rec', 'Barras e contadores', `
         <div class="lista">${(f.rec || []).map((r, i) => `<div class="li" data-r="${r.id}"><input class="nm" data-rk="n" value="${esc(r.n)}" ${dis} placeholder="Nome"><input type="number" data-rk="v" value="${r.v}" ${dis}><span>/</span><input type="number" data-rk="m" value="${r.m}" ${dis}>${pode ? `<input type="color" data-rk="cor" value="${esc(r.cor || '#d8b25a')}" title="Cor"><button data-lado="${i}" class="lado" title="Lado da barra no token: ${r.lado === 'esq' ? 'esquerda (vida)' : 'direita (mana)'}">${r.lado === 'esq' ? 'Esq' : 'Dir'}</button><button data-mv="rec:${i}:-1" title="Subir">↑</button><button data-mv="rec:${i}:1" title="Descer">↓</button><button data-del="rec:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}
         ${(f.cont || []).map((c, i) => `<div class="li ct" data-c="${c.id}"><input class="nm" data-ck="n" value="${esc(c.n)}" ${dis} placeholder="Contador"><input type="number" data-ck="v" value="${c.v}" ${dis}>${pode ? `<input type="color" data-ck="cor" value="${esc(corCont(c, i))}" title="Cor"><button data-tk="${i}" class="tg ${c.tk === false ? '' : 'on'}" title="Mostrar no token">◉</button><button data-mv="cont:${i}:-1" title="Subir">↑</button><button data-mv="cont:${i}:1" title="Descer">↓</button><button data-del="cont:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}</div>
@@ -87,7 +110,8 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     const mana = f.mana.length ? `<span class="mn">${f.mana.map(m => `<i style="--c:${(ELEMENTOS.find(e => e[0] === m) || [, '#999'])[1]}" title="${esc(m)}"></i>`).join('')}</span>` : '';
     const topo = `<header class="tk"><h1>${esc(item.name || 'Personagem')}</h1>${mana}${av ? '<button class="fecha" data-a="fechar" aria-label="Fechar">✕</button>' : ''}</header>`;
     if (av) { el.innerHTML = topo + (so ? aviso : avancado(f, pode)); return; }
-    el.innerHTML = topo + blocos(f, pode, so) + (so ? aviso : (pode ? rapido() : '') +
+    const sec = papel === 'GM' || pode;
+    el.innerHTML = topo + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : (pode ? rapido() : '') +
       (menu ? '' : avancado(f, pode)));
   }
 
@@ -98,6 +122,13 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
     if (b.dataset.q) { qtd = Math.max(1, num(qtd, 1) + num(b.dataset.q)); const i = el.querySelector('#qtd'); if (i) i.value = qtd; return; }
     const a = b.dataset.a;
     if (a === 'ativar') return OBR.scene.items.updateItems([tokId], d => d.forEach(x => { x.metadata[META] = FICHA_PADRAO(); })).catch(() => OBR.notification.show('Sem permissão para mudar este token.', 'ERROR'));
+    if (a === 'conds') { return OBR.modal.open({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId) + '&sec=cond'), width: 420, height: 620 }); }
+    if (b.dataset.cond) { const id = b.dataset.cond, on = (f0.cond || []).some(c => c.id === id); return salva(f => on ? tiraCond(f, id) : aplicaCond(f, id), (on ? 'Tirou ' : '') + condDe(id).n); }
+    if (b.dataset.ctira) { const id = b.dataset.ctira; return salva(f => tiraCond(f, id), 'Tirou ' + condDe(id).n); }
+    if (b.dataset.cr || b.dataset.cvv) { const id = b.closest('[data-cid]').dataset.cid, k = b.dataset.cr ? 'r' : 'v', d = num(b.dataset.cr || b.dataset.cvv);
+      return salva(f => ({ cond: f.cond.map(c => c.id === id ? { ...c, [k]: Math.max(0, num(c[k]) + d) } : c) }), `${condDe(id).n}: ${k === 'r' ? 'rodadas' : 'valor'} ${d > 0 ? '+1' : '−1'}`); }
+    if (b.dataset.aviso) return OBR.broadcast.sendMessage(AVISO, { tok: tokId, txt: b.dataset.aviso, cor: getComputedStyle(b).getPropertyValue('--c').trim() }, { destination: 'ALL' });
+    if (b.dataset.vtira) return OBR.scene.getMetadata().then(m => OBR.scene.setMetadata({ [VINC]: (m[VINC] || []).filter(v => v.id !== b.dataset.vtira) }));
     if (a === 'avancado') return OBR.modal.open({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId)), width: 420, height: 620 });
     if (a === 'fechar') return OBR.modal.close(MODAL);
     if (a === 'dano') return salva(f => dano(f, n), `−${n} PV (dano)`);
@@ -124,6 +155,8 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
       const lista = li.dataset.r ? 'rec' : 'cont', id = li.dataset.r || li.dataset.c, k = t.dataset.rk || t.dataset.ck, v = k === 'n' || k === 'cor' ? t.value : num(t.value);
       return salva(f => ({ [lista]: f[lista].map(x => x.id === id ? { ...x, [k]: v, ...(k === 'm' && x.v > v ? { v } : {}) } : x) }), `${k === 'n' ? 'Nome' : k === 'cor' ? 'Cor' : 'Valor'}: ${v}`);
     }
+    if (t.dataset.ck2) { const id = t.closest('[data-cid]').dataset.cid, k = t.dataset.ck2, v = k === 's' ? t.checked : k === 'o' ? t.value.slice(0, 40) : Math.max(0, Math.round(num(t.value)));
+      return salva(f => ({ cond: f.cond.map(c => c.id === id ? { ...c, [k]: v } : c) }), `${condDe(id).n}: ${{ r: 'rodadas', v: 'valor', o: 'origem', s: 'segredo' }[k]} ${k === 's' ? (v ? 'sim' : 'não') : v}`); }
     if (t.dataset.vis != null) return salva(() => ({ vis: t.value }), 'Visibilidade: ' + (t.value || 'regra da sala'));
     if (t.dataset.jog) { const id = t.dataset.jog, on = t.checked; return salva(f => ({ jog: on ? [...new Set([...f.jog, id])] : f.jog.filter(x => x !== id) }), (on ? 'Pode editar: ' : 'Não edita mais: ') + ((jogadores.find(p => p.id === id) || {}).name || '')); }
   });
@@ -142,7 +175,13 @@ export function criaPainel(el, { modo = 'cheio' } = {}) {
       OBR.room.onMetadataChange(m => { sala = salaDe(m); desenha(); });
       OBR.party.onChange(p => { jogadores = p.filter(x => x.role !== 'GM'); desenha(); });
       OBR.player.onChange(p => { if (p.role !== papel) { papel = p.role; desenha(); } nome = p.name; });
+      const lerCena = async m => { vinc = (m && m[VINC]) || []; };
+      try { await lerCena(await OBR.scene.getMetadata()); } catch (e) { }
+      OBR.scene.onMetadataChange(async m => { const a = JSON.stringify(vinc); await lerCena(m); if (JSON.stringify(vinc) !== a) desenha(); });
+      const lerNomes = l => { nomes = new Map(l.map(i => [i.id, i.name])); };
+      try { lerNomes(await OBR.scene.items.getItems(i => i.layer === 'CHARACTER' || i.layer === 'MOUNT' || i.layer === 'PROP')); } catch (e) { }
       OBR.scene.items.onChange(itens => {
+        lerNomes(itens);
         if (!tokId) return;
         const n = itens.find(i => i.id === tokId) || null;
         const ae = document.activeElement, qf = ae && ae.id === 'qtd' && el.contains(ae);

@@ -1,8 +1,9 @@
 /* Popover do botão da extensão: abas Personagem, Ajustes (deste aparelho), Mestre e Sobre. */
 import OBR from '@owlbear-rodeo/sdk';
-import { META, SALA, VERSAO, fichaDe, FICHA_PADRAO, salaDe, cfg, salvaCfg, CFG_PADRAO, visao, podeEditar } from './comum.js';
+import { META, SALA, ALVOS, VINC, VERSAO, fichaDe, FICHA_PADRAO, salaDe, cfg, salvaCfg, CFG_PADRAO, visao, podeEditar } from './comum.js';
 import { anel, trecho } from './geometria.js';
 import { criaPainel } from './painel.js';
+import { passaRodada, condDe } from './condicoes.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -50,8 +51,12 @@ function ajustes() {
     <h3>Qualidade gráfica</h3>${op('qual', [['alta', 'Alta', 'Animações completas, pedaço perdido some aos poucos, vida crítica pisca'], ['equilibrado', 'Equilibrado', 'Animações curtas'], ['desempenho', 'Desempenho', 'Sem animações']])}
     <p class="nt">${{ alta: 'Animações completas: a barra desliza, o pedaço perdido some aos poucos e a vida crítica pisca.', equilibrado: 'Animações curtas, sem piscar: gasta menos bateria.', desempenho: 'Sem animações: só as barras e os números.' }[C.qual]} Vale só para este aparelho.</p>
     <h3>Números</h3>${op('mostra', [['valores', 'Valores'], ['pct', 'Porcentagem'], ['barras', 'Só as barras']])}
-    <h3>CA e contadores no token</h3><div class="seg"><button data-o="selos:1" class="${C.selos ? 'on' : ''}">Mostrar</button><button data-o="selos:0" class="${C.selos ? '' : 'on'}">Esconder</button></div>
-    <p class="nt">A CA aparece num escudo embaixo do token e os contadores (com ◉ ligado) em selos no alto.</p>
+    <h3>No token</h3>
+    <div class="lin"><span>CA e contadores<small>A CA num escudo embaixo e os contadores (com ◉) no alto.</small></span><div class="seg sn"><button data-o="selos:1" class="${C.selos ? 'on' : ''}">Sim</button><button data-o="selos:0" class="${C.selos ? '' : 'on'}">Não</button></div></div>
+    <div class="lin"><span>Condições<small>Ícones ao redor do token, com as rodadas que faltam.</small></span><div class="seg sn"><button data-o="conds:1" class="${C.conds ? 'on' : ''}">Sim</button><button data-o="conds:0" class="${C.conds ? '' : 'on'}">Não</button></div></div>
+    <div class="lin"><span>Efeitos das condições<small>Aro colorido; Morrendo pulsa.</small></span><div class="seg sn"><button data-o="efx:1" class="${C.efx ? 'on' : ''}">Sim</button><button data-o="efx:0" class="${C.efx ? '' : 'on'}">Não</button></div></div>
+    <div class="lin"><span>Números flutuantes<small>−5 PV, +3 PM, CRÍTICO!… sobem e somem.</small></span><div class="seg sn"><button data-o="flut:1" class="${C.flut ? 'on' : ''}">Sim</button><button data-o="flut:0" class="${C.flut ? '' : 'on'}">Não</button></div></div>
+    <div class="lin"><span>Alvos e vínculos<small>Miras, linhas, correntes e distâncias.</small></span><div class="seg sn"><button data-o="alvos:1" class="${C.alvos ? 'on' : ''}">Sim</button><button data-o="alvos:0" class="${C.alvos ? '' : 'on'}">Não</button></div></div>
     <h3>Tamanho e posição</h3>
     ${sl('esp', 'Espessura', 0.04, 0.22, 0.01, v => Math.round(v * 100) + '%')}
     ${sl('dist', 'Distância da borda', 0.85, 1.3, 0.01, v => Math.round(v * 100) + '%')}
@@ -71,6 +76,11 @@ async function mestre() {
     ${sel('jogador', 'Personagens dos jogadores', 'Tokens com algum jogador autorizado a editar.')}
     ${sel('npc', 'NPCs e inimigos', 'Tokens que só o mestre controla.')}
     <p class="nt">Cada token pode ter a sua própria regra no painel (menu do token › Almas Impuras). Tokens escondidos e sob a névoa nunca mostram barras para os jogadores.</p>
+    <h3>Combate</h3>
+    <button class="btn main lg" data-a="rodada">Próxima rodada</button>
+    <p class="nt">Conta 1 rodada em todas as condições com duração e tira as que acabaram.</p>
+    <button class="btn o lg" data-a="encerra">Encerrar combate</button>
+    <p class="nt">Tira os alvos marcados e os vínculos (agarrões, concentrações) da cena. As condições ficam.</p>
     <h3>Atalhos</h3><button class="btn o lg" data-a="ativartodos">Ativar ficha em todos os personagens da cena</button>`;
 }
 
@@ -78,9 +88,21 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.aba) { aba = b.dataset.aba; abas(); return; }
   if (b.dataset.tok) { escolhido = b.dataset.tok; await painel.carrega(escolhido); lista(); return; }
-  if (b.dataset.o) { const [k, v] = b.dataset.o.split(':'); mudaCfg(C => { C[k] = k === 'selos' ? v === '1' : v; }); return; }
+  if (b.dataset.o) { const [k, v] = b.dataset.o.split(':'); mudaCfg(C => { C[k] = ['selos', 'conds', 'efx', 'flut', 'alvos'].includes(k) ? v === '1' : v; }); return; }
   if (b.dataset.a === 'padrao') { salvaCfg(CFG_PADRAO()); ajustes(); return; }
   if (b.dataset.s) { const [k, v] = b.dataset.s.split(':'), s = salaDe(await OBR.room.getMetadata()); s[k] = v; await OBR.room.setMetadata({ [SALA]: s }); mestre(); return; }
+  if (b.dataset.a === 'rodada') {
+    const its = await OBR.scene.items.getItems(i => i.metadata && i.metadata[META] && (i.metadata[META].cond || []).some(c => c.r > 0));
+    const fins = [];
+    if (its.length) await OBR.scene.items.updateItems(its.map(i => i.id), d => d.forEach(x => {
+      const f = { ...FICHA_PADRAO(), ...x.metadata[META] }, { cond, fim } = passaRodada(f);
+      fim.forEach(c => fins.push(`${condDe(c.id).n} (${x.name})`));
+      x.metadata[META] = { ...f, cond };
+    }));
+    OBR.notification.show(fins.length ? 'Acabou: ' + fins.join(', ') : its.length ? 'Rodada contada.' : 'Nenhuma condição com duração.');
+    return;
+  }
+  if (b.dataset.a === 'encerra') { await OBR.scene.setMetadata({ [ALVOS]: {}, [VINC]: [] }); OBR.notification.show('Combate encerrado: alvos e vínculos tirados.'); return; }
   if (b.dataset.a === 'ativartodos') {
     const its = await OBR.scene.items.getItems(i => i.type === 'IMAGE' && i.layer === 'CHARACTER' && !(i.metadata && i.metadata[META]));
     if (its.length) await OBR.scene.items.updateItems(its.map(i => i.id), d => d.forEach(x => { x.metadata[META] = FICHA_PADRAO(); }));

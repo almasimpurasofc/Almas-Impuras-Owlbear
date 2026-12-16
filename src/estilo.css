@@ -188,3 +188,34 @@ body.embed:not(.av) .painel { min-height: 100vh; }
 .bl.mais svg { width: 22px; height: 22px; fill: currentColor; }
 .bl.mais small { color: var(--ouro); }
 .bl.mais:hover { border-style: solid; border-color: var(--ouro); }
+
+/* ---------- 0.2.0: condições, avisos e vínculos ---------- */
+.cds { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 32px; margin: -2px 0 7px; }
+.cds small { color: var(--apagado); font-size: 11px; }
+.cd { position: relative; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; }
+.cd img { width: 30px; height: 30px; display: block; }
+.cd i { position: absolute; right: -3px; bottom: -3px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: #1f2a44; border: 1px solid #000; font: 700 10px/13px Montserrat, sans-serif; font-style: normal; color: #fff; }
+.cd i.v { right: auto; left: -3px; background: #8a1020; }
+.cd.mais { border: 1px dashed var(--borda); color: var(--ouro); font-size: 16px; background: #1a050b; }
+.cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 5px; margin-bottom: 8px; }
+.cgrid button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px; border-radius: 9px; border: 1px solid var(--borda); background: #1a050b; font-size: 11px; opacity: .72; }
+.cgrid button img { width: 30px; height: 30px; }
+.cgrid button.on { opacity: 1; border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset, 0 0 10px color-mix(in srgb, var(--c) 50%, transparent); background: color-mix(in srgb, var(--c) 22%, #14040a); }
+.clis { display: grid; gap: 6px; margin-bottom: 6px; }
+.cli { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: start; padding: 7px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c) 70%, #000); background: color-mix(in srgb, var(--c) 14%, #0c0306); }
+.cli > img { width: 34px; height: 34px; }
+.cin { display: grid; gap: 4px; min-width: 0; }
+.cin > small { color: var(--apagado); font-size: 11px; line-height: 1.35; }
+.cin b small { color: var(--apagado); font-weight: 400; }
+.cct { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 11px; color: var(--apagado); }
+.cct .st input { width: 40px; text-align: center; background: #0c0306; border: 1px solid var(--borda); border-radius: 6px; min-height: 26px; padding: 2px; }
+.cct .st button { background: #2e0a13; border: 1px solid var(--borda); }
+.cin .co { background: #0c0306; border: 1px solid var(--borda); border-radius: 7px; padding: 5px 7px; min-height: 30px; width: 100%; font-size: 12px; }
+.cs { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--apagado); }
+.cli .tira { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--borda); background: #2e0a13; padding: 0; }
+.avs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.avs .btn { color: var(--c); font-weight: 800; letter-spacing: .04em; min-height: 36px; }
+.li.vl span { flex: 1 1 auto; font-size: 12px; }
+.lin small { display: block; }
+.seg.sn { flex: 0 0 auto; flex-wrap: nowrap; } .seg.sn button { flex: 0 0 auto; padding: 6px 12px; }
+.li.vl { flex-wrap: nowrap; }

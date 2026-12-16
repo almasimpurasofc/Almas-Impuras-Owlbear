@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.2.0 (Etapa 2 — combate)
+- Condições do livro (cap. de combate): Agarrado, Caído, Cego, Contido (com regra) + citadas sem regra (Amedrontado, Confuso, Envenenado, Exaustão, Incapacitado, Inconsciente, Morrendo, Surdo) + Sangramento (talento Ataque Furtivo, com valor). Ícones próprios. No token: anel por fora das barras (alto e lados), rodadas e valor em selinhos; aro de efeito (Morrendo pulsa). Menu: faixa de condições + ＋; janela ⚙: aplicar/tirar, rodadas, valor, origem, "só o mestre vê", descrição do livro. Mestre › Próxima rodada / Encerrar combate.
+- Ferramenta Alvos (barra do Owlbear), 8 modos: ataque (mira), magia ofensiva (círculo rúnico na cor da mana primordial), cura, proteção (escudo), agarrão (correntes, vínculo), fortalecimento (▲), enfraquecimento (▼), concentração (fio mágico, vínculo). Vários alvos, distância em metros pela escala da grade, cancelar (✕, Esc, duplo toque no vazio). Respeita tokens escondidos.
+- Números flutuantes (−5 PV, +3 PM; "Dano!" para quem vê só %), avisos CRÍTICO!/RESISTIU!/IMUNE!/ESQUIVOU! para toda a mesa. Ficam na camada abaixo da névoa.
+- Ajustes › No token: liga/desliga CA e contadores, condições, efeitos, números flutuantes, alvos.
+- Testado na mesa de teste (mestre e jogador) sem erros. Pendências: conferir no Owlbear real a ferramenta (cliques, cursor), as imagens dos ícones e o desempenho no celular; o Owlbear não tem passar o mouse sobre itens do mapa, por isso a descrição fica no painel.
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.1.3
 - O dono abriu a janela ⚙ logo depois de publicar a 0.1.2 e viu a 0.1.1: o GitHub Pages manda guardar as páginas por 10 min (`max-age=600`).
 - Pedido do dono (prints no PC e no celular): barras de rolagem aparecendo, botões saindo da janela, espaço vazio no menu.

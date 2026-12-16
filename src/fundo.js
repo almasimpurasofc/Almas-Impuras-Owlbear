@@ -3,11 +3,13 @@
    que tem ficha de Almas Impuras. Assim cada um escolhe a própria qualidade gráfica e cores, e o
    mestre vê os números de todos enquanto os jogadores veem só o que a regra da sala permite.
    As barras ficam na camada ATTACHMENT (abaixo da névoa) e seguem o token (attachedTo). */
-import OBR, { buildPath, buildText, Command } from '@owlbear-rodeo/sdk';
-import { META, TAG, ID, fichaDe, salaDe, visao, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
+import OBR, { buildPath, buildText, buildImage, Command } from '@owlbear-rodeo/sdk';
+import { META, TAG, ID, ALVOS, VINC, AVISO, fichaDe, salaDe, visao, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
 import { anel, trecho, ponto, geoToken, estado } from './geometria.js';
+import { planejaCond, planejaAlvos } from './combate.js';
+import { ferramenta } from './ferramenta.js';
 
-let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg();
+let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
 const mostrado = new Map();   // id da barra → fração na tela (para animar)
 const anims = new Map();      // id → animação em curso
 let pulso = null;
@@ -15,8 +17,8 @@ let pulso = null;
 const ativo = it => (it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP') && it.metadata && it.metadata[META];
 
 /* ---------- monta a lista do que deve existir ---------- */
-function planeja(tokens) {
-  const out = [];
+function planeja(tokens, todos, dist) {
+  const out = [], eu = OBR.player.id;
   for (const t of tokens) {
     const f = fichaDe(t), v = visao(t, f, papel, sala);
     if (v === 'nada') continue;
@@ -61,12 +63,68 @@ function planeja(tokens) {
         out.push({ ...base, id: `${t.id}:c${c.id}:n`, tipo: 'texto', txt: String(c.v), fs: rc * 1.05, lado: 'c', px, py, cor: '#ffffff', z: 6 });
       });
     }
+    /* condições: por fora de tudo (barras finas incluídas) */
+    planejaCond(out, t, f, g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, papel === 'GM' || podeEditar(t, f, papel, eu));
   }
+  if (C.alvos) planejaAlvos(out, { alvos: cena[ALVOS], vinc: cena[VINC], tokens: todos, dpi, papel, dist, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])) });
   return out;
 }
 
+/* distância (em metros, pela escala da grade) entre origem e cada alvo, calculada antes do plano */
+async function distancias(todos) {
+  const porId = new Map(todos.map(t => [t.id, t])), pares = new Map();
+  const add = (a, b) => { const o = porId.get(a), t = porId.get(b); if (o && t) pares.set(a + '>' + b, [o, t]); };
+  for (const s of Object.values(cena[ALVOS] || {})) if (s && s.de) (s.para || []).forEach(p => add(s.de, p));
+  const txt = new Map();
+  for (const [k, [o, t]] of pares) {
+    try {
+      const go = geoToken(o, dpi), gt = geoToken(t, dpi);
+      const q = await OBR.scene.grid.getDistance({ x: go.cx, y: go.cy }, { x: gt.cx, y: gt.cy });
+      const v = q * escala.m;
+      txt.set(k, `${v.toLocaleString('pt-BR', { maximumFractionDigits: escala.d })} ${escala.u}`);
+    } catch (e) { }
+  }
+  return (o, t) => txt.get(o.id + '>' + t.id) || '';
+}
+
+/* ---------- números e avisos flutuantes (−5 PV, +3 PM, CRÍTICO!…) ---------- */
+const ultimo = new Map();   // token → {pv, pvt, pm}
+let nFlut = 0;
+function flutua(tokens) {
+  for (const t of tokens) {
+    const f = fichaDe(t), a = ultimo.get(t.id), agora = { pv: f.pv, pvt: f.pvt, pm: f.pm };
+    ultimo.set(t.id, agora);
+    if (!a || !C.flut) continue;
+    const v = visao(t, f, papel, sala); if (v === 'nada' || (!t.visible && papel !== 'GM')) continue;
+    const so = v === 'pct', dv = (agora.pv + agora.pvt) - (a.pv + a.pvt), dm = agora.pm - a.pm;
+    if (dv) aviso(t, so ? (dv < 0 ? 'Dano!' : 'Cura!') : `${dv > 0 ? '+' : '−'}${Math.abs(dv)} PV`, dv < 0 ? '#ff5a6a' : '#5cf08e');
+    if (dm) aviso(t, so ? (dm < 0 ? 'Mana!' : '+Mana') : `${dm > 0 ? '+' : '−'}${Math.abs(dm)} PM`, dm < 0 ? '#6aa8ff' : '#9fd0ff', dv ? 1 : 0);
+  }
+}
+const ativosFlut = new Map();   // token → quantos estão subindo agora (para empilhar)
+async function aviso(t, txt, cor, extra = 0, grande = false) {
+  if (!C.flut) return;
+  const g = geoToken(t, dpi), fs = g.r * (grande ? 0.34 : 0.28) * C.texto, w = fs * 8, h = fs * 1.4;
+  const n = (ativosFlut.get(t.id) || 0) + extra; ativosFlut.set(t.id, n + 1);
+  const id = `${ID}/f${++nFlut}`, y0 = g.cy - g.r * 1.62 - n * h * 0.95;
+  const it = buildText().id(id).name('Almas Impuras').attachedTo(t.id).layer('ATTACHMENT').locked(true).disableHit(true).disableAutoZIndex(true).zIndex(30)
+    .disableAttachmentBehavior(['SCALE', 'ROTATION', 'COPY', 'LOCKED']).metadata({ [TAG + '/f']: 1 })
+    .plainText(txt).textType('PLAIN').width(w).height(h).fontSize(fs).fontWeight(800).textAlign('CENTER').textAlignVertical('MIDDLE')
+    .fillColor(cor).strokeColor('#000000').strokeOpacity(0.9).strokeWidth(Math.max(1, fs * 0.12)).padding(0)
+    .position({ x: g.cx - w / 2, y: y0 - h / 2 }).build();
+  const fim = () => { ativosFlut.set(t.id, Math.max(0, (ativosFlut.get(t.id) || 1) - 1)); OBR.scene.local.deleteItems([id]).catch(() => { }); };
+  try { await OBR.scene.local.addItems([it]); } catch (e) { return fim(); }
+  if (C.qual === 'desempenho') return setTimeout(fim, 1300);
+  const dur = C.qual === 'alta' ? 1500 : 1100, passo = C.qual === 'alta' ? 40 : 100, t0 = performance.now(), sobe = g.r * 0.5;
+  const tm = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 2), o = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
+    OBR.scene.local.updateItems([id], d => d.forEach(x => { x.position = { x: g.cx - w / 2, y: y0 - h / 2 - sobe * e }; x.text.style.fillOpacity = o; x.text.style.strokeOpacity = 0.9 * o; }), k < 1).catch(() => { });
+    if (k >= 1) { clearInterval(tm); fim(); }
+  }, passo);
+}
+
 /* ---------- transforma o plano em itens do Owlbear ---------- */
-const comum = (b, it) => b.id(it.id).name('Almas Impuras').attachedTo(it.tok).position({ x: it.x, y: it.y }).layer('ATTACHMENT')
+const comum = (b, it) => (it.tok ? b.attachedTo(it.tok) : b).id(it.id).name('Almas Impuras').position({ x: it.x, y: it.y }).layer('ATTACHMENT')
   .locked(true).disableHit(true).disableAutoZIndex(true).zIndex(it.z).visible(true)
   .disableAttachmentBehavior(['SCALE', 'ROTATION', 'COPY', 'LOCKED']).metadata({ [TAG]: { tok: it.tok } });
 
@@ -91,7 +149,13 @@ function constroi(it, fr) {
       .fillColor(it.cor).strokeColor('#000000').strokeOpacity(0.85).strokeWidth(Math.max(1, it.fs * 0.12)).padding(0)
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
+  if (it.tipo === 'img') {
+    const k = it.tam / dpi;
+    return comum(buildImage({ width: 128, height: 128, url: new URL(it.url, location.href).href, mime: 'image/png' }, { dpi: 128, offset: { x: 64, y: 64 } }), it)
+      .position({ x: it.x + it.px, y: it.y + it.py }).scale({ x: k, y: k }).build();
+  }
   const b = comum(buildPath(), it);
+  if (it.tipo === 'linha') return b.commands(it.cmd).fillOpacity(0).strokeColor(it.cor).strokeOpacity(0.9).strokeWidth(it.w).strokeDash(it.dash || []).build();
   if (it.tipo === 'forma') return b.commands(it.cmd).fillColor(it.cor).fillOpacity(it.opac).strokeColor(it.borda).strokeOpacity(1).strokeWidth(it.bw).build();
   if (it.tipo === 'trilho') return b.commands(it.cmd).fillColor(it.cor).fillOpacity(it.opac).strokeColor(it.borda).strokeOpacity(0.9).strokeWidth(it.bw).build();
   const cor = it.est === 'critico' ? clareia(it.cor) : it.cor;
@@ -111,8 +175,11 @@ async function reconcilia() {
     do {
       deNovo = false;
       if (!(await OBR.scene.isReady())) { vistos.clear(); continue; }
-      const tokens = (await OBR.scene.items.getItems(ativo));
-      const plano = planeja(tokens), quer = new Map(plano.map(p => [p.id, p]));
+      const todos = await OBR.scene.items.getItems(it => it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP');
+      const tokens = todos.filter(ativo);
+      flutua(tokens);
+      const dist = await distancias(todos);
+      const plano = planeja(tokens, todos, dist), quer = new Map(plano.map(p => [p.id, p]));
       const locais = await OBR.scene.local.getItems(i => i.metadata && i.metadata[TAG]);
       const tem = new Map(locais.map(i => [i.id, i]));
       const apagar = locais.filter(i => !quer.has(i.id)).map(i => i.id);
@@ -142,6 +209,7 @@ function copia(x, n) {
   x.position = n.position; x.zIndex = n.zIndex; x.visible = n.visible;
   if (n.commands) { x.commands = n.commands; x.style = n.style; }
   if (n.text) x.text = n.text;
+  if (n.image) { x.image = n.image; x.scale = n.scale; }
 }
 
 /* ---------- animação: a barra desliza até o valor novo; o pedaço perdido some aos poucos ---------- */
@@ -169,13 +237,13 @@ function faixa(p, a, b) { const [, xa] = trecho(p.lado, p.arco, a), [, xb] = tre
 
 /* vida crítica pisca devagar (só na qualidade alta) */
 function ajustaPulso(plano) {
-  const crit = plano.filter(p => p.tipo === 'barra' && p.est === 'critico' && p.id.endsWith(':pv:f') || (p.tipo === 'barra' && p.est === 'critico' && p.id.endsWith(':pm:f')));
+  const crit = plano.filter(p => (p.tipo === 'barra' && p.est === 'critico' && (p.id.endsWith(':pv:f') || p.id.endsWith(':pm:f'))) || p.pulsa);
   clearInterval(pulso); pulso = null;
   if (C.qual !== 'alta' || !crit.length) return;
   const ids = crit.map(p => p.id), base = C.opac;
   pulso = setInterval(() => {
-    const o = base * (0.62 + 0.38 * (0.5 + 0.5 * Math.sin(performance.now() / 260)));
-    OBR.scene.local.updateItems(i => ids.includes(i.id), d => d.forEach(x => { x.style.fillOpacity = o; }), true).catch(() => { });
+    const k = 0.5 + 0.5 * Math.sin(performance.now() / 260);
+    OBR.scene.local.updateItems(i => ids.includes(i.id), d => d.forEach(x => { x.style.fillOpacity = x.id.endsWith(':efx') ? 0.15 + 0.5 * k : base * (0.62 + 0.38 * k); }), true).catch(() => { });
   }, 110);
 }
 
@@ -222,9 +290,22 @@ OBR.onReady(async () => {
   lerSala(await OBR.room.getMetadata());
   OBR.room.onMetadataChange(m => { const a = JSON.stringify(sala); lerSala(m); if (JSON.stringify(sala) !== a) reconcilia(); });
   OBR.player.onChange(async p => { if (p.role !== papel) { papel = p.role; reconcilia(); } ajustaMenu(p.selection); });
-  const pronta = async ok => { if (ok) { dpi = await OBR.scene.grid.getDpi(); reconcilia(); } else { vistos.clear(); mostrado.clear(); } };
+  const lerEscala = async () => { try { const e = await OBR.scene.grid.getScale(); escala = { m: e.parsed.multiplier, u: e.parsed.unit, d: e.parsed.digits }; } catch (e) { } };
+  const pronta = async ok => {
+    if (ok) { dpi = await OBR.scene.grid.getDpi(); await lerEscala(); cena = await OBR.scene.getMetadata(); reconcilia(); }
+    else { vistos.clear(); mostrado.clear(); ultimo.clear(); }
+  };
+  OBR.scene.onMetadataChange(m => { const a = JSON.stringify([cena[ALVOS], cena[VINC]]); cena = m; if (JSON.stringify([m[ALVOS], m[VINC]]) !== a) reconcilia(); });
+  OBR.broadcast.onMessage(AVISO, async ({ data }) => {
+    if (!data || !data.tok) return;
+    const t = (await OBR.scene.items.getItems([data.tok]))[0]; if (!t) return;
+    const f = fichaDe(t); if (f && visao(t, f, papel, sala) === 'nada') return;
+    if (!t.visible && papel !== 'GM') return;
+    aviso(t, String(data.txt).slice(0, 24), data.cor || '#f4d77a', 0, true);
+  });
+  ferramenta(() => papel);
   OBR.scene.onReadyChange(pronta);
-  OBR.scene.grid.onChange(g => { if (g && g.dpi && g.dpi !== dpi) { dpi = g.dpi; reconcilia(); } });
+  OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });
   OBR.scene.items.onChange(() => { reconcilia(); ajustaMenu(); });
   window.addEventListener('storage', e => { if (e.key === 'ai-obr:cfg') { C = cfg(); vistos.clear(); reconcilia(); } });
   if (await OBR.scene.isReady()) pronta(true);
