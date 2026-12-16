@@ -313,6 +313,25 @@ body.janela-ini .ini { padding-top: 2px; }
 .conc .mt.s { border: 1.5px solid #3fcf6e; color: #3fcf6e; } .conc .mt.f { border: 1.5px solid #e0303f; color: #e0303f; }
 .conc .mrola { min-height: 0; padding: 3px 9px; font-size: 12px; }
 .rols { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 7px; }
-.rols .rla { display: inline-flex; gap: 2px; }
 .rl { border: 1px solid var(--borda); border-radius: 8px; background: #1a050b; padding: 4px 8px; font-size: 12px; min-height: 26px; cursor: pointer; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.rl:hover { border-color: var(--ouro); } .rl.dn { color: #ffb08a; }
+.rl:hover { border-color: var(--ouro); }
+
+/* habilidades com usos (habilidades.js): linha do menu e seção em Mais */
+.habs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 7px; }
+.hbw { display: inline-flex; gap: 2px; flex: 1 1 calc(50% - 4px); min-width: 0; }
+.hb { --c: #d8b25a; flex: 1 1 calc(50% - 4px); min-width: 0; min-height: 30px; border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  border: 1px solid color-mix(in srgb, var(--c) 75%, #000); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 26%, #14040a), color-mix(in srgb, var(--c) 10%, #0c0306)); color: #f6ead0; transition: transform .12s, filter .12s; }
+.hbw .hb { flex: 1 1 auto; }
+.hb b { color: color-mix(in srgb, var(--c) 60%, #fff); margin-left: 3px; }
+.hb:active { transform: scale(.95); filter: brightness(1.4); }
+.hb[data-vazio] { opacity: .45; }
+.hb.mais { flex: 0 0 auto; padding: 4px 6px; }
+.hb.tg { --c: #8a7a5a; color: #cdbf9e; }
+.hb.tg.on { --c: #f4d77a; color: #fff3c8; box-shadow: 0 0 8px color-mix(in srgb, var(--c) 55%, transparent); }
+.hab { --c: #d8b25a; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; padding: 7px 8px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c) 60%, #000); background: color-mix(in srgb, var(--c) 10%, #0c0306); }
+.hab .hin { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hab .hin small { opacity: .85; } .hab .hd { opacity: .65 !important; font-size: 11px; line-height: 1.3; }
+.hab .hin .lin { margin: 2px 0 0; }
+.hab .hac { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.hab .hac .btn { padding: 5px 10px; font-size: 12px; white-space: nowrap; }
+.hab .tira { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--borda); background: #2e0a13; padding: 0; align-self: end; }

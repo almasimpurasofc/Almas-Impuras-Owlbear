@@ -15,6 +15,7 @@ import { planejaFerida, planejaMana, planejaMorte, FERIDA_SKSL, MANA_SKSL } from
 import { planejaEfx, EFX_SKSL, EFX, uniformesEfx, coresEfx, shaderDe, DUR_INST } from './efeitos.js';
 import { DIVINA_SKSL } from './divina.js';
 import * as Sinc from './sinc.js';
+import { disponiveis, habDaBarra, visual } from './habilidades.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
 const mostrado = new Map();   // id da barra → fração na tela (para animar)
@@ -108,13 +109,30 @@ const ultimo = new Map();   // token → {pv, pvt, pm}
 let nFlut = 0;
 function flutua(tokens) {
   for (const t of tokens) {
-    const f = fichaDe(t), a = ultimo.get(t.id), agora = { pv: f.pv, pvt: f.pvt, pm: f.pm };
+    const f = fichaDe(t), a = ultimo.get(t.id), agora = { pv: f.pv, pvt: f.pvt, pm: f.pm, h: usosDe(f) };
     ultimo.set(t.id, agora);
+    if (a) gastos(t, f, a.h, agora.h);
     if (!a || !C.flut) continue;
     const v = visao(t, f, papel, sala); if (v === 'nada' || (!t.visible && papel !== 'GM')) continue;
     const so = v === 'pct' || v === 'barra', dv = (agora.pv + agora.pvt) - (a.pv + a.pvt), dm = agora.pm - a.pm;
     if (dv) aviso(t, so ? (dv < 0 ? 'Dano!' : 'Cura!') : `${dv > 0 ? '+' : '−'}${Math.abs(dv)} PV`, dv < 0 ? '#ff5a6a' : '#5cf08e');
     if (dm) aviso(t, so ? (dm < 0 ? 'Mana!' : '+Mana') : `${dm > 0 ? '+' : '−'}${Math.abs(dm)} PM`, dm < 0 ? '#6aa8ff' : '#9fd0ff', dv ? 1 : 0);
+  }
+}
+/* usos de habilidades (habilidades.js): barras e contadores que são habilidades → valor */
+function usosDe(f) {
+  const m = {};
+  for (const r of [...(f.rec || []), ...(f.cont || [])]) { const h = habDaBarra(r); if (h) m[r.id] = { v: Number(r.v) || 0, h, n: r.n, mx: r.m }; }
+  return m;
+}
+/* uma barra de habilidade baixou (Usar, −, ficha do app): toca o efeito animado da habilidade */
+function gastos(t, f, antes, agora) {
+  if (!antes || C.efxv === false) return;
+  const v = visao(t, f, papel, sala); if (v === 'nada' || (!t.visible && papel !== 'GM')) return;
+  for (const [id, x] of Object.entries(agora)) {
+    const a = antes[id]; if (!a || !(x.v < a.v)) continue;
+    const vi = visual(f, x.h);
+    tocaEfx(t, { k: vi.k, el: vi.el, mana: f.mana, n: `${x.h.b || x.h.n}${x.mx != null && v === 'tudo' ? ` ${x.v}/${x.mx}` : ''}` });
   }
 }
 const ativosFlut = new Map();   // token → quantos estão subindo agora (para empilhar)
@@ -333,7 +351,7 @@ async function ajustaMenu(sel) {
     const it = id ? (await OBR.scene.items.getItems([id]))[0] : null, f = it && fichaDe(it);
     if (!f) return;
     const pode = podeEditar(it, f, papel, OBR.player.id), v = visao(it, f, papel, sala);
-    await menuPainel(alturaMenu(f, pode, (v === 'pct' || v === 'barra') && !pode));
+    await menuPainel(alturaMenu(f, pode, (v === 'pct' || v === 'barra') && !pode, pode ? disponiveis(f).length : 0));
   } catch (e) { }
 }
 async function menus() {

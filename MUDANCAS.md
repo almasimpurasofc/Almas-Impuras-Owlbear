@@ -4,6 +4,20 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.8 (no branch, falta publicar)
+- Pedido do dono: usos de habilidades automatizados, com efeito animado ao usar ou ao baixar o contador. `src/habilidades.js` (livro, cap. 3 e 6):
+  - Caçador: Foco de Caça (tabela 2,2,2,3,3,3,4,4,4,5; Descanso Longo).
+  - Discípulo de Gaia: Invocação grátis (Ligação Primordial, 1 vez por Descanso) e os segredos com usos, ligados à mão em Mais › Habilidades (Espinhoso 3 + SAB por dia, Perfumado 2 por dia × vezes escolhido, Frutífero 1 por Descanso).
+  - Elementar: Surto Elemental (1 por Descanso; Usar liga o Surto e recupera INT + metade do nível em PM).
+  - Escudeiro: Resiliência (5 + nível + CON; Reduzir gasta até 2/4/6/8; "Atingido" recupera o mesmo tanto; Descanso Longo volta até a metade) e Postura Defensiva (liga/desliga, CON rodadas).
+  - Monge: Mente Paciente (2, +1 nos níveis 4, 7 e 10).
+  - Paladino: Habilidade Divina (escolha da divindade; efeito divino por 3 + CAR rodadas), Magia Divina (nível 2) e Arma Abençoada (liga/desliga).
+  - Samurai: KIAI (SAB por Descanso) e Sentō no Kata (2 por Descanso, kata escolhido, 3 + SAB rodadas).
+  - Também Berserker (Fúria), Guerreiro (Estrategista, Grito de Guerra, Impulso Decisivo) e os talentos Foco Expandido (uso), Ataque Poderoso e Arma Consagrada (liga/desliga).
+  - Usos viram barras (lado da mana) criadas pelo nível. Linha de botões no menu do token; seção "Habilidades com usos" em Mais com descrição, Descanso e Descanso Longo.
+  - Barra baixando por qualquer caminho (Usar, campo, ficha do app) toca o efeito da habilidade para a mesa (`gastos` no `fundo.js`).
+- Pedido do dono (print): o menu mostra só as salvaguardas; as armas saíram. Pedido do dono: sem dados 3D e sem rolagens nas habilidades (testes na mesa ou pelo Dice+).
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.7, publicado no `main`
 - Pedido do dono (as três ajudas sugeridas):
   1. Concentração: dano (PV + PV temp.) em quem tem vínculo de Concentração (`de`) põe `f.conc = {cd, t}` (CD 10 ou metade do dano, a maior; regra clássica, o livro só cita o "teste de concentração") e avisa a mesa; linha "Concentração · CD X" no menu (`concLinha`): d20 + bônus (`bonusConc`: Fortitude + Estabilidade Arcana da ficha do app, ou "Bônus de concentração" `f.concB` em Mais), ✓ manteve, ✕ perdeu (desfaz o vínculo). Ganchos em `posDano` (dentro do `salva` do painel).

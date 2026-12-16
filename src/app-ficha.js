@@ -11,6 +11,7 @@
    ca,ini,des,raca,mana,...}, known:[magias], l:{tal:[{n}]}, cls:[{n,l}], ss:{cond:[{n,d,r}], cont:[{n,v,max}]}}. */
 import { novoId, num, ELEMENTOS } from './comum.js';
 import { CONDICOES } from './condicoes.js';
+import { sincHab } from './habilidades.js';
 
 export const FB = { k: 'AIzaSyCKht6BOd4_2-wPxrM_8B6TKlmegUdwxWY', p: 'almas-impuras-tcg' };   // mesmo projeto do app (chave pública da web)
 const CONTA = 'ai-obr:conta';
@@ -72,6 +73,8 @@ export function paraToken(x, f0 = {}) {
     ...(f0.app || {}), fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '',
     tot: x.tot || (f0.app && f0.app.tot) || null, mag: [...new Set([...(x.known || []), ...(x.foco || [])])], tal: ((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), at: x.atualizado || Date.now()
   };
+  const hb = sincHab({ ...f0, ...r });   // barras das habilidades pelo nível novo
+  if (hb) r.rec = hb;
   return r;
 }
 
