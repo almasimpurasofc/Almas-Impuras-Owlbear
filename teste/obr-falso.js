@@ -56,7 +56,9 @@ const OBR = {
   },
   contextMenu: { async create(m) { E.menus = E.menus.filter(x => x.id !== m.id); E.menus.push(m); }, async remove(id) { E.menus = E.menus.filter(x => x.id !== id); } },
   notification: { async show(m, t) { E.avisos.push([m, t || 'DEFAULT']); } },
-  popover: { async open() { }, async close() { } }, action: { async setBadgeText() { }, async open() { }, async close() { } },
+  popover: { async open() { }, async close() { } },
+  modal: { async open(m) { E.modal = m; emite('modal', m); }, async close() { E.modal = null; emite('modal', null); } },
+  _ouve: ouve, action: { async setBadgeText() { }, async open() { }, async close() { } },
   broadcast: { async sendMessage() { }, onMessage: () => () => { } },
   theme: { async getTheme() { return { mode: 'DARK' }; }, onChange: () => () => { } }
 };

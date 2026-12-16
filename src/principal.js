@@ -39,6 +39,7 @@ function previa(C) {
   return `<svg viewBox="-110 -100 220 200" class="prev"><defs><radialGradient id="g"><stop offset="0" stop-color="#5a2430"/><stop offset="1" stop-color="#1a070d"/></radialGradient></defs>
     <circle r="${r}" fill="url(#g)" stroke="#d8b25a" stroke-width="3"/><text y="8" text-anchor="middle" font-size="26" fill="#d8b25a" font-family="Marcellus">AI</text>
     ${tr('esq')}${tr('dir')}${p('esq', 0.62, r1, r2, C.cores.pv, C.opac)}${p('dir', 0.4, r1, r2, C.cores.pm, C.opac)}${p('esq', 0.3, r2 + gap, r2 + gap + fina, C.cores.pvt, C.opac)}
+    ${C.selos ? `<path d="M-10 ${r1 + 2} L0 ${r1 - 1} L10 ${r1 + 2} L10 ${r1 + 11} L0 ${r1 + 20} L-10 ${r1 + 11}Z" fill="#12202a" stroke="${C.cores.borda}" stroke-width="1.2"/><text y="${r1 + 13}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff8ec">16</text>` : ''}
     ${num(C.mostra === 'pct' ? '62%' : '31/50 +5', ex, ey, 'end')}${num(C.mostra === 'pct' ? '40%' : '8/20', -ex, ey, 'start')}</svg>`;
 }
 function ajustes() {
@@ -49,6 +50,8 @@ function ajustes() {
     <h3>Qualidade gráfica</h3>${op('qual', [['alta', 'Alta', 'Animações completas, pedaço perdido some aos poucos, vida crítica pisca'], ['equilibrado', 'Equilibrado', 'Animações curtas'], ['desempenho', 'Desempenho', 'Sem animações']])}
     <p class="nt">${{ alta: 'Animações completas: a barra desliza, o pedaço perdido some aos poucos e a vida crítica pisca.', equilibrado: 'Animações curtas, sem piscar: gasta menos bateria.', desempenho: 'Sem animações: só as barras e os números.' }[C.qual]} Vale só para este aparelho.</p>
     <h3>Números</h3>${op('mostra', [['valores', 'Valores'], ['pct', 'Porcentagem'], ['barras', 'Só as barras']])}
+    <h3>CA e contadores no token</h3><div class="seg"><button data-o="selos:1" class="${C.selos ? 'on' : ''}">Mostrar</button><button data-o="selos:0" class="${C.selos ? '' : 'on'}">Esconder</button></div>
+    <p class="nt">A CA aparece num escudo embaixo do token e os contadores (com ◉ ligado) em selos no alto.</p>
     <h3>Tamanho e posição</h3>
     ${sl('esp', 'Espessura', 0.04, 0.22, 0.01, v => Math.round(v * 100) + '%')}
     ${sl('dist', 'Distância da borda', 0.85, 1.3, 0.01, v => Math.round(v * 100) + '%')}
@@ -75,7 +78,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.aba) { aba = b.dataset.aba; abas(); return; }
   if (b.dataset.tok) { escolhido = b.dataset.tok; await painel.carrega(escolhido); lista(); return; }
-  if (b.dataset.o) { const [k, v] = b.dataset.o.split(':'); mudaCfg(C => { C[k] = v; }); return; }
+  if (b.dataset.o) { const [k, v] = b.dataset.o.split(':'); mudaCfg(C => { C[k] = k === 'selos' ? v === '1' : v; }); return; }
   if (b.dataset.a === 'padrao') { salvaCfg(CFG_PADRAO()); ajustes(); return; }
   if (b.dataset.s) { const [k, v] = b.dataset.s.split(':'), s = salaDe(await OBR.room.getMetadata()); s[k] = v; await OBR.room.setMetadata({ [SALA]: s }); mestre(); return; }
   if (b.dataset.a === 'ativartodos') {

@@ -9,12 +9,13 @@ Visual: o mesmo do aplicativo (`almasimpurasofc/Almas-Impuras-APP`: carmesim, ou
 - `public/manifest.json`: URLs absolutas do GitHub Pages (`https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/`). Subir `version` a cada publicação (e `VERSAO` em `src/comum.js`).
 - `fundo.html` → `src/fundo.js`: página de fundo (roda para cada pessoa). Desenha as barras como itens **locais** (`OBR.scene.local`) presos ao token (`attachedTo`, camada ATTACHMENT, abaixo da névoa), cria os menus de contexto. Reconcilia por assinatura (só muda o que mudou), anima com `updateItems(..., fastUpdate)`.
 - `src/geometria.js`: anéis (Path com LINE), `trecho` (esq = PV, enche de baixo para cima; dir = PM), `geoToken` (centro e raio a partir de image/grid/scale e o dpi da cena).
-- `src/painel.js`: painel do personagem (`criaPainel`), usado por `painel.html` (menu do token, compacto) e pelo popover (`index.html` → `src/principal.js`, abas Personagem/Ajustes/Mestre/Sobre).
+- `src/painel.js`: painel do personagem (`criaPainel(el,{modo})`): `menu` = `painel.html` no menu do token (blocos PV/PM/CA/PV temp./barras/contadores + ações rápidas + ⚙); `av` = `painel.html?av=<token>` aberto pelo ⚙ com `OBR.modal` (barras e contadores, mana, mestre, histórico); `cheio` = popover (`index.html` → `src/principal.js`, abas Personagem/Ajustes/Mestre/Sobre).
+- Selos no token (`fundo.js`, `C.selos`): CA num escudo no vão de baixo e contadores com `tk` em círculos no vão de cima; só com visão 'tudo'.
 - `src/comum.js`: chaves, ficha padrão, regras da sala, ajustes locais, histórico/desfazer, dano/cura.
 - `teste/obr-falso.js` + `teste/mesa.html`: imitação do SDK e mesa de teste (`npm run teste`, servir `teste-dist/` e abrir `teste/mesa.html?papel=GM|PLAYER`).
 
 ## Dados
-- Ficha no token: `metadata['br.almasimpuras/ficha'] = {v, pv, pvm, pvt, pm, pmm, ca, rec:[{id,n,v,m,cor}], cont:[{id,n,v}], mana:[], jog:[ids], vis:''|'tudo'|'pct'|'nada', hist:[{t,u,txt,m:[[campo,de,para]]}] (15)}`.
+- Ficha no token: `metadata['br.almasimpuras/ficha'] = {v, pv, pvm, pvt, pm, pmm, ca, rec:[{id,n,v,m,cor}], cont:[{id,n,v,cor,tk}], mana:[], jog:[ids], vis:''|'tudo'|'pct'|'nada', hist:[{t,u,txt,m:[[campo,de,para]]}] (15)}`.
 - Sala: `metadata['br.almasimpuras/sala'] = {jogador, npc}` ('tudo' | 'pct' | 'nada'). Token "de jogador" = tem alguém em `jog`.
 - Ajustes da pessoa: `localStorage['ai-obr:cfg']` (qual, mostra, esp, dist, arco, opac, texto, cores). O fundo ouve o evento `storage`.
 - Itens locais das barras: `metadata['br.almasimpuras/barra'] = {tok}`; ids `<token>:<pv|pm|pvt|r<id>>:<t trilho|f barra|g fantasma|n número>`.

@@ -7,7 +7,7 @@ export const ID = 'br.almasimpuras';
 export const META = ID + '/ficha';
 export const SALA = ID + '/sala';
 export const TAG = ID + '/barra';
-export const VERSAO = '0.1.0';
+export const VERSAO = '0.1.1';
 export const SITE = 'https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/';
 
 export const ELEMENTOS = [
@@ -19,7 +19,7 @@ export const ELEMENTOS = [
 export const FICHA_PADRAO = () => ({
   v: 1, pv: 10, pvm: 10, pvt: 0, pm: 10, pmm: 10, ca: 10,
   rec: [],      // recursos com barra: {id, n, v, m, cor}
-  cont: [],     // contadores: {id, n, v}
+  cont: [],     // contadores: {id, n, v, cor, tk (mostrar no token, padrão sim)}
   mana: [],     // elementos (mana primordial primeiro)
   jog: [],      // ids dos jogadores que podem editar
   vis: '',      // '' = regra da sala, 'tudo' | 'pct' | 'nada' (o que os jogadores veem)
@@ -30,6 +30,10 @@ export const fichaDe = item => {
   const f = item && item.metadata && item.metadata[META];
   return f ? { ...FICHA_PADRAO(), ...f } : null;
 };
+
+/* cor de um contador (os antigos não tinham cor) */
+export const CORES_CONT = ['#8a6cff', '#3fae66', '#e8622c', '#3a8fe0', '#d77ae0', '#d8b25a', '#8fd6d0', '#c8283a'];
+export const corCont = (c, i) => (c && c.cor) || CORES_CONT[i % CORES_CONT.length];
 
 export const num = (v, d = 0) => { const n = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : d; };
 export const novoId = () => Math.random().toString(36).slice(2, 9);
@@ -59,6 +63,7 @@ export const CFG_PADRAO = () => ({
   arco: 130,             // abertura de cada barra em graus
   opac: 0.95,
   texto: 1,              // tamanho dos números
+  selos: true,           // CA (escudo embaixo) e contadores (no alto) sobre o token
   cores: { pv: '#c8283a', pm: '#2f74e0', pvt: '#b85ad8', trilho: '#160a10', borda: '#d8b25a' }
 });
 export function cfg() {

@@ -3,8 +3,8 @@
    que tem ficha de Almas Impuras. Assim cada um escolhe a própria qualidade gráfica e cores, e o
    mestre vê os números de todos enquanto os jogadores veem só o que a regra da sala permite.
    As barras ficam na camada ATTACHMENT (abaixo da névoa) e seguem o token (attachedTo). */
-import OBR, { buildPath, buildText } from '@owlbear-rodeo/sdk';
-import { META, TAG, ID, fichaDe, salaDe, visao, cfg, limita, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
+import OBR, { buildPath, buildText, Command } from '@owlbear-rodeo/sdk';
+import { META, TAG, ID, fichaDe, salaDe, visao, cfg, limita, corCont, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
 import { anel, trecho, ponto, geoToken, estado } from './geometria.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg();
@@ -44,6 +44,19 @@ function planeja(tokens) {
       const ra = r2 + gap + i * (fina + gap);
       if (x && x.m > 0) barra('r' + x.id, 'dir', x.v, x.m, x.cor || '#d8b25a', ra, ra + fina, '');
     });
+    /* selos: CA num escudo no vão de baixo, contadores em círculos no vão de cima */
+    if (C.selos && v === 'tudo') {
+      const rm = (r1 + r2) / 2, s = r * 0.17 * C.texto, bw = Math.max(1, r * 0.018);
+      out.push({ ...base, id: `${t.id}:ca:e`, tipo: 'forma', cmd: escudo(s, 0, rm), cor: '#12202a', borda: C.cores.borda, bw, opac: 0.95, z: 5 });
+      out.push({ ...base, id: `${t.id}:ca:n`, tipo: 'texto', txt: String(f.ca), fs: s * 0.95, lado: 'c', px: 0, py: rm - s * 0.05, cor: '#fff8ec', z: 6 });
+      const cs = (f.cont || []).map((c, i) => ({ c, i })).filter(({ c }) => c.tk !== false).slice(0, 5);
+      const rc = r * 0.12 * C.texto, passo = (2.35 * rc / rm) * 180 / Math.PI;
+      cs.forEach(({ c, i }, k) => {
+        const g = 270 + (k - (cs.length - 1) / 2) * passo, [px, py] = ponto(rm, g);
+        out.push({ ...base, id: `${t.id}:c${c.id}:e`, tipo: 'forma', cmd: circulo(rc, px, py), cor: corCont(c, i), borda: '#1a0a05', bw, opac: 0.95, z: 5 });
+        out.push({ ...base, id: `${t.id}:c${c.id}:n`, tipo: 'texto', txt: String(c.v), fs: rc * 1.05, lado: 'c', px, py, cor: '#ffffff', z: 6 });
+      });
+    }
   }
   return out;
 }
@@ -55,7 +68,18 @@ const comum = (b, it) => b.id(it.id).name('Almas Impuras').attachedTo(it.tok).po
 
 function cmdBarra(it, fr) { const [a0, a1] = trecho(it.lado, it.arco, fr); return fr <= 0.001 ? [] : anel(it.ra, it.rb, a0, a1); }
 
+const escudo = (s, x, y) => [[-1, -0.85], [0, -1.08], [1, -0.85], [1, 0.05], [0.86, 0.45], [0.52, 0.8], [0, 1.08], [-0.52, 0.8], [-0.86, 0.45], [-1, 0.05]]
+  .map(([a, b], i) => [i ? Command.LINE : Command.MOVE, x + a * s, y + b * s]).concat([[Command.CLOSE]]);
+const circulo = (rc, x, y) => Array.from({ length: 24 }, (_, i) => { const [a, b] = ponto(rc, i * 15); return [i ? Command.LINE : Command.MOVE, x + a, y + b]; }).concat([[Command.CLOSE]]);
+
 function constroi(it, fr) {
+  if (it.tipo === 'texto' && it.lado === 'c') {
+    const w = it.fs * 4, h = it.fs * 1.4;
+    return comum(buildText(), it).plainText(it.txt).textType('PLAIN').width(w).height(h).fontSize(it.fs).fontWeight(700)
+      .textAlign('CENTER').textAlignVertical('MIDDLE')
+      .fillColor(it.cor).strokeColor('#000000').strokeOpacity(0.8).strokeWidth(Math.max(1, it.fs * 0.1)).padding(0)
+      .position({ x: it.x + it.px - w / 2, y: it.y + it.py - h / 2 }).build();
+  }
   if (it.tipo === 'texto') {
     const w = it.fs * 6, h = it.fs * 1.5;
     return comum(buildText(), it).plainText(it.txt).textType('PLAIN').width(w).height(h).fontSize(it.fs).fontWeight(700)
@@ -64,6 +88,7 @@ function constroi(it, fr) {
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
   const b = comum(buildPath(), it);
+  if (it.tipo === 'forma') return b.commands(it.cmd).fillColor(it.cor).fillOpacity(it.opac).strokeColor(it.borda).strokeOpacity(1).strokeWidth(it.bw).build();
   if (it.tipo === 'trilho') return b.commands(it.cmd).fillColor(it.cor).fillOpacity(it.opac).strokeColor(it.borda).strokeOpacity(0.9).strokeWidth(it.bw).build();
   const cor = it.est === 'critico' ? clareia(it.cor) : it.cor;
   return b.commands(cmdBarra(it, fr ?? it.fr)).fillColor(cor).fillOpacity(it.opac).strokeColor('#000000').strokeOpacity(0).strokeWidth(0).build();

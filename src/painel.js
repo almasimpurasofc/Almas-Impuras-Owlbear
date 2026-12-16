@@ -1,14 +1,20 @@
-/* Painel do personagem: o mesmo código serve ao menu do token (painel.html, compacto) e ao
-   botão da extensão (index.html). Lê e grava a ficha em metadata[META] do token. */
+/* Painel do personagem. Três formas, mesmo código:
+   - 'menu'  (painel.html, no menu do token): compacto, em blocos; ⚙ abre as configurações avançadas.
+   - 'cheio' (index.html, botão da extensão): blocos + seções avançadas embaixo.
+   - 'av'    (painel.html?av=<token>, janela do Owlbear): só as configurações avançadas.
+   Lê e grava a ficha em metadata[META] do token. */
 import OBR from '@owlbear-rodeo/sdk';
-import { META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe } from './comum.js';
+import { ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont } from './comum.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (v, m) => m > 0 ? Math.max(0, Math.min(100, v / m * 100)) : 0;
 const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+export const MODAL = ID + '/avancado';
+const ESCUDO = '<svg viewBox="0 0 24 24" class="esc" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>';
 
-export function criaPainel(el, { compacto = false } = {}) {
+export function criaPainel(el, { modo = 'cheio' } = {}) {
   let eu = '', nome = '', papel = 'PLAYER', jogadores = [], sala = salaDe({}), tokId = null, item = null, qtd = 1, abertos = {};
+  const menu = modo === 'menu', av = modo === 'av';
 
   async function salva(fn, txt) {
     if (!tokId) return;
@@ -21,60 +27,88 @@ export function criaPainel(el, { compacto = false } = {}) {
     } catch (e) { OBR.notification.show('Sem permissão para mudar este token.', 'ERROR'); }
   }
 
-  function desenha() {
-    if (!item) {
-      el.innerHTML = `<div class="vazio"><img src="./icone.svg" alt=""><p>${tokId ? 'Este token ainda não tem ficha de Almas Impuras.' : 'Selecione um token na mesa para ver a ficha.'}</p>
-        ${tokId ? `<button class="btn main" data-a="ativar">Ativar ficha</button>` : ''}</div>`;
-      return;
-    }
-    const f = fichaDe(item), pode = podeEditar(item, f, papel, eu), v = visao(item, f, papel, sala), gm = papel === 'GM';
-    if (!pode && v === 'nada') { el.innerHTML = `<div class="vazio"><p>O mestre escondeu os dados deste personagem.</p></div>`; return; }
-    const so = v === 'pct' && !pode, dis = pode ? '' : 'disabled';
-    const campo = (k, rot) => `<label class="cp"><small>${rot}</small><input type="number" inputmode="numeric" data-k="${k}" value="${esc(f[k])}" ${dis}></label>`;
-    const barra = (cls, a, b) => `<div class="bar ${cls}"><i style="width:${pct(a, b)}%"></i><b>${so ? Math.round(pct(a, b)) + '%' : a + ' / ' + b}</b></div>`;
-    const sec = (id, tit, corpo, extra = '') => `<details class="sec" data-sec="${id}" ${abertos[id] ?? !compacto ? 'open' : ''}><summary>${tit}${extra}</summary>${corpo}</details>`;
-    el.innerHTML = `
-      <header class="tk"><h1>${esc(item.name || 'Personagem')}</h1>${f.mana.length ? `<span class="mn">${f.mana.map(m => `<i style="--c:${(ELEMENTOS.find(e => e[0] === m) || [, '#999'])[1]}" title="${esc(m)}"></i>`).join('')}</span>` : ''}</header>
-      <div class="bars">${barra('pv', f.pv, f.pvm)}${f.pvt > 0 ? barra('pvt', f.pvt, Math.max(f.pvt, f.pvm)) : ''}${barra('pm', f.pm, f.pmm)}</div>
-      ${so ? `<p class="nt">Você vê só a porcentagem deste personagem.</p>` : `
-      ${pode ? `<div class="rap">
-        <div class="qtd"><button data-q="-1">−</button><input type="number" inputmode="numeric" id="qtd" value="${qtd}" min="1"><button data-q="1">＋</button></div>
-        <div class="acoes"><button class="btn d" data-a="dano">Dano</button><button class="btn c" data-a="cura">Cura</button><button class="btn m" data-a="gasta">Gastar PM</button><button class="btn r" data-a="recupera">Recuperar PM</button></div>
-      </div>` : ''}
-      <div class="grade">${campo('pv', 'PV')}${campo('pvm', 'PV máx.')}${campo('pvt', 'PV temp.')}${campo('pm', 'PM')}${campo('pmm', 'PM máx.')}
-        <label class="cp ca"><small>CA</small><span class="pm1">${pode ? '<button data-ca="-1">−</button>' : ''}<input type="number" inputmode="numeric" data-k="ca" value="${esc(f.ca)}" ${dis}>${pode ? '<button data-ca="1">＋</button>' : ''}</span></label></div>
-      ${sec('rec', 'Recursos e contadores', `
-        <div class="lista">${(f.rec || []).map((r, i) => `<div class="li" data-r="${r.id}"><input class="nm" data-rk="n" value="${esc(r.n)}" ${dis} placeholder="Nome"><input type="number" data-rk="v" value="${r.v}" ${dis}><span>/</span><input type="number" data-rk="m" value="${r.m}" ${dis}>${pode ? `<input type="color" data-rk="cor" value="${esc(r.cor || '#d8b25a')}"><button data-mv="rec:${i}:-1" title="Subir">↑</button><button data-mv="rec:${i}:1" title="Descer">↓</button><button data-del="rec:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}
-        ${(f.cont || []).map((c, i) => `<div class="li ct" data-c="${c.id}"><input class="nm" data-ck="n" value="${esc(c.n)}" ${dis} placeholder="Contador">${pode ? `<button data-cv="${i}:-1">−</button>` : ''}<input type="number" data-ck="v" value="${c.v}" ${dis}>${pode ? `<button data-cv="${i}:1">＋</button><button data-mv="cont:${i}:-1">↑</button><button data-mv="cont:${i}:1">↓</button><button data-del="cont:${i}">✕</button>` : ''}</div>`).join('')}</div>
-        ${pode ? `<div class="g2"><button class="btn o" data-a="novorec">＋ Recurso com barra</button><button class="btn o" data-a="novocont">＋ Contador</button></div>` : ''}
-        ${!(f.rec || []).length && !(f.cont || []).length ? '<p class="nt">Recursos de classe (com barra ao lado da mana) e contadores livres.</p>' : ''}`)}
-      ${sec('mana', 'Mana e afinidades', `<div class="chips">${ELEMENTOS.map(([n, c]) => `<button data-mana="${esc(n)}" class="${f.mana.includes(n) ? 'on' : ''}" style="--c:${c}" ${dis}><i></i>${esc(n)}${f.mana[0] === n ? ' ★' : ''}</button>`).join('')}</div><p class="nt">A primeira marcada (★) é a mana primordial.</p>`)}
+  /* ---------- blocos: PV, PM, CA, PV temp., barras e contadores ---------- */
+  function blocos(f, pode, so) {
+    const dis = pode ? '' : 'disabled';
+    const n = (attr, v) => `<input type="number" inputmode="numeric" ${attr} value="${esc(v)}" ${dis}>`;
+    const fra = (cls, rot, k, km) => `<div class="bl ${cls}"><small>${rot}</small>
+      ${so ? `<b class="pc">${Math.round(pct(f[k], f[km]))}%</b>` : `<span class="vv">${n(`data-k="${k}"`, f[k])}<i>/</i>${n(`data-k="${km}"`, f[km])}</span>`}<span class="mi"><i style="width:${pct(f[k], f[km])}%"></i></span></div>`;
+    if (so) return `<div class="bls">${fra('pv', 'PV', 'pv', 'pvm')}${fra('pm', 'PM', 'pm', 'pmm')}</div>`;
+    const menos = (a, v) => pode ? `<button ${a}="${v}" aria-label="${v < 0 ? 'menos' : 'mais'}">${v < 0 ? '−' : '＋'}</button>` : '';
+    return `<div class="bls">
+      ${fra('pv', 'PV', 'pv', 'pvm')}${fra('pm', 'PM', 'pm', 'pmm')}
+      <div class="bl ca"><small>${ESCUDO}CA</small><span class="st">${menos('data-ca', -1)}${n('data-k="ca"', f.ca)}${menos('data-ca', 1)}</span></div>
+      <div class="bl pvt"><small>PV temp.</small><span class="vv">${n('data-k="pvt"', f.pvt)}</span></div>
+      ${(f.rec || []).map(r => `<div class="bl" style="--c:${esc(r.cor || '#d8b25a')}" data-r="${r.id}"><small>${esc(r.n)}</small><span class="vv">${n('data-rk="v"', r.v)}<i>/</i>${n('data-rk="m"', r.m)}</span><span class="mi"><i style="width:${pct(r.v, r.m)}%"></i></span></div>`).join('')}
+      ${(f.cont || []).map((c, i) => `<div class="bl" style="--c:${esc(corCont(c, i))}" data-c="${c.id}"><small>${esc(c.n)}</small><span class="st">${menos('data-cv', -1)}${n('data-ck="v"', c.v)}${menos('data-cv', 1)}</span></div>`).join('')}
+    </div>`;
+  }
+
+  function rapido() {
+    return `<div class="rap2">
+      <button class="btn d" data-a="dano">Dano</button>
+      <div class="qtd2"><button data-q="1" aria-label="mais">＋</button><input type="number" inputmode="numeric" id="qtd" value="${qtd}" min="1" aria-label="Quantidade"><button data-q="-1" aria-label="menos">−</button></div>
+      <button class="btn c" data-a="cura">Cura</button>
+      <button class="btn m" data-a="gasta">− PM</button>
+      <button class="btn r" data-a="recupera">＋ PM</button>
+    </div>`;
+  }
+
+  /* ---------- configurações avançadas ---------- */
+  function avancado(f, pode) {
+    const dis = pode ? '' : 'disabled', gm = papel === 'GM';
+    const sec = (id, tit, corpo, extra = '') => `<details class="sec" data-sec="${id}" ${(abertos[id] ?? true) ? 'open' : ''}><summary>${tit}${extra}</summary>${corpo}</details>`;
+    return `
+      ${sec('rec', 'Barras e contadores', `
+        <div class="lista">${(f.rec || []).map((r, i) => `<div class="li" data-r="${r.id}"><input class="nm" data-rk="n" value="${esc(r.n)}" ${dis} placeholder="Nome"><input type="number" data-rk="v" value="${r.v}" ${dis}><span>/</span><input type="number" data-rk="m" value="${r.m}" ${dis}>${pode ? `<input type="color" data-rk="cor" value="${esc(r.cor || '#d8b25a')}" title="Cor"><button data-mv="rec:${i}:-1" title="Subir">↑</button><button data-mv="rec:${i}:1" title="Descer">↓</button><button data-del="rec:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}
+        ${(f.cont || []).map((c, i) => `<div class="li ct" data-c="${c.id}"><input class="nm" data-ck="n" value="${esc(c.n)}" ${dis} placeholder="Contador"><input type="number" data-ck="v" value="${c.v}" ${dis}>${pode ? `<input type="color" data-ck="cor" value="${esc(corCont(c, i))}" title="Cor"><button data-tk="${i}" class="tg ${c.tk === false ? '' : 'on'}" title="Mostrar no token">◉</button><button data-mv="cont:${i}:-1" title="Subir">↑</button><button data-mv="cont:${i}:1" title="Descer">↓</button><button data-del="cont:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}</div>
+        ${pode ? `<div class="g2"><button class="btn o" data-a="novorec">＋ Barra</button><button class="btn o" data-a="novocont">＋ Contador</button></div>` : ''}
+        <p class="nt">Barras (recursos de classe) aparecem em arcos finos por fora da mana. Contadores ficam nos blocos do menu e, com ◉ ligado, em selos no alto do token.</p>`)}
+      ${sec('mana', 'Mana primordial e afinidades', `<div class="chips">${ELEMENTOS.map(([n, c]) => `<button data-mana="${esc(n)}" class="${f.mana.includes(n) ? 'on' : ''}" style="--c:${c}" ${dis}><i></i>${esc(n)}${f.mana[0] === n ? ' ★' : ''}</button>`).join('')}</div><p class="nt">A primeira marcada (★) é a mana primordial.</p>`)}
       ${gm ? sec('perm', 'Mestre: quem edita e o que os jogadores veem', `
         <label class="lin"><span>Os jogadores veem</span><select data-vis>${[['', 'Regra da sala (' + ({ tudo: 'tudo', pct: 'só %', nada: 'nada' }[(f.jog.length ? sala.jogador : sala.npc)]) + ')'], ['tudo', 'Barras e números'], ['pct', 'Só a porcentagem'], ['nada', 'Nada (escondido)']].map(([k, n]) => `<option value="${k}" ${f.vis === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <div class="jog">${jogadores.length ? jogadores.map(p => `<label><input type="checkbox" data-jog="${esc(p.id)}" ${f.jog.includes(p.id) ? 'checked' : ''}><i style="background:${esc(p.color)}"></i>${esc(p.name)}</label>`).join('') : '<p class="nt">Nenhum jogador na sala agora.</p>'}</div>
         <p class="nt">Marque quem pode editar este personagem. Quem criou o token também pode.</p>`) : ''}
-      ${sec('hist', 'Histórico', `${(f.hist || []).length ? `<ol class="hist">${f.hist.map(h => `<li><time>${hora(h.t)}</time> ${esc(h.txt)}${h.u ? ` <small>· ${esc(h.u)}</small>` : ''}</li>`).join('')}</ol>${pode ? '<button class="btn o lg" data-a="desfaz">↶ Desfazer a última</button>' : ''}` : '<p class="nt">Nenhuma mudança ainda.</p>'}`, (f.hist || []).length ? ` <small>${f.hist.length}</small>` : '')}
-      `}`;
+      ${sec('hist', 'Histórico', `${(f.hist || []).length ? `<ol class="hist">${f.hist.map(h => `<li><time>${hora(h.t)}</time> ${esc(h.txt)}${h.u ? ` <small>· ${esc(h.u)}</small>` : ''}</li>`).join('')}</ol>${pode ? '<button class="btn o lg" data-a="desfaz">↶ Desfazer a última</button>' : ''}` : '<p class="nt">Nenhuma mudança ainda.</p>'}`, (f.hist || []).length ? ` <small>${f.hist.length}</small>` : '')}`;
+  }
+
+  function desenha() {
+    if (!item) {
+      el.innerHTML = `<div class="vazio"><img src="./icone.svg" alt=""><p>${tokId ? 'Este token ainda não tem ficha de Almas Impuras.' : 'Selecione um token na mesa para ver a ficha.'}</p>
+        ${tokId && !av ? `<button class="btn main" data-a="ativar">Ativar ficha</button>` : ''}</div>`;
+      return;
+    }
+    const f = fichaDe(item), pode = podeEditar(item, f, papel, eu), v = visao(item, f, papel, sala);
+    if (!pode && v === 'nada') { el.innerHTML = `<div class="vazio"><p>O mestre escondeu os dados deste personagem.</p></div>`; return; }
+    const so = v === 'pct' && !pode, aviso = '<p class="nt">Você vê só a porcentagem deste personagem.</p>';
+    const mana = f.mana.length ? `<span class="mn">${f.mana.map(m => `<i style="--c:${(ELEMENTOS.find(e => e[0] === m) || [, '#999'])[1]}" title="${esc(m)}"></i>`).join('')}</span>` : '';
+    const topo = `<header class="tk"><h1>${esc(item.name || 'Personagem')}</h1>${mana}${av ? '<button class="fecha" data-a="fechar" aria-label="Fechar">✕</button>' : ''}</header>`;
+    if (av) { el.innerHTML = topo + (so ? aviso : avancado(f, pode)); return; }
+    el.innerHTML = topo + blocos(f, pode, so) + (so ? aviso : (pode ? rapido() : '') +
+      (menu ? `<div class="pe"><button class="cfgb" data-a="avancado" title="Configurações avançadas" aria-label="Configurações avançadas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>` : avancado(f, pode)));
   }
 
   el.addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('details[data-sec]'); if (d) abertos[d.dataset.sec] = d.open; }, true);
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
-    const n = Math.max(1, num(qtd, 1));
+    const n = Math.max(1, num(qtd, 1)), f0 = item && fichaDe(item);
     if (b.dataset.q) { qtd = Math.max(1, num(qtd, 1) + num(b.dataset.q)); const i = el.querySelector('#qtd'); if (i) i.value = qtd; return; }
     const a = b.dataset.a;
     if (a === 'ativar') return OBR.scene.items.updateItems([tokId], d => d.forEach(x => { x.metadata[META] = FICHA_PADRAO(); })).catch(() => OBR.notification.show('Sem permissão para mudar este token.', 'ERROR'));
+    if (a === 'avancado') return OBR.modal.open({ id: MODAL, url: new URL('painel.html?av=' + encodeURIComponent(tokId), location.href).href, width: 420, height: 620 });
+    if (a === 'fechar') return OBR.modal.close(MODAL);
     if (a === 'dano') return salva(f => dano(f, n), `−${n} PV (dano)`);
     if (a === 'cura') return salva(f => cura(f, n), `+${n} PV (cura)`);
     if (a === 'gasta') return salva(f => gasta(f, n), `−${n} PM`);
     if (a === 'recupera') return salva(f => recupera(f, n), `+${n} PM`);
     if (a === 'desfaz') return salva(f => { const h = desfaz(f); if (h) OBR.notification.show('Desfeito: ' + h.txt); }, '');
-    if (a === 'novorec') { abertos.rec = true; return salva(f => ({ rec: [...f.rec, { id: novoId(), n: 'Recurso', v: 3, m: 3, cor: '#d8b25a' }] }), 'Novo recurso'); }
-    if (a === 'novocont') { abertos.rec = true; return salva(f => ({ cont: [...f.cont, { id: novoId(), n: 'Contador', v: 0 }] }), 'Novo contador'); }
+    if (a === 'novorec') { abertos.rec = true; return salva(f => ({ rec: [...f.rec, { id: novoId(), n: 'Recurso', v: 3, m: 3, cor: '#d8b25a' }] }), 'Nova barra'); }
+    if (a === 'novocont') { abertos.rec = true; return salva(f => ({ cont: [...f.cont, { id: novoId(), n: 'Contador', v: 0, cor: corCont({}, f.cont.length), tk: true }] }), 'Novo contador'); }
     if (b.dataset.ca) return salva(f => ({ ca: num(f.ca) + num(b.dataset.ca) }), `CA ${num(b.dataset.ca) > 0 ? '+1' : '−1'}`);
-    if (b.dataset.cv) { const [i, d] = b.dataset.cv.split(':').map(Number); return salva(f => ({ cont: f.cont.map((c, j) => j === i ? { ...c, v: num(c.v) + d } : c) }), `${(fichaDe(item).cont[i] || {}).n || 'Contador'} ${d > 0 ? '+1' : '−1'}`); }
+    if (b.dataset.cv) { const id = b.closest('[data-c]').dataset.c, d = num(b.dataset.cv); return salva(f => ({ cont: f.cont.map(c => c.id === id ? { ...c, v: num(c.v) + d } : c) }), `${((f0.cont || []).find(c => c.id === id) || {}).n || 'Contador'} ${d > 0 ? '+1' : '−1'}`); }
+    if (b.dataset.tk) { const i = +b.dataset.tk; return salva(f => ({ cont: f.cont.map((c, j) => j === i ? { ...c, tk: c.tk === false } : c) }), 'Contador no token'); }
     if (b.dataset.mv) { const [k, i, d] = b.dataset.mv.split(':'), a2 = +i, b2 = +i + +d; return salva(f => { const l = [...f[k]]; if (b2 < 0 || b2 >= l.length) return; [l[a2], l[b2]] = [l[b2], l[a2]]; return { [k]: l }; }, 'Ordem mudou'); }
-    if (b.dataset.del) { const [k, i] = b.dataset.del.split(':'); return salva(f => ({ [k]: f[k].filter((_, j) => j !== +i) }), 'Tirou ' + ((fichaDe(item)[k][+i] || {}).n || 'item')); }
+    if (b.dataset.del) { const [k, i] = b.dataset.del.split(':'); return salva(f => ({ [k]: f[k].filter((_, j) => j !== +i) }), 'Tirou ' + ((f0[k][+i] || {}).n || 'item')); }
     if (b.dataset.mana) { const m = b.dataset.mana; return salva(f => ({ mana: f.mana.includes(m) ? f.mana.filter(x => x !== m) : [...f.mana, m] }), 'Mana: ' + m); }
   });
   el.addEventListener('change', e => {
@@ -107,10 +141,9 @@ export function criaPainel(el, { compacto = false } = {}) {
       OBR.scene.items.onChange(itens => {
         if (!tokId) return;
         const n = itens.find(i => i.id === tokId) || null;
-        const foco = document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && document.activeElement.type !== 'checkbox' ? document.activeElement : null;
-        const sel = foco && (foco.dataset.k || foco.dataset.rk || foco.dataset.ck || foco.id);
+        const ae = document.activeElement, qf = ae && ae.id === 'qtd' && el.contains(ae);
         item = n && n.metadata[META] ? n : null; desenha();
-        if (sel) { const x = el.querySelector(`[data-k="${sel}"],#${sel}`); if (x && sel === 'qtd') x.focus(); }
+        if (qf) { const x = el.querySelector('#qtd'); if (x) x.focus(); }
       });
       await carrega(escolheId ? await escolheId() : ((await OBR.player.getSelection()) || [])[0]);
     },

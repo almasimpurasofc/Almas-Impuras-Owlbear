@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.1.1
+- Pedido do dono (vídeo do Owl Trackers como referência): menu do token mais limpo para o celular.
+- Menu do token em blocos coloridos: PV, PM, CA (ícone de escudo, − +), PV temp., barras de recurso e contadores (− +); ações rápidas em duas linhas com a quantidade no meio.
+- Saíram do menu as seções; o botão ⚙ no fim abre a janela "configurações avançadas" (`OBR.modal`, `painel.html?av=`): barras e contadores (criar, cor, ordem, tirar, ◉ mostrar no token), mana primordial, mestre, histórico.
+- No token: CA num escudo embaixo e contadores em selos no alto (Ajustes › CA e contadores no token).
+- Testado na mesa de teste (GM e jogador, %, escondido) sem erros.
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.1.0 (Etapa 1)
 - Projeto criado: Vite + `@owlbear-rodeo/sdk` 3.1.0, três páginas (popover, painel do menu do token, fundo) e publicação no GitHub Pages (`.github/workflows/pages.yml`).
 - Barras curvas locais presas ao token (PV à esquerda, PM à direita, PV temporário e recursos por fora), números/%/só barras, animação e pisca em crítico, ajustes por aparelho.
