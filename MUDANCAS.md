@@ -4,11 +4,11 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.5
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.5, publicado no `main`
 - Pedido do dono: animação para cada habilidade divina do Paladino (livro, Servir Divindade). `src/divina.js` (`TIPOS_DV`, `DIVINA_SKSL`, mesmos uniformes do `EFX_SKSL`): Cura Acelerada (Aqua: anel de água, gotas, ondas), Arma Flamejante (Ignis: labaredas e brasas), Escudo Rochoso (Tharion: placas de pedra girando), Inferioridade (Thenebris: fumaça na cabeça, fios escorrendo, olhos), Precisão Elétrica (Tonitrus: raios saltando), Passos do Vento (Tyfã: correntes girando, folhas). Na biblioteca (grupo Paladino, contínuas); `shaderDe(k)` escolhe o shader (`planejaEfx`, `tocaEfx`, `sksl:'divina'`).
 - Pedido do dono (escolheu "Refazer as do Surto"): `padrao` do `AURA_SKSL` refeito, cada elemento bem diferente e sem emenda à esquerda (`anelR` amostra num círculo): Fogo labaredas altas e brasas; Água anel com cristas, espuma e bolhas; Terra rochas em dois anéis girando ao contrário; Ar tornado de linhas finas; Eletricidade raios para fora com galhos; Luz halo, raios e estrelas; Trevas fumaça com tentáculos e olhos; Criação flor de pétalas e cristais. Anel de runas e brilho da moldura mais discretos.
 - Print do dono: a busca de Efeitos passava 20 px da borda (`.sec > :not(summary)` põe margem de 10 px; `.sec > .busca` = `calc(100% - 20px)`) e tinha o fundo branco do navegador; agora no estilo do painel. A busca acha por nome, grupo, elemento e tipo, sem acento, todas as palavras (`chave`, `semAcento`).
-- Print do dono: "Vez de …"/"Sua vez!" mais destacado e perto do token (`iniciativa-fundo.js`): placa escura com borda dourada e ponta apontando para o token (`…/ini-vez:p`), letra maior (0,3 × raio), logo acima do token (sobe se houver ícones de condição).
+- Print do dono: "Vez de …"/"Sua vez!" mais destacado e perto do token (`iniciativa-fundo.js`): placa escura com borda dourada e ponta apontando para o token (`…/ini-vez:p`), letra 0,19 × raio (o dono pediu menor antes de publicar), logo acima do token (sobe se houver ícones de condição).
 
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.7.4, publicado no `main`
 - 0.7.3 publicada no `main` (o primeiro deploy do Pages falhou por erro do GitHub ao ler o artefato; rodou de novo por `workflow_dispatch`).

@@ -18,7 +18,7 @@ async function rotulo() {
     const g = geoToken(t, dpi), f = fichaDe(t), meu = papel !== 'GM' && f && podeEditar(t, f, papel, eu);
     /* faixa logo acima do token (acima dos ícones de condição, se houver), com uma ponta apontando para ele */
     const txt = meu ? 'Sua vez!' : 'Vez de ' + (t.name || atual.n), conds = (f && f.cond || []).filter(c => !c.s).length;
-    const fs = Math.max(12, g.r * 0.3), w = fs * (0.62 * txt.length + 1.8), h = fs * 1.6, ponta = fs * 0.45;
+    const fs = Math.max(9, g.r * 0.19), w = fs * (0.62 * txt.length + 1.6), h = fs * 1.5, ponta = fs * 0.4;
     const base = g.cy - g.r * (conds ? 1.42 : 1.06) - ponta;
     quer = { tok: t.id, txt, meu, x: g.cx - w / 2, y: base - h, fs, w, h, ponta, cx: g.cx };
   }
