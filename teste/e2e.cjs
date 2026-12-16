@@ -70,6 +70,10 @@ servidor.listen(0, async () => {
     for (let i = 0; i < n; i++) { await p.locator('[data-ia=prox]').click(); await espera(300); }
     confere('iniciativa: todos entram e a rodada sobe', n === 2 && /2/.test(await p.locator('.ini-rod span').innerText()));
     confere('iniciativa: a rodada conta as condições', !(await ficha(p, 'a')).cond.length);
+    confere('iniciativa: só o retrato remove, com dado por linha e fechar no cabeçalho',
+      await p.locator('.ini-l [data-ia=tira]:not(.av)').count() === 0 &&
+      await p.locator('.ini-l [data-ia=rola]').count() === n &&
+      await p.locator('.ini-topo [data-ia=fecha]').count() === 1);
     for (const width of [300, 260, 480]) {
       await p.setViewportSize({ width, height: 480 });
       confere('iniciativa: número e ações visíveis a ' + width + ' px', await p.evaluate(() =>

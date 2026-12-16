@@ -112,7 +112,7 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
         ${ed ? `<button type="button" class="av" data-ia="tira" title="Tirar da iniciativa" aria-label="Tirar ${esc(e.n)} da iniciativa">${retrato}</button>` : `<span class="av">${retrato}</span>`}
         <span class="nm" title="${esc(e.txt || '')}">${esc(e.n)}${!compacto && e.txt ? `<small>${esc(e.txt)}</small>` : ''}</span>
         ${ed ? `<input type="number" inputmode="numeric" data-iv value="${esc(e.v)}" aria-label="Iniciativa de ${esc(e.n)}">` : `<b>${esc(e.v)}</b>`}
-        ${ed && !compacto ? `<button data-ia="rola" title="Rolar de novo (d20 + bônus)">🎲</button><button data-ia="tira" title="Tirar da iniciativa">✕</button>` : ''}</li>`;
+        ${ed && !compacto ? `<button data-ia="rola" title="Rolar de novo (d20 + bônus)">🎲</button>` : ''}</li>`;
     };
     const html = `<div class="ini${compacto ? ' cmp' : ''}">
       <div class="ini-topo"><b>Iniciativa</b>${gm ? `<button data-ia="ordena" title="Ordenar">⇅</button>` : ''}<button data-ia="fecha" title="Fechar">✕</button></div>

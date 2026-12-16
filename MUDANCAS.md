@@ -4,6 +4,10 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Codex · branch `main` · 0.9.4 — Remoção pelo retrato
+- Em `src/iniciativa.js`, removido o ✕ ao lado do dado para dar mais espaço ao nome. O retrato continua usando `data-ia="tira"` com as mesmas permissões. O ✕ do cabeçalho fecha o painel.
+- `teste/e2e.cjs` verifica a ausência do botão duplicado, os dados e o fechamento. Sem alterações na ficha ou nos dados da cena. Pendente validar em celular físico.
+
 ## 2026-12-16 · Codex · branch `main` · 0.9.3 — Iniciativa no celular
 - Reproduzido o corte com nome comprido nas larguras 260 e 300 px. Em `src/estilo.css`, a coluna da grade pode encolher até zero, o nome recebe reticências, o valor mantém a largura e os botões ficam mais próximos em painéis de até 320 px.
 - Em `src/iniciativa.js`, tocar na foto (inclusive animada) executa a mesma remoção imediata do ✕. Quem não controla o token vê só a imagem. A ação confere a permissão novamente. Preserva ficha e token na cena e mantém a regra de vez existente, sem cobrar uma rodada extra.
