@@ -1,5 +1,5 @@
 // Quadros vetoriais no cliente. Nenhuma trajetória é gravada como item da cena.
-import {ar} from './vfx-ar.js';
+import {ar,janelaAr} from './vfx-ar.js';
 import {reproduzir} from './vfx.js';
 import OBR,{buildPath,buildEffect,Command} from '@owlbear-rodeo/sdk';
 import {novoId,fichaDe} from './comum.js';
@@ -233,15 +233,11 @@ export async function animar(t,e,tokens,d,C){
     const [ms,shader]=ar[e.n],p=destinos[0];
     // Sem confirmação do ponto anterior não projetamos um caminho fictício.
     const origem=e.n==='Passos Leves'||(e.n==='Retorno'&&!e.mesmaOrigem)?p:de;
-    const margem=Math.max(d*1.48,1.55*de.r);
-    const x=Math.min(origem.x,p.x)-margem,y=Math.min(origem.y,p.y)-margem;
-    const local=q=>({x:(q.x-x)/d,y:(q.y-y)/d});
-    const uni={prog:0,budget:10,unidade:d,inicio:local(origem),destino:local(p),raioToken:Math.max(.2,(origem.r||d*0.5)/d)};
+    const {position,uni,lado,mover}=janelaAr(e.n,origem,p,d);
     const item=buildEffect().id(novoId()).name(e.n).effectType('STANDALONE').blendMode('PLUS')
-      .width(Math.abs(origem.x-p.x)+2*margem).height(Math.abs(origem.y-p.y)+2*margem)
-      .position({x,y}).layer('ATTACHMENT').locked(true).disableHit(true).sksl(shader)
+      .width(lado).height(lado).position(position).layer('ATTACHMENT').locked(true).disableHit(true).sksl(shader)
       .uniforms(Object.entries(uni).map(([name,value])=>({name,value}))).build();
-    return reproduzir(OBR.scene.local,item,ms,C.qual==='desempenho');
+    return reproduzir(OBR.scene.local,item,ms,C.qual==='desempenho',mover);
   }
   de.quantidade=destinos.length;
   const cores=coresEfx(e.el,fichaDe(t)?.mana);

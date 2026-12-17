@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.13.1 — Desempenho dos VFX de Ar · Codex
+
+- O autor aprovou o visual e relatou lentidão no PC e celular. Etapa ainda em Ar, aguardando novo teste da mesa. Água não foi iniciada.
+- Em `src/vfx.js`, os lançamentos compartilham o relógio e uma chamada local por quadro. Passar os itens ao SDK evita a consulta e a cópia do shader a cada atualização. Só posição e parâmetros mudam. Se a página de fundo não receber requestAnimationFrame, o temporizador acompanha a cadência em vez de esperar 100 ms por quadro. A fila aguarda o SDK, ignora quadros atrasados, usa o tempo real e libera os recursos. Meta de 60 quadros/s em qualidade normal e 30 em Desempenho. O limite continua em 12 lançamentos e 10 partículas, com 3 partículas sob carga ou em Desempenho.
+- `janelaAr` em `src/vfx-ar.js` acompanha a frente do efeito em vez de pintar todo o retângulo entre os extremos. Em `src/animacoes.js` o ponto inicial e o destino continuam nas mesmas coordenadas do mapa. Manter os tempos de avanço em sincronia com os shaders. O corte descarta espaço transparente, o tufão e os laços de vento usam projeções em vez de ângulos por pixel. As extremidades mais fracas do brilho são recortadas. Nenhuma alteração no broadcast, regras da magia ou duração.
+- Medição local com Skia 144 em CPU, média de 49 quadros por lançamento, 86 px por casa, deslocamento de quatro casas em cada eixo ou efeito pessoal. Apenas o desenho do shader em ms por quadro, antes e depois. Fissura no Ar 113,92 → 18,18. Passos Leves 15,68 → 3,55. Retorno 58,62 → 9,74. Volí Tyfónas 186,10 → 15,64. O teste não mede FPS no cliente do Owlbear. Verificar na sala com dois clientes, zoom alto, lançamentos simultâneos e Passos Leves ativo.
+- `node teste/vfx.mjs` valida o SDK com ponte simulada, relógio de fundo sem callbacks de tela, fila lenta, cancelamento e coordenadas. Executar também `node teste/animacoes.mjs`, `node teste/terreno.mjs`, `node teste/usos.mjs`, `npm run build`, `npm run docs` e `npm run e2e`. Os 143 testes de interface passaram em Chromium com a sala simulada.
+
 ## 0.13.0 — Etapa 2 dos VFX, Ar e ajustes da conjuração · Codex
 
 - docs/DIRECAO-VFX.md registra 54 verbetes pela ordem da revisão e as decisões do autor. Parar para teste de Ar. Não iniciar Água antes dele. O código dos demais elementos ainda usa as animações anteriores.

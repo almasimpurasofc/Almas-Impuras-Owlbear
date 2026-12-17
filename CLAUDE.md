@@ -75,3 +75,4 @@ Ao terminar qualquer mudança, acrescente uma entrada em `MUDANCAS.md` (data, br
 - 0.13.0 — Condições de área e custo da régua usam terreno.js. Não persistir Cego automático na ficha. Ver teste/terreno.mjs.
 
 - 0.13.0 — Consultar docs/DIRECAO-VFX.md e MUDANCAS.md. Aguardar o teste do autor em Ar antes de implementar Água. Preservar engrenagem, opções, tempo de vida e custo local de cada lançamento. Testar limites com node teste/vfx.mjs.
+- 0.13.1 — Otimização de Ar. Manter janelaAr sincronizada com os tempos dos shaders e reutilizar itens locais em lote. Não buscar o shader a cada quadro. Testar com node teste/vfx.mjs. Aguardar teste do desempenho pelo autor antes de iniciar Água.

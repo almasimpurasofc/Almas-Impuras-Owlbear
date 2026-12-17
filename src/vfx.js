@@ -43,41 +43,94 @@ half4 luz(float halo,float nucleo){
 }
 `;
 
-// Um único item local por lançamento, com orçamento compartilhado por cliente.
-const vivos=new Set();
-export function limparVfx(){
-  for(const v of vivos)v.cancelar();
-  vivos.clear();
+// Um relógio por cliente. O SDK aceita os próprios itens locais como base
+// para os patches, evitando buscar o shader inteiro a cada quadro.
+const vivos=new Set(), filas=new Map();
+const passo=1000/60;
+function agendar(fila){
+  if(fila.ocupada||fila.timer!=null||!fila.itens.size)return;
+  const espera=Math.min(...Array.from(fila.itens,v=>v.proximo))-performance.now();
+  const raf=typeof requestAnimationFrame==='function'&&espera<=passo+1;
+  const tocar=()=>quadro(fila);
+  if(raf)fila.raf=requestAnimationFrame(tocar);
+  // O iframe de fundo do Owlbear pode nunca receber requestAnimationFrame.
+  fila.timer=setTimeout(tocar,raf?Math.max(espera+2,4):Math.max(espera,1));
 }
-export async function reproduzir(local,item,ms,leve){
-  if(vivos.size>=12)vivos.values().next().value.cancelar();
-  let fim=false,acordar;
-  const tarefa={cancelar(){fim=true;vivos.delete(tarefa);acordar?.();}};
-  vivos.add(tarefa);
-  const ids=[item.id];
-  const proximo=()=>new Promise(resolve=>{
-    let raf,timer;
-    acordar=()=>{clearTimeout(timer);if(raf!=null)cancelAnimationFrame(raf);acordar=null;resolve();};
-    if(!leve&&typeof requestAnimationFrame==='function'){
-      raf=requestAnimationFrame(acordar);
-      timer=setTimeout(acordar,100);
-    }else timer=setTimeout(acordar,leve?66:1000/60);
-  });
+function desarmar(fila){
+  if(fila.raf!=null)cancelAnimationFrame(fila.raf);
+  clearTimeout(fila.timer);
+  fila.timer=fila.raf=null;
+}
+async function quadro(fila){
+  desarmar(fila);
+  fila.ocupada=true;
+  const agora=performance.now(), lote=new Map();
+  for(const v of fila.itens){
+    v.u=(agora-v.inicio)/v.ms;
+    if(v.u>=1){v.encerrar();continue;}
+    if(agora+1<v.proximo)continue;
+    // Preserva a cadência em telas de 60/90/120 Hz sem repor quadros perdidos.
+    v.proximo+=v.passo;
+    if(v.proximo<=agora)v.proximo=agora+v.passo;
+    lote.set(v.item.id,v);
+  }
   try{
-    if(vivos.size>6||leve)item.uniforms.find(u=>u.name==='budget').value=3;
-    await local.addItems([item]);
-    const inicio=performance.now();
-    while(!fim){
-      await proximo();
-      const u=(performance.now()-inicio)/ms;
-      if(fim||u>=1)break;
-      await local.updateItems(ids,l=>{
-        if(!l.length){fim=true;return;}
-        l[0].uniforms.find(v=>v.name==='prog').value=u;
+    if(lote.size){
+      const base=Array.from(lote.values(),v=>v.item);
+      await fila.local.updateItems(base,itens=>{
+        for(const x of itens){
+          const v=lote.get(x.id);
+          if(!v||!vivos.has(v))continue;
+          for(const u of x.uniforms){
+            if(u.name==='prog')u.value=v.u;
+            if(u.name==='budget')u.value=v.leve||vivos.size>6?3:10;
+          }
+          v.mover?.(x,v.u);
+        }
       },true);
     }
+  }catch(erro){
+    for(const v of lote.values())v.encerrar(erro);
   }finally{
-    vivos.delete(tarefa);
-    await local.deleteItems(ids).catch(()=>{});
+    fila.ocupada=false;
+    agendar(fila);
+  }
+}
+export function limparVfx(){
+  for(const v of vivos)v.encerrar();
+}
+export async function reproduzir(local,item,ms,leve,mover){
+  if(vivos.size>=12)vivos.values().next().value.encerrar();
+  let concluir;
+  const fim=new Promise(resolve=>{concluir=resolve;});
+  const v={item,ms,leve,mover,passo:leve?1000/30:passo,encerrar(erro){
+    if(!vivos.delete(v))return;
+    const fila=filas.get(local);
+    if(fila?.itens.delete(v)&&!fila.itens.size){
+      desarmar(fila);
+      filas.delete(local);
+    }
+    concluir(erro);
+  }};
+  vivos.add(v);
+  try{
+    await local.addItems([item]);
+    if(!vivos.has(v))return;
+    let fila=filas.get(local);
+    if(!fila){
+      fila={local,itens:new Set()};
+      filas.set(local,fila);
+    }
+    v.inicio=performance.now();
+    v.proximo=v.inicio+v.passo;
+    fila.itens.add(v);
+    // Uma magia rápida pode chegar durante a espera do modo econômico.
+    if(fila.raf==null&&fila.timer!=null&&!leve)desarmar(fila);
+    agendar(fila);
+    const erro=await fim;
+    if(erro)throw erro;
+  }finally{
+    v.encerrar();
+    await local.deleteItems([item.id]).catch(()=>{});
   }
 }
