@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-16 · Codex · main · 0.9.9 — Sincronização da ficha
+
+- Em Ficha do app, Sincronizar agora pede nova leitura da conta. Só o GM e quem vinculou podem pedir, substituir ou remover vínculos de conta. A primeira importação continua com os editores. O vínculo guarda o ID Owlbear em app.por. Para antigos sem autor, exige a conta correspondente e acesso de edição. Importar arquivo não restaura credenciais nem vínculo.
+- O fundo valida o remetente pelo connectionId do Owlbear. Só o cliente do titular conectado acessa o documento. A mensagem da sala contém apenas o ID do token. Sem confirmação em 5 segundos, a janela avisa. Isso controla o fluxo da extensão, não é uma ACL do armazenamento de metadados da sala.
+- Novos logins ativam onSnapshot em users/{uid}. Sessões REST antigas consultam a cada 10 segundos até sair e entrar. Mudanças da mesa são agrupadas por 450 ms, relidas antes da gravação e protegidas por updateTime. Campos não alterados são preservados por grupo (condições e contadores são grupos). Mesmo formato da Ficha.
+- Verificação com node teste/usos.mjs, npm run build e npm run e2e. Mesa e respostas REST simuladas. Conferir em sala com dois dispositivos para validar o transporte real.
+
 ## 2026-12-16 · Codex · branch `main` · 0.9.8 — Duração e usos da ficha vinculada
 
 - painel.js e habilidades.js. As ativações do Surto pelo menu, pelo botão da habilidade e por Mais → Surto Elemental aplicam a mesma duração. Com a classe Elementar, descontam um uso e recuperam PM no limite da ficha. Encerrar não devolve o uso. Sem essa classe, permanece a opção visual. Sem ficha a duração do Surto continua livre.

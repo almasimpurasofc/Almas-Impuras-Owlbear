@@ -37,7 +37,7 @@ const OBR = {
   onReady(f) { setTimeout(f, 10); },
   player: {
     get id() { return E.eu; },
-    async getId() { return E.eu; }, async getName() { return E.nome; }, async getRole() { return E.papel; },
+    async getConnectionId() { return "x"; }, async getId() { return E.eu; }, async getName() { return E.nome; }, async getRole() { return E.papel; },
     async getSelection() { return E.sel.slice(); }, async select(ids) { E.sel = ids; emite('player', OBR._eu()); },
     async getColor() { return '#d8b25a'; }, onChange: f => ouve('player', f)
   },

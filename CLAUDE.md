@@ -57,3 +57,4 @@ Ao terminar qualquer mudança, acrescente uma entrada em `MUDANCAS.md` (data, br
 - 0.9.7 — Recursos com hab são saldos internos dos botões. Não desenhar como barras, não associar pelo nome. Total editado na extensão usa mf:1 da Ficha. Rodar também node teste/usos.mjs.
 
 - 0.9.8 — Use durDe para a próxima ativação e durAuto para o valor calculado. Não grave o automático em surtoR/habDur. Preserve o uso do Surto por usaHab quando houver a classe Elementar. Consulte MUDANCAS.md antes de alterar a integração com mf da Ficha.
+- 0.9.9 — src/sinc.js substitui o ciclo de 20 s por onSnapshot e fallback de 10 s. Ver podeVincular em comum.js, app.por, SINC e os casos em teste/e2e.cjs. Manter a identidade de quem vinculou ao atualizar.

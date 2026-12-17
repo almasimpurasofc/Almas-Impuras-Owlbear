@@ -3,9 +3,9 @@
    1) Sem conta: colar o código/link de compartilhar do app (AIF1./AIF0., "#ficha=") ou abrir o .json
       (ficha, pacote ou backup com várias). Copia para o token: nome, PV, PM, CA, mana primordial, classes,
       raça, iniciativa, magias, talentos, condições e contadores do modo sessão.
-   2) Com a conta do app: entrar com e-mail e senha (o Firebase do app, pela REST; guarda só o refresh
-      token neste aparelho), escolher o personagem e vincular. A página de fundo de quem entrou
-      confere a ficha a cada 20 s (app → mesa) e grava PV, PM, PV temp., condições e contadores quando o token muda
+   2) Com a conta do app: entrar com e-mail e senha (Firebase Auth com persistência
+      neste aparelho), escolher o personagem e vincular. A página de fundo de quem entrou
+      acompanha a ficha via Firestore (app → mesa) e grava PV, PM, PV temp., condições e contadores quando o token muda
       (mesa → app), lendo e gravando só aquele personagem com o `atualizado` novo (a mesclagem do app aceita).
    Ficha do app (localStorage 'ai-fichas' / campo `ficha` de users/{uid}): {id, atualizado, f:{nome,pv,pvm,pvt,pm,pmm,
    ca,ini,des,raca,mana,...}, known:[magias], l:{tal:[{n}]}, cls:[{n,l}], ss:{cond:[{n,d,r}], cont:[{n,v,max}]}}. */
@@ -99,7 +99,7 @@ export function paraToken(x, f0 = {}) {
 
 /* ---------- token → app (só o que muda na mesa) ---------- */
 export const assinatura = f => JSON.stringify([f.pv, f.pvm, f.pvt, f.pm, f.pmm, (f.cond || []).map(c => [c.id, c.r]), (f.rec || []).map(r => r.hab ? [r.hab, r.v, r.m, r.mf] : [r.n, r.v]), (f.cont || []).map(c => [c.n, c.v])]);
-export function doToken(x, f) {
+export function doToken(x, f, base) {
   const y = JSON.parse(JSON.stringify(x)), g = y.f = y.f || {}, ss = y.ss = y.ss || {};
   g.pv = String(f.pv); g.pvt = f.pvt ? String(f.pvt) : ''; g.pm = String(f.pm);
   if (f.pvm) g.pvm = String(f.pvm); if (f.pmm) g.pmm = String(f.pmm);
@@ -120,7 +120,16 @@ export function doToken(x, f) {
     if (r.hab && !r.ap && !ss.cont.some(c => c.hab === r.hab))
       ss.cont.push({ hab: r.hab, n: r.n, v: r.v, max: r.m, ...(r.mf ? { mf: 1 } : {}) });
   }
-  y.atualizado = Date.now();
+  if (base) {
+    const antes = JSON.parse(base), depois = JSON.parse(assinatura(f));
+    const igual = i => JSON.stringify(antes[i]) === JSON.stringify(depois[i]);
+    ['pv','pvm','pvt','pm','pmm'].forEach((k,i) => {
+      if (igual(i)) g[k] = x.f?.[k];
+    });
+    if (igual(5)) ss.cond = x.ss?.cond;
+    if (igual(6) && igual(7)) ss.cont = x.ss?.cont;
+  }
+  y.atualizado = Math.max(Date.now(), (Number(x.atualizado)||0)+1);
   return y;
 }
 
@@ -134,19 +143,58 @@ export const conta = () => { try { return JSON.parse(localStorage.getItem(CONTA)
 const guarda = c => c ? localStorage.setItem(CONTA, JSON.stringify(c)) : localStorage.removeItem(CONTA);
 const ERROS = { INVALID_LOGIN_CREDENTIALS: 'E-mail ou senha incorretos.', INVALID_PASSWORD: 'E-mail ou senha incorretos.', EMAIL_NOT_FOUND: 'Não existe conta com esse e-mail.', INVALID_EMAIL: 'E-mail inválido.', MISSING_PASSWORD: 'Escreva a senha.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Muitas tentativas. Espere um pouco.', USER_DISABLED: 'Conta desativada.' };
 const erroDe = async r => { let m = ''; try { m = (await r.json()).error.message; } catch (e) { } return new Error(ERROS[String(m).split(' ')[0]] || 'A conta recusou: ' + (m || r.status)); };
-export async function entra(email, senha) {
-  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB.k}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: senha, returnSecureToken: true }) });
-  if (!r.ok) throw await erroDe(r);
-  const d = await r.json(), c = { uid: d.localId, email: d.email, rt: d.refreshToken, it: d.idToken, ate: Date.now() + (+d.expiresIn - 60) * 1000 };
-  guarda(c); return c;
+// A extensão e o app usam instâncias separadas para não trocar a sessão um do outro.
+let inicializacao;
+async function firebase() {
+  if (!inicializacao) inicializacao = (async () => {
+    const [app, a, f] = await Promise.all(['app', 'auth', 'firestore'].map(n =>
+      import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/10.12.2/firebase-' + n + '.js')));
+    const projeto = app.getApps().find(x => x.name === 'ai-owlbear') || app.initializeApp({
+      apiKey: FB.k, projectId: FB.p, authDomain: FB.p + '.firebaseapp.com',
+      appId: '1:292042788776:web:bba4de96045e3e20db579d'
+    }, 'ai-owlbear');
+    const auth = a.initializeAuth(projeto, { persistence: a.browserLocalPersistence });
+    await auth.authStateReady();
+    return { auth, a, f, db: f.getFirestore(projeto) };
+  })().catch(e => { inicializacao = null; throw e; });
+  return inicializacao;
 }
-export const sai = () => guarda(null);
+export async function entra(email, senha) {
+  const { a, auth } = await firebase();
+  await a.setPersistence(auth, a.browserLocalPersistence);
+  const { user } = await a.signInWithEmailAndPassword(auth, email, senha);
+  const c = { uid: user.uid, email: user.email, live: true };
+  guarda(c);
+  return c;
+}
+export async function sai() {
+  const c = conta();
+  if (c?.live) {
+    const { auth, a } = await firebase();
+    await a.signOut(auth);
+  }
+  guarda(null);
+}
+export async function observarConta(uid, recebe, falha) {
+  const { db, auth, f } = await firebase();
+  if (auth.currentUser?.uid !== uid) throw new Error('Reconecte a conta para sincronizar.');
+  return f.onSnapshot(f.doc(db, 'users', uid), { includeMetadataChanges: true }, snap => {
+    if (snap.metadata.fromCache || snap.metadata.hasPendingWrites || conta()?.uid !== uid) return;
+    try { recebe(JSON.parse(snap.data()?.ficha || '{}')); } catch { falha(); }
+  }, falha);
+}
 async function token() {
   const c = conta(); if (!c) throw new Error('Entre na conta do app.');
+  if (c.live) {
+    const { auth } = await firebase();
+    if (auth.currentUser?.uid !== c.uid) throw new Error('Entre novamente na conta da Ficha.');
+    return { ...c, it: await auth.currentUser.getIdToken() };
+  }
   if (c.it && c.ate > Date.now()) return c;
   const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.k}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(c.rt) });
   if (!r.ok) { if (r.status === 400) guarda(null); throw await erroDe(r); }
   const d = await r.json(), n = { ...c, rt: d.refresh_token, it: d.id_token, ate: Date.now() + (+d.expires_in - 60) * 1000 };
+  if (conta()?.uid !== c.uid) throw new Error('A conta mudou.');
   guarda(n); return n;
 }
 const DOC = uid => `https://firestore.googleapis.com/v1/projects/${FB.p}/databases/(default)/documents/users/${uid}`;
@@ -161,13 +209,16 @@ export async function leConta() {
 }
 export const fichasConta = B => Object.values((B && B.fichas) || {}).filter(x => x && x.f && !(B.apagadas && B.apagadas[x.id] >= (x.atualizado || 0)));
 /* grava um personagem: lê de novo, troca só ele, grava com a condição do updateTime (tenta 3 vezes) */
-export async function gravaConta(fid, muda) {
+export async function gravaConta(fid, muda, uid = conta()?.uid) {
   for (let i = 0; i < 3; i++) {
-    const { B, t } = await leConta(), x = B.fichas && B.fichas[fid];
+    const { B, t, uid: atual } = await leConta();
+    if (!uid || atual !== uid) throw new Error('Conta diferente da vinculada.');
+    const x = fichasConta(B).find(y => y.id === fid);
     if (!x) throw new Error('O personagem não está mais na conta.');
     const y = muda(x); if (!y) return x;
     B.fichas[fid] = y;
     const c = await token(), q = '?updateMask.fieldPaths=ficha&updateMask.fieldPaths=fichaAtualizada' + (t ? '&currentDocument.updateTime=' + encodeURIComponent(t) : '');
+    if (c.uid !== uid) throw new Error("A conta mudou.");
     const r = await fetch(DOC(c.uid) + q, { method: 'PATCH', headers: { Authorization: 'Bearer ' + c.it, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { ficha: { stringValue: JSON.stringify(B) }, fichaAtualizada: { integerValue: String(Date.now()) } } }) });
     if (r.ok) return y;
     if (r.status !== 400 && r.status !== 409 && r.status !== 412) throw await erroDe(r);

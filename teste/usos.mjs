@@ -72,3 +72,6 @@ assert.equal(doToken({ ss:{cont:[{hab:'kiai',n:'KIAI',mf:1}]} }, {rec:[reset]}).
 assert.equal(sincHab(combinado), null);
 assert.equal(disponiveis(combinado).filter(h=>!h.tog).length, Object.keys(limites).length);
 console.log('OK: cinco durações, usos por classe, ficha parcial e ajustes manuais');
+const mesclada = doToken({f:{pv:'18',pm:'11'}}, {pv:13,pm:5}, assinatura({pv:18,pm:5}));
+assert.equal(mesclada.f.pm,'11');
+assert.equal(mesclada.f.pv,'13');

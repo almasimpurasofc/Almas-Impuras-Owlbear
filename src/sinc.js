@@ -1,58 +1,142 @@
-/* Sincronização token ↔ ficha do app (roda na página de fundo de quem entrou na conta do app).
-   Só cuida dos tokens vinculados à conta deste aparelho (f.app.uid = uid da conta).
-   app → mesa: a cada 20 s lê a conta; personagem com `atualizado` mais novo que f.app.at entra no token.
-   mesa → app: quando PV, PM, PV temp., condições ou contadores do token mudam (assinatura), grava 2,5 s depois. */
+/* Só o dispositivo conectado à conta lê e grava a ficha. No canal da sala
+   trafega apenas o pedido de atualização de um token, nunca a sessão. */
 import OBR from '@owlbear-rodeo/sdk';
-import { META, fichaDe, FICHA_PADRAO } from './comum.js';
-import { conta, leConta, gravaConta, paraToken, doToken, assinatura } from './app-ficha.js';
+import { META, SINC, fichaDe, podeVincular } from './comum.js';
+import { conta, leConta, gravaConta, paraToken, doToken, assinatura, observarConta, fichasConta } from './app-ficha.js';
 
-const vista = new Map(), espera = new Map();
-let ultimo = 0, lendo = false;
-const meus = tokens => { const c = conta(); return c ? tokens.filter(t => { const f = fichaDe(t); return f && f.app && f.app.fid && f.app.uid === c.uid; }) : []; };
+const estados = new Map();
+let conectado = '', cancelar, geracao = 0, vivo = false, lendo = false;
+const chave = a => JSON.stringify([a?.uid, a?.fid, a?.por]);
+const meu = f => f?.app?.fid && f.app.uid && f.app.uid === conta()?.uid && (!f.app.por || f.app.por === OBR.player.id);
+const mesmo = (f, e) => meu(f) && chave(f.app) === e.chave;
 
-async function grava(t) {
-  const f = fichaDe(t);
-  try {
-    const y = await gravaConta(f.app.fid, x => doToken(x, f));
-    vista.set(t.id, assinatura(f));
-    await OBR.scene.items.updateItems([t.id], d => d.forEach(x => { const g = { ...FICHA_PADRAO(), ...x.metadata[META] }; g.app = { ...g.app, at: y.atualizado, sinc: Date.now() }; x.metadata[META] = g; }));
-  } catch (e) { console.warn('ficha do app:', e.message); }
+function escuta(uid) {
+  if (conectado === uid) return;
+  conectado = uid; cancelar?.(); cancelar = null; vivo = false;
+  const g = ++geracao;
+  if (!uid || !conta()?.live) return;
+  const falha = () => {
+    if (g !== geracao) return;
+    vivo = false;
+    setTimeout(() => { if (g === geracao && !vivo) { conectado = ''; escuta(uid); } }, 30000);
+  };
+  observarConta(uid, B => {
+    if (g !== geracao) return;
+    vivo = true;
+    receber(B, uid).catch(falha);
+  }, falha).then(off => { if (g === geracao) cancelar = off; else off(); }).catch(falha);
 }
 
-/* chamado pelo fundo sempre que os tokens mudam */
-export function olha(tokens) {
-  for (const t of meus(tokens)) {
-    const s = assinatura(fichaDe(t));
-    if (!vista.has(t.id)) { vista.set(t.id, s); continue; }
-    if (vista.get(t.id) === s) continue;
-    clearTimeout(espera.get(t.id));
-    espera.set(t.id, setTimeout(async () => { espera.delete(t.id); const [x] = await OBR.scene.items.getItems([t.id]); if (x) grava(x); }, 2500));
+async function aplica(id, e, x, manual = false) {
+  if (estados.get(id) !== e || e.timer || e.gravando) return;
+  await OBR.scene.items.updateItems([id], itens => itens.forEach(it => {
+    const f = fichaDe(it);
+    if (estados.get(id) !== e || !mesmo(f, e) || e.timer || e.gravando || assinatura(f) !== e.base) return;
+    if (!manual && (x.atualizado || 0) <= (f.app.at || 0)) return;
+    Object.assign(f, paraToken(x, f));
+    f.app.sinc = Date.now();
+    e.base = e.ultima = assinatura(f); e.at = f.app.at;
+    it.metadata[META] = f;
+  }));
+}
+
+async function receber(B, uid, forcarId) {
+  if (conta()?.uid !== uid || !(await OBR.scene.isReady())) return;
+  const fichas = new Map(fichasConta(B).map(x => [x.id, x]));
+  for (const [id,e] of estados) {
+    if (forcarId && id !== forcarId) continue;
+    const x = fichas.get(e.fid);
+    if (!x || (!forcarId && (x.atualizado || 0) <= (e.at || 0))) continue;
+    if (e.gravando || e.timer) { e.pendente = true; continue; }
+    await aplica(id, e, x, !!forcarId);
   }
 }
 
-export async function puxa(forca) {
-  if (lendo || (!forca && Date.now() - ultimo < 19000)) return;
-  if (!(await OBR.scene.isReady())) return;
-  const l = meus(await OBR.scene.items.getItems(i => !!(i.metadata && i.metadata[META])));
-  if (!l.length) return;
-  lendo = true; ultimo = Date.now();
+async function grava(id, e) {
+  e.timer = null;
+  if (e.gravando || estados.get(id) !== e) return;
+  e.gravando = true;
+  let falhou = false;
   try {
-    const { B } = await leConta();
-    for (const t of l) {
-      const f = fichaDe(t), x = B.fichas && B.fichas[f.app.fid];
-      if (!x || espera.has(t.id) || !((x.atualizado || 0) > (f.app.at || 0))) continue;
-      await OBR.scene.items.updateItems([t.id], d => d.forEach(it => {
-        const g = { ...FICHA_PADRAO(), ...it.metadata[META] }, r = paraToken(x, g);
-        Object.assign(g, r); g.app = { ...r.app, uid: f.app.uid, at: x.atualizado, sinc: Date.now() };
-        vista.set(t.id, assinatura(g)); it.metadata[META] = g;
-      }));
-    }
-  } catch (e) { console.warn('ficha do app:', e.message); }
-  lendo = false;
+    const [t] = await OBR.scene.items.getItems([id]), f = fichaDe(t);
+    if (!mesmo(f, e) || estados.get(id) !== e) return;
+    const s = assinatura(f);
+    if (e.base === s) return;
+    const y = await gravaConta(e.fid, x => {
+      if (estados.get(id) !== e) throw Error('O vínculo mudou.');
+      return doToken(x, f, e.base);
+    }, f.app.uid);
+    if (estados.get(id) !== e) return;
+    e.base = s;
+    e.gravando = false;
+    if (e.ultima !== s) agenda(id, e);
+    else await aplica(id, e, y, true);
+  } catch {
+    falhou = true;
+    if (estados.get(id) === e) agenda(id, e, 5000);
+  } finally {
+    e.gravando = false;
+    if (estados.get(id) === e && !falhou && e.ultima !== e.base && !e.timer) agenda(id, e);
+    if (e.pendente && !e.timer) { e.pendente = false; puxa(id); }
+  }
+}
+function agenda(id, e, ms = 450) {
+  clearTimeout(e.timer);
+  e.timer = setTimeout(() => grava(id, e), ms);
 }
 
+export function olha(tokens) {
+  const ativos = new Set();
+  let novo = false;
+  for (const t of tokens) {
+    const f = fichaDe(t);
+    if (!meu(f)) continue;
+    ativos.add(t.id);
+    const s = assinatura(f), e = estados.get(t.id);
+    if (!e || !mesmo(f,e) || f.app.at !== e.at) {
+      clearTimeout(e?.timer);
+      estados.set(t.id, { chave: chave(f.app), fid: f.app.fid, base:s, ultima:s, at:f.app.at });
+      novo = true;
+    } else if (s !== e.ultima) {
+      e.ultima = s;
+      clearTimeout(e.timer); e.timer = null;
+      if (!e.gravando && s !== e.base) agenda(t.id, e);
+    }
+  }
+  for (const [id,e] of estados) if (!ativos.has(id)) { clearTimeout(e.timer); estados.delete(id); }
+  escuta(ativos.size ? conta()?.uid : '');
+  if (novo) puxa();
+}
+
+async function puxa(id) {
+  if (!estados.size || (lendo && !id)) return;
+  lendo = true;
+  try {
+    const {B,uid} = await leConta();
+    await receber(B,uid,id);
+  } catch { /* nova tentativa no próximo ciclo */ }
+  finally { lendo = false; }
+}
+async function recarrega() {
+  if (!await OBR.scene.isReady()) return olha([]);
+  olha(await OBR.scene.items.getItems(i => !!i.metadata?.[META]));
+}
 export function liga() {
-  setInterval(() => puxa(false), 20000);
-  addEventListener('storage', e => { if (e.key === 'ai-obr:conta' || e.key === 'ai-obr:puxa') puxa(true); });
-  setTimeout(() => puxa(true), 3000);
+  OBR.scene.onReadyChange(pronta => pronta ? recarrega() : olha([]));
+  OBR.broadcast.onMessage(SINC, async ({data,connectionId}) => {
+    const id = data?.tok;
+    if (!id || !estados.has(id)) return;
+    const autor = connectionId === await OBR.player.getConnectionId()
+      ? { id: OBR.player.id, role: await OBR.player.getRole() }
+      : (await OBR.party.getPlayers()).find(p => p.connectionId === connectionId);
+    if (!autor) return;
+    const [t] = await OBR.scene.items.getItems([id]);
+    if (meu(fichaDe(t)) && podeVincular(t, autor.role, autor.id, autor.id === OBR.player.id ? conta()?.uid : null)) await puxa(id);
+  });
+  addEventListener('storage', e => {
+    if (e.key === 'ai-obr:conta') { escuta(''); recarrega(); }
+  });
+  addEventListener('online', () => puxa());
+  setInterval(() => { if (!vivo) puxa(); }, 10000);
+  recarrega();
 }

@@ -24,7 +24,38 @@ servidor.listen(0, async () => {
   const pagina = async (url, vp = { width: 1300, height: 800 }) => { const p = await b.newPage({ viewport: vp, hasTouch: url.startsWith('/iniciativa.html') }); p.on('pageerror', e => erros.push(e.message)); await p.goto(B + url); await espera(1300); return p; };
   try {
     /* 1. barras no token */
-    let p = await pagina('/teste/mesa.html');
+    let p;
+    p = await pagina('/teste/mesa.html');
+    let nuvem = {fichas:{xyz:{id:'xyz',atualizado:5,f:{nome:'Ana',pv:'31',pvm:'45',pm:'8',pmm:'10'}}}};
+    await p.route('https://firestore.googleapis.com/**', async r => {
+      if(r.request().method()==='PATCH') nuvem=JSON.parse(r.request().postDataJSON().fields.ficha.stringValue);
+      await r.fulfill({json:{fields:{ficha:{stringValue:JSON.stringify(nuvem)}}},headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,PATCH,OPTIONS'}});
+    });
+    await p.evaluate(() => {
+      const E = window.__obr;
+      E.itens.find(i=>i.id==='t1').metadata['br.almasimpuras/ficha'].app = {uid:'fake',por:'eu',fid:'xyz',at:5};
+      const m = document.querySelector('#modal'); m.hidden=false;m.src='../app.html?tok=t1';
+    });
+    await espera(550);
+    const fr = p.frameLocator('#modal'), sync = fr.locator('[data-a=puxa]');
+    confere('GM sem conta vê sincronização', await sync.count()===1);
+    const papelTeste = async (id,role) => p.evaluate(([id,role])=>{
+      const E=window.__obr; E.papel=role;E.eu=id;E.ouv.player.forEach(fn=>fn({id,role,selection:[]}));
+      document.querySelector('#modal').contentWindow.location.reload();
+    },[id,role]);
+    await papelTeste('outro','PLAYER');await espera(550);
+    confere('outro jogador não pode sincronizar nem desvincular',await fr.locator('h1').count()===1 && await fr.locator('[data-a=puxa],[data-a=desv]').count()===0);
+    await papelTeste('eu','PLAYER');await espera(550);
+    confere('autor do vínculo vê sincronização',await sync.count()===1);
+    await p.evaluate(()=>localStorage.setItem('ai-obr:conta',JSON.stringify({uid:'fake',it:'teste',ate:Date.now()+300000})));
+    await espera(500);
+    await sync.click({timeout:2000});await espera(900);
+    confere('pedido manual recebe ficha e preserva autoria',(await ficha(p,'t1')).pv===31 && (await ficha(p,'t1')).app.por==='eu');
+    await p.evaluate(()=>window.__obr.itens.find(i=>i.id==='t1').metadata['br.almasimpuras/ficha'].pv=25);
+    await emite(p,'itens');await espera(1200);
+    confere('mesa atualiza ficha',nuvem.fichas.xyz.f.pv==='25');
+    await p.close();
+    p = await pagina('/teste/mesa.html');
     const barras = await p.evaluate(() => window.__obr.locais.filter(i => /^t1:(pv|pm):f$/.test(i.id)).length);
     confere('barras de PV e PM no token', barras === 2);
     confere('sem ferramenta Alvos e com Áreas de magia', await p.evaluate(() => {

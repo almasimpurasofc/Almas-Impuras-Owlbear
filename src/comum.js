@@ -10,7 +10,7 @@ export const VINC = ID + '/vinc';     // metadata da cena: [{id, tipo, de, para,
 export const AREAS = ID + '/areas';  // metadata da cena: áreas de magia (ver areas.js)
 export const AVISO = ID + '/aviso';   // canal de mensagens: {tok, txt, cor}
 export const TAG = ID + '/barra';
-export const VERSAO = '0.9.8';
+export const VERSAO = '0.9.9';
 /* endereço de uma página da extensão com a marca da montagem (evita cópia velha no navegador) */
 export const pagina = (p, base = location.href) => { const u = new URL(p, base); u.searchParams.set('m', __MONTAGEM__); return u.href; };
 export const SITE = 'https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/';
@@ -127,3 +127,12 @@ export function dano(f, n) {
 export const cura = (f, n) => { const pv = Math.min(f.pvm, f.pv + n); return pv > 0 && f.morte ? { pv, morte: null } : { pv }; };   // voltou: zera as salvaguardas contra a morte
 export const gasta = (f, n) => ({ pm: Math.max(0, f.pm - n) });
 export const recupera = (f, n) => ({ pm: Math.min(f.pmm, f.pm + n) });
+
+// Vínculos anteriores à 0.9.9 só guardavam o UID da conta.
+export const SINC = ID + '/sincronizar';
+export function podeVincular(item, papel, eu, uid) {
+  if (papel === 'GM') return true;
+  const f = fichaDe(item), a = f?.app;
+  if (!a?.uid) return podeEditar(item, f, papel, eu);
+  return a.por ? a.por === eu : a.uid === uid && podeEditar(item, f, papel, eu);
+}
