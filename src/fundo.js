@@ -9,13 +9,13 @@ let blocosRegua=[];
    mestre vê os números de todos enquanto os jogadores veem só o que a regra da sala permite.
    As barras ficam na camada ATTACHMENT (abaixo da névoa) e seguem o token (attachedTo). */
 import OBR, { buildPath, buildText, buildImage, buildEffect, Command } from '@owlbear-rodeo/sdk';
-import { META, TAG, ID, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
+import { META, TAG, ID, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, vePm, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
 import { anel, trecho, ponto, geoToken, estado } from './geometria.js';
 import { planejaCond, planejaVinculos } from './combate.js';
 import { blocoToken, planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
 import { ferramentaAreas } from './ferramenta-areas.js';
 import { planejaAura, AURA_SKSL } from './aura.js';
-import { planejaFerida, planejaMana, planejaMorte, FERIDA_SKSL, MANA_SKSL } from './ferida.js';
+import { planejaFerida, planejaMorte, FERIDA_SKSL } from './ferida.js';
 import { EFX_SKSL, EFX, uniformesEfx, coresEfx, shaderDe, DUR_INST } from './efeitos.js';
 import { DIVINA_SKSL } from './divina.js';
 import * as Sinc from './sinc.js';
@@ -43,7 +43,7 @@ function planeja(tokens, todos) {
     const barra = (k, lado, val, max, cor, ra, rb, rotulo) => {
       const fr = max > 0 ? limita(val / max, 0, 1) : 0, est = estado(val, max);
       out.push({ ...base, id: `${t.id}:${k}:t`, tipo: 'trilho', cmd: anel(ra - borda, rb + borda, ...trecho(lado, arco, 1)), cor: C.cores.trilho, opac: C.opac * 0.8, borda: est === 'vazio' && k === 'pm' ? '#7a7f8c' : C.cores.borda, bw: borda, z: 1 });
-      out.push({ ...base, id: `${t.id}:${k}:f`, tipo: 'barra', lado, arco, ra, rb, fr, cor, opac: C.opac, est, z: 2 });
+      out.push({ ...base, id: `${t.id}:${k}:f`, tipo: 'barra', ritmo: C.ferida!==false && C.qual!=='desempenho' && (k==='pv'||k==='pm') && fr>0 ? Math.max(0,1-2*fr) : 0, lado, arco, ra, rb, fr, cor, opac: C.opac, est, z: 2 });
       if (rotulo && numeros !== 'barras') {
         // Reservar duas colunas dentro da largura do token, inclusive com três dígitos.
         const txt = numeros === 'pct' ? Math.round(fr * 100) + '%' : rotulo;
@@ -53,7 +53,7 @@ function planeja(tokens, todos) {
       }
     };
     if (!f.semPv) barra('pv', 'esq', f.pv, f.pvm, C.cores.pv, r1, r2, `${f.pv}/${f.pvm}${f.pvt > 0 ? ' +' + f.pvt : ''}`);   // semPv: a vida já está na imagem (token do app)
-    barra('pm', 'dir', f.pm, f.pmm, C.cores.pm, r1, r2, `${f.pm}/${f.pmm}`);
+    if (vePm(t,f,papel,sala,eu)) barra('pm', 'dir', f.pm, f.pmm, C.cores.pm, r1, r2, `${f.pm}/${f.pmm}`);
     /* PV temporários: arco fino por fora da vida */
     const fina = esp * 0.55, gap = esp * 0.25;
     if (f.pvt > 0) barra('pvt', 'esq', Math.min(f.pvt, f.pvm || f.pvt), f.pvm || f.pvt, C.cores.pvt, r2 + gap, r2 + gap + fina, '');
@@ -83,7 +83,6 @@ function planeja(tokens, todos) {
     }
     /* condições: por fora de tudo (barras finas incluídas) */
     planejaFerida(out, t, f, g, C, anel);
-    planejaMana(out, t, f, g, C);
     planejaMorte(out, t, f, g, C);
     planejaAura(out, t, f, g, C, anel);
     planejaVoo(out,t,f,g,C,anel);
@@ -107,7 +106,7 @@ function flutua(tokens) {
     const v = visao(t, f, papel, sala); if (v === 'nada' || (!t.visible && papel !== 'GM')) continue;
     const so = v === 'pct' || v === 'barra', dv = (agora.pv + agora.pvt) - (a.pv + a.pvt), dm = agora.pm - a.pm;
     if (dv) aviso(t, so ? (dv < 0 ? 'Dano!' : 'Cura!') : `${dv > 0 ? '+' : '−'}${Math.abs(dv)} PV`, dv < 0 ? '#ff5a6a' : '#5cf08e');
-    if (dm) aviso(t, so ? (dm < 0 ? 'Mana!' : '+Mana') : `${dm > 0 ? '+' : '−'}${Math.abs(dm)} PM`, dm < 0 ? '#6aa8ff' : '#9fd0ff', dv ? 1 : 0);
+    if (dm && vePm(t,f,papel,sala,OBR.player.id)) aviso(t, so ? (dm < 0 ? 'Mana!' : '+Mana') : `${dm > 0 ? '+' : '−'}${Math.abs(dm)} PM`, dm < 0 ? '#6aa8ff' : '#9fd0ff', dv ? 1 : 0);
   }
 }
 /* usos de habilidades (habilidades.js): barras e contadores que são habilidades → valor */
@@ -176,7 +175,7 @@ function constroi(it, fr) {
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
   if (it.tipo === 'aura') {
-    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl({ asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL, mana: MANA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl({ asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;
@@ -314,16 +313,29 @@ function anima(p) {
 }
 function faixa(p, a, b) { const [, xa] = trecho(p.lado, p.arco, a), [, xb] = trecho(p.lado, p.arco, b); return [xa, xb]; }
 
-/* vida crítica pisca devagar (só na qualidade alta) */
+// Uma atualização local para todas as barras, sem reiniciar a fase ao mover tokens.
+let pulsantes=new Map(), atualizando=false;
 function ajustaPulso(plano) {
-  const crit = plano.filter(p => (p.tipo === 'barra' && p.est === 'critico' && (p.id.endsWith(':pv:f') || p.id.endsWith(':pm:f'))) || p.pulsa);
-  clearInterval(pulso); pulso = null;
-  if (C.qual !== 'alta' || !crit.length) return;
-  const ids = crit.map(p => p.id), base = C.opac;
-  pulso = setInterval(() => {
-    const k = 0.5 + 0.5 * Math.sin(performance.now() / 260);
-    OBR.scene.local.updateItems(i => ids.includes(i.id), d => d.forEach(x => { x.style.fillOpacity = x.id.endsWith(':efx') ? 0.15 + 0.5 * k : base * (0.62 + 0.38 * k); }), true).catch(() => { });
-  }, 110);
+  pulsantes=new Map(plano.filter(p=>p.ritmo>0 || (p.pulsa && C.qual==='alta')).map(p=>[p.id,p]));
+  if(!pulsantes.size){clearInterval(pulso);pulso=null;return;}
+  if(pulso!==null)return;
+  pulso=setInterval(async()=>{
+    if(atualizando)return;
+    atualizando=true;
+    const agora=performance.now();
+    try{
+      await OBR.scene.local.updateItems([...pulsantes.keys()], itens=>{
+        for(const x of itens){
+          const p=pulsantes.get(x.id);
+          if(!p||anims.has(x.id))continue;
+          const k=p.ritmo||0;
+          const onda=.5+.5*Math.sin(agora*2*Math.PI/(3200-1600*k));
+          x.style.fillOpacity=p.pulsa ? .15+.5*onda:p.opac*(1-.24*k*onda);
+        }
+      },true);
+    }catch(e){ /* a cena pode ter sido fechada */ }
+    finally{atualizando=false;}
+  },120);
 }
 
 /* ---------- menu de contexto ---------- */
@@ -383,7 +395,7 @@ OBR.onReady(async () => {
       dpi = await OBR.scene.grid.getDpi(); await lerEscala(); cena = await OBR.scene.getMetadata(); reconcilia();
       if (papel === 'GM' && cena[AREAS]) OBR.scene.setMetadata({ [AREAS]: undefined }).catch(() => { });   // áreas da 0.3 (metadata) saem
     }
-    else { vistos.clear(); mostrado.clear(); ultimo.clear(); }
+    else { ajustaPulso([]); vistos.clear(); mostrado.clear(); ultimo.clear(); }
   };
   OBR.scene.onMetadataChange(m => { const a = JSON.stringify(cena[VINC]); cena = m; if (JSON.stringify(m[VINC]) !== a) reconcilia(); });
   OBR.broadcast.onMessage(AVISO, async ({ data }) => {
@@ -414,7 +426,8 @@ OBR.onReady(async () => {
     if (fim.length) OBR.scene.items.deleteItems(fim.map(i => i.id)).catch(() => { });
   }, 5000);
   regua({dpi:()=>dpi,blocos:()=>blocosRegua, podeMover:t=>podeEditar(t,fichaDe(t),papel,OBR.player.id)});
-  ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala }).then(()=>instalarMira({papel:()=>papel,dpi:()=>dpi}));
+  instalarMira({papel:()=>papel,dpi:()=>dpi});
+  ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala });
   OBR.scene.onReadyChange(pronta);
   OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });
   OBR.scene.items.onChange(its => { corrigeAreas(its); reconcilia(); ajustaMenu(); });

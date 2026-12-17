@@ -24,13 +24,14 @@ São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 
 ## O que faz
 - **Iniciativa** — toque no número para editar ou no retrato para retirar o personagem da ordem. O token continua no mapa. O mestre pode remover qualquer participante e os jogadores podem remover apenas os que controlam.
-- **Barras curvas** presas à moldura do token: vida à esquerda, mana à direita, vida temporária e recursos de classe em arcos finos por fora. Acompanham o token, animam ao mudar (o pedaço perdido some aos poucos), vida/mana críticas piscam. Tokens estáticos e animados.
+- **Barras curvas** presas à moldura do token: vida à esquerda, mana à direita, vida temporária e recursos de classe em arcos finos por fora. Acompanham o token, animam ao mudar (o pedaço perdido some aos poucos), PV e PM abaixo da metade pulsam suavemente. Só Morrendo altera o retrato. Tokens estáticos e animados.
+- **Visibilidade da mana** em Mestre → O que os jogadores veem. Selecione À mostra, GM e editores ou Só GM para cada grupo.
 - **Painel do personagem** (menu do token): PV, PM, CA, PV temp., dano/cura/mana rápidos, barras e contadores, condições, mana primordial e afinidades, histórico com desfazer. As seções lembram se ficaram fechadas.
 - **Condições** do livro com ícones ao redor do token, rodadas, valor (Sangramento), origem e "só o mestre vê".
 - **Números flutuantes**: −15 PV, +8 PM, CRÍTICO!, RESISTIU!, IMUNE!, ESQUIVOU!.
 - **Áreas de magia** nos quadrados da grade (regra de distância do 3.5): reta, cone, emanação, círculo, quadrado, retângulo, explosão e personalizada; magias do livro já com forma e tamanho; temporárias ou persistentes, fixas ou presas ao conjurador; nome, quem está na área (aliado/inimigo/conjurador) e enfeite do elemento.
 - **Surto Elemental**: aura animada por mana (8 elementos, dois combinados), runas, entrada e saída animadas, ajustes de intensidade, velocidade, alcance e opacidade.
-- **Conjuração** de 54 magias do livro Alta Qualidade. Em Magias, toque no nome, no conjurador e depois nos alvos ou no chão. Voltar corrige a seleção. Confirmar transmite a animação. O dano continua por conta da mesa.
+- **Conjuração** de 54 magias do livro Alta Qualidade. Em Magias, toque no nome, no conjurador e depois nos alvos ou no chão. Também é possível selecionar criaturas pela lista do painel, inclusive com Presa Jurada. Voltar corrige a seleção. Confirmar transmite a animação. O dano continua por conta da mesa.
 - **Efeitos** de magias, habilidades e talentos. Os contínuos se acumulam. A duração conta na iniciativa do conjurador. Para retirar antes, use Mais → Efeitos no conjurador. A Presa Jurada também pode ser retirada em Usos na Ficha vinculada.
 - **Vínculo de ficha** com abas Personagens, NPCs e Monstros. A classificação vem dos dados da Ficha e do Bestiário.
 - **Iniciativa** (extensão própria): d20 + bônus, ordem, vez, rodadas que contam as durações, retratos (animados também), janela que fica aberta, "Sua vez!" sobre o token.

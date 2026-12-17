@@ -2,7 +2,7 @@ import { pedir } from './mira.js';
 import { BIBLIOTECA } from './efeitos.js';
 /* Popover do botão da extensão: abas Personagem, Ajustes (deste aparelho), Mestre e Sobre. */
 import OBR from '@owlbear-rodeo/sdk';
-import { META, SALA, VINC, AREAS, VERSAO, fichaDe, FICHA_PADRAO, salaDe, cfg, salvaCfg, CFG_PADRAO, visao, podeEditar } from './comum.js';
+import { META, SALA, VINC, AREAS, VERSAO, fichaDe, FICHA_PADRAO, salaDe, cfg, salvaCfg, CFG_PADRAO, visao, vePm, podeEditar } from './comum.js';
 import { anel, trecho } from './geometria.js';
 import { criaPainel } from './painel.js';
 import { passaRodada, condDe } from './condicoes.js';
@@ -47,7 +47,7 @@ async function lista() {
   const its = (await OBR.scene.items.getItems(i => i.metadata && i.metadata[META])).filter(i => {
     const f = fichaDe(i); return papel === 'GM' || (i.visible && (podeEditar(i, f, papel, eu) || visao(i, f, papel, sala) !== 'nada'));
   });
-  box.innerHTML = its.length ? its.map(i => { const f = fichaDe(i); return `<button data-tok="${i.id}" class="${i.id === escolhido ? 'on' : ''}"><b>${esc(i.name || 'Token')}</b><span class="mb"><i class="pv" style="width:${f.pvm ? Math.min(100, f.pv / f.pvm * 100) : 0}%"></i></span><span class="mb"><i class="pm" style="width:${f.pmm ? Math.min(100, f.pm / f.pmm * 100) : 0}%"></i></span></button>`; }).join('')
+  box.innerHTML = its.length ? its.map(i => { const f = fichaDe(i); return `<button data-tok="${i.id}" class="${i.id === escolhido ? 'on' : ''}"><b>${esc(i.name || 'Token')}</b><span class="mb"><i class="pv" style="width:${f.pvm ? Math.min(100, f.pv / f.pvm * 100) : 0}%"></i></span>${vePm(i,f,papel,sala,eu)?`<span class="mb"><i class="pm" style="width:${f.pmm ? Math.min(100, f.pm / f.pmm * 100) : 0}%"></i></span>`:''}</button>`; }).join('')
     : `<p class="nt">Nenhum personagem com ficha nesta cena. Toque com o botão direito (ou segure) num token e escolha <b>Ativar ficha de Almas Impuras</b>.</p>`;
 }
 
@@ -78,7 +78,7 @@ function ajustes() {
     <div class="lin"><span>CA e contadores<small>A CA num escudo embaixo e os contadores (com ◉) no alto.</small></span><div class="seg sn"><button data-o="selos:1" class="${C.selos ? 'on' : ''}">Sim</button><button data-o="selos:0" class="${C.selos ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Condições<small>Ícones ao redor do token, com as rodadas que faltam.</small></span><div class="seg sn"><button data-o="conds:1" class="${C.conds ? 'on' : ''}">Sim</button><button data-o="conds:0" class="${C.conds ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Efeitos das condições<small>Aro colorido; Morrendo pulsa.</small></span><div class="seg sn"><button data-o="efx:1" class="${C.efx ? 'on' : ''}">Sim</button><button data-o="efx:0" class="${C.efx ? '' : 'on'}">Não</button></div></div>
-    <div class="lin"><span>Efeitos de vida e mana<small>Ferido (≤ 50% da vida), muito ferido (≤ 25%), morrendo (0 PV) e pouca mana (≤ 25%, 0).</small></span><div class="seg sn"><button data-o="ferida:1" class="${C.ferida !== false ? 'on' : ''}">Sim</button><button data-o="ferida:0" class="${C.ferida !== false ? '' : 'on'}">Não</button></div></div>
+    <div class="lin"><span>Efeitos de vida e mana<small>Abaixo de 50%, a própria barra pulsa suavemente. Só Morrendo anima o retrato.</small></span><div class="seg sn"><button data-o="ferida:1" class="${C.ferida !== false ? 'on' : ''}">Sim</button><button data-o="ferida:0" class="${C.ferida !== false ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Números flutuantes<small>−5 PV, +3 PM… sobem e somem.</small></span><div class="seg sn"><button data-o="flut:1" class="${C.flut ? 'on' : ''}">Sim</button><button data-o="flut:0" class="${C.flut ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Vínculos existentes<small>Agarrões e concentrações em cenas antigas.</small></span><div class="seg sn"><button data-o="alvos:1" class="${C.alvos ? 'on' : ''}">Sim</button><button data-o="alvos:0" class="${C.alvos ? '' : 'on'}">Não</button></div></div>
     <div class="lin"><span>Áreas de magia<small>Aro em quem está dentro de uma área (reta, cone, emanação, círculo, quadrado…).</small></span><div class="seg sn"><button data-o="areas:1" class="${C.areas ? 'on' : ''}">Sim</button><button data-o="areas:0" class="${C.areas ? '' : 'on'}">Não</button></div></div>
@@ -101,10 +101,14 @@ function mudaCfg(fn) { const C = cfg(); fn(C); salvaCfg(C); ajustes(); }
 async function mestre() {
   const s = salaDe(await OBR.room.getMetadata()), box = $('#mestre');
   const sel = (k, rot, d) => `<label class="lin col"><span>${rot}</span><small>${d}</small><div class="seg">${[['tudo', 'Barras e números'], ['pct', 'Só %'], ['barra', 'Só a barra'], ['nada', 'Nada']].map(([v, n]) => `<button data-s="${k}:${v}" class="${s[k] === v ? 'on' : ''}">${n}</button>`).join('')}</div></label>`;
+  const selPm = (k,rot) => `<div class="lin col"><span>${rot}</span><div class="seg">${[['mostra','À mostra'],['esconde','GM e editores'],['gm','Só GM']].map(([v,n])=>`<button data-s="${k}:${v}" aria-pressed="${s[k]===v}" class="${s[k]===v?'on':''}">${n}</button>`).join('')}</div></div>`;
   const selCa = (k, rot) => `<label class="lin col"><span>${rot}</span><small>Quem edita o token e o mestre sempre veem.</small><div class="seg">${[['mostra', 'À mostra'], ['esconde', 'Escondida']].map(([v, n]) => `<button data-s="${k}:${v}" class="${s[k] === v ? 'on' : ''}">${n}</button>`).join('')}</div></label>`;
   box.innerHTML = `<h3>O que os jogadores veem</h3>
     ${sel('jogador', 'Personagens dos jogadores', 'Tokens com algum jogador autorizado a editar.')}
     ${sel('npc', 'NPCs e inimigos', 'Tokens que só o mestre controla.')}
+    ${selPm('pmJog', 'Barra de mana dos personagens dos jogadores')}
+    ${selPm('pmNpc', 'Barra de mana dos NPCs e inimigos')}
+    <p class="nt">Só GM esconde a barra, os números e os avisos de PM de todos os jogadores.</p>
     ${selCa('caJog', 'CA dos personagens dos jogadores')}
     ${selCa('caNpc', 'CA dos NPCs e inimigos')}
     <p class="nt">Cada token pode ter a sua própria regra no painel (menu do token › Almas Impuras). Tokens escondidos e sob a névoa nunca mostram barras para os jogadores.</p>
@@ -169,7 +173,7 @@ document.addEventListener('click', async e => {
   if (b.dataset.au) { mudaCfg(C => { C.aura = { ...AURA_PADRAO(), ...(C.aura || {}), on: b.dataset.au === '1' }; }); return; }
   if (b.dataset.o) { const [k, v] = b.dataset.o.split(':'); mudaCfg(C => { C[k] = ['selos', 'conds', 'efx', 'ferida', 'flut', 'alvos', 'areas', 'efxv'].includes(k) ? v === '1' : v; }); return; }
   if (b.dataset.a === 'padrao') { salvaCfg(CFG_PADRAO()); ajustes(); return; }
-  if (b.dataset.s) { const [k, v] = b.dataset.s.split(':'), s = salaDe(await OBR.room.getMetadata()); s[k] = v; await OBR.room.setMetadata({ [SALA]: s }); mestre(); return; }
+  if (b.dataset.s) { if(await OBR.player.getRole()!=='GM')return; const [k, v] = b.dataset.s.split(':'), s = salaDe(await OBR.room.getMetadata()); s[k] = v; await OBR.room.setMetadata({ [SALA]: s }); mestre(); return; }
   if (b.dataset.a === 'rodada') {
     const { fins, n } = await contaRodada();
     OBR.notification.show(fins.length ? 'Acabou: ' + fins.join(', ') : n ? 'Rodada contada.' : 'Nenhuma condição com duração.');
@@ -197,11 +201,12 @@ OBR.onReady(async () => {
   await painel.inicia(async () => ((await OBR.player.getSelection()) || [])[0]);
   escolhido = ((await OBR.player.getSelection()) || [])[0] || null;
   OBR.player.onChange(async p => {
-    if (p.role !== papel) { papel = p.role; abas(); }
+    if (p.role !== papel) { papel = p.role; abas(); lista(); }
     const s = (p.selection || [])[0];
     if (s && s !== escolhido) { escolhido = s; await painel.carrega(s); lista(); if (aba === 'magias') magias(); }
   });
   OBR.scene.items.onChange(() => { lista(); if (aba === 'magias') magias(); });
+  OBR.room.onMetadataChange(() => lista());
   OBR.scene.onReadyChange(() => lista());
   OBR.scene.onMetadataChange(() => { if (aba === 'magias') magias(); });
   rolagemTokens(); abas(); lista();

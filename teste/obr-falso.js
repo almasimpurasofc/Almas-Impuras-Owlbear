@@ -71,8 +71,9 @@ const OBR = {
     const previa=E.previa=copia(itens);
     return [fn=>fn(previa),()=>{if(E.previa===previa)E.previa=null;}];
   }},
-  tool: { async create(t) { (E.ferramentas ||= {})[t.id] = t; E.ferr = t; }, async createMode(m) { E.modos[m.id] = m; }, async createAction(a) { E.acoesF[a.id] = a; },
-    onToolChange: f => ouve('ferr', f), async activateTool(id) { E.ferrAtiva = id; emite('ferr', id); }, async activateMode(t, m) { E.modoAtivo = m; }, async getActiveToolMode(){return undefined;}, async getActiveTool() { return 'x'; } },
+  tool: { async remove(id){delete E.ferramentas[id];}, async create(t) { (E.ferramentas ||= {})[t.id] = t; E.ferr = t; }, async createMode(m) { E.modos[m.id] = m; }, async createAction(a) { E.acoesF[a.id] = a; },
+    onToolChange: f => ouve('ferr', f), async activateTool(id) { if(E.falhaMira&&id.endsWith('/mapa'))throw Error('Falha de ativação simulada');
+      E.ferrAtiva = id; E.modoAtivo=E.ferramentas[id]?.defaultMode; emite('ferr', id); }, async activateMode(t, m) { E.modoAtivo = m; }, async getActiveToolMode(){return undefined;}, async getActiveTool() { return 'x'; } },
   theme: { async getTheme() { return { mode: 'DARK' }; }, onChange: () => () => { } }
 };
 T.__obrEmite = emite;

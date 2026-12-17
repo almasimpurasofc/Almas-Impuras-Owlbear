@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.11.1 — Mira, barras e visibilidade de mana · Codex · 2026-12-17
+
+- src/conjurar.js agora abre a confirmação antes da ferramenta e usa uma ferramenta temporária com modo inicial próprio. A antiga dependência da troca de modo em Áreas de magia podia deixar a cena na forma padrão. A ferramenta é retirada ao terminar. Se o toque não tiver alvo, verifica a posição no token. conjurar.html e src/confirmar.js oferecem a lista de criaturas como alternativa, incluindo para Presa Jurada. Revalida permissões e visibilidade ao selecionar e confirmar. Para marcar uma área em chão vazio, toque diretamente no mapa.
+- src/ferida.js conserva somente Morrendo. Em src/fundo.js os arcos preenchidos de PV e PM pulsam separadamente abaixo de 50%, com variação de até 24% da opacidade e ciclo de 3,2 a 1,6 s. Sem pulso no modo Desempenho ou com efeitos de vida e mana desativados. A mana primordial, Surto e voo continuam independentes.
+- Mestre → O que os jogadores veem. SALA.pmJog e pmNpc aceitam mostra (padrão compatível), esconde (GM e editores) e gm (só GM). vePm em comum.js governa arco, trilho, números, avisos flutuantes, menu e lista do painel. A opção controla a exibição, sem alterar PM, metadados da ficha ou a sincronização.
+- Validação em Chromium com SDK simulado, npm run e2e (77 verificações). teste/obr-falso.js agora simula o modo inicial e falha de ativação. Testados o botão de Presa Jurada com lista, cancelamento sem débito, mira de Lanças e Palma, permissões e pulso. npm run build, node teste/usos.mjs e node teste/animacoes.mjs passaram. Conferir o comportamento de toque no Owlbear real. Reverter este commit e republicar ambos os manifestos para voltar.
+
 ## 0.11.0 — Alta Qualidade e conjuração na cena · Codex · 2026-12-17
 
 - Livro de 112 páginas e APP 0.10.0 Alpha. Catálogo de 54 magias, 15 com área. Entram Fissura, Passos Leves e Sede Carmesim. Sai Lâmina de Sangue. Chão Escorregadio e Estouro Gélido passam a 4,5 m. Em efeitos.js, r é o prazo máximo em rodadas de 6 s. Concentração e condições de encerramento antecipado ficam com a mesa.

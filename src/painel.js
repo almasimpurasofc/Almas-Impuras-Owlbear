@@ -9,7 +9,7 @@ import { altura, metrosVoo } from './regua.js';
 import OBR from '@owlbear-rodeo/sdk';
 import { MORTE_PADRAO, rolaMorte } from './ferida.js';
 import { teste, sinal, cdConc, bonusConc, SV_NOMES } from './rolar.js';
-import { naMorte, veCa, AVISO, ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
+import { naMorte, veCa, vePm, AVISO, ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
 import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoes.js';
 import { acaoDe } from './acoes.js';
 import { AURA_EL, ligaSurto, tiraSurto } from './aura.js';
@@ -139,11 +139,11 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const n = (attr, v) => `<input type="number" inputmode="numeric" ${attr} value="${esc(v)}" ${dis}>`;
     const fra = (cls, rot, k, km) => `<div class="bl ${cls}"><small>${rot}</small>
       ${so ? `<b class="pc">${so === 'barra' ? '' : Math.round(pct(f[k], f[km])) + '%'}</b>` : `<span class="vv">${n(`data-k="${k}"`, f[k])}<i>/</i>${n(`data-k="${km}"`, f[km])}</span>`}<span class="mi"><i style="width:${pct(f[k], f[km])}%"></i></span></div>`;
-    if (so) return `<div class="bls">${fra('pv', 'PV', 'pv', 'pvm')}${fra('pm', 'PM', 'pm', 'pmm')}</div>`;
+    if (so) return `<div class="bls">${fra('pv', 'PV', 'pv', 'pvm')}${vePm(item,f,papel,sala,eu)?fra('pm', 'PM', 'pm', 'pmm'):''}</div>`;
     const maisBl = `<button class="bl mais" data-a="avancado" title="Configurações avançadas: barras, contadores, mana, mestre e histórico">${ENGRENAGEM}<small>Mais</small></button>`;
     const menos = (a, v) => pode ? `<button ${a}="${v}" aria-label="${v < 0 ? 'menos' : 'mais'}">${v < 0 ? '−' : '＋'}</button>` : '';
     return `<div class="bls">
-      ${fra('pv', 'PV', 'pv', 'pvm')}${fra('pm', 'PM', 'pm', 'pmm')}
+      ${fra('pv', 'PV', 'pv', 'pvm')}${vePm(item,f,papel,sala,eu)?fra('pm', 'PM', 'pm', 'pmm'):''}
       ${veCa(item, f, papel, sala, eu) ? `<div class="bl ca"><small>${ESCUDO}CA</small><span class="st">${menos('data-ca', -1)}${n('data-k="ca"', f.ca)}${menos('data-ca', 1)}</span></div>` : `<div class="bl ca"><small>${ESCUDO}CA</small><b class="pc" title="O mestre esconde a CA deste personagem">?</b></div>`}
       <div class="bl pvt"><small>PV temp.</small><span class="vv">${n('data-k="pvt"', f.pvt)}</span></div>
       ${(f.rec || []).filter(r => !r.hab).map(r => `<div class="bl" style="--c:${esc(r.cor || '#d8b25a')}" data-r="${r.id}"><small>${esc(r.n)}</small><span class="vv">${n('data-rk="v"', r.v)}<i>/</i>${n('data-rk="m"', r.m)}</span><span class="mi"><i style="width:${pct(r.v, r.m)}%"></i></span></div>`).join('')}

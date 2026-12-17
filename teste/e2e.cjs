@@ -107,7 +107,8 @@ servidor.listen(0, async () => {
     const tocar=async i=>{
       await p.evaluate(i=>{
         const E=window.__obr,t=E.itens[i];
-        E.modos['br.almasimpuras/conjurar'].onToolClick({}, {target:t,pointerPosition:t.position});
+        if(E.ferrAtiva!=='br.almasimpuras/conjurar/mapa'||E.modoAtivo!=='br.almasimpuras/conjurar')throw Error('Mira não ativada');
+        E.modos[E.modoAtivo].onToolClick({}, {target:i===0?undefined:t,pointerPosition:t.position});
       },i); await espera(80);
     };
     const iniciar=async (n,hab)=>{
@@ -143,7 +144,14 @@ servidor.listen(0, async () => {
     });
     await iniciar('Presa Jurada','presa');await fimMira('sair');
     confere('cancelamento preserva o uso',(await ficha(p,'t1')).rec.find(r=>r.hab==='presa').v===1);
-    await iniciar('Presa Jurada','presa');await fimMira('ok');
+    await emite(p,'itens');await espera(450);
+    await p.evaluate(()=>window.__obr.falhaMira=true);
+    await p.frameLocator('#menu').locator('[data-hu=presa]').click({timeout:3500});
+    const seletor=p.frameLocator('#miraTeste').locator('select');
+    await seletor.selectOption('t2',{timeout:3500});
+    await espera(200);await fimMira('ok');
+    confere('Presa Jurada pelo botão e lista mesmo sem ferramenta',(await disparos()).at(-1).alvos[0]==='t2');
+    await p.evaluate(()=>window.__obr.falhaMira=false);
     for(const n of ['Confundir Mente','Armadura de Terra','Lâmina de Fogo']){
       await iniciar(n);await fimMira('ok');
     }
@@ -270,11 +278,44 @@ servidor.listen(0, async () => {
     confere('atalho usa duração manual', (await ficha(p,'t1')).surto?.r === 9);
     await av.locator('[data-sec=surto] [data-dauto=surto]').click(); await espera(400);
     confere('voltar ao automático preserva duração em andamento', await rodadas.inputValue() === '7' && (await ficha(p,'t1')).surto.r === 9);
+    await p.close(); p=await pagina('/teste/mesa.html');
+    const gm=p.frameLocator('#pop');
+    await gm.locator('[data-aba=mestre]').click();
+    await gm.locator('[data-s="pmNpc:gm"]').click({timeout:3000});
+    await espera(300);
+    confere('Mestre configura mana e continua vendo PM',await p.evaluate(()=>window.__obr.sala['br.almasimpuras/sala'].pmNpc==='gm'&&window.__obr.locais.some(i=>i.id==='t2:pm:f')));
+    const vidaMana=async (pv,pm)=>{
+      await p.evaluate(([pv,pm])=>Object.assign(window.__obr.itens[1].metadata['br.almasimpuras/ficha'],{pv,pm}),[pv,pm]);
+      await emite(p,'itens');await espera(700);
+    };
+    await vidaMana(2,1);
+    const opacidade=()=>p.evaluate(()=>['pv','pm'].map(k=>window.__obr.locais.find(i=>i.id==='t2:'+k+':f').style.fillOpacity));
+    const op=await opacidade();await espera(360);
+    const depois=await opacidade();
+    confere('pulsa nas duas barras sem cobrir o token',op.every((o,i)=>Math.abs(o-depois[i])>0.00001)&&await p.evaluate(()=>!window.__obr.locais.some(i=>/^t2:(ferida|ferp|poucamana|mana)$/.test(i.id))));
+    await vidaMana(0,0);
+    confere('só Morrendo muda o retrato',await p.evaluate(()=>window.__obr.locais.some(i=>i.id==='t2:ferida')));
+    await vidaMana(14,8);
+    const cheio=await opacidade();await espera(320);
+    confere('pulso para ao recuperar PV e PM',cheio.join()===(await opacidade()).join());
     /* 5. visibilidade "Só a barra" (jogador) */
     await p.close(); p = await pagina('/teste/mesa.html?papel=PLAYER&sel=t2');
     await p.evaluate(() => { window.__obr.itens.find(x => x.id === 't2').metadata['br.almasimpuras/ficha'].vis = 'barra'; }); await emite(p, 'itens'); await espera(800);
     const txt = await p.evaluate(() => window.__obr.locais.filter(i => i.id.startsWith('t2:') && i.type === 'TEXT').length);
     confere('Só a barra: jogador não vê números', txt === 0);
+    const regraPM=async (pmJog,pmNpc)=>{
+      await p.evaluate(([pmJog,pmNpc])=>{
+        const E=window.__obr;
+        E.sala['br.almasimpuras/sala']={pmJog,pmNpc};
+        E.ouv.sala.forEach(fn=>fn(E.sala));
+      },[pmJog,pmNpc]);await espera(400);
+    };
+    const temPM=id=>p.evaluate(id=>window.__obr.locais.some(i=>i.id.startsWith(id+':pm:')),id);
+    await regraPM('esconde','gm');
+    confere('editores veem a própria mana, sem PM do NPC na cena e nos painéis',await temPM('t1')&&!await temPM('t2')&&
+      !await p.frameLocator('#menu').locator('.bl.pm').count()&&!await p.frameLocator('#pop').locator('[data-tok=t2] .pm').count());
+    await regraPM('gm','mostra');
+    confere('Só GM oculta inclusive do editor, independente dos NPCs',!await temPM('t1')&&await temPM('t2'));
     /* 6. áreas: nome e enfeite do elemento */
     await p.close(); p = await pagina('/teste/mesa.html');
     await p.evaluate(() => { const E = window.__obr; E.itens.push({ id: 'A1', type: 'PATH', name: 'Área', visible: true, locked: false, createdUserId: 'eu', zIndex: 5, position: { x: 300, y: 300 }, rotation: 0, scale: { x: 1, y: 1 }, layer: 'DRAWING', commands: [[0, 0, 0], [5]], style: { fillColor: '#f00', fillOpacity: .2, strokeColor: '#f00', strokeOpacity: 1, strokeWidth: 2, strokeDash: [] }, fillRule: 'evenodd', metadata: { 'br.almasimpuras/area': { f: 'circulo', R: 2, t: 3, o: [0, 0], el: 'Fogo', n: 'Teste', mc: 1.5 } } }); });

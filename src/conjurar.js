@@ -5,7 +5,7 @@ import { geoToken } from './geometria.js';
 import { efeitoDe, EFX } from './efeitos.js';
 import { disponiveis, rodadasEfeito, durDe, visual, nomeEfx } from './habilidades.js';
 import { MIRA, canalMira } from './mira.js';
-import { FERR_AREA, modoArea } from './ferramenta-areas.js';
+const FERR_MIRA=MIRA+'/mapa';
 
 const locais=['Ajudante de Terra','Invocar Espírito da Natureza I','Passo Nebuloso Básico','Portal'];
 const proprio=['Casca Rochosa','Dança das Lâminas','Escudo Pétreo','Golpe Veloz','Passos Leves','Transmutação Bestial I','Transmutação Bestial II'];
@@ -36,7 +36,7 @@ export function areaDe(n,origem,p,D){
 export function instalarMira(ctx){
   const canal=canalMira(), D=ctx.dpi;
   let s=null,fila=Promise.resolve();
-  const agendar=fn=>fila=fila.then(fn).catch(e=>{console.warn(e);if(s)estado('Não foi possível concluir. Confira as permissões.');});
+  const agendar=fn=>fila=fila.then(fn).catch(e=>{console.warn(e);if(s)estado('Não foi possível concluir. Confira as permissões.');OBR.notification.show('Não foi possível concluir a seleção. Confira a cena e as permissões.','WARNING');});
   const visivel=t=>t && (t.visible || ctx.papel()==='GM') && ['CHARACTER','MOUNT','PROP'].includes(t.layer);
   const autorizado=t=>visivel(t)&&fichaDe(t)&&podeEditar(t,fichaDe(t),ctx.papel(),OBR.player.id);
   const ler=async id=>(await OBR.scene.items.getItems([id]))[0];
@@ -56,7 +56,8 @@ export function instalarMira(ctx){
       s.n==='Lanças de Terra'?'Distribua até 3 lanças. Pode repetir o alvo.':
       s.tipo==='grupo'?'Toque nos alvos. Repita para desmarcar.':'Toque no alvo e confirme.';
     const nomes=s.alvos.map(t=>t.name||'Alvo').join(', ');
-    canal.postMessage({acao:'estado',id:s.id,n:s.n,pronto:pronto(),msg:aviso||[s.de?.name,texto,nomes].filter(Boolean).join(' · ')});
+    const lista=s.de&&s.tipo==='eu'?[]:s.tokens.filter(t=>s.de?visivel(t):autorizado(t)).map(t=>[t.id,t.name||'Sem nome']);
+    canal.postMessage({acao:'estado',id:s.id,n:s.n,pronto:pronto(),lista,etapa:!s.de?'Conjurador':['area','ponto'].includes(s.tipo)||s.tipo==='guia'&&!s.pontos.length?'Área centrada ou orientada pelo token':'Alvo',msg:aviso||[s.de?.name,texto,nomes].filter(Boolean).join(' · ')});
   }
   const limpar=async()=>{if(s?.previa){await OBR.scene.local.deleteItems([s.id]);s.previa=false;}};
   async function mostrar(aviso){
@@ -78,12 +79,16 @@ export function instalarMira(ctx){
   }
   async function fechar(restaurar=true){
     if(!s)return;
-    const {antes,modo}=s;
-    await limpar();s=null;await OBR.popover.close(MIRA);
-    if(restaurar&&antes){
-      if(antes!==FERR_AREA)await OBR.tool.activateTool(antes);
-      if(modo&&modo!==MIRA)await OBR.tool.activateMode(antes,modo);
-      else if(antes===FERR_AREA)await OBR.tool.activateMode(antes,modoArea('cone'));
+    const {antes,modo,ferramenta,modal}=s;
+    await limpar().catch(console.warn);
+    s=null;
+    await (modal?OBR.modal:OBR.popover).close(MIRA).catch(console.warn);
+    if(ferramenta){
+      if(restaurar&&antes&&antes!==FERR_MIRA){
+        await OBR.tool.activateTool(antes).catch(console.warn);
+        if(modo&&modo!==MIRA)await OBR.tool.activateMode(antes,modo).catch(console.warn);
+      }
+      await OBR.tool.remove(FERR_MIRA).catch(console.warn);
     }
   }
   async function iniciar(d){
@@ -93,16 +98,42 @@ export function instalarMira(ctx){
     const t=d.origem?await ler(d.origem):null;
     if(d.origem&&!autorizado(t))return OBR.notification.show('Escolha uma ficha que você controla.','WARNING');
     const e=efeitoDe(d.n)||{n:d.n,c:'Classe'};
-    s={id:novoId(),n:e.n,hab,tipo:destino(e),de:t,alvos:[],pontos:[],antes:await OBR.tool.getActiveTool(),modo:await OBR.tool.getActiveToolMode()};
-    await OBR.tool.activateTool(FERR_AREA);
-    await OBR.tool.activateMode(FERR_AREA,MIRA);
-    await OBR.popover.open({id:MIRA,url:pagina('conjurar.html?id='+s.id),width:295,height:146,anchorReference:'POSITION',
-      anchorPosition:{left:14,top:66},transformOrigin:{horizontal:'LEFT',vertical:'TOP'},disableClickAway:true,hidePaper:true});
+    const tokens=await OBR.scene.items.getItems(visivel);
+    s={id:novoId(),n:e.n,hab,tipo:destino(e),de:t,alvos:[],pontos:[],tokens};
+    const painel={id:MIRA,url:pagina('conjurar.html?id='+s.id),width:286,height:182};
+    // A lista funciona ainda que o cliente não consiga ativar a ferramenta.
+    try {
+      await OBR.popover.open({...painel,anchorReference:'POSITION',anchorPosition:{left:10,top:64},
+        transformOrigin:{horizontal:'LEFT',vertical:'TOP'},disableClickAway:true,hidePaper:true});
+    } catch {
+      s.modal=true;
+      await OBR.modal.open(painel);
+    }
+    if(!s.modal)try {
+      s.antes=await OBR.tool.getActiveTool();
+      s.modo=await OBR.tool.getActiveToolMode().catch(()=>null);
+      await OBR.tool.create({id:FERR_MIRA,icons:[{icon:pagina('acao/area.svg'),label:'Escolher alvo'}],defaultMode:MIRA});
+      s.ferramenta=true;
+      await OBR.tool.activateTool(FERR_MIRA);
+    }catch(err){
+      console.warn(err);
+      OBR.notification.show('Use a lista de criaturas para escolher o conjurador e os alvos.','WARNING');
+    }
     await mostrar();
   }
   async function toque(ev){
     if(!s)return;
-    const id=visivel(ev.target)?ev.target.id:ev.target?.attachedTo||ev.target?.id, t=id?await ler(id):null;
+    const id=visivel(ev.target)?ev.target.id:ev.target?.attachedTo||ev.target?.id;
+    let t=id?await ler(id):null;
+    if(!visivel(t)&&ev.pointerPosition){
+      // O toque em token bloqueado pode vir sem event.target.
+      const p=ev.pointerPosition;
+      const itens=await OBR.scene.items.getItems(visivel);
+      t=itens.filter(i=>{
+        const g=geoToken(i,D());
+        return Math.hypot(p.x-g.cx,p.y-g.cy)<=g.r;
+      }).sort((a,b)=>b.zIndex-a.zIndex)[0];
+    }
     if(!s.de){
       if(!autorizado(t))return estado('Toque num token com ficha que você possa editar.');
       s.de=t;
@@ -117,7 +148,7 @@ export function instalarMira(ctx){
         if(s.alvos.length===3)return estado('As três lanças já têm alvo. Use Voltar para trocar.');
         s.alvos.push(t);
       }else if(s.tipo==='grupo'){
-        if(s.alvos.some(x=>x.id===id))s.alvos=s.alvos.filter(x=>x.id!==id);
+        if(s.alvos.some(x=>x.id===t.id))s.alvos=s.alvos.filter(x=>x.id!==t.id);
         else if(s.alvos.length<(s.n==='Troca de Portais'?2:64))s.alvos.push(t);
       }else s.alvos=[t];
     }
@@ -166,6 +197,12 @@ export function instalarMira(ctx){
   canal.onmessage=({data:d})=>agendar(async()=>{
     if(d.acao==='iniciar')return iniciar(d);
     if(!s||s.id!==d.id)return;
+    if(d.acao==='escolher'){
+      const t=await ler(d.token);
+      if(!visivel(t))return estado('Token indisponível. Escolha outro.');
+      const g=geoToken(t,D());
+      return toque({target:t,pointerPosition:{x:g.cx,y:g.cy}});
+    }
     if(d.acao==='sair')return fechar();
     if(d.acao==='ok')return confirmar();
     if(d.acao==='voltar'){
@@ -176,7 +213,7 @@ export function instalarMira(ctx){
     }else estado();
   });
   OBR.scene.onReadyChange(()=>agendar(()=>fechar(false)));
-  return OBR.tool.createMode({id:MIRA,icons:[{icon:pagina('acao/area.svg'),label:'Confirmar conjuração',filter:{activeTools:[FERR_AREA],activeModes:[MIRA]}}],cursors:[{cursor:'crosshair'}],
+  return OBR.tool.createMode({id:MIRA,icons:[{icon:pagina('acao/area.svg'),label:'Confirmar conjuração',filter:{activeTools:[FERR_MIRA]}}],cursors:[{cursor:'crosshair'}],
     onToolClick(c,e){agendar(()=>toque(e));return false;},
     onDeactivate(){const atual=s;agendar(()=>s===atual&&fechar(false));},
     onKeyDown(c,e){if(e.key==='Escape')agendar(()=>fechar());if(e.key==='Enter')agendar(()=>s&&confirmar());}
