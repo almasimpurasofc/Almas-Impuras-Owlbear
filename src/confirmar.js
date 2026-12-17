@@ -1,5 +1,6 @@
 import OBR from '@owlbear-rodeo/sdk';
-import { canalMira } from './mira.js';
+import { ajustes, calcular } from "./custo.js";
+import { canalMira, MIRA } from './mira.js';
 import { bestas, geloComAtaque } from './opcoes-magia.js';
 OBR.onReady(()=>{
   const canal=canalMira(),id=new URLSearchParams(location.search).get('id');
@@ -8,7 +9,7 @@ OBR.onReady(()=>{
   const lista=$('select'),form=$('form'),alc=$('#alc'),dur=$('#dur');
   let config,antes;
   function tela(sel){
-    for(const k of ['#mira','form','#antes'])$(k).hidden=k!==sel;
+    for(const k of ['#mira','form','#antes','#preco'])$(k).hidden=k!==sel;
   }
   function passo(pergunta,itens){
     tela('#antes');
@@ -27,13 +28,50 @@ OBR.onReady(()=>{
     if(n==='Invocar Espírito da Natureza I')passo('Escolha a besta elemental.',Object.keys(bestas).map(besta=>[besta,()=>
       passo('Besta · '+besta+' — escolha a mana.',[...bestas[besta].map(mana=>[mana,()=>usar({besta,mana})]),['Voltar',()=>preparar(n)]])]));
   }
+  const ok=$('#pagar');
+  let custo, ajuste=0;
+  const percentual=n=>(n>0?'+':n<0?'−':'')+Math.abs(n)+'%';
+  function atualizar(){
+    const valor=calcular(custo,ajuste);
+    const foco=valor?.acrescimo?'Foco +50% → '+valor.subtotal+' PM':
+      !custo.foco?'Fora do Foco':!custo.primordial?'Sem mana primordial definida':
+      'Foco sem acréscimo';
+    $('#resumo').textContent='Base '+custo.base+' PM · '+foco;
+    for(const b of $('#opcoes').children)b.setAttribute('aria-pressed',String(Number(b.value)===ajuste));
+    $('#ajuste').textContent='Ajuste '+percentual(ajuste)+' · toque de novo para zerar';
+    $('#total').textContent='Custo final '+(valor?valor.final+' PM':'—');
+    $('#aviso').textContent='';
+    ok.disabled=!valor;
+  }
+  for(const n of ajustes.filter(Boolean)){
+    const b=document.createElement('button');
+    b.value=n;b.textContent=percentual(n);
+    b.onclick=()=>{ajuste=ajuste===n?0:n;atualizar();};
+    $('#opcoes').append(b);
+  }
+  $('#desistir').onclick=()=>enviar('sair');
+  $('#rever').onclick=()=>enviar('voltar');
+  ok.onclick=()=>{ok.disabled=true;enviar('pagar',{ajuste});};
   lista.onchange=()=>{
     if(lista.value)enviar('escolher',{token:lista.value});
     lista.selectedIndex=0;
   };
   canal.onmessage=({data:d})=>{
     if(d.id!==id||d.acao!=='estado')return;
+    const mudou=JSON.stringify(custo)!==JSON.stringify(d.custo);
+    custo=d.custo;
+    if(mudou){
+      ajuste=0;
+      tela(custo?'#preco':'#mira');
+      if(!d.modal && OBR.popover.setHeight)OBR.popover.setHeight(MIRA,custo?330:182).catch(console.warn);
+    }
+    if(custo){
+      atualizar();
+      $('#aviso').textContent=d.aviso||'';
+      return;
+    }
     config=d.config;
+    $('#ok').textContent=config?'Gasto de PM':'Confirmar';
     $('#gear').hidden=!config;
     lista.hidden=!d.lista.length;
     lista.replaceChildren(new Option(d.etapa+' · selecionar na lista',''),...d.lista.map(([uid,nome])=>new Option(nome,uid)));

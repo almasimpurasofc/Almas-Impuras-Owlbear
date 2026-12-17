@@ -154,7 +154,7 @@ async function magias() {
   const doPers = fp ? catalogo.filter(m => fp.app.mag.some(n => nrm(n) === nrm(m.n))) : [];
   const botao = m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${m.f?rotuloForma(m.f,m.t):esc(m.d)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`;
   const grupo = f => MAGIAS.filter(m => m.f === f.id).map(m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${m.f?rotuloForma(m.f,m.t):esc(m.d)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`).join('');
-  box.innerHTML = `<p class="nt">Escolha a magia, toque no conjurador e indique os alvos ou a área. Confirme para animar.</p>
+  box.innerHTML = `<p class="nt">Escolha a magia, toque no conjurador e indique os alvos ou a área. Confira o gasto de PM antes de confirmar.</p>
     ${doPers.length ? `<h3>De ${esc(fp.app.n)}</h3><p class="nt dica">Magias que o personagem conhece (ficha do app).</p><div class="mgs">${doPers.map(botao).join('')}</div>` : ''}
     ${FORMAS.map(f => MAGIAS.some(m => m.f === f.id) ? `<h3>${f.n}</h3><p class="nt dica">${f.d}</p><div class="mgs">${grupo(f)}</div>` : '').join('')}
     <h3>Magias pessoais e de alvo</h3><div class="mgs">${catalogo.filter(m=>!m.f).map(botao).join('')}</div>

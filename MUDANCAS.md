@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.15.0 — Custo das magias e Foco Elemental · Codex · main · 2026-12-17
+
+- Integrado sobre 0.14.0. Mantidos os efeitos de Ar e Água, terreno, seleção de alvos, engrenagem de alcance e duração e ajustes das barras. Esta versão não inicia a etapa Terra.
+- Em `src/efeitos.js`, os 54 custos em PM foram conferidos com `src/dados.js` da Ficha. `src/app-ficha.js` separa `app.foco` da lista combinada de magias. `src/sinc.js` também recupera o Foco nos vínculos antigos com data igual sem substituir os saldos. Quem importou uma ficha sem conta antes dessa versão precisa reimportá-la.
+- `src/custo.js`, `src/conjurar.js`, `src/confirmar.js`, `conjurar.html` e `src/principal.js`. Depois da mira, o Foco aplica +50% se o elemento diferir da mana primordial definida. Equinócio tem Luz e Trevas. Invocar Espírito da Natureza I usa a escolha da besta. Arredondamento para cima após o Foco e novamente após o percentual manual sobre o subtotal. O padrão é 0%. Repetir o botão zera o ajuste.
+- A página de fundo valida o custo e o saldo no token antes de movimentar, aplicar o efeito e transmitir. O débito e o efeito contínuo entram juntos no histórico. Cancelar, alvo inválido ou PM insuficientes não gastam. Habilidades e desenho livre não recebem custo de magia. README, guia de expansão, versões e manifestos atualizados.
+- Passaram build, docs, os sete testes .mjs, os nove testes de compatibilidade do Mestre e 169 verificações de ponta a ponta em Chromium com o SDK simulado. Cobertura adicional em `teste/custo.mjs`, `teste/e2e.cjs` e `teste/obr-falso.js`. Conferir também em sala real com Ficha vinculada. Reverter o commit restaura a versão anterior.
+
 ## 0.14.0 — Etapa de Água · Codex
 
 - O autor aprovou Ar. A correção de barras 0.13.2 foi publicada e conferida antes desta etapa. Retomada detalhada em docs/PROGRESSO-VFX.md. Encerrar aqui para teste de Água antes de iniciar Terra.

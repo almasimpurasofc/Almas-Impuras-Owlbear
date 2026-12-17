@@ -63,7 +63,9 @@ const OBR = {
   },
   contextMenu: { async create(m) { E.menus = E.menus.filter(x => x.id !== m.id); E.menus.push(m); }, async remove(id) { E.menus = E.menus.filter(x => x.id !== id); } },
   notification: { async show(m, t) { E.avisos.push([m, t || 'DEFAULT']); } },
-  popover: { async open(o) {
+  popover: {
+    async setHeight(id,h){if(id.endsWith('/conjurar'))T.document.querySelector('#miraTeste').height=h;},
+    async open(o) {
     if(!o.id.endsWith('/conjurar'))return;
     const tela=T.document.createElement('iframe');tela.id='miraTeste';tela.src=o.url;tela.width=o.width;tela.height=o.height;
     T.document.body.append(tela);

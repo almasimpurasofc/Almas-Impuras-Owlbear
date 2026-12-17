@@ -48,6 +48,14 @@ async function receber(B, uid, forcarId) {
   for (const [id,e] of estados) {
     if (forcarId && id !== forcarId) continue;
     const x = fichas.get(e.fid);
+    if (x && e.semFoco && (x.atualizado || 0) === e.at) {
+      await OBR.scene.items.updateItems([id], itens => {
+        const f=itens[0]?.metadata?.[META];
+        if (mesmo(f,e) && f.app.at===e.at && !Array.isArray(f.app.foco))
+          f.app.foco=[...new Set(x.foco || [])];
+      });
+      e.semFoco=false;
+    }
     if (!x || (!forcarId && (x.atualizado || 0) <= (e.at || 0))) continue;
     if (e.gravando || e.timer) {
       if (!e.pendente || x.atualizado >= e.pendente.atualizado) e.pendente = x;
@@ -107,7 +115,7 @@ export function olha(tokens) {
     const s = assinatura(f), e = estados.get(t.id);
     if (!e || !mesmo(f,e) || f.app.at !== e.at) {
       clearTimeout(e?.timer);
-      estados.set(t.id, { chave: chave(f.app), fid: f.app.fid, base:s, ultima:s, at:f.app.at });
+      estados.set(t.id, { chave: chave(f.app), fid: f.app.fid, base:s, ultima:s, at:f.app.at, semFoco:!Array.isArray(f.app.foco) });
       novo = true;
     } else if (s !== e.ultima) {
       e.ultima = s;

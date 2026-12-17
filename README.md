@@ -33,6 +33,11 @@ Fissura aplica Cego dentro da poeira e altera o custo das casas da linha. Para c
 
 ## Conjuração e privacidade
 
+- Selecione a magia, o conjurador e os alvos. Toque em **Gasto de PM**. A tela mostra a base, o acréscimo do Foco, o ajuste e o custo final. Toque em um percentual para escolhê-lo e novamente para voltar a zero. **Voltar** permite rever a mira. **Cancelar** encerra sem gastar.
+- Se a magia está no Foco Elemental e o elemento difere da mana primordial, some 50% e arredonde para cima. O ajuste usa esse subtotal e arredonda para cima novamente. Uma magia de 7 PM passa a 11 PM pelo Foco e a 14 PM com +25%. O ajuste de −100% permite custo zero. Sem mana primordial definida, confira o aviso e configure o primeiro elemento no token.
+- Equinócio corresponde a Luz e Trevas. Invocar Espírito da Natureza I usa a mana escolhida para a besta. O Foco vem da Ficha. Se um token antigo foi importado sem conta, importe a ficha atual novamente para distinguir o Foco das magias conhecidas.
+- **Confirmar** confere o saldo do conjurador antes de descontar os PM e transmitir o efeito. Com saldo insuficiente, ajuste o custo ou cancele. Habilidades e áreas livres mantêm seu funcionamento.
+
 - Ao escolher a área de uma magia, confira a forma, o tamanho e quantas criaturas visíveis estão dentro e seriam atingidas. A prévia acompanha movimentos até confirmar ou cancelar. O dano continua por conta da mesa.
 - **Passo Nebuloso Básico** move o conjurador para uma casa livre. Escolha um local visível a até 6 m. **Troca de Portais** inverte a posição de duas criaturas voluntárias a até 6 m do conjurador. Confirme o consentimento na mesa. Se faltar acesso a algum token, peça ao mestre para executar a troca.
 - Em **Mestre → O que os jogadores veem → Testes contra a morte dos NPCs e inimigos**, escolha **Só GM** para ocultar os resultados na interface. A indicação de Morrendo continua. Os metadados da cena são compartilhados pelo Owlbear.
@@ -68,7 +73,7 @@ Abra **Mais → Efeitos de magias e habilidades** no token. Selecione pelo mapa 
 - **Números flutuantes**: −15 PV, +8 PM, CRÍTICO!, RESISTIU!, IMUNE!, ESQUIVOU!.
 - **Áreas de magia** nos quadrados da grade (regra de distância do 3.5): reta, cone, emanação, círculo, quadrado, retângulo, explosão e personalizada; magias do livro já com forma e tamanho; temporárias ou persistentes, fixas ou presas ao conjurador; nome, quem está na área (aliado/inimigo/conjurador) e enfeite do elemento.
 - **Surto Elemental**: aura animada por mana (8 elementos, dois combinados), runas, entrada e saída animadas, ajustes de intensidade, velocidade, alcance e opacidade.
-- **Conjuração** de 54 magias do livro Alta Qualidade. Em Magias, toque no nome, no conjurador e depois nos alvos ou no chão. Também é possível selecionar criaturas pela lista do painel, inclusive com Presa Jurada. Voltar corrige a seleção. Confirmar transmite a animação. O dano continua por conta da mesa.
+- **Conjuração** de 54 magias do livro Alta Qualidade. Em Magias, toque no nome, no conjurador e depois nos alvos ou no chão. Também é possível selecionar criaturas pela lista do painel, inclusive com Presa Jurada. Voltar corrige a seleção. Confira o custo de mana e confirme para transmitir a animação. O dano continua por conta da mesa.
 - **Efeitos** de magias, habilidades e talentos. Os contínuos se acumulam. A duração conta na iniciativa do conjurador. Para retirar antes, use Mais → Efeitos no conjurador. A Presa Jurada também pode ser retirada em Usos na Ficha vinculada.
 - **Vínculo de ficha** com abas Personagens, NPCs e Monstros. A classificação vem dos dados da Ficha e do Bestiário.
 - **Iniciativa** (extensão própria): d20 + bônus, ordem, vez, rodadas que contam as durações, retratos (animados também), janela que fica aberta, "Sua vez!" sobre o token.

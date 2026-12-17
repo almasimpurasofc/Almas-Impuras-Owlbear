@@ -111,7 +111,7 @@ servidor.listen(0, async () => {
       !await p.evaluate(()=>window.__obr.locais.some(i=>i.id==='t1:ferida')));
     await p.close();
     p = await pagina('/teste/mesa.html?toque=1');
-    let nuvem = {fichas:{xyz:{id:'xyz',atualizado:5,f:{nome:'Ana',pv:'31',pvm:'45',pm:'8',pmm:'10'}}}};
+    let nuvem = {fichas:{xyz:{id:'xyz',atualizado:5,foco:['Fado'],f:{nome:'Ana',pv:'31',pvm:'45',pm:'8',pmm:'10'}}}};
     await p.route('https://firestore.googleapis.com/**', async r => {
       if(r.request().method()==='PATCH') {
         nuvem=JSON.parse(r.request().postDataJSON().fields.ficha.stringValue);
@@ -137,6 +137,8 @@ servidor.listen(0, async () => {
     confere('autor do vínculo vê sincronização',await sync.count()===1);
     await p.evaluate(()=>localStorage.setItem('ai-obr:conta',JSON.stringify({uid:'fake',it:'teste',ate:Date.now()+300000})));
     await espera(500);
+    const antigo=await ficha(p,'t1');
+    confere('vínculo antigo recebe o Foco sem repor PV ou PM',antigo.app.foco?.[0]==='Fado' && antigo.pv===17 && antigo.pm===13);
     await sync.click({timeout:2000});await espera(900);
     confere('pedido manual recebe ficha e preserva autoria',(await ficha(p,'t1')).pv===31 && (await ficha(p,'t1')).app.por==='eu');
     await p.evaluate(()=>window.__obr.itens.find(i=>i.id==='t1').metadata['br.almasimpuras/ficha'].pv=25);
@@ -255,7 +257,16 @@ servidor.listen(0, async () => {
       if(n==='Invocar Espírito da Natureza I'){await opcao('Céus');await opcao('Ar');}
       await espera(250);await tocar(0);await tocar(1);
     };
+    const custoUI=p.frameLocator('#miraTeste');
+    const clicarOk=()=>custoUI.locator('#ok').evaluate(b=>b.click());
+    const abrirGasto=async()=>{
+      await clicarOk();
+      await custoUI.locator('#preco').waitFor({state:'visible',timeout:2000});
+    };
     const fimMira=async botao=>{
+      if(botao==='ok' && (await custoUI.locator('#ok').innerText())==='Gasto de PM'){await abrirGasto();botao='pagar';}
+      if(botao==='sair' && await custoUI.locator('#preco').isVisible())botao='desistir';
+
       await p.frameLocator('#miraTeste').locator('#'+botao).evaluate(b=>b.click());
       await p.waitForSelector('#miraTeste',{state:'detached',timeout:2500});await espera(190);
     };
@@ -269,7 +280,34 @@ servidor.listen(0, async () => {
     await tocar(0);await tocar(1);await fimMira('sair');
     await abaMagias.locator('[data-aba=pers]').click();
     confere('cancelamento sem disparo',!(await disparos()).length);
+    const dadosPM=async x=>p.evaluate(x=>Object.assign(window.__obr.itens[0].metadata['br.almasimpuras/ficha'],x),x);
+    const saldo=async()=>(await ficha(p,'t1')).pm;
+    const originalPM=await ficha(p,'t1');
+    await dadosPM({pm:14,pmm:14,app:{foco:['Estouro Flamejante']},mana:['Terra']});
+    await iniciar('Estouro Flamejante');await abrirGasto();
+    await espera(150);
+    confere('gasto de PM com oito opções cabe na tela',await custoUI.locator('main').evaluate(m=>
+      m.querySelectorAll('#opcoes button').length===8 && m.scrollWidth<=286 && m.scrollHeight<=m.ownerDocument.defaultView.innerHeight));
+    const maisPM=custoUI.locator('#opcoes button[value="25"]');
+    await maisPM.evaluate(b=>b.click());
+    confere('7 PM com foco vira 11, depois +25% vira 14 sem débito prévio',await saldo()===14 &&
+      (await custoUI.locator('#total').innerText()).includes('14 PM') && (await custoUI.locator('#resumo').innerText()).includes('11 PM'));
+    await fimMira('sair');
+    confere('cancelar no custo preserva PM e animações',await saldo()===14 && !(await disparos()).length);
+    await iniciar('Estouro Flamejante');await abrirGasto();
+    await maisPM.evaluate(b=>b.click());await dadosPM({pm:13});await custoUI.locator('#pagar').evaluate(b=>b.click());await espera(280);
+    confere('revalida o saldo ao pagar, sem efeito',await saldo()===13 && !(await disparos()).length &&
+      (await custoUI.locator('#aviso').innerText()).includes('insuficientes'));
+    await dadosPM({pm:13,mana:['Fogo']});await custoUI.locator('#pagar').evaluate(b=>b.click());await espera(250);
+    confere('mudar a mana exige nova confirmação sem gasto',await saldo()===13 &&
+      (await custoUI.locator('#total').innerText()).includes('7 PM') && !(await disparos()).length);
+    await dadosPM({pm:0});await custoUI.locator('#opcoes button[value="-100"]').evaluate(b=>b.click());
+    await fimMira('pagar');
+    confere('−100% permite conjurar com PM zero',await saldo()===0 && (await disparos()).length===1);
+    await p.evaluate(f=>{window.__obr.msgs=[];window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f;},originalPM);
+    await dadosPM({pm:24,pmm:24});
     await iniciar('Lanças de Terra');await tocar(1);await tocar(1);await fimMira('ok');
+    confere('três lanças descontam uma vez',await saldo()===18);
     confere('lanças no alvo confirmado',(await disparos())[0]?.alvos.join()==='t2,t2,t2' && await p.evaluate(()=>window.__obr.locais.some(x=>x.name==='Lanças de Terra')));
     await iniciar('Palma de Thenebris');
     confere('área com tipo, metros e contagem',await p.evaluate(()=>['Quadrado',' m','na área','atingida'].every(v=>window.__obr.locais.some(i=>i.id.includes(':info')&&i.text.plainText.includes(v)))));
@@ -282,15 +320,17 @@ servidor.listen(0, async () => {
     confere('palma sobre o quadrado confirmado',(await disparos())[1]?.area?.f==='quadrado' && await p.evaluate(()=>window.__obr.locais.some(x=>x.name==='Palma de Thenebris')));
     const pos=()=>p.evaluate(()=>window.__obr.itens.slice(0,2).map(i=>i.position));
     const antes=await pos();
-    await iniciar('Passo Nebuloso Básico');
-    await p.frameLocator('#miraTeste').locator('#ok').evaluate(b=>b.click());await espera(250);
-    confere('Passo não entra em casa ocupada',JSON.stringify(antes)===JSON.stringify(await pos())&&await p.locator('#miraTeste').count());
+    await iniciar('Passo Nebuloso Básico');await abrirGasto();
+    await custoUI.locator('#pagar').evaluate(b=>b.click());await espera(250);
+    confere('Passo não entra em casa ocupada',await saldo()===10&&JSON.stringify(antes)===JSON.stringify(await pos())&&await p.locator('#miraTeste').count());
     await p.evaluate(()=>{const E=window.__obr;E.modos[E.modoAtivo].onToolClick({}, {pointerPosition:{x:675,y:75}});});
     await espera(180);await fimMira('ok');
     confere('Passo move após confirmar',(await pos())[0].x===675);
     await iniciar('Troca de Portais');await tocar(0);await fimMira('ok');
     confere('Troca simultânea',(await pos())[1].x===675&&(await pos())[0].x===antes[1].x);
     await p.evaluate(a=>a.forEach((v,i)=>window.__obr.itens[i].position=v),antes);await emite(p,'itens');
+    confere('dois teletransportes e área esgotam o saldo exato',await saldo()===0);
+    await dadosPM({pm:150,pmm:150});
     /* Teste da poeira */
     const cego=()=>p.evaluate(()=>window.__obr.locais.some(i=>i.id==='t2:kcego:i'));
     const moverAlvo=async v=>{
@@ -377,6 +417,7 @@ servidor.listen(0, async () => {
     confere('besta e mana no evento',(await disparos()).at(-1).besta==='Céus'&&(await disparos()).at(-1).el==='Ar');
     await p.evaluate(f=>window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f,antesF);
     await emite(p,'itens');await espera(350);
+    await dadosPM({pm:originalPM.pm,pmm:originalPM.pmm});
     const orig=await ficha(p,'t1');
     const sab=async v=>{
       await p.evaluate(v=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].mdM={sab:v},v);
@@ -464,10 +505,13 @@ servidor.listen(0, async () => {
     await espera(200);await fimMira('ok');
     confere('Presa Jurada pelo botão e lista mesmo sem ferramenta',(await disparos()).at(-1).alvos[0]==='t2');
     await p.evaluate(()=>window.__obr.falhaMira=false);
+    await dadosPM({pm:21,pmm:21});
     for(const n of ['Confundir Mente','Armadura de Terra','Lâmina de Fogo']){
       await iniciar(n);await fimMira('ok');
     }
     const ac=await ficha(p,'t1');
+    confere('magias contínuas descontam PM com o efeito no histórico',ac.pm===0 && ['efx','pm'].every(k=>ac.hist[0].m.some(m=>m[0]===k)));
+    await dadosPM({pm:orig.pm,pmm:orig.pmm});
     confere('quatro efeitos no alvo, saldos e durações independentes', ac.rec.find(r=>r.hab==='presa').v===0 && ac.efx.map(e=>e.r).join()==='0,3,600,5' &&
       await p.evaluate(()=>window.__obr.locais.filter(i=>i.id.includes(':conj:')&&i.attachedTo==='t2').length===5));
     confere('rótulos cabem na própria casa',await p.evaluate(()=>{

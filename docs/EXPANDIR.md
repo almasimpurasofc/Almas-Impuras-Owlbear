@@ -47,6 +47,7 @@ Em `src/areas.js`, acrescente em `MAGIAS`: `{ n: 'Nome do livro', f: 'cone', t: 
 ## Novo efeito de magia, habilidade ou talento
 Em `src/efeitos.js`, acrescente em `BIBLIOTECA`: `L('Nome', 'tipo', 'Elemento', contínuo 0|1, 'Magia' | 'Talento' | nome da classe)`.
 - `tipo`: um dos `TIPOS` (`cura`, `escudo`, `forca`, `fraco`, `tele`, `invoca`, `transf`, `impacto`, `arma`). Elemento vazio = a mana do personagem.
+- Para uma magia, inclua o custo inteiro `pm` do Grimório na entrada de `BIBLIOTECA`. Os descritores para o Foco ficam em `src/custo.js`. Se o elemento for variável, use a escolha já validada da conjuração. Verifique com `node teste/custo.mjs`. O painel envia apenas o percentual. Valide de novo o custo e o saldo ao atualizar o token em `src/conjurar.js`.
 - Um tipo visual novo: acrescente em `TIPOS` com o próximo `k` e o ramo `else if (k < …)` no `EFX_SKSL`.
 - Classe nova: acrescente o nome na lista de grupos da seção Efeitos em `src/painel.js`.
 

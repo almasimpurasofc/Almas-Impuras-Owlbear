@@ -74,7 +74,7 @@ export function paraToken(x, f0 = {}) {
     ...(f0.app || {}), monstro: monstro(x), npc: tipoFicha(x)===2, fimPresa: ss.fimPresa || 0, ...escolhas, fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '',
     // A duração da Fúria não inclui aumentos temporários de Constituição.
     conBase: nn(f.con) == null ? null : Math.floor((nn(f.con) - 10) / 2),
-    tot: totaisFicha(x, x.id && f0.app?.fid === x.id ? f0.app?.tot : null), dv: x.dv || null, mag: [...new Set([...(x.known || []), ...(x.foco || [])])], tal: [...new Set([...((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), ...escolhas.marciais])], at: x.atualizado || Date.now()
+    tot: totaisFicha(x, x.id && f0.app?.fid === x.id ? f0.app?.tot : null), dv: x.dv || null, foco: [...new Set(x.foco || [])], mag: [...new Set([...(x.known || []), ...(x.foco || [])])], tal: [...new Set([...((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), ...escolhas.marciais])], at: x.atualizado || Date.now()
   };
   if (f0.app?.fid !== x.id || (ss.fimPresa || 0) > (f0.app?.fimPresa || 0))
     r.efx = (f0.efx || []).filter(e => e.n !== 'Presa Jurada');
