@@ -32,7 +32,9 @@ async function aplica(id, e, x, manual = false) {
   await OBR.scene.items.updateItems([id], itens => itens.forEach(it => {
     const f = fichaDe(it);
     if (estados.get(id) !== e || !mesmo(f, e) || e.timer || e.gravando || assinatura(f) !== e.base) return;
-    if (!manual && (x.atualizado || 0) <= (f.app.at || 0)) return;
+    // Mesmo um pedido manual pode terminar depois de uma gravação mais nova.
+    const at = x.atualizado || 0;
+    if (at < (f.app.at || 0) || (!manual && at === f.app.at)) return;
     Object.assign(f, paraToken(x, f));
     f.app.sinc = Date.now();
     e.base = e.ultima = assinatura(f); e.at = f.app.at;
@@ -47,7 +49,10 @@ async function receber(B, uid, forcarId) {
     if (forcarId && id !== forcarId) continue;
     const x = fichas.get(e.fid);
     if (!x || (!forcarId && (x.atualizado || 0) <= (e.at || 0))) continue;
-    if (e.gravando || e.timer) { e.pendente = true; continue; }
+    if (e.gravando || e.timer) {
+      if (!e.pendente || x.atualizado >= e.pendente.atualizado) e.pendente = x;
+      continue;
+    }
     await aplica(id, e, x, !!forcarId);
   }
 }
@@ -77,8 +82,15 @@ async function grava(id, e) {
   } finally {
     e.gravando = false;
     if (estados.get(id) === e && !falhou && e.ultima !== e.base && !e.timer) agenda(id, e);
-    if (e.pendente && !e.timer) { e.pendente = false; puxa(id); }
+    conferirPendente(id, e);
   }
+}
+// Pode ser apenas o eco da gravação. Só aplicar se ainda for mais nova.
+function conferirPendente(id, e) {
+  if (!e.pendente || e.timer || e.gravando || estados.get(id) !== e) return;
+  const x = e.pendente;
+  e.pendente = null;
+  if (x.atualizado > e.at) aplica(id, e, x).catch(() => puxa());
 }
 function agenda(id, e, ms = 450) {
   clearTimeout(e.timer);
@@ -101,6 +113,7 @@ export function olha(tokens) {
       e.ultima = s;
       clearTimeout(e.timer); e.timer = null;
       if (!e.gravando && s !== e.base) agenda(t.id, e);
+      else conferirPendente(t.id, e);
     }
   }
   for (const [id,e] of estados) if (!ativos.has(id)) { clearTimeout(e.timer); estados.delete(id); }

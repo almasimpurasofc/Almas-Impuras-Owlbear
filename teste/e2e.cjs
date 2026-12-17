@@ -21,14 +21,17 @@ const ficha = (p, id) => p.evaluate(id => window.__obr.itens.find(x => x.id === 
 
 servidor.listen(0, async () => {
   const B = `http://localhost:${servidor.address().port}`, b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH }), erros = [];
-  const pagina = async (url, vp = { width: 1300, height: 800 }) => { const p = await b.newPage({ viewport: vp, hasTouch: url.startsWith('/iniciativa.html') }); p.on('pageerror', e => erros.push(e.message)); await p.goto(B + url); await espera(1300); return p; };
+  const pagina = async (url, vp = { width: 1300, height: 800 }) => { const p = await b.newPage({ viewport: vp, hasTouch: url.startsWith('/iniciativa.html') || url.includes('toque=1') }); p.on('pageerror', e => erros.push(e.message)); await p.goto(B + url); await espera(1300); return p; };
   try {
     /* 1. barras no token */
     let p;
-    p = await pagina('/teste/mesa.html');
+    p = await pagina('/teste/mesa.html?toque=1');
     let nuvem = {fichas:{xyz:{id:'xyz',atualizado:5,f:{nome:'Ana',pv:'31',pvm:'45',pm:'8',pmm:'10'}}}};
     await p.route('https://firestore.googleapis.com/**', async r => {
-      if(r.request().method()==='PATCH') nuvem=JSON.parse(r.request().postDataJSON().fields.ficha.stringValue);
+      if(r.request().method()==='PATCH') {
+        nuvem=JSON.parse(r.request().postDataJSON().fields.ficha.stringValue);
+        await espera(280);
+      }
       await r.fulfill({json:{fields:{ficha:{stringValue:JSON.stringify(nuvem)}}},headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,PATCH,OPTIONS'}});
     });
     await p.evaluate(() => {
@@ -54,6 +57,23 @@ servidor.listen(0, async () => {
     await p.evaluate(()=>window.__obr.itens.find(i=>i.id==='t1').metadata['br.almasimpuras/ficha'].pv=25);
     await emite(p,'itens');await espera(1200);
     confere('mesa atualiza ficha',nuvem.fichas.xyz.f.pv==='25');
+    const toque = p.frameLocator('#menu');
+    const mais = toque.locator('[data-q="1"]'), menos = toque.locator('[data-q="-1"]');
+    const tam = await mais.boundingBox();
+    confere('quantidade com alvo de toque de pelo menos 44 px',tam.width>=44 && tam.height>=44);
+    await mais.tap(); await mais.tap(); await menos.tap();
+    confere('toques simples alteram uma unidade',await toque.locator('#qtd').inputValue()==='2');
+    await toque.locator('[data-ca="1"]').tap();
+    await espera(520);
+    for (let i=0;i<4;i++) await toque.locator('[data-a=gasta]').tap();
+    await espera(1800);
+    const final = await ficha(p,'t1');
+    confere('CA e quatro gastos até zero durante resposta lenta',final.pm===0 && final.ca===19 &&
+      nuvem.fichas.xyz.f.pm==='0' && nuvem.fichas.xyz.f.ca==='19',JSON.stringify([final.pm,final.ca,nuvem.fichas.xyz.f]));
+    await mais.hover(); await p.mouse.down(); await espera(740); await p.mouse.up();
+    const total = await toque.locator('#qtd').inputValue();
+    await espera(280);
+    confere('segurar repete e soltar interrompe',+total>3 && await toque.locator('#qtd').inputValue()===total);
     await p.close();
     p = await pagina('/teste/mesa.html');
     const barras = await p.evaluate(() => window.__obr.locais.filter(i => /^t1:(pv|pm):f$/.test(i.id)).length);

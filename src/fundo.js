@@ -23,6 +23,7 @@ import { disponiveis, habDe, visual, nomeEfx } from './habilidades.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
 const mostrado = new Map();   // id da barra → fração na tela (para animar)
+const toque = matchMedia('(pointer: coarse)');
 const anims = new Map();      // id → animação em curso
 let pulso = null;
 let areaItens = [];            // áreas de magia (itens da cena com AREA)
@@ -140,10 +141,14 @@ async function aviso(t, txt, cor, extra = 0, grande = false) {
   const fim = () => { ativosFlut.set(t.id, Math.max(0, (ativosFlut.get(t.id) || 1) - 1)); OBR.scene.local.deleteItems([id]).catch(() => { }); };
   try { await OBR.scene.local.addItems([it]); } catch (e) { return fim(); }
   if (C.qual === 'desempenho') return setTimeout(fim, 1300);
-  const dur = C.qual === 'alta' ? 1500 : 1100, passo = C.qual === 'alta' ? 40 : 100, t0 = performance.now(), sobe = g.r * 0.5;
-  const tm = setInterval(() => {
+  const dur = C.qual === 'alta' ? 1500 : 1100, passo = C.qual === 'alta' && !toque.matches ? 40 : 100, t0 = performance.now(), sobe = g.r * 0.5;
+  let ocupado = false;
+  const tm = setInterval(async () => {
+    if (ocupado) return;
+    ocupado = true;
     const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 2), o = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
-    OBR.scene.local.updateItems([id], d => d.forEach(x => { x.position = { x: g.cx - w / 2, y: y0 - h / 2 - sobe * e }; x.text.style.fillOpacity = o; x.text.style.strokeOpacity = 0.9 * o; }), k < 1).catch(() => { });
+    await OBR.scene.local.updateItems([id], d => d.forEach(x => { x.position = { x: g.cx - w / 2, y: y0 - h / 2 - sobe * e }; x.text.style.fillOpacity = o; x.text.style.strokeOpacity = 0.9 * o; }), k < 1).catch(() => { });
+    ocupado = false;
     if (k >= 1) { clearInterval(tm); fim(); }
   }, passo);
 }
@@ -199,21 +204,27 @@ const assinatura = it => JSON.stringify(it);
 /* ---------- reconcilia: cria, atualiza e apaga só o que mudou ---------- */
 let rodando = false, deNovo = false;
 const vistos = new Map(); // id → assinatura já aplicada
-async function reconcilia() {
+let cenaPendente;
+async function reconcilia(itens) {
+  if (itens) cenaPendente = itens;
   if (rodando) { deNovo = true; return; }
   rodando = true;
   try {
     do {
       deNovo = false;
       if (!(await OBR.scene.isReady())) { vistos.clear(); continue; }
-      const todos = await OBR.scene.items.getItems(it => it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP');
+      const atuais = cenaPendente;
+      cenaPendente = null;
+      const personagem = it => it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP';
+      const todos = atuais ? atuais.filter(personagem) : await OBR.scene.items.getItems(personagem);
       const tokens = todos.filter(ativo);
       blocosRegua = todos.filter(t => (t.visible || papel === 'GM') && (t.layer !== 'PROP' || ativo(t))).map(t => {
         const f=fichaDe(t);
         return { ...blocoToken(t,dpi), token:t, id:t.id, z:f && visao(t,f,papel,sala)!=='nada' ? altura(f) : 0 };
       });
-      areaItens = await OBR.scene.items.getItems(i => !!(i.metadata && i.metadata[AREA]));
-      flutua(tokens); Sinc.olha(tokens);
+      const area = i => !!i.metadata?.[AREA];
+      areaItens = atuais ? atuais.filter(area) : await OBR.scene.items.getItems(area);
+      flutua(tokens);
       const plano = planeja(tokens, todos), quer = new Map(plano.map(p => [p.id, p]));
       const locais = await OBR.scene.local.getItems(i => i.metadata && i.metadata[TAG]);
       const tem = new Map(locais.map(i => [i.id, i]));
@@ -230,7 +241,7 @@ async function reconcilia() {
         else if (vistos.get(p.id) !== s) muda.push(p);
         vistos.set(p.id, s);
       }
-      apagar.forEach(id => { vistos.delete(id); mostrado.delete(id); });
+      apagar.forEach(id => { anims.get(id)?.(); vistos.delete(id); mostrado.delete(id); });
       if (apagar.length) await OBR.scene.local.deleteItems(apagar);
       if (novos.length) {
         const nv = novos.map(p => { const it = constroi(p); if (p.id.endsWith(':aura')) it.uniforms = it.uniforms.map(u => u.name === 'ativ' ? { ...u, value: 0 } : u); return it; });
@@ -292,23 +303,35 @@ const saindo = new Set();
 
 /* ---------- animação: a barra desliza até o valor novo; o pedaço perdido some aos poucos ---------- */
 function anima(p) {
+  anims.get(p.id)?.();
   const de = mostrado.get(p.id);
   mostrado.set(p.id, p.fr);
   if (C.qual === 'desempenho' || de == null || Math.abs(de - p.fr) < 0.001) return false;
-  const passo = C.qual === 'alta' ? 33 : 90, dur = C.qual === 'alta' ? 480 : 360, t0 = performance.now();
-  clearInterval(anims.get(p.id));
-  const fantasma = C.qual === 'alta' && p.fr < de ? p.id.replace(/:f$/, ':g') : null;
-  if (fantasma) OBR.scene.local.addItems([comum(buildPath(), { ...p, id: fantasma, z: 3 }).commands(anel(p.ra, p.rb, ...faixa(p, p.fr, de))).fillColor('#fff1e0').fillOpacity(0.85).strokeWidth(0).build()]).catch(() => { });
-  const id = setInterval(async () => {
-    const k = limita((performance.now() - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3), fr = de + (p.fr - de) * e;
+  const passo = C.qual === 'alta' && !toque.matches ? 33 : 90, dur = C.qual === 'alta' ? 480 : 360, t0 = performance.now();
+  const fantasma = C.qual === 'alta' && p.fr < de ? p.id + ':g:' + t0 : null;
+  if (fantasma) OBR.scene.local.addItems([comum(buildPath(), { ...p, id: fantasma, z: 3 }).metadata({}).commands(anel(p.ra, p.rb, ...faixa(p, p.fr, de))).fillColor('#fff1e0').fillOpacity(0.85).strokeWidth(0).build()]).catch(() => { });
+  function parar() {
+    clearTimeout(timer);
+    anims.delete(p.id);
+    if (fantasma) OBR.scene.local.deleteItems([fantasma]).catch(() => {});
+  }
+  async function quadro() {
+    const k = limita((performance.now() - t0) / dur, 0, 1);
+    const fr = de + (p.fr - de) * (1 - Math.pow(1 - k, 3));
     const n = constroi(p, fr);
+    const ids = fantasma ? [p.id, fantasma] : [p.id];
     try {
-      await OBR.scene.local.updateItems([p.id], d => d.forEach(x => copia(x, n)), k < 1);
-      if (fantasma) await OBR.scene.local.updateItems([fantasma], d => d.forEach(x => { x.style.fillOpacity = 0.85 * (1 - k); }), k < 1);
-    } catch (_) { }
-    if (k >= 1) { clearInterval(id); anims.delete(p.id); if (fantasma) OBR.scene.local.deleteItems([fantasma]).catch(() => { }); }
-  }, passo);
-  anims.set(p.id, id);
+      await OBR.scene.local.updateItems(ids, itens => itens.forEach(x => {
+        if (x.id === p.id) copia(x, n);
+        else x.style.fillOpacity = 0.85 * (1 - k);
+      }), k < 1);
+    } catch (_) {}
+    if (anims.get(p.id) !== parar) return;
+    if (k >= 1) parar();
+    else timer = setTimeout(quadro, passo);
+  }
+  let timer = setTimeout(quadro, passo);
+  anims.set(p.id, parar);
   return true;
 }
 function faixa(p, a, b) { const [, xa] = trecho(p.lado, p.arco, a), [, xb] = trecho(p.lado, p.arco, b); return [xa, xb]; }
@@ -352,10 +375,10 @@ async function menuPainel(altura) {
     embed: { url: pagina('painel.html'), height: altura }
   });
 }
-async function ajustaMenu(sel) {
+async function ajustaMenu(sel, itens) {
   try {
     const id = (sel || (await OBR.player.getSelection()) || [])[0];
-    const it = id ? (await OBR.scene.items.getItems([id]))[0] : null, f = it && fichaDe(it);
+    const it = id ? (itens ? itens.find(i => i.id === id) : (await OBR.scene.items.getItems([id]))[0]) : null, f = it && fichaDe(it);
     if (!f) return;
     const pode = podeEditar(it, f, papel, OBR.player.id), v = visao(it, f, papel, sala);
     await menuPainel(alturaMenu(f, pode, (v === 'pct' || v === 'barra') && !pode, pode ? disponiveis(f).length : 0));
@@ -395,7 +418,7 @@ OBR.onReady(async () => {
       dpi = await OBR.scene.grid.getDpi(); await lerEscala(); cena = await OBR.scene.getMetadata(); reconcilia();
       if (papel === 'GM' && cena[AREAS]) OBR.scene.setMetadata({ [AREAS]: undefined }).catch(() => { });   // áreas da 0.3 (metadata) saem
     }
-    else { ajustaPulso([]); vistos.clear(); mostrado.clear(); ultimo.clear(); }
+    else { cenaPendente = null; anims.forEach(parar => parar()); ajustaPulso([]); vistos.clear(); mostrado.clear(); ultimo.clear(); }
   };
   OBR.scene.onMetadataChange(m => { const a = JSON.stringify(cena[VINC]); cena = m; if (JSON.stringify(m[VINC]) !== a) reconcilia(); });
   OBR.broadcast.onMessage(AVISO, async ({ data }) => {
@@ -431,7 +454,7 @@ OBR.onReady(async () => {
   ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala });
   OBR.scene.onReadyChange(pronta);
   OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });
-  OBR.scene.items.onChange(its => { corrigeAreas(its); reconcilia(); ajustaMenu(); });
+  OBR.scene.items.onChange(its => { Sinc.olha(its.filter(ativo)); corrigeAreas(its); reconcilia(its); ajustaMenu(undefined, its); });
   window.addEventListener('storage', e => { if (e.key === 'ai-obr:cfg') { C = cfg(); vistos.clear(); reconcilia(); } });
   if (await OBR.scene.isReady()) pronta(true);
 });

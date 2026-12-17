@@ -49,7 +49,14 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   let ultHab = '', eu = '', nome = '', papel = 'PLAYER', jogadores = [], sala = salaDe({}), tokId = null, item = null, qtd = 1, abertos = sec0 ? { [sec0]: true } : {}, vinc = [], nomes = new Map();
   const menu = modo === 'menu', av = modo === 'av';
 
-  async function salva(fn, txt) {
+  // A próxima operação precisa ler o resultado da anterior, mesmo em toques rápidos.
+  let fila = Promise.resolve();
+  function salva(fn, txt) {
+    const alvo = tokId;
+    fila = fila.then(() => gravar(alvo, fn, txt));
+    return fila;
+  }
+  async function gravar(tokId, fn, txt) {
     if (!tokId) return;
     try {
       await OBR.scene.items.updateItems([tokId], d => d.forEach(x => {
@@ -193,8 +200,12 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
 
   function rapido() {
     return `<div class="rap2">
+      <div class="qtd2">
+        <button data-q="-1" aria-label="Diminuir quantidade">−</button>
+        <input type="number" inputmode="numeric" id="qtd" value="${qtd}" min="1" aria-label="Quantidade">
+        <button data-q="1" aria-label="Aumentar quantidade">+</button>
+      </div>
       <button class="btn d" data-a="dano">Dano</button>
-      <div class="qtd2"><button data-q="1" aria-label="mais">＋</button><input type="number" inputmode="numeric" id="qtd" value="${qtd}" min="1" aria-label="Quantidade"><button data-q="-1" aria-label="menos">−</button></div>
       <button class="btn c" data-a="cura">Cura</button>
       <button class="btn m" data-a="gasta">− PM</button>
       <button class="btn r" data-a="recupera">＋ PM</button>
@@ -334,6 +345,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       ${sec('hist', 'Histórico', `${(f.hist || []).length ? `<ol class="hist">${f.hist.map(h => `<li><time>${hora(h.t)}</time> ${esc(h.txt)}${h.u ? ` <small>· ${esc(h.u)}</small>` : ''}</li>`).join('')}</ol>${desfazivel ? '<button class="btn o lg" data-a="desfaz">↶ Desfazer a última</button>' : ''}` : '<p class="nt">Nenhuma mudança ainda.</p>'}`, (f.hist || []).length ? ` <small>${f.hist.length}</small>` : '')}`;
   }
 
+  let ultimoCorpo;
   function desenha() {
     if (!item) {
       el.innerHTML = `<div class="vazio"><img src="./icone.svg" alt=""><p>${tokId ? 'Este token ainda não tem ficha de Almas Impuras.' : 'Selecione um token na mesa para ver a ficha.'}</p>
@@ -349,8 +361,15 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const topo = `<header class="tk"><h1>${esc(item.name || 'Personagem')}</h1>${mana}${av ? '<button class="fecha" data-a="fechar" aria-label="Fechar">✕</button>' : ''}</header>`;
     if (av) { el.innerHTML = topo + (so ? aviso : avancado(f, pode)); return; }
     const sec = papel === 'GM' || pode;
-    el.innerHTML = topo + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : morte(f, pode) + concLinha(f, pode) + (menu ? habLinha(f, pode) : '') + rolagens(f, pode) + (pode ? rapido() : '') +
-      (menu ? '' : avancado(f, pode)));
+    const corpo = topo + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : morte(f, pode) + concLinha(f, pode) + (menu ? habLinha(f, pode) : '') + rolagens(f, pode));
+    // A confirmação da conta não deve interromper um toque nem fechar o teclado.
+    const fixo = menu && pode && el.querySelector('.rap2');
+    if (fixo && corpo === ultimoCorpo) return;
+    ultimoCorpo = corpo;
+    if (fixo) {
+      while (fixo.previousSibling) fixo.previousSibling.remove();
+      fixo.insertAdjacentHTML('beforebegin', corpo);
+    } else el.innerHTML = corpo + (pode ? rapido() : '') + (menu || so ? '' : avancado(f, pode));
   }
 
   el.addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('details[data-sec]'); if (d) abertos[d.dataset.sec] = d.open; }, true);   /* tudo começa fechado (pedido do dono); só lembra enquanto a janela está aberta */
@@ -358,10 +377,41 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if(!item || !podeEditar(item,fichaDe(item),papel,eu))return;
     return salva(f=>podeEditar(item,f,papel,eu)?fn(f):null,txt);
   }
+  function quantidade(v) {
+    qtd = Math.max(1, Math.round(num(v, 1)));
+    const campo = el.querySelector('#qtd');
+    if (campo) campo.value = qtd;
+  }
+  let repeticao, pressionado;
+  function parar() {
+    clearTimeout(repeticao);
+    pressionado = null;
+  }
+  el.addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-q]');
+    if (!b || !e.isPrimary || e.button !== 0) return;
+    parar();
+    pressionado = b;
+    b.setPointerCapture(e.pointerId);
+    const passo = () => quantidade(qtd + Number(b.dataset.q));
+    passo();
+    repeticao = setTimeout(function repetir() {
+      if (!b.isConnected || pressionado !== b) return parar();
+      passo();
+      repeticao = setTimeout(repetir, 105);
+    }, 390);
+  });
+  for (const ev of ['pointerup','pointercancel','lostpointercapture'])
+    el.addEventListener(ev, e => { if (e.target === pressionado) parar(); });
+  window.addEventListener('blur', parar);
+  document.addEventListener('visibilitychange', parar);
+  el.addEventListener('input', e => {
+    if (e.target.id === 'qtd') qtd = Math.max(1, Math.round(num(e.target.value, 1)));
+  });
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     const n = Math.max(1, num(qtd, 1)), f0 = item && fichaDe(item);
-    if (b.dataset.q) { qtd = Math.max(1, num(qtd, 1) + num(b.dataset.q)); const i = el.querySelector('#qtd'); if (i) i.value = qtd; return; }
+    if (b.dataset.q) { if (!e.detail) quantidade(qtd + Number(b.dataset.q)); return; }
     const a = b.dataset.a;
     if(a==='desativarvoo')return voo(f=>f.asasR>0?null:{alturaQ:0,vooAtivo:false},'Desativou voo');
     if (b.dataset.voo!=null) {
@@ -469,7 +519,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       t.value=String(q*1.5);
       return voo(f=>({alturaQ:q,vooAtivo:!(f.asasR>0)&&!!(q||altura(f)||f.vooAtivo)}),'Altitude · '+metrosVoo(q));
     }
-    if (t.id === 'qtd') { qtd = Math.max(1, num(t.value, 1)); return; }
+    if (t.id === 'qtd') return quantidade(t.value);
     if (t.dataset.efrod != null) { const v = Math.max(0, Math.round(num(t.value))); return salva(() => ({ efxR: v }), 'Rodadas do efeito = ' + v); }
     if (t.dataset.dur) return mudaDuracao(t.dataset.dur, t.value);
     if (t.dataset.hcfg) { const k = t.dataset.hcfg, v = k === 'perf' ? Math.max(1, Math.round(num(t.value, 1))) : +t.value; return salva(f => { const g = { ...f, habCfg: { ...(f.habCfg || {}), [k]: v } }; return { habCfg: g.habCfg, rec: sincHab(g) || g.rec }; }, k === 'dv' ? 'Divindade: ' + DIVINDADES[v][0] : k === 'kata' ? 'Kata: ' + KATAS[v][0] : 'Segredo Perfumado ×' + v); }
@@ -532,7 +582,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         if (editando()) { pendente = true; return; }
         const ae = document.activeElement, qf = ae && ae.id === 'qtd' && el.contains(ae);
         desenha();
-        if (qf) { const x = el.querySelector('#qtd'); if (x) x.focus(); }
+        if (qf && !menu) { const x = el.querySelector('#qtd'); if (x) x.focus(); }
       });
       await carrega(escolheId ? await escolheId() : ((await OBR.player.getSelection()) || [])[0]);
     },

@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.11.5 — CA, sincronização e controles de toque · Codex · 2026-12-17 · codex/sincronizacao-ca-barras
+
+- src/app-ficha.js inclui CA na assinatura e em doToken, preserva zeros e compara os recursos pela habilidade ou nome para não repor outra barra alterada na conta. src/sinc.js rejeita leituras antigas e guarda a última atualização durante envios. O formato permanece compatível com a Ficha e o Mestre. Usar com Ficha 0.10.5 para combinar alterações simultâneas nos dois lados.
+- src/painel.js enfileira gravações e mantém o controle montado no menu. src/estilo.css e src/comum.js trazem linha horizontal − / quantidade / +, repetição ao segurar e ações de 44 px. Conferido em 220 e 256 px. README e versões dos pacotes e manifesto atualizados.
+- src/fundo.js reutiliza os itens recebidos do SDK e separa a sincronização da animação. Agrupa barra e trecho perdido, evita quadros sobrepostos e reduz chamadas no toque. Em 3 execuções no Chromium com toque simulado, um gasto de 1 PM em t1 gerou 39–44 chamadas locais de atualização em 1,85 s contra 78–87 na 0.11.4. Isso mede chamadas ao SDK simulado, não FPS.
+- Passaram npm run build, node teste/usos.mjs, node teste/animacoes.mjs, npm run e2e (109 verificações incluindo CA, quatro gastos até zero com resposta lenta e seletor) e 9 testes do Mestre com OWLBEAR. Pendente validar em aparelho e sala reais com Firebase. Reverter o commit restaura a versão anterior sem migração.
+
 ## 0.11.4 — Limites de alvos por habilidade · Codex · 2026-12-17
 
 - src/limites.js e src/conjurar.js aplicam as regras dos capítulos 3 e 7 do livro Alta Qualidade na mira do mapa, na lista e ao confirmar. Guardião do Refúgio usa mods(f).sab da ficha (inclui o ajuste manual existente), sem permitir o próprio caçador. Com modificador ausente ou não positivo a mira não admite alvos. Atualizar a ficha vinculada se necessário. Sem mudança no contrato da Ficha.
