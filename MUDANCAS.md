@@ -4,20 +4,48 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.12.0 — Etapa 2 dos VFX, Ar e ajustes da conjuração · Codex
+## 0.13.0 — Etapa 2 dos VFX, Ar e ajustes da conjuração · Codex
 
 - docs/DIRECAO-VFX.md registra 54 verbetes pela ordem da revisão e as decisões do autor. Parar para teste de Ar. Não iniciar Água antes dele. O código dos demais elementos ainda usa as animações anteriores.
 - vfx.js tem funções SkSL compartilhadas para curvas, brilho, rastros, corte, raios, estilhaços, ondas e partículas. Efeitos de Ar usam um item local aditivo PLUS e atualizam só prog, com requestAnimationFrame, tempo real, modo leve, até 12 emissões e 10 partículas por efeito (3 sob carga ou modo leve). Liberação no finally e cancelamento ao fechar a cena. Sem tráfego de rede por quadro.
 - vfx-ar.js e animacoes.js tratam 01 Fissura no Ar (arco e rasgo espacial), 02 Passos Leves (fios e laços persistentes), 03 Retorno (trajeto confirmado ou vento localizado se já se moveu) e 04 Volí Tyfónas (tufão e pulso sônico). Sem rolagem nem empurrão automático. fundo.js registra o efeito contínuo dos tornozelos.
 - conjurar.html, confirmar.js e conjurar.js usam a mesma mira e o mesmo broadcast. A engrenagem só muda esta conjuração. Ajustes de r substituem a duração do livro, inclusive zero. O alcance explícito filtra alvos e pontos e é revalidado antes da confirmação. Em áreas que partem do conjurador o ajuste tamanho usa a grade, até 60 m. Em magias pessoais com alvo único, preencher alcance libera outro alvo. Campos vazios retomam os valores anteriores. Para alcance de arma, cabe à mesa informar os metros.
 - opcoes-magia.js guarda referências de alcance da Ficha e valida as escolhas iniciais. O evento e o efeito persistente registram fase em Equinócio e besta e mana em Invocar Espírito da Natureza I. A animação específica desses dois fica para suas etapas.
-- npm run build, node teste/usos.mjs, node teste/terreno.mjs, node teste/vfx.mjs, node teste/animacoes.mjs e npm run e2e. Os 119 testes de interface são em Chromium com SDK simulado. Cinco shaders validados à parte com Skia 144. Pendente medir taxa de quadros e observar sincronização entre clientes reais. O vídeo local a 60 fps é pré-renderizado.
+- npm run build, node teste/usos.mjs, node teste/terreno.mjs, node teste/vfx.mjs, node teste/animacoes.mjs e npm run e2e. Os 143 testes de interface são em Chromium com SDK simulado. Cinco shaders validados à parte com Skia 144. Pendente medir taxa de quadros e observar sincronização entre clientes reais. O vídeo local a 60 fps é pré-renderizado.
 
-## 0.11.5 — Fissura, terreno e régua · Codex
+### Também em 0.13.0 — Fissura, terreno e régua · Codex
 
 - terreno.js compartilha as casas de Fissura entre animacoes.js, fundo.js e painel.js. Condição Cego derivada das áreas visíveis na cena, sem gravar na conta nem editar outro token. Dura enquanto houver poeira sobre qualquer casa ocupada. Mantém cegueira de outra origem. Caído exige teste. Fissura no Ar é independente.
 - regua.js usa o mesmo mapa no arrasto e na medição. Distância geométrica preservada. Ao entrar em uma casa difícil, 2 unidades em reta, 3 na diagonal, sem somar áreas repetidas. Traçado reto por interpolação. Em trajetos com altitude positiva em uma das pontas, considera o trajeto aéreo. Passos do Vento ignora a dificuldade e Guardião do Refúgio ignora somente a natural. Chão Escorregadio exige salvaguarda, sem custo dobrado no texto.
 - principal.js, areas.js e ferramenta-areas.js permitem classificar áreas livres como normais, difíceis naturais ou mágicas. Testes em teste/terreno.mjs, teste/animacoes.mjs e teste/e2e.cjs, incluindo retirar a magia sem mover o alvo. Conferir em mesa real.
+
+- Integra as alterações paralelas até 0.12.2 (5abe637). Compartilhar régua transmite o custo correto. A chave do desenho inclui presença de poeira, e a atualização parcial de vitais não suprime a condição. As numerações locais 0.11.5 e 0.12.0 deste trabalho não foram publicadas separadamente.
+
+## 0.12.2 — Resposta do painel e animações de vida no celular · Codex · main · 2026-12-17
+
+- O autor pediu manter as animações. Em `src/painel.js` e `src/principal.js`, ao editar PV, PV temporários e PM, atualizamos os valores, os preenchimentos e o histórico sem reconstruir controles nem a lista de personagens. Mudanças de permissões, morte ou estrutura continuam com desenho completo. Em `src/iniciativa.js` usamos os tokens já recebidos no evento.
+- `src/fundo.js` guarda os desenhos locais da extensão, reutiliza os planos de tokens inalterados e evita buscar toda a camada local a cada toque. No celular, reúne notificações próximas por 16 ms para o desenho. O envio à Ficha continua imediato pelo fluxo anterior. As animações retomam da posição desenhada quando a vida muda novamente. Preservados o trecho perdido, o pulso, os números flutuantes e as qualidades gráficas. Sem migração de dados.
+- Comparação com 0.12.1 em Chromium com toque, CPU limitada em 4× e SDK simulado, oito personagens com ficha. Três rodadas de oito cliques programáticos alternando Dano 1 e Cura 1, a partir de 17 PV sem temporários. Mediana do clique até o primeiro quadro com o saldo correto no campo de PV caiu de 171 para 34 ms. Intervalos entre quadros acima de 50 ms passaram de 51/452 para 30/447. A mesa de teste usa SVG. Ainda é preciso verificar o FPS em aparelho e sala reais.
+- Atualizados `docs/EXPANDIR.md`, versões, manifestos, `teste/obr-falso.js` e `teste/e2e.cjs`. Passaram 129 verificações de ponta a ponta, incluindo toques seguidos, quadros intermediários, limpeza dos efeitos, morte e cura. Passaram também build, docs, testes de usos, animações e os 9 testes do Mestre com OWLBEAR. Reverter o commit restaura a versão anterior.
+
+## 0.12.1 — Teclado padrão nas barras · Codex · main · 2026-12-17
+
+- Por pedido do autor, src/ajuste.js e src/estilo.css deixam de exibir os três botões flutuantes ao editar no celular. src/painel.js usa campos de texto sem forçar teclado numérico nos ajustes com sinal. Enter ou saída confirmam. Vazio, sinal isolado e Esc cancelam. Preservado o seletor de quantidade para dano, cura e PM. Sem mudança de dados ou sincronização.
+- Atualizados README, docs/EXPANDIR, versões e teste/e2e.cjs. Passaram npm run build, npm run docs, testes de usos e animações e 123 verificações de npm run e2e, incluindo toque sem sobreposição. Conferido em Chromium com toque simulado, sem aparelho físico.
+
+## 0.12.0 — Ajustes com sinal, olho da régua e desempenho no celular · Codex · main · 2026-12-17
+
+- src/ajuste.js, painel.js e estilo.css. Nos campos de barras, máximos, CA, contadores e usos, o saldo vira referência ao focar. Enter, saída do campo ou ✓ confirmam. Vazio, sinal isolado, texto inválido e Esc cancelam. Valor sem sinal substitui, + ou − opera sobre o valor lido na gravação. PV direto edita a barra escolhida. Dano continua absorvendo primeiro os PV temporários. Mantidos histórico, permissões e sincronização da Ficha.
+- src/regua.js e public/acao/olho*.svg. Olho começa fechado e vale para medir e mover. Aberto envia apenas geometria e medidas pelo canal remoto br.almasimpuras/regua/linha. As réguas são locais por conexão, com limite de frequência e expiração após 3,6 s sem sinal. Fechar o olho mantém a linha própria. Sem alteração dos dados persistentes dos tokens.
+- src/fundo.js agrupa quadros locais no toque, sem sobrepor chamadas de barras, pulsos e números flutuantes. Gera o caminho dos trilhos só ao construir itens. src/principal.js reutiliza o evento da cena. No Chromium com toque e SDK simulado, em 1,85 s após Dano 1 (sem PV temporários) ou −1 PM, 39 → 17 e 39 → 15 chamadas locais respectivamente frente à 0.11.5. Não mede FPS em aparelho físico.
+- README, docs/EXPANDIR, versões de pacotes, src/comum.js e dois manifestos. Passaram npm run build, npm run docs, node teste/usos.mjs, node teste/animacoes.mjs e npm run e2e (122 verificações com teste/obr-falso.js e teste/e2e.cjs). Conferido o menu em larguras de 220 e 256 px. Pendente validar FPS e o olho em sala real com dois aparelhos atualizados. Reverter o commit restaura o comportamento anterior.
+
+## 0.11.5 — CA, sincronização e controles de toque · Codex · 2026-12-17 · codex/sincronizacao-ca-barras
+
+- src/app-ficha.js inclui CA na assinatura e em doToken, preserva zeros e compara os recursos pela habilidade ou nome para não repor outra barra alterada na conta. src/sinc.js rejeita leituras antigas e guarda a última atualização durante envios. O formato permanece compatível com a Ficha e o Mestre. Usar com Ficha 0.10.5 para combinar alterações simultâneas nos dois lados.
+- src/painel.js enfileira gravações e mantém o controle montado no menu. src/estilo.css e src/comum.js trazem linha horizontal − / quantidade / +, repetição ao segurar e ações de 44 px. Conferido em 220 e 256 px. README e versões dos pacotes e manifesto atualizados.
+- src/fundo.js reutiliza os itens recebidos do SDK e separa a sincronização da animação. Agrupa barra e trecho perdido, evita quadros sobrepostos e reduz chamadas no toque. Em 3 execuções no Chromium com toque simulado, um gasto de 1 PM em t1 gerou 39–44 chamadas locais de atualização em 1,85 s contra 78–87 na 0.11.4. Isso mede chamadas ao SDK simulado, não FPS.
+- Passaram npm run build, node teste/usos.mjs, node teste/animacoes.mjs, npm run e2e (109 verificações incluindo CA, quatro gastos até zero com resposta lenta e seletor) e 9 testes do Mestre com OWLBEAR. Pendente validar em aparelho e sala reais com Firebase. Reverter o commit restaura a versão anterior sem migração.
 
 ## 0.11.4 — Limites de alvos por habilidade · Codex · 2026-12-17
 

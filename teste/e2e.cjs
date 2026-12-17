@@ -21,14 +21,91 @@ const ficha = (p, id) => p.evaluate(id => window.__obr.itens.find(x => x.id === 
 
 servidor.listen(0, async () => {
   const B = `http://localhost:${servidor.address().port}`, b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH }), erros = [];
-  const pagina = async (url, vp = { width: 1300, height: 800 }) => { const p = await b.newPage({ viewport: vp, hasTouch: url.startsWith('/iniciativa.html') }); p.on('pageerror', e => erros.push(e.message)); await p.goto(B + url); await espera(1300); return p; };
+  const pagina = async (url, vp = { width: 1300, height: 800 }) => { const p = await b.newPage({ viewport: vp, hasTouch: url.startsWith('/iniciativa.html') || url.includes('toque=1') }); p.on('pageerror', e => erros.push(e.message)); await p.goto(B + url); await espera(1300); return p; };
   try {
     /* 1. barras no token */
     let p;
-    p = await pagina('/teste/mesa.html');
+    p = await pagina('/teste/mesa.html?toque=1');
+    const painelToque = p.frameLocator('#menu');
+    const edicao = async (campo, texto, tecla='Enter') => {
+      const t=painelToque.locator(campo);
+      await t.tap({timeout:2300});
+      if (texto) await p.keyboard.type(texto);
+      await p.keyboard.press(tecla);
+      await espera(120);
+    };
+    const hp='[data-k=pv]', mana='[data-k=pm]';
+    await edicao(hp,''); await edicao(mana,'-'); await edicao(hp,'-7','Escape');
+    confere('vazio, sinal isolado e Escape não alteram o token',!(await ficha(p,'t1')).hist.length);
+    await edicao(hp,'-5');
+    confere('edição direta de PV aplica -5 sem apagar', (await ficha(p,'t1')).pv===12);
+    await edicao(hp,'+8','Tab');
+    confere('sair confirma uma vez e limita ao máximo',(await ficha(p,'t1')).pv===17);
+    await painelToque.locator(mana).tap();
+    confere('campos de ajuste usam o teclado padrão sem botões flutuantes',
+      await painelToque.locator('.ajustavel').evaluateAll(campos => campos.length > 0 &&
+        campos.every(t => t.type === 'text' && !t.inputMode)) &&
+      await painelToque.locator('.sinais,[data-sinal]').count() === 0);
+    await p.keyboard.type('-4');
+    await p.keyboard.press('Enter');
+    await espera(150);
+    confere('teclado de toque, sinal e confirmação',(await ficha(p,'t1')).pm===9);
+    await edicao(mana,'0');
+    confere('zero explícito substitui PM',(await ficha(p,'t1')).pm===0);
+    await edicao('[data-r=r1] [data-rk=v]','-1');
+    confere('barra extra aceita ajuste',(await ficha(p,'t1')).rec[0].v===1);
+    await painelToque.locator(hp).tap();
+    await p.keyboard.type('-2');
+    await p.evaluate(()=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].pv=14);
+    await emite(p,'itens'); await p.keyboard.press('Enter'); await espera(180);
+    confere('ajuste usa o saldo atualizado enquanto se digitava',(await ficha(p,'t1')).pv===12);
+    await edicao('[data-k=pvt]','0');
+    await espera(1700);
+    await p.evaluate(()=>{
+      const E=window.__obr;
+      E.leiturasLocais=E.lotesDiretos=0;
+      const menu=document.querySelector('#menu').contentDocument,pop=document.querySelector('#pop').contentDocument;
+      window.campos=[menu.querySelector('[data-k=pv]'),pop.querySelector('[data-k=pv]'),pop.querySelector('[data-tok=t1]')];
+      window.framesPV=new Set();
+      E.ouv.locais.push(itens=>{
+        const barra=itens.find(i=>i.id==='t1:pv:f');
+        if(barra)window.framesPV.add(JSON.stringify(barra.commands));
+      });
+    });
+    const alteraPV=acao=>painelToque.locator('[data-a='+acao+']').tap({timeout:3000});
+    await alteraPV('dano');
+    await espera(220);
+    confere('dano mantém trecho perdido e número flutuante no toque',await p.evaluate(()=>{
+      const l=window.__obr.locais;
+      return l.some(i=>i.id.startsWith('t1:pv:f:g:'))&&l.some(i=>i.text?.plainText==='−1 PV');
+    }));
+    await espera(550);
+    confere('barra de vida tem quadros intermediários',await p.evaluate(()=>window.framesPV.size>=3));
+    for(const a of ['cura','dano','dano','cura','cura'])await alteraPV(a);
+    await espera(2100);
+    confere('dano e cura rápidos preservam os campos e o saldo nos dois painéis',await p.evaluate(()=>{
+      const [a,b,t]=window.campos;
+      return a.isConnected && b.isConnected && t.isConnected && a.value==='12' && b.value==='12' &&
+        window.__obr.locais.some(i=>i.id==='t1:pv:n' && i.text.plainText==='12/17');
+    }));
+    confere('sem leituras globais nem resíduos, com desenhos locais reutilizados',await p.evaluate(()=>{
+      const E=window.__obr;
+      return E.leiturasLocais===0 && E.lotesDiretos>0 && !E.locais.some(i=>i.id.startsWith('t1:pv:f:g:')||i.text?.plainText==='−1 PV');
+    }));
+    await edicao(hp,'0');await espera(700);
+    confere('chegar a zero mostra morte no menu e mapa',await painelToque.locator('.morte').count()===1 &&
+      await p.evaluate(()=>window.__obr.locais.some(i=>i.id==='t1:ferida')));
+    await alteraPV('cura');await espera(750);
+    confere('curar retira a morte do menu e mapa',!(await painelToque.locator('.morte').count()) &&
+      !await p.evaluate(()=>window.__obr.locais.some(i=>i.id==='t1:ferida')));
+    await p.close();
+    p = await pagina('/teste/mesa.html?toque=1');
     let nuvem = {fichas:{xyz:{id:'xyz',atualizado:5,f:{nome:'Ana',pv:'31',pvm:'45',pm:'8',pmm:'10'}}}};
     await p.route('https://firestore.googleapis.com/**', async r => {
-      if(r.request().method()==='PATCH') nuvem=JSON.parse(r.request().postDataJSON().fields.ficha.stringValue);
+      if(r.request().method()==='PATCH') {
+        nuvem=JSON.parse(r.request().postDataJSON().fields.ficha.stringValue);
+        await espera(280);
+      }
       await r.fulfill({json:{fields:{ficha:{stringValue:JSON.stringify(nuvem)}}},headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,PATCH,OPTIONS'}});
     });
     await p.evaluate(() => {
@@ -54,6 +131,23 @@ servidor.listen(0, async () => {
     await p.evaluate(()=>window.__obr.itens.find(i=>i.id==='t1').metadata['br.almasimpuras/ficha'].pv=25);
     await emite(p,'itens');await espera(1200);
     confere('mesa atualiza ficha',nuvem.fichas.xyz.f.pv==='25');
+    const toque = p.frameLocator('#menu');
+    const mais = toque.locator('[data-q="1"]'), menos = toque.locator('[data-q="-1"]');
+    const tam = await mais.boundingBox();
+    confere('quantidade com alvo de toque de pelo menos 44 px',tam.width>=44 && tam.height>=44);
+    await mais.tap(); await mais.tap(); await menos.tap();
+    confere('toques simples alteram uma unidade',await toque.locator('#qtd').inputValue()==='2');
+    await toque.locator('[data-ca="1"]').tap();
+    await espera(520);
+    for (let i=0;i<4;i++) await toque.locator('[data-a=gasta]').tap();
+    await espera(1800);
+    const final = await ficha(p,'t1');
+    confere('CA e quatro gastos até zero durante resposta lenta',final.pm===0 && final.ca===19 &&
+      nuvem.fichas.xyz.f.pm==='0' && nuvem.fichas.xyz.f.ca==='19',JSON.stringify([final.pm,final.ca,nuvem.fichas.xyz.f]));
+    await mais.hover(); await p.mouse.down(); await espera(740); await p.mouse.up();
+    const total = await toque.locator('#qtd').inputValue();
+    await espera(280);
+    confere('segurar repete e soltar interrompe',+total>3 && await toque.locator('#qtd').inputValue()===total);
     await p.close();
     p = await pagina('/teste/mesa.html');
     const barras = await p.evaluate(() => window.__obr.locais.filter(i => /^t1:(pv|pm):f$/.test(i.id)).length);
@@ -89,6 +183,24 @@ servidor.listen(0, async () => {
       return a[1]===17 && a[2]===29 && b[1]===99 && b[2]===62;
     }));
     await soltar('onToolUp');
+    const canal='br.almasimpuras/regua/linha';
+    const olho=()=>p.evaluate(()=>window.__obr.acoesF['br.almasimpuras/regua/olho'].onClick());
+    const mensagens=()=>p.evaluate(c=>window.__obr.msgs.filter(([k])=>k===c).map(([,m])=>m),canal);
+    confere('régua começa privada, sem mensagens',(await mensagens()).length===0);
+    await medir([-5,-5],[-3,-3]); await olho(); await espera(120);
+    const pacote=(await mensagens()).at(-1);
+    confere('olho aberto transmite só a medição',pacote.linha.distancia===3 &&
+      Object.keys(pacote.linha).sort().join()==='custo,distancia,u,v,x,y');
+    const remoto=(id,data)=>p.evaluate(([c,connectionId,data])=>window.__obrEmite('msg:'+c,{connectionId,data}),[canal,id,data]);
+    const linhas=()=>p.evaluate(c=>window.__obr.locais.filter(i=>i.id.startsWith(c+'/')&&i.id.endsWith('/valor')).map(i=>i.text.plainText),canal);
+    await remoto('a',pacote);await remoto('b',pacote);await espera(80);
+    confere('duas réguas remotas independentes e uma local',(await linhas()).join()==='4,5 m,4,5 m'&&await valor()==='4,5 m');
+    await olho();
+    const fim=(await mensagens()).at(-1);
+    await remoto('a',fim);await remoto('a',pacote);await espera(80);
+    confere('olho fechado retira a linha pública e ignora pacote atrasado',fim.linha===null&&(await linhas()).length===1&&!!await valor());
+    await remoto('b',fim);await soltar('onToolUp');
+    await olho();
     const passo=evento=>p.evaluate(evento=>{
       const E=window.__obr,t=E.itens[0],modo=E.modos['br.almasimpuras/regua/mover'];
       const ev=(d=0)=>({target:t,pointerPosition:{x:t.position.x+10+d,y:t.position.y+d}});
@@ -98,7 +210,10 @@ servidor.listen(0, async () => {
     },evento);
     await passo(290);await espera(80);
     confere('prévia segue o dedo e conta duas diagonais',await valor()==='4,5 m' && await p.evaluate(()=>window.__obr.previa[0].position.x===460));
+    confere('Mover e medir também compartilha',(await mensagens()).at(-1).linha.distancia===3);
     await passo('onToolDragCancel');
+    confere('cancelar apaga a medição pública',(await mensagens()).at(-1).linha===null);
+    await olho();
     confere('cancelar preserva origem',await p.evaluate(()=>!window.__obr.previa && window.__obr.itens[0].position.x===170));
     await passo(290);await passo('onToolDragEnd');await espera(180);
     confere('soltar move na grade e apaga a medida',!await valor() && await p.evaluate(()=>window.__obr.itens[0].position.x===470));

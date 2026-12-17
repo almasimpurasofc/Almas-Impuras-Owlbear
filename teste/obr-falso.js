@@ -16,8 +16,12 @@ const novoId = () => 'x' + (++seq) + Math.random().toString(36).slice(2, 6);
 
 function api(chave, evento) {
   return {
-    async getItems(f) { return copia(filtra(E[chave], f)); },
+    async getItems(f) {
+      if (chave === 'locais' && !Array.isArray(f)) E.leiturasLocais=(E.leiturasLocais||0)+1;
+      return copia(filtra(E[chave], f));
+    },
     async updateItems(f, fn, rapido) {
+      if (chave==='locais' && typeof f?.[0]==='object') E.lotesDiretos=(E.lotesDiretos||0)+1;
       const alvo = Array.isArray(f) && f.length && typeof f[0] === 'object' ? f.map(i => i.id) : f;
       const sel = filtra(E[chave], alvo), rascunho = copia(sel); fn(rascunho);
       rascunho.forEach(d => { const i = E[chave].findIndex(x => x.id === d.id); if (i >= 0) E[chave][i] = { ...d, lastModified: new Date().toISOString() }; });
@@ -66,7 +70,7 @@ const OBR = {
   }, async close(id) { if(id.endsWith('/conjurar')) T.document.querySelector('#miraTeste')?.remove(); } },
   modal: { async open(m) { E.modal = m; emite('modal', m); }, async close() { E.modal = null; emite('modal', null); } },
   _ouve: ouve, action: { async setBadgeText() { }, async open() { }, async close() { E.fechou=true; } },
-  broadcast: { async sendMessage(c, data, o) { E.msgs.push([c, data]); emite('msg:' + c, { data, connectionId: 'x' }); }, onMessage: (c, f) => ouve('msg:' + c, f) },
+  broadcast: { async sendMessage(c, data, o) { E.msgs.push([c, data]); if(o?.destination!=='REMOTE') emite('msg:' + c, { data, connectionId: 'x' }); }, onMessage: (c, f) => ouve('msg:' + c, f) },
   interaction: { async startItemInteraction(itens){
     const previa=E.previa=copia(itens);
     return [fn=>fn(previa),()=>{if(E.previa===previa)E.previa=null;}];

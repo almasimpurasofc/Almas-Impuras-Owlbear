@@ -72,6 +72,6 @@ Ao terminar qualquer mudança, acrescente uma entrada em `MUDANCAS.md` (data, br
 
 - 0.11.4 — Limites por habilidade em src/limites.js. A mira é comum ao mapa e à lista. Manter a validação antes de confirmar, a origem dos modificadores em mods(f) e a distinção entre criaturas dentro da área e selecionadas. Ver MUDANCAS.md.
 
-- 0.11.5 — Condições de área e custo da régua usam terreno.js. Não persistir Cego automático na ficha. Ver teste/terreno.mjs.
+- 0.13.0 — Condições de área e custo da régua usam terreno.js. Não persistir Cego automático na ficha. Ver teste/terreno.mjs.
 
-- 0.12.0 — Consultar docs/DIRECAO-VFX.md e MUDANCAS.md. Aguardar o teste do autor em Ar antes de implementar Água. Preservar engrenagem, opções, tempo de vida e custo local de cada lançamento. Testar limites com node teste/vfx.mjs.
+- 0.13.0 — Consultar docs/DIRECAO-VFX.md e MUDANCAS.md. Aguardar o teste do autor em Ar antes de implementar Água. Preservar engrenagem, opções, tempo de vida e custo local de cada lançamento. Testar limites com node teste/vfx.mjs.

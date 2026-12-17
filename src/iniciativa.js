@@ -102,9 +102,9 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
   const pode = e => { const t = porId.get(e.tok); return papel === 'GM' || (t && podeEditar(t, fichaDe(t), papel, eu)); };
   const visivel = e => { const t = porId.get(e.tok); return papel === 'GM' || !e.tok || (t && t.visible); };
 
-  async function desenha() {
+  async function desenha(itens) {
     st = iniDe(await OBR.scene.getMetadata());
-    const toks = await OBR.scene.items.getItems(i => tokenOk(i));
+    const toks = itens ? itens.filter(tokenOk) : await OBR.scene.items.getItems(tokenOk);
     porId = new Map(toks.map(t => [t.id, t]));
     const L = st.lista.filter(e => !e.tok || porId.has(e.tok)), gm = papel === 'GM', atual = st.lista[st.vez];
     const minha = atual && pode(atual);
@@ -170,7 +170,7 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
       let pend = false;
       const editando = () => { const ae = document.activeElement; return ae && el.contains(ae) && ae.tagName === 'INPUT'; };
       el.addEventListener('focusout', () => setTimeout(() => { if (pend && !editando()) { pend = false; desenha(); } }, 0));
-      const redesenha = () => { if (editando()) pend = true; else desenha(); };
+      const redesenha = itens => { if (editando()) pend = true; else desenha(itens); };
       OBR.scene.items.onChange(redesenha);
       OBR.scene.onReadyChange(ok => ok && desenha());
       if (await OBR.scene.isReady()) desenha();

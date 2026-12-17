@@ -23,12 +23,12 @@ export function medir(a,b,mapa,tamanho=1) {
   return m;
 }
 
-function desenho({distancia,custo},D,{x:X,y:Y},{x:U,y:V}) {
+function desenho({distancia,custo},D,{x:X,y:Y},{x:U,y:V},prefixo=modo) {
   const valor = metrosVoo(distancia) + (custo>distancia ? '  ·  Custo ' + metrosVoo(custo) : '');
   const M=Command.MOVE,L=Command.LINE;
   const traço=[[M,X,Y],[L,U,V]], r=D*.075;
   for(const [a,b] of [[X,Y],[U,V]]) traço.push([M,a-r,b],[L,a,b-r],[L,a+r,b],[L,a,b+r],[Command.CLOSE]);
-  const base=(b,k)=>b.id(modo+k).name('Régua · Almas Impuras').layer('TEXT').locked(true).disableHit(true).disableAutoZIndex(true);
+  const base=(b,k)=>b.id(prefixo+k).name('Régua · Almas Impuras').layer('TEXT').locked(true).disableHit(true).disableAutoZIndex(true);
   const linha=(k,w,cor,z)=>base(buildPath(),k).commands(traço).strokeWidth(w*D).strokeColor(cor).fillColor(cor).zIndex(z).build();
   const fs=D*.26,w=fs*(valor.length*.60+1),h=fs*1.55;
   const cx=(X+U)/2,cy=(Y+V)/2-D*.38;
@@ -39,10 +39,11 @@ function desenho({distancia,custo},D,{x:X,y:Y},{x:U,y:V}) {
   return [linha('/borda',.085,'#300c17',100),linha('/fio',.038,'#ffd883',101),fundo,texto];
 }
 
-export async function regua(ctx) {
-  let origem,inicio,ultima,fila,ocupado=false,ids=[];
+// Cada conexão tem seu próprio desenho temporário e sua própria fila.
+function renderizador() {
+  let fila,ocupado=false,ids=[];
   // Agrupa movimentos rápidos sem acumular chamadas ao SDK.
-  async function mostra(itens) {
+  return async function mostra(itens) {
     fila=itens;
     if(ocupado)return;
     ocupado=true;
@@ -62,8 +63,70 @@ export async function regua(ctx) {
           else i.text=n.text;
         }),true);
       }
-    }catch{ids=[];ultima='';}
+    }catch{ids=[];}
     finally{ocupado=false;}
+  }
+}
+
+export async function regua(ctx) {
+  let origem,inicio,ultima,medicao;
+  const mostra=renderizador();
+  const canal=ferramenta+'/linha', olho=ferramenta+'/olho';
+  const remotas=new Map();
+  let publica=false, enviando=false, proximo, ultimaHora=0, sequencia=Date.now()*1000;
+  // Nunca enviar itens, nomes, IDs de tokens ou dados da ficha.
+  function transmitir(linha) {
+    clearTimeout(proximo);
+    enviando=!!linha;
+    ultimaHora=performance.now();
+    OBR.broadcast.sendMessage(canal,{linha,seq:++sequencia},{destination:'REMOTE'}).catch(()=>{});
+    if(linha)proximo=setTimeout(()=>transmitir(medicao),1200);
+  }
+  function compartilhar() {
+    if(!publica || !medicao) {
+      if(enviando)transmitir(null);
+      return;
+    }
+    clearTimeout(proximo);
+    const atraso=80-(performance.now()-ultimaHora);
+    if(!enviando || atraso<=0)transmitir(medicao);
+    else proximo=setTimeout(()=>transmitir(medicao),atraso);
+  }
+  function exibir(m,D) {
+    medicao={x:inicio.x,y:inicio.y,u:ultima.x,v:ultima.y,distancia:m.distancia,custo:m.custo};
+    compartilhar();
+    return mostra(desenho(m,D,inicio,ultima));
+  }
+  function apagar(id,r) {
+    clearTimeout(r.prazo);
+    r.mostra(null);
+    r.prazo=setTimeout(()=>remotas.delete(id),5000);
+  }
+  OBR.broadcast.onMessage(canal,({connectionId:id,data})=>{
+    if(!id || !Number.isSafeInteger(data?.seq))return;
+    const m=data.linha;
+    if(m && (![m.x,m.y,m.u,m.v,m.distancia,m.custo].every(n=>Number.isFinite(n)&&Math.abs(n)<1e8)
+      || m.distancia<0 || m.custo<m.distancia))return;
+    const r=remotas.get(id)||{mostra:renderizador(),seq:0};
+    if(data.seq<=r.seq)return;
+    remotas.set(id,r);
+    r.seq=data.seq;
+    if(!m)return apagar(id,r);
+    clearTimeout(r.prazo);
+    r.mostra(desenho(m,ctx.dpi(),m,{x:m.u,y:m.v},canal+'/'+id));
+    r.prazo=setTimeout(()=>apagar(id,r),3600);
+  });
+  function botaoOlho() {
+    const arq=publica?'olho':'olho-fechado';
+    const label=publica?'Régua visível para todos · Ocultar':'Régua privada · Mostrar para todos';
+    return OBR.tool.createAction({id:olho,
+      icons:[{icon:new URL('acao/'+arq+'.svg',location.href).href,label,filter:{activeTools:[ferramenta]}}],
+      onClick(){
+        publica=!publica;
+        compartilhar();
+        return botaoOlho();
+      }
+    });
   }
   function ponto(ev){
     const D=ctx.dpi(),x=Math.floor(ev.pointerPosition.x/D),y=Math.floor(ev.pointerPosition.y/D);
@@ -95,6 +158,7 @@ export async function regua(ctx) {
     const a=arraste;
     arraste=null;
     origem=inicio=ultima=null;
+    medicao=null; compartilhar();
     const limpa=mostra(null);
     if(!a || !await a.pronta)return limpa;
     try{
@@ -127,10 +191,10 @@ export async function regua(ctx) {
       const casas=d=>Math.sign(d)*Math.round(Math.abs(d)/D);
       a.x=casas(a.dx); a.y=casas(a.dy);
       a.previa?.();
-      return mostra(desenho(medir(origem,{x:origem.x+a.x,y:origem.y+a.y,n:1,z:origem.z},ctx.terreno(),a.tamanho),D,inicio,ultima));
+      return exibir(medir(origem,{x:origem.x+a.x,y:origem.y+a.y,n:1,z:origem.z},ctx.terreno(),a.tamanho),D);
     }
     // A linha segue o ponteiro livremente. Só a distância usa as casas da grade.
-    mostra(desenho(medir(origem,ponto(e),ctx.terreno()),ctx.dpi(),inicio,ultima));
+    exibir(medir(origem,ponto(e),ctx.terreno()),ctx.dpi());
   }
   function iniciar(c,e){
     if(origem || !e?.pointerPosition)return;
@@ -149,5 +213,10 @@ export async function regua(ctx) {
     cursors:[{cursor:'grab'}],onToolDown:iniciarPasso,onToolDragStart:iniciarPasso,onToolMove:mover,onToolDragMove:mover,
     onToolDragEnd:soltar,onToolUp:soltar,onToolDragCancel:cancelar,onDeactivate:cancelar,
     onKeyDown(c,e){if(e.key==='Escape')cancelar();}});
-  OBR.scene.onReadyChange(cancelar);
+  await botaoOlho();
+  OBR.scene.onReadyChange(()=>{
+    cancelar();
+    for(const [id,r] of remotas)apagar(id,r);
+    if(publica){publica=false;botaoOlho();}
+  });
 }

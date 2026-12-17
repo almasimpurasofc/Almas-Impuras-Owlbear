@@ -26,6 +26,7 @@ import { disponiveis, habDe, visual, nomeEfx } from './habilidades.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
 const mostrado = new Map();   // id da barra → fração na tela (para animar)
+const toque = matchMedia('(pointer: coarse)');
 const anims = new Map();      // id → animação em curso
 let pulso = null;
 let areaItens = [];            // áreas de magia (itens da cena com AREA)
@@ -33,19 +34,33 @@ let areaItens = [];            // áreas de magia (itens da cena com AREA)
 const ativo = it => (it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP') && it.metadata && it.metadata[META];
 
 /* ---------- monta a lista do que deve existir ---------- */
+let planos = new Map();
 function planeja(tokens, todos) {
+  const proximos = new Map();
   const out = [], eu = OBR.player.id;
   const visiveis = new Map(todos.filter(t=>t.visible||papel==='GM').map(t=>[t.id,t])), indices=new Map();
   for (const t of tokens) {
     const f = fichaDe(t), v = visao(t, f, papel, sala);
     if (v === 'nada') continue;
     if (!t.visible && papel !== 'GM') continue;
-    const g = geoToken(t, dpi), r = g.r, esp = r * C.esp, r1 = r * C.dist, r2 = r1 + esp, borda = Math.max(1, r * 0.014);
+    // Efeitos com destinos dependem de outros tokens. Os demais desenhos
+    // podem ser reaproveitados se posição, visibilidade e ficha não mudaram.
+    const g = geoToken(t, dpi);
+    const {hist,app,...visualFicha} = f;
+    const chave = f.efx?.length ? null : JSON.stringify([g,dpi,naPoeira(t,dpi,mapaTerreno),t.createdUserId,t.visible,visualFicha,app?.npc,app?.monstro]);
+    const anterior = planos.get(t.id);
+    if (chave && anterior?.chave === chave) {
+      proximos.set(t.id, anterior);
+      out.push(...anterior.itens);
+      continue;
+    }
+    const inicio=out.length;
+    const r = g.r, esp = r * C.esp, r1 = r * C.dist, r2 = r1 + esp, borda = Math.max(1, r * 0.014);
     const arco = limita(C.arco, 40, 170), base = { tok: t.id, x: g.cx, y: g.cy };
     const numeros = v === 'pct' ? 'pct' : v === 'barra' ? 'barras' : C.mostra;
     const barra = (k, lado, val, max, cor, ra, rb, rotulo) => {
       const fr = max > 0 ? limita(val / max, 0, 1) : 0, est = estado(val, max);
-      out.push({ ...base, id: `${t.id}:${k}:t`, tipo: 'trilho', cmd: anel(ra - borda, rb + borda, ...trecho(lado, arco, 1)), cor: C.cores.trilho, opac: C.opac * 0.8, borda: est === 'vazio' && k === 'pm' ? '#7a7f8c' : C.cores.borda, bw: borda, z: 1 });
+      out.push({ ...base, id: `${t.id}:${k}:t`, tipo: 'trilho', ra:ra-borda, rb:rb+borda, lado, arco, cor: C.cores.trilho, opac: C.opac * 0.8, borda: est === 'vazio' && k === 'pm' ? '#7a7f8c' : C.cores.borda, bw: borda, z: 1 });
       out.push({ ...base, id: `${t.id}:${k}:f`, tipo: 'barra', ritmo: C.ferida!==false && C.qual!=='desempenho' && (k==='pv'||k==='pm') && fr>0 ? Math.max(0,1-2*fr) : 0, lado, arco, ra, rb, fr, cor, opac: C.opac, est, z: 2 });
       if (rotulo && numeros !== 'barras') {
         // Reservar duas colunas dentro da largura do token, inclusive com três dígitos.
@@ -92,12 +107,14 @@ function planeja(tokens, todos) {
     continuos(out,t,f,visiveis,dpi,C,indices);
     const seg=papel==='GM'||podeEditar(t,f,papel,eu);
     planejaCond(out, t, comPoeira(f,naPoeira(t,dpi,mapaTerreno),seg), g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, seg);
+    if (chave) proximos.set(t.id,{chave,itens:out.slice(inicio)});
   }
   if(mapaTerreno.poeira.size)for(const t of visiveis.values()){
     if(ativo(t)||t.layer==='PROP'||!naPoeira(t,dpi,mapaTerreno))continue;
     const g=geoToken(t,dpi);
     planejaCond(out,t,comPoeira({},true,false),g,g.r,C,false);
   }
+  planos=proximos;
   if (C.areas && areaItens.length) planejaAreas(out, { itens: areaItens, tokens: todos, dpi, papel, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])), enfeite: C.qual !== 'desempenho' });
   if (C.alvos) planejaVinculos(out, { vinc: cena[VINC], tokens: todos, dpi, papel });
   return out;
@@ -135,6 +152,77 @@ function gastos(t, f, antes, agora) {
     tocaEfx(t, { k: vi.k, el: vi.el, mana: f.mana, n: `${/^pal-/.test(x.h.id) ? nomeEfx(f, x.h) : x.h.b || x.h.n}${x.mx != null && v === 'tudo' ? ` ${x.v}/${x.mx}` : ''}` });
   }
 }
+// Os desenhos são locais desta extensão. Passar o item ao SDK evita uma
+// nova leitura por quadro. Os tokens compartilhados continuam lidos da cena.
+const desenhos = new Map();
+function registrar(itens) {
+  for (const i of itens) desenhos.set(i.id,i);
+}
+function alterarLocais(ids, alterar, rapido) {
+  const itens=ids.map(id=>desenhos.get(id));
+  return OBR.scene.local.updateItems(itens.every(Boolean) ? itens : ids, alterar, rapido);
+}
+
+// Números flutuantes e trechos perdidos criados no mesmo ciclo vão juntos.
+const pendentes = new Map();
+function sobrepor(it) {
+  return new Promise((ok, erro)=>{
+    if(!pendentes.size)queueMicrotask(async()=>{
+      const lote=[...pendentes.values()];
+      pendentes.clear();
+      if (!lote.length) return;
+      const itens=lote.map(q=>q.it);
+      registrar(itens);
+      try {
+        await OBR.scene.local.addItems(itens);
+        lote.forEach(q=>q.ok());
+      } catch(e) {
+        lote.forEach(q=>{desenhos.delete(q.it.id);q.erro(e);});
+      }
+    });
+    pendentes.set(it.id,{it,ok,erro});
+  });
+}
+function retirar(id) {
+  desenhos.delete(id);
+  const q=pendentes.get(id);
+  if(q){pendentes.delete(id);q.ok();return;}
+  OBR.scene.local.deleteItems([id]).catch(()=>{});
+}
+
+// No celular, agrupar todos os quadros locais em uma chamada por vez.
+// A edição dos tokens e a sincronização não passam por essa fila.
+const quadros = [];
+let loteAtivo = false;
+async function enviarQuadros() {
+  const lote = quadros.splice(0);
+  const ids = [...new Set(lote.flatMap(q => q.ids))];
+  try {
+    await alterarLocais(ids, itens => {
+      const porId = new Map(itens.map(it => [it.id,it]));
+      for (const q of lote) q.aplicar(q.ids.map(id => porId.get(id)).filter(Boolean));
+    }, lote.every(q => q.rapido));
+    lote.forEach(q => q.ok());
+  } catch (erro) {
+    lote.forEach(q => q.falha(erro));
+  } finally {
+    loteAtivo = false;
+    if (quadros.length) agendarLote();
+  }
+}
+function agendarLote() {
+  if (loteAtivo) return;
+  loteAtivo = true;
+  setTimeout(enviarQuadros, 80);
+}
+function quadroLocal(ids, aplicar, rapido) {
+  if (!toque.matches) return alterarLocais(ids, aplicar, rapido);
+  return new Promise((ok, falha) => {
+    quadros.push({ids, aplicar, rapido, ok, falha});
+    agendarLote();
+  });
+}
+
 const ativosFlut = new Map();   // token → quantos estão subindo agora (para empilhar)
 async function aviso(t, txt, cor, extra = 0, grande = false) {
   if (!C.flut) return;
@@ -146,13 +234,17 @@ async function aviso(t, txt, cor, extra = 0, grande = false) {
     .plainText(txt).textType('PLAIN').width(w).height(h).fontSize(fs).fontWeight(800).textAlign('CENTER').textAlignVertical('MIDDLE')
     .fillColor(cor).strokeColor('#000000').strokeOpacity(0.9).strokeWidth(Math.max(1, fs * 0.12)).padding(0)
     .position({ x: g.cx - w / 2, y: y0 - h / 2 }).build();
-  const fim = () => { ativosFlut.set(t.id, Math.max(0, (ativosFlut.get(t.id) || 1) - 1)); OBR.scene.local.deleteItems([id]).catch(() => { }); };
-  try { await OBR.scene.local.addItems([it]); } catch (e) { return fim(); }
+  const fim = () => { ativosFlut.set(t.id, Math.max(0, (ativosFlut.get(t.id) || 1) - 1)); retirar(id); };
+  try { await sobrepor(it); } catch (e) { return fim(); }
   if (C.qual === 'desempenho') return setTimeout(fim, 1300);
-  const dur = C.qual === 'alta' ? 1500 : 1100, passo = C.qual === 'alta' ? 40 : 100, t0 = performance.now(), sobe = g.r * 0.5;
-  const tm = setInterval(() => {
+  const dur = C.qual === 'alta' ? 1500 : 1100, passo = toque.matches ? 180 : C.qual === 'alta' ? 40 : 100, t0 = performance.now(), sobe = g.r * 0.5;
+  let ocupado = false;
+  const tm = setInterval(async () => {
+    if (ocupado) return;
+    ocupado = true;
     const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 2), o = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
-    OBR.scene.local.updateItems([id], d => d.forEach(x => { x.position = { x: g.cx - w / 2, y: y0 - h / 2 - sobe * e }; x.text.style.fillOpacity = o; x.text.style.strokeOpacity = 0.9 * o; }), k < 1).catch(() => { });
+    await quadroLocal([id], d => d.forEach(x => { x.position = { x: g.cx - w / 2, y: y0 - h / 2 - sobe * e }; x.text.style.fillOpacity = o; x.text.style.strokeOpacity = 0.9 * o; }), k < 1).catch(() => { });
+    ocupado = false;
     if (k >= 1) { clearInterval(tm); fim(); }
   }, passo);
 }
@@ -194,7 +286,7 @@ function constroi(it, fr) {
   const b = comum(buildPath(), it);
   if (it.tipo === 'linha') return b.commands(it.cmd).fillOpacity(0).strokeColor(it.cor).strokeOpacity(0.9).strokeWidth(it.w).strokeDash(it.dash || []).build();
   if (it.tipo === 'forma') return b.commands(it.cmd).fillColor(it.cor).fillOpacity(it.opac).strokeColor(it.borda).strokeOpacity(1).strokeWidth(it.bw).build();
-  if (it.tipo === 'trilho') return b.commands(it.cmd).fillColor(it.cor).fillOpacity(it.opac).strokeColor(it.borda).strokeOpacity(0.9).strokeWidth(it.bw).build();
+  if (it.tipo === 'trilho') return b.commands(cmdBarra(it, 1)).fillColor(it.cor).fillOpacity(it.opac).strokeColor(it.borda).strokeOpacity(0.9).strokeWidth(it.bw).build();
   const cor = it.est === 'critico' ? clareia(it.cor) : it.cor;
   return b.commands(cmdBarra(it, fr ?? it.fr)).fillColor(cor).fillOpacity(it.opac).strokeColor('#000000').strokeOpacity(0).strokeWidth(0).build();
 }
@@ -203,60 +295,88 @@ const clareia = h => { const n = parseInt(h.slice(1), 16), c = k => Math.min(255
 /* mistura a cor com branco (t = 0..1) */
 const tinta = (h, t) => { const n = parseInt(h.slice(1), 16), c = k => Math.round(((n >> k) & 255) * (1 - t) + 255 * t); return '#' + ((c(16) << 16) | (c(8) << 8) | c(0)).toString(16).padStart(6, '0'); };
 
-const assinatura = it => JSON.stringify(it);
+const assinaturas = new WeakMap();
+function assinatura(it) {
+  if (!assinaturas.has(it)) assinaturas.set(it,JSON.stringify(it));
+  return assinaturas.get(it);
+}
 
 /* ---------- reconcilia: cria, atualiza e apaga só o que mudou ---------- */
 let rodando = false, deNovo = false;
 const vistos = new Map(); // id → assinatura já aplicada
-async function reconcilia() {
+let cenaPendente, ultimaCena, esperaCena, prontoLocal=false;
+function invalidarLocais() {
+  prontoLocal=false;
+  planos.clear();
+  vistos.clear();
+  desenhos.clear();
+}
+async function reconcilia(itens) {
+  if (itens) cenaPendente = itens;
+  else planos.clear();
   if (rodando) { deNovo = true; return; }
   rodando = true;
   try {
     do {
       deNovo = false;
-      if (!(await OBR.scene.isReady())) { vistos.clear(); continue; }
-      const todos = await OBR.scene.items.getItems(it => it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP');
+      if (!prontoLocal && !(await OBR.scene.isReady())) { invalidarLocais(); continue; }
+      const atuais = cenaPendente;
+      cenaPendente = null;
+      const personagem = it => it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP';
+      const todos = atuais ? atuais.filter(personagem) : await OBR.scene.items.getItems(personagem);
       const tokens = todos.filter(ativo);
       blocosRegua = todos.filter(t => (t.visible || papel === 'GM') && (t.layer !== 'PROP' || ativo(t))).map(t => {
         const f=fichaDe(t);
         return { ...blocoToken(t,dpi), token:t, id:t.id, z:f && visao(t,f,papel,sala)!=='nada' ? altura(f) : 0 };
       });
-      areaItens = await OBR.scene.items.getItems(i => !!(i.metadata && i.metadata[AREA]));
+      const area = i => !!i.metadata?.[AREA];
+      areaItens = atuais ? atuais.filter(area) : await OBR.scene.items.getItems(area);
       mapaTerreno=terreno([...tokens,...areaItens],dpi,papel==='GM');
-      flutua(tokens); Sinc.olha(tokens);
+      flutua(tokens);
       const plano = planeja(tokens, todos), quer = new Map(plano.map(p => [p.id, p]));
-      const locais = await OBR.scene.local.getItems(i => i.metadata && i.metadata[TAG]);
-      const tem = new Map(locais.map(i => [i.id, i]));
-      const apagar = locais.filter(i => !quer.has(i.id) && !saindo.has(i.id)).map(i => i.id).filter(id => {
+      // O filtro por função do SDK transfere TODOS os itens locais. Ler só
+      // ao entrar, mudar estrutura/configuração ou recuperar de uma falha.
+      if (!prontoLocal || !atuais) {
+        const locais=await OBR.scene.local.getItems(i=>i.metadata?.[TAG]);
+        const presentes=new Set(locais.map(i=>i.id));
+        for(const id of vistos.keys()) if(!presentes.has(id)){
+          vistos.delete(id); desenhos.delete(id); mostrado.delete(id);
+        }
+        registrar(locais);
+        for(const id of presentes) if(!vistos.has(id))vistos.set(id,null);
+        prontoLocal=true;
+      }
+      const apagar = [...vistos.keys()].filter(id => !quer.has(id) && !saindo.has(id)).filter(id => {
         if (!id.endsWith(':aura') || C.qual === 'desempenho') return true;
-        saindo.add(id); animaAura(id, 1, 0, () => { saindo.delete(id); vistos.delete(id); OBR.scene.local.deleteItems([id]).catch(() => { }); });
+        saindo.add(id); animaAura(id, 1, 0, () => { saindo.delete(id); vistos.delete(id); retirar(id); });
         return false;
       });
       const novos = [], muda = [];
       for (const p of plano) {
         const s = assinatura(p);
-        if (!tem.has(p.id)) { novos.push(p); }
+        if (!vistos.has(p.id)) { novos.push(p); }
         else if (saindo.has(p.id)) { saindo.delete(p.id); animaAura(p.id, 0.3, 1); }
         else if (vistos.get(p.id) !== s) muda.push(p);
         vistos.set(p.id, s);
       }
-      apagar.forEach(id => { vistos.delete(id); mostrado.delete(id); });
+      apagar.forEach(id => { anims.get(id)?.(); vistos.delete(id); desenhos.delete(id); mostrado.delete(id); });
       if (apagar.length) await OBR.scene.local.deleteItems(apagar);
       if (novos.length) {
         const nv = novos.map(p => { const it = constroi(p); if (p.id.endsWith(':aura')) it.uniforms = it.uniforms.map(u => u.name === 'ativ' ? { ...u, value: 0 } : u); return it; });
-        await OBR.scene.local.addItems(nv); novos.filter(p => p.id.endsWith(':aura')).forEach(p => animaAura(p.id, 0, 1)); novos.forEach(p => p.tipo === 'barra' && mostrado.set(p.id, p.fr)); }
+        await OBR.scene.local.addItems(nv); registrar(nv); novos.filter(p => p.id.endsWith(':aura')).forEach(p => animaAura(p.id, 0, 1)); novos.forEach(p => p.tipo === 'barra' && mostrado.set(p.id, p.fr)); }
       if (muda.length) {
         const fixos = muda.filter(p => p.tipo !== 'barra' || !anima(p));
         if (fixos.length) {
           const porId = new Map(fixos.map(p => [p.id, constroi(p)])), ids = [...porId.keys()];
           const rap = ids.filter(id => id.startsWith('P')), resto = ids.filter(id => !id.startsWith('P'));
-          if (resto.length) await OBR.scene.local.updateItems(resto, d => d.forEach(x => copia(x, porId.get(x.id))));
-          if (rap.length) await OBR.scene.local.updateItems(rap, d => d.forEach(x => copia(x, porId.get(x.id))), true);
+          if (resto.length) await alterarLocais(resto, d => d.forEach(x => copia(x, porId.get(x.id))));
+          if (rap.length) await alterarLocais(rap, d => d.forEach(x => copia(x, porId.get(x.id))), true);
+          registrar(porId.values());
         }
       }
       ajustaPulso(plano);
     } while (deNovo);
-  } catch (e) { console.warn('[Almas Impuras] barras:', e); }
+  } catch (e) { invalidarLocais(); console.warn('[Almas Impuras] barras:', e); }
   rodando = false;
 }
 function copia(x, n) {
@@ -302,23 +422,38 @@ const saindo = new Set();
 
 /* ---------- animação: a barra desliza até o valor novo; o pedaço perdido some aos poucos ---------- */
 function anima(p) {
+  anims.get(p.id)?.();
   const de = mostrado.get(p.id);
-  mostrado.set(p.id, p.fr);
-  if (C.qual === 'desempenho' || de == null || Math.abs(de - p.fr) < 0.001) return false;
-  const passo = C.qual === 'alta' ? 33 : 90, dur = C.qual === 'alta' ? 480 : 360, t0 = performance.now();
-  clearInterval(anims.get(p.id));
-  const fantasma = C.qual === 'alta' && p.fr < de ? p.id.replace(/:f$/, ':g') : null;
-  if (fantasma) OBR.scene.local.addItems([comum(buildPath(), { ...p, id: fantasma, z: 3 }).commands(anel(p.ra, p.rb, ...faixa(p, p.fr, de))).fillColor('#fff1e0').fillOpacity(0.85).strokeWidth(0).build()]).catch(() => { });
-  const id = setInterval(async () => {
-    const k = limita((performance.now() - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3), fr = de + (p.fr - de) * e;
+  if (C.qual === 'desempenho' || de == null || Math.abs(de - p.fr) < 0.001) {
+    mostrado.set(p.id,p.fr);
+    return false;
+  }
+  const passo = toque.matches ? 10 : C.qual === 'alta' ? 33 : 90, dur = C.qual === 'alta' ? 480 : 360, t0 = performance.now();
+  const fantasma = C.qual === 'alta' && p.fr < de ? p.id + ':g:' + t0 : null;
+  if (fantasma) sobrepor(comum(buildPath(), { ...p, id: fantasma, z: 3 }).metadata({}).commands(anel(p.ra, p.rb, ...faixa(p, p.fr, de))).fillColor('#fff1e0').fillOpacity(0.85).strokeWidth(0).build()).catch(() => { });
+  function parar() {
+    clearTimeout(timer);
+    anims.delete(p.id);
+    if (fantasma) retirar(fantasma);
+  }
+  async function quadro() {
+    const k = limita((performance.now() - t0) / dur, 0, 1);
+    const fr = de + (p.fr - de) * (1 - Math.pow(1 - k, 3));
     const n = constroi(p, fr);
+    const ids = fantasma ? [p.id, fantasma] : [p.id];
     try {
-      await OBR.scene.local.updateItems([p.id], d => d.forEach(x => copia(x, n)), k < 1);
-      if (fantasma) await OBR.scene.local.updateItems([fantasma], d => d.forEach(x => { x.style.fillOpacity = 0.85 * (1 - k); }), k < 1);
-    } catch (_) { }
-    if (k >= 1) { clearInterval(id); anims.delete(p.id); if (fantasma) OBR.scene.local.deleteItems([fantasma]).catch(() => { }); }
-  }, passo);
-  anims.set(p.id, id);
+      await quadroLocal(ids, itens => itens.forEach(x => {
+        if (anims.get(p.id) !== parar) return;
+        if (x.id === p.id) { copia(x, n); desenhos.set(p.id,n); mostrado.set(p.id,fr); }
+        else x.style.fillOpacity = 0.85 * (1 - k);
+      }), k < 1);
+    } catch (_) {}
+    if (anims.get(p.id) !== parar) return;
+    if (k >= 1) parar();
+    else timer = setTimeout(quadro, passo);
+  }
+  let timer = setTimeout(quadro, passo);
+  anims.set(p.id, parar);
   return true;
 }
 function faixa(p, a, b) { const [, xa] = trecho(p.lado, p.arco, a), [, xb] = trecho(p.lado, p.arco, b); return [xa, xb]; }
@@ -334,7 +469,7 @@ function ajustaPulso(plano) {
     atualizando=true;
     const agora=performance.now();
     try{
-      await OBR.scene.local.updateItems([...pulsantes.keys()], itens=>{
+      await quadroLocal([...pulsantes.keys()], itens=>{
         for(const x of itens){
           const p=pulsantes.get(x.id);
           if(!p||anims.has(x.id))continue;
@@ -345,7 +480,7 @@ function ajustaPulso(plano) {
       },true);
     }catch(e){ /* a cena pode ter sido fechada */ }
     finally{atualizando=false;}
-  },120);
+  },toque.matches ? 270 : 120);
 }
 
 /* ---------- menu de contexto ---------- */
@@ -362,10 +497,10 @@ async function menuPainel(altura) {
     embed: { url: pagina('painel.html'), height: altura }
   });
 }
-async function ajustaMenu(sel) {
+async function ajustaMenu(sel, itens) {
   try {
     const id = (sel || (await OBR.player.getSelection()) || [])[0];
-    const it = id ? (await OBR.scene.items.getItems([id]))[0] : null, f = it && fichaDe(it);
+    const it = id ? (itens ? itens.find(i => i.id === id) : (await OBR.scene.items.getItems([id]))[0]) : null, f = it && fichaDe(it);
     if (!f) return;
     const pode = podeEditar(it, f, papel, OBR.player.id), v = visao(it, f, papel, sala);
     await menuPainel(alturaMenu(f, pode, (v === 'pct' || v === 'barra') && !pode, pode ? disponiveis(f).length : 0));
@@ -406,7 +541,7 @@ OBR.onReady(async () => {
       dpi = await OBR.scene.grid.getDpi(); await lerEscala(); cena = await OBR.scene.getMetadata(); reconcilia();
       if (papel === 'GM' && cena[AREAS]) OBR.scene.setMetadata({ [AREAS]: undefined }).catch(() => { });   // áreas da 0.3 (metadata) saem
     }
-    else { ajustaPulso([]); vistos.clear(); mostrado.clear(); ultimo.clear(); }
+    else { clearTimeout(esperaCena); esperaCena=ultimaCena=cenaPendente=null; anims.forEach(parar => parar()); ajustaPulso([]); invalidarLocais(); mostrado.clear(); ultimo.clear(); }
   };
   OBR.scene.onMetadataChange(m => { const a = JSON.stringify(cena[VINC]); cena = m; if (JSON.stringify(m[VINC]) !== a) reconcilia(); });
   OBR.broadcast.onMessage(AVISO, async ({ data }) => {
@@ -442,7 +577,20 @@ OBR.onReady(async () => {
   ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala });
   OBR.scene.onReadyChange(pronta);
   OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });
-  OBR.scene.items.onChange(its => { corrigeAreas(its); reconcilia(); ajustaMenu(); });
-  window.addEventListener('storage', e => { if (e.key === 'ai-obr:cfg') { C = cfg(); vistos.clear(); reconcilia(); } });
+  OBR.scene.items.onChange(its => {
+    Sinc.olha(its.filter(ativo));
+    corrigeAreas(its);
+    ajustaMenu(undefined,its);
+    if (!toque.matches) return reconcilia(its);
+    // Dar prioridade ao toque e reunir notificações consecutivas do mesmo
+    // quadro. O iframe de fundo pode estar oculto, sem requestAnimationFrame.
+    ultimaCena = its;
+    if (!esperaCena) esperaCena = setTimeout(()=>{
+      esperaCena=null;
+      reconcilia(ultimaCena);
+      ultimaCena=null;
+    },16);
+  });
+  window.addEventListener('storage', e => { if (e.key === 'ai-obr:cfg') { C = cfg(); invalidarLocais(); reconcilia(); } });
   if (await OBR.scene.isReady()) pronta(true);
 });

@@ -5,7 +5,7 @@
       raça, iniciativa, magias, talentos, condições e contadores do modo sessão.
    2) Com a conta do app: entrar com e-mail e senha (Firebase Auth com persistência
       neste aparelho), escolher o personagem e vincular. A página de fundo de quem entrou
-      acompanha a ficha via Firestore (app → mesa) e grava PV, PM, PV temp., condições e contadores quando o token muda
+      acompanha a ficha via Firestore (app → mesa) e grava CA, PV, PM, PV temp., condições e contadores quando o token muda
       (mesa → app), lendo e gravando só aquele personagem com o `atualizado` novo (a mesclagem do app aceita).
    Ficha do app (localStorage 'ai-fichas' / campo `ficha` de users/{uid}): {id, atualizado, f:{nome,pv,pvm,pvt,pm,pmm,
    ca,ini,des,raca,mana,...}, known:[magias], l:{tal:[{n}]}, cls:[{n,l}], ss:{cond:[{n,d,r}], cont:[{n,v,max}]}}. */
@@ -50,7 +50,7 @@ export function paraToken(x, f0 = {}) {
   const pvm = nn(f.pvm), pmm = nn(f.pmm);
   if (pvm != null) { r.pvm = pvm; r.pv = Math.min(nn(f.pv) ?? pvm, pvm); }
   if (pmm != null) { r.pmm = pmm; r.pm = Math.min(nn(f.pm) ?? pmm, pmm); }
-  if (nn(f.pvt) != null) r.pvt = Math.max(0, nn(f.pvt));
+  if (f.pvt != null) r.pvt = Math.max(0, nn(f.pvt) ?? 0);
   if (nn(f.ca) != null) r.ca = nn(f.ca);
   const des = nn(f.des_t) ?? nn(f.des), ini = nn(f.ini);
   r.inib = ini != null ? ini : des != null ? Math.floor((des - 10) / 2) : (f0.inib || 0);
@@ -109,11 +109,11 @@ export function paraToken(x, f0 = {}) {
 }
 
 /* ---------- token → app (só o que muda na mesa) ---------- */
-export const assinatura = f => JSON.stringify([f.pv, f.pvm, f.pvt, f.pm, f.pmm, (f.cond || []).map(c => [c.id, c.r]), (f.rec || []).filter(r=>r.hab!=='asas-demoniacas').map(r => r.hab ? [r.hab, r.v, r.m, r.mf] : [r.n, r.v]), (f.cont || []).map(c => [c.n, c.v])]);
+export const assinatura = f => JSON.stringify([f.pv, f.pvm, f.pvt, f.pm, f.pmm, (f.cond || []).map(c => [c.id, c.r]), (f.rec || []).filter(r=>r.hab!=='asas-demoniacas').map(r => r.hab ? [r.hab, r.v, r.m, r.mf] : [r.n, r.v]), (f.cont || []).map(c => [c.n, c.v]), f.ca]);
 export function doToken(x, f, base) {
   const y = JSON.parse(JSON.stringify(x)), g = y.f = y.f || {}, ss = y.ss = y.ss || {};
   g.pv = String(f.pv); g.pvt = f.pvt ? String(f.pvt) : ''; g.pm = String(f.pm);
-  if (f.pvm) g.pvm = String(f.pvm); if (f.pmm) g.pmm = String(f.pmm);
+  for (const k of ['pvm','pmm','ca']) if (f[k] != null) g[k] = String(f[k]);
   const ant = ss.cond || [];
   ss.cond = (f.cond || []).map(c => { const d = CONDICOES.find(k => k.id === c.id) || { n: c.id }, a = ant.find(k => norm(k.n) === norm(d.n)); return { n: d.n, d: (a && a.d) || '', r: c.r || 0 }; })
     .concat(ant.filter(a => !CONDICOES.some(d => norm(d.n) === norm(a.n))));   // condições inventadas na ficha ficam
@@ -137,8 +137,20 @@ export function doToken(x, f, base) {
     ['pv','pvm','pvt','pm','pmm'].forEach((k,i) => {
       if (igual(i)) g[k] = x.f?.[k];
     });
+    if (igual(8)) g.ca = x.f?.ca;
     if (igual(5)) ss.cond = x.ss?.cond;
     if (igual(6) && igual(7)) ss.cont = x.ss?.cont;
+    else {
+      // Um gasto não deve repor outro recurso alterado na conta durante o envio.
+      const porChave = a => new Map([...a[6], ...a[7]].map(r => [
+        r.length > 2 ? 'h:' + r[0] : 'n:' + norm(r[0]), JSON.stringify(r)
+      ]));
+      const inicial = porChave(antes), final = porChave(depois);
+      ss.cont = ss.cont.map((c,i) => {
+        const k = c.hab ? 'h:' + c.hab : 'n:' + norm(c.n);
+        return x.ss?.cont?.[i] && inicial.get(k) === final.get(k) ? x.ss.cont[i] : c;
+      });
+    }
   }
   y.atualizado = Math.max(Date.now(), (Number(x.atualizado)||0)+1);
   return y;
