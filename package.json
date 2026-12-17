@@ -1,7 +1,7 @@
 {
   "name": "almas-impuras-owlbear",
   "private": true,
-  "version": "0.11.1",
+  "version": "0.11.2",
   "type": "module",
   "description": "Extensão oficial de Almas Impuras para o Owlbear Rodeo",
   "scripts": {

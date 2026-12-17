@@ -135,8 +135,26 @@ servidor.listen(0, async () => {
     confere('cancelamento sem disparo',!(await disparos()).length);
     await iniciar('Lanças de Terra');await tocar(1);await tocar(1);await fimMira('ok');
     confere('lanças no alvo confirmado',(await disparos())[0]?.alvos.join()==='t2,t2,t2' && await p.evaluate(()=>window.__obr.locais.some(x=>x.name==='Lanças de Terra')));
-    await iniciar('Palma de Thenebris');await fimMira('ok');
+    await iniciar('Palma de Thenebris');
+    confere('área com tipo, metros e contagem',await p.evaluate(()=>['Quadrado',' m','na área','atingida'].every(v=>window.__obr.locais.some(i=>i.id.includes(':info')&&i.text.plainText.includes(v)))));
+    const conta=()=>p.evaluate(()=>window.__obr.locais.find(i=>i.id.endsWith(':info1'))?.text.plainText);
+    const onde=await p.evaluate(()=>window.__obr.itens[1].position),antesArea=await conta();
+    await p.evaluate(()=>window.__obr.itens[1].position={x:2000,y:2000});await emite(p,'itens');await espera(380);
+    confere('prévia acompanha saída da área',!!antesArea&&!!await conta()&&antesArea!==await conta());
+    await p.evaluate(v=>window.__obr.itens[1].position=v,onde);await emite(p,'itens');await espera(380);
+    await fimMira('ok');
     confere('palma sobre o quadrado confirmado',(await disparos())[1]?.area?.f==='quadrado' && await p.evaluate(()=>window.__obr.locais.some(x=>x.name==='Palma de Thenebris')));
+    const pos=()=>p.evaluate(()=>window.__obr.itens.slice(0,2).map(i=>i.position));
+    const antes=await pos();
+    await iniciar('Passo Nebuloso Básico');
+    await p.frameLocator('#miraTeste').locator('#ok').evaluate(b=>b.click());await espera(250);
+    confere('Passo não entra em casa ocupada',JSON.stringify(antes)===JSON.stringify(await pos())&&await p.locator('#miraTeste').count());
+    await p.evaluate(()=>{const E=window.__obr;E.modos[E.modoAtivo].onToolClick({}, {pointerPosition:{x:675,y:75}});});
+    await espera(180);await fimMira('ok');
+    confere('Passo move após confirmar',(await pos())[0].x===675);
+    await iniciar('Troca de Portais');await tocar(0);await fimMira('ok');
+    confere('Troca simultânea',(await pos())[1].x===675&&(await pos())[0].x===antes[1].x);
+    await p.evaluate(a=>a.forEach((v,i)=>window.__obr.itens[i].position=v),antes);await emite(p,'itens');
     const orig=await ficha(p,'t1');
     await p.evaluate(()=>{
       const E=window.__obr, f=E.itens[0].metadata['br.almasimpuras/ficha'];
@@ -190,6 +208,12 @@ servidor.listen(0, async () => {
     confere('Asas Demoníacas automáticas, sem decolagem forçada',await negras() && (await ficha(p,'t1')).asasR===10 && !(await ficha(p,'t1')).alturaQ && await asas.isDisabled());
     await p.evaluate(()=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].alturaQ=2);
     await emite(p,'itens');await espera(300);
+    await m.locator('[data-a=avancado]').click();
+    const vooD=p.frameLocator('#modal');
+    await vooD.locator('[data-sec=voo] summary').click({timeout:3000});
+    await vooD.locator('[data-voo="0"]').click({timeout:3000});await espera(320);
+    confere('pousar preserva o minuto obrigatório',await negras() && (await ficha(p,'t1')).asasR===10 && !(await ficha(p,'t1')).alturaQ && !(await vooD.locator('[data-a=desativarvoo]').count()));
+    await vooD.locator('[data-a=fechar]').click();
     for(let i=0;i<9;i++){await pop.locator('[data-a=rodada]').click();await espera(120);}
     confere('asas ainda presentes na décima rodada',await negras() && (await ficha(p,'t1')).asasR===1);
     await pop.locator('[data-a=rodada]').click();await espera(500);
@@ -237,7 +261,9 @@ servidor.listen(0, async () => {
     await av.locator('[data-voo-estilo]').selectOption({label:'Asas de luz'});await av.locator('[data-voo-estilo]').blur();await espera(300);
     confere('troca de plumagem',(await vooItens()).some(i=>i.id.endsWith(':asas')&&i.uniforms[0].value===1));
     await av.locator('[data-voo="0"]').click();await espera(300);
-    confere('pousar remove a placa e as asas',!(await vooItens()).length);
+    confere('pousar mantém o efeito sem altitude',(await vooItens()).map(i=>i.id).join()==='t1:voo:asas');
+    await av.locator('[data-a=desativarvoo]').click({timeout:3000});await espera(300);
+    confere('desativar remove as asas',!(await vooItens()).length);
     await av.locator('[data-sec=voo] summary').click();
     await av.locator('[data-sec=hab] summary').click();
     confere('usos visíveis no celular', await av.locator('.usos[data-r=auto]').evaluate(el =>
@@ -316,6 +342,10 @@ servidor.listen(0, async () => {
       !await p.frameLocator('#menu').locator('.bl.pm').count()&&!await p.frameLocator('#pop').locator('[data-tok=t2] .pm').count());
     await regraPM('gm','mostra');
     confere('Só GM oculta inclusive do editor, independente dos NPCs',!await temPM('t1')&&await temPM('t2'));
+    await p.evaluate(()=>Object.assign(window.__obr.itens[1].metadata['br.almasimpuras/ficha'],{vis:'tudo',pv:0,morte:{s:3,f:0}}));await emite(p,'itens');await espera(500);
+    confere('Estável por inteiro',await p.evaluate(()=>window.__obr.locais.some(i=>i.id==='t2:mt:n'&&i.text.plainText==='ESTÁVEL'&&i.text.width>5*i.text.style.fontSize)));
+    await p.evaluate(()=>{const E=window.__obr;E.sala['br.almasimpuras/sala'].morteNpc='esconde';E.ouv.sala.forEach(fn=>fn(E.sala));});await espera(500);
+    confere('Só GM oculta resultados contra a morte',!await p.evaluate(()=>window.__obr.locais.some(i=>i.id.startsWith('t2:mt:')))&&!await p.frameLocator('#menu').locator('.morte').count());
     /* 6. áreas: nome e enfeite do elemento */
     await p.close(); p = await pagina('/teste/mesa.html');
     await p.evaluate(() => { const E = window.__obr; E.itens.push({ id: 'A1', type: 'PATH', name: 'Área', visible: true, locked: false, createdUserId: 'eu', zIndex: 5, position: { x: 300, y: 300 }, rotation: 0, scale: { x: 1, y: 1 }, layer: 'DRAWING', commands: [[0, 0, 0], [5]], style: { fillColor: '#f00', fillOpacity: .2, strokeColor: '#f00', strokeOpacity: 1, strokeWidth: 2, strokeDash: [] }, fillRule: 'evenodd', metadata: { 'br.almasimpuras/area': { f: 'circulo', R: 2, t: 3, o: [0, 0], el: 'Fogo', n: 'Teste', mc: 1.5 } } }); });

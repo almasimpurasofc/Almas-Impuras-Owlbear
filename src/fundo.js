@@ -1,5 +1,5 @@
 import { instalarMira } from './conjurar.js';
-import { continuos, animar } from './animacoes.js';
+import { POEIRA, continuos, animar } from './animacoes.js';
 import { ASAS, planejaVoo } from './voo.js';
 import { regua, altura } from './regua.js';
 let blocosRegua=[];
@@ -9,7 +9,7 @@ let blocosRegua=[];
    mestre vê os números de todos enquanto os jogadores veem só o que a regra da sala permite.
    As barras ficam na camada ATTACHMENT (abaixo da névoa) e seguem o token (attachedTo). */
 import OBR, { buildPath, buildText, buildImage, buildEffect, Command } from '@owlbear-rodeo/sdk';
-import { META, TAG, ID, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, vePm, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
+import { META, TAG, ID, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, veMorte, vePm, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
 import { anel, trecho, ponto, geoToken, estado } from './geometria.js';
 import { planejaCond, planejaVinculos } from './combate.js';
 import { blocoToken, planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
@@ -83,7 +83,7 @@ function planeja(tokens, todos) {
     }
     /* condições: por fora de tudo (barras finas incluídas) */
     planejaFerida(out, t, f, g, C, anel);
-    planejaMorte(out, t, f, g, C);
+    if(veMorte(f,papel,sala))planejaMorte(out, t, f, g, C);
     planejaAura(out, t, f, g, C, anel);
     planejaVoo(out,t,f,g,C,anel);
     continuos(out,t,f,visiveis,dpi,C,indices);
@@ -175,7 +175,7 @@ function constroi(it, fr) {
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
   if (it.tipo === 'aura') {
-    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl({ asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl({ poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;
@@ -403,6 +403,7 @@ OBR.onReady(async () => {
     const t = (await OBR.scene.items.getItems([data.tok]))[0]; if (!t) return;
     const f = fichaDe(t); if (f && visao(t, f, papel, sala) === 'nada') return;
     if (!t.visible && papel !== 'GM') return;
+    if(f&&!veMorte(f,papel,sala)&&/contra a morte/i.test(data.txt))return;
     aviso(t, String(data.txt).slice(0, 24), data.cor || '#f4d77a', 0, true);
   });
   /* efeitos instantâneos de magias e habilidades (efeitos.js): tocam uma vez em cada aparelho */

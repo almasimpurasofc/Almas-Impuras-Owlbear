@@ -9,7 +9,7 @@ import { altura, metrosVoo } from './regua.js';
 import OBR from '@owlbear-rodeo/sdk';
 import { MORTE_PADRAO, rolaMorte } from './ferida.js';
 import { teste, sinal, cdConc, bonusConc, SV_NOMES } from './rolar.js';
-import { naMorte, veCa, vePm, AVISO, ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
+import { naMorte, veCa, veMorte, vePm, AVISO, ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
 import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoes.js';
 import { acaoDe } from './acoes.js';
 import { AURA_EL, ligaSurto, tiraSurto } from './aura.js';
@@ -110,7 +110,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const r = { rec: f.rec.map(x => x.hab === h.id ? { ...x, v: num(x.v) - qt } : x) };
       if (h.id === 'asas-demoniacas') {
         if (!podeEditar(item,f,papel,eu) || !disponiveis(f).some(k=>k.id===h.id)) return;
-        r.asasR = durDe(f,h);
+        if(f.asasR>0)return;
+        r.asasR = durDe(f,h);r.vooAtivo=false;
       } else if (h.id === 'surto') {
         const md = mods(f), nv = niveis(f).elementar || 1;
         Object.assign(r, ligaSurto(f, f.surtoEl, durDe(f, h)));
@@ -129,7 +130,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       if (h.tog) { const on = (f.efx || []).some(e => e.hab === h.id); return `<button class="hb tg${on ? ' on' : ''}" data-hu="${h.id}" title="${esc(h.d)}${on ? ' (toque para desfazer)' : ''}">${on ? '◉' : '○'} ${esc(h.cu || h.n)}</button>`; }
       const b = (f.rec || []).find(r => r.hab === h.id); if (!b) return '';
       const rs = h.id === 'resil' ? `<button class="hb mais" data-hres="1" title="Atingido por um ataque: recupera ${passoResil(f)}">＋${passoResil(f)}</button>` : '';
-      return `<span class="hbw"><button class="hb" data-hu="${h.id}" style="--c:${esc(b.cor || h.cor || '#d8b25a')}" ${num(b.v) > 0 ? '' : 'data-vazio="1" disabled'} title="${esc(h.d)}"><span>${esc(h.cu || h.b || h.n)}${h.id==='asas-demoniacas' && f.asasR>0?' · '+num(f.asasR)+' rod.':''}</span><b>${Math.max(0, num(b.m) - num(b.v))}/${num(b.m)} usados</b></button>${rs}</span>`;
+      return `<span class="hbw"><button class="hb" data-hu="${h.id}" style="--c:${esc(b.cor || h.cor || '#d8b25a')}" ${num(b.v) > 0 && !(h.id==='asas-demoniacas'&&f.asasR>0) ? '' : 'data-vazio="1" disabled'} title="${esc(h.d)}"><span>${esc(h.cu || h.b || h.n)}${h.id==='asas-demoniacas' && f.asasR>0?' · '+num(f.asasR)+' rod.':''}</span><b>${Math.max(0, num(b.m) - num(b.v))}/${num(b.m)} usados</b></button>${rs}</span>`;
     }).join('')}</div>`;
   }
 
@@ -163,7 +164,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
 
   /* salvaguardas contra a morte: 3 sucessos ou 3 falhas (toque marca/desmarca; d20 rola) */
   function morte(f, pode) {
-    if (!naMorte(f)) return '';
+    if (!naMorte(f)||!veMorte(f,papel,sala)) return '';
     const m = { ...MORTE_PADRAO(), ...(f.morte || {}) }, dis = pode ? '' : 'disabled';
     const b = (k, i) => `<button class="mt ${k}${i < m[k] ? ' on' : ''}" data-mt="${k}:${i}" ${dis} aria-label="${k === 's' ? 'Sucesso' : 'Falha'} ${i + 1}">${k === 's' ? '✓' : '✕'}</button>`;
     const fim = m.f >= 3 ? '<b class="mfim f">Morto</b>' : m.s >= 3 ? '<b class="mfim s">Estável</b>' : '';
@@ -187,6 +188,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   }
 
   function campoRodadas(f, h, pode, surto = false) {
+    if(h?.id==='asas-demoniacas')return '<small>1 minuto · 10 rodadas fixas</small>';
     const auto = durAuto(f, h);
     if (!auto) return '';
     const manual = durManual(f, h);
@@ -215,7 +217,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const b = (f.rec || []).find(r => r.hab === h.id), ef = (f.efx || []).find(e => e.hab === h.id);
       const est = h.tog ? (ef ? `<b>ativa</b>${ef.r ? ' · ' + ef.r + ' rodada(s)' : ''}` : 'desligada') : b ? `<b>${Math.max(0, num(b.m) - num(b.v))} de ${num(b.m)} usados</b> · ${(h.rec === 'meio' ? 'o Descanso devolve até a metade' : h.rec === 'combate' ? '1 por combate' : 'volta no Descanso')}` : '';
       const bt = !pode ? '' : h.tog ? `<button class="btn ${ef ? 'o' : 'main'}" data-hu="${h.id}">${ef ? 'Desativar' : 'Ativar'}</button>`
-        : `<button class="btn main" data-hu="${h.id}" ${b && num(b.v) > 0 ? '' : 'disabled'}>${h.id === 'resil' ? 'Reduzir ' + Math.min(passoResil(f), num(b && b.v)) : 'Usar'}</button>${h.id === 'resil' ? `<button class="btn o" data-hres="1">Atingido +${passoResil(f)}</button>` : ''}`;
+        : `<button class="btn main" data-hu="${h.id}" ${b && num(b.v) > 0 && !(h.id==='asas-demoniacas'&&f.asasR>0) ? '' : 'disabled'}>${h.id === 'resil' ? 'Reduzir ' + Math.min(passoResil(f), num(b && b.v)) : 'Usar'}</button>${h.id === 'resil' ? `<button class="btn o" data-hres="1">Atingido +${passoResil(f)}</button>` : ''}`;
       return `<div class="hab" style="--c:${esc((b && b.cor) || h.cor || '#d8b25a')}"><div class="hin"><b>${esc(h.n)}</b> <small>${est}</small>
         ${b && !h.tog ? `<div class="usos" data-r="${esc(b.id)}">
           <label>Total<input type="number" min="0" inputmode="numeric" data-rk="m" value="${num(b.m)}" ${dis}></label>
@@ -237,7 +239,14 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   }
 
   /* ---------- configurações avançadas ---------- */
+  function permiteDesfazer(f){
+    const h=f.hist?.[0];
+    return h && !(f.asasR>0&&h.m?.some(([k])=>k==='asasR')) &&
+      (veMorte(f,papel,sala)||!/contra a morte/i.test(h.txt));
+  }
   function avancado(f, pode) {
+    const desfazivel=pode&&permiteDesfazer(f);
+    if(!veMorte(f,papel,sala))f={...f,hist:(f.hist||[]).filter(h=>!/contra a morte/i.test(h.txt))};
     const dis = pode ? '' : 'disabled', gm = papel === 'GM';
     const sec = (id, tit, corpo, extra = '') => `<details class="sec" data-sec="${id}" ${abertos[id] ? 'open' : ''}><summary>${tit}${extra}</summary>${corpo}</details>`;
     const seg = gm || pode, ativas = (f.cond || []).filter(c => seg || !c.s);
@@ -261,7 +270,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         <div class="g2"><button class="btn o" data-voo="-1" ${altura(f)?dis:'disabled'}>Descer 1,5 m</button>
         <button class="btn main" data-voo="1" ${dis}>Subir 1,5 m</button></div>
         <p class="nt">Cada 1,5 m de subida custa 3 m de movimento. A altitude é arredondada para o quadrado mais próximo.</p>
-        ${altura(f)||f.asasR>0?`<button class="btn o lg" data-voo="0" ${dis}>Pousar</button>`:''}
+        ${altura(f)?`<button class="btn o lg" data-voo="0" ${dis}>Pousar</button>`:''}
+        ${f.asasR>0?'<small>Pousar mantém as asas até o fim do minuto obrigatório.</small>':altura(f)||f.vooAtivo?`<button class="btn lg" data-a="desativarvoo" ${dis}>Desativar voo</button>`:''}
       `, ' · '+(altura(f)?metrosVoo(altura(f)):'No chão'))}
       ${sec('rec', 'Barras e contadores', `
         <div class="lista">${(f.rec || []).map((r, i) => r.hab ? '' : `<div class="li" data-r="${r.id}"><input class="nm" data-rk="n" value="${esc(r.n)}" ${dis} placeholder="Nome"><input type="number" data-rk="v" value="${r.v}" ${dis}><span>/</span><input type="number" data-rk="m" value="${r.m}" ${dis}>${pode ? `<input type="color" data-rk="cor" value="${esc(r.cor || '#d8b25a')}" title="Cor"><button data-lado="${i}" class="lado" title="Lado da barra no token: ${r.lado === 'esq' ? 'esquerda (vida)' : 'direita (mana)'}">${r.lado === 'esq' ? 'Esq' : 'Dir'}</button><button data-mv="rec:${i}:-1" title="Subir">↑</button><button data-mv="rec:${i}:1" title="Descer">↓</button><button data-del="rec:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}
@@ -293,7 +303,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         <label class="lin"><span>Os jogadores veem</span><select data-vis>${[['', 'Regra da sala (' + ({ tudo: 'tudo', pct: 'só %', barra: 'só a barra', nada: 'nada' }[(f.jog.length ? sala.jogador : sala.npc)]) + ')'], ['tudo', 'Barras e números'], ['pct', 'Só a porcentagem'], ['barra', 'Só a barra'], ['nada', 'Nada (escondido)']].map(([k, n]) => `<option value="${k}" ${f.vis === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <div class="jog">${jogadores.length ? jogadores.map(p => `<label><input type="checkbox" data-jog="${esc(p.id)}" ${f.jog.includes(p.id) ? 'checked' : ''}><i style="background:${esc(p.color)}"></i>${esc(p.name)}</label>`).join('') : '<p class="nt">Nenhum jogador na sala agora.</p>'}</div>
         <p class="nt">Marque quem pode editar este personagem. Quem criou o token também pode.</p>`) : ''}
-      ${sec('hist', 'Histórico', `${(f.hist || []).length ? `<ol class="hist">${f.hist.map(h => `<li><time>${hora(h.t)}</time> ${esc(h.txt)}${h.u ? ` <small>· ${esc(h.u)}</small>` : ''}</li>`).join('')}</ol>${pode ? '<button class="btn o lg" data-a="desfaz">↶ Desfazer a última</button>' : ''}` : '<p class="nt">Nenhuma mudança ainda.</p>'}`, (f.hist || []).length ? ` <small>${f.hist.length}</small>` : '')}`;
+      ${sec('hist', 'Histórico', `${(f.hist || []).length ? `<ol class="hist">${f.hist.map(h => `<li><time>${hora(h.t)}</time> ${esc(h.txt)}${h.u ? ` <small>· ${esc(h.u)}</small>` : ''}</li>`).join('')}</ol>${desfazivel ? '<button class="btn o lg" data-a="desfaz">↶ Desfazer a última</button>' : ''}` : '<p class="nt">Nenhuma mudança ainda.</p>'}`, (f.hist || []).length ? ` <small>${f.hist.length}</small>` : '')}`;
   }
 
   function desenha() {
@@ -325,9 +335,10 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const n = Math.max(1, num(qtd, 1)), f0 = item && fichaDe(item);
     if (b.dataset.q) { qtd = Math.max(1, num(qtd, 1) + num(b.dataset.q)); const i = el.querySelector('#qtd'); if (i) i.value = qtd; return; }
     const a = b.dataset.a;
+    if(a==='desativarvoo')return voo(f=>f.asasR>0?null:{alturaQ:0,vooAtivo:false},'Desativou voo');
     if (b.dataset.voo!=null) {
       const delta=Number(b.dataset.voo);
-      return voo(f=>delta?{alturaQ:Math.max(0,altura(f)+delta)}:{alturaQ:0,asasR:0},delta>0?'Subiu 1,5 m':delta<0?'Desceu 1,5 m':'Pousou');
+      return voo(f=>({alturaQ:delta?Math.max(0,altura(f)+delta):0,vooAtivo:!(f.asasR>0)&&(delta>0||!!altura(f)||!!f.vooAtivo)}),delta>0?'Subiu 1,5 m':delta<0?'Desceu 1,5 m':'Pousou');
     }
     if (a === 'ativar') return OBR.scene.items.updateItems([tokId], d => d.forEach(x => { x.metadata[META] = FICHA_PADRAO(); })).catch(() => OBR.notification.show('Sem permissão para mudar este token.', 'ERROR'));
     if (a === 'conds') { return OBR.modal.open({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId) + '&sec=cond'), width: 420, height: 620 }); }
@@ -343,6 +354,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (a === 'cura') return salva(f => cura(f, n), `+${n} PV (cura)`);
     if (a === 'gasta') return salva(f => gasta(f, n), `−${n} PM`);
     if (a === 'recupera') return salva(f => recupera(f, n), `+${n} PM`);
+    if((a==='rolamorte'||b.dataset.mt)&&!veMorte(f0,papel,sala))return;
     if (b.dataset.mt) { const [k, i] = b.dataset.mt.split(':'); return salva(f => { const m = { ...MORTE_PADRAO(), ...(f.morte || {}) }; m[k] = m[k] === +i + 1 ? +i : +i + 1; return { morte: m }; }, `Contra a morte: ${k === 's' ? 'sucessos' : 'falhas'}`); }
     if (a === 'rolamorte') { const d = 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 20), x = rolaMorte(f0, d); OBR.notification.show('Contra a morte: ' + x.txt, d === 20 || d >= 10 ? 'SUCCESS' : 'ERROR'); return salva(() => x.r, 'Contra a morte: ' + x.txt); }
     if (a === 'rolaconc' && f0.conc) {
@@ -358,10 +370,10 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     }
     if (b.dataset.hu) { const h = habDe(b.dataset.hu), br = (f0.rec || []).find(r => r.hab === b.dataset.hu); return usaHab(b.dataset.hu, h && h.id === 'resil' ? Math.max(1, Math.min(passoResil(f0), num(br && br.v))) : 1); }
     if (b.dataset.hres) { const p = passoResil(f0); return salva(f => ({ rec: f.rec.map(r => r.hab === 'resil' ? { ...r, v: Math.min(num(r.m), num(r.v) + p) } : r) }), `Resiliência +${p} (atingido)`); }
-    if (b.dataset.desc) return salva(f => ({ rec: descansa(f), ...(f.asasR>0?{asasR:0,alturaQ:0}:{}) }), 'Descanso: usos de volta');
+    if (b.dataset.desc) return salva(f => ({ rec: descansa(f) }), 'Descanso: usos de volta');
     if (b.dataset.hon) { const id = b.dataset.hon; abertos.hab = true; return salva(f => { const g = { ...f, habOn: [...new Set([...(f.habOn || []), id])] }; return { habOn: g.habOn, rec: sincHab(g) || g.rec }; }, 'Habilidade: ' + (habDe(id) || {}).n); }
     if (b.dataset.hoff) { const id = b.dataset.hoff; return salva(f => { const g = { ...f, habOn: (f.habOn || []).filter(x => x !== id) }; return { habOn: g.habOn, rec: sincHab(g) || g.rec }; }, 'Tirou habilidade: ' + (habDe(id) || {}).n); }
-    if (a === 'desfaz') return salva(f => { const h = desfaz(f); if (h) OBR.notification.show('Desfeito: ' + h.txt); }, '');
+    if (a === 'desfaz') return salva(f => { if(!permiteDesfazer(f))return; const h = desfaz(f); if (h) OBR.notification.show('Desfeito: ' + h.txt); }, '');
     if (a === 'novorec') { abertos.rec = true; return salva(f => ({ rec: [...f.rec, { id: novoId(), n: 'Recurso', v: 3, m: 3, cor: '#d8b25a' }] }), 'Nova barra'); }
     if (a === 'novocont') { abertos.rec = true; return salva(f => ({ cont: [...f.cont, { id: novoId(), n: 'Contador', v: 0, cor: corCont({}, f.cont.length), tk: true }] }), 'Novo contador'); }
     if (b.dataset.ca) return salva(f => ({ ca: num(f.ca) + num(b.dataset.ca) }), `CA ${num(b.dataset.ca) > 0 ? '+1' : '−1'}`);
@@ -415,7 +427,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       if(!Number.isFinite(t.valueAsNumber)){ t.value=t.defaultValue; return; }
       const q=Math.max(0,Math.round(t.valueAsNumber/1.5));
       t.value=String(q*1.5);
-      return voo(()=>({alturaQ:q}),'Altitude · '+metrosVoo(q));
+      return voo(f=>({alturaQ:q,vooAtivo:!(f.asasR>0)&&!!(q||altura(f)||f.vooAtivo)}),'Altitude · '+metrosVoo(q));
     }
     if (t.id === 'qtd') { qtd = Math.max(1, num(t.value, 1)); return; }
     if (t.dataset.efrod != null) { const v = Math.max(0, Math.round(num(t.value))); return salva(() => ({ efxR: v }), 'Rodadas do efeito = ' + v); }

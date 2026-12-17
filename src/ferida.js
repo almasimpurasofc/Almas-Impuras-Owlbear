@@ -102,7 +102,7 @@ export function planejaMorte(out, t, f, g, C) {
     out.push({ ...base, id: `${t.id}:mt:s${i}`, tipo: 'forma', cmd: circ(rc, xs, y0), cor: i < m.s ? '#3fcf6e' : '#1a2a1e', borda: '#3fcf6e', bw: Math.max(1, r * 0.012), opac: 0.95, z: 6 });
     out.push({ ...base, id: `${t.id}:mt:f${i}`, tipo: 'forma', cmd: circ(rc, xf, y0), cor: i < m.f ? '#e0303f' : '#2a1216', borda: '#e0303f', bw: Math.max(1, r * 0.012), opac: 0.95, z: 6 });
   }
-  if (m.f >= 3 || m.s >= 3) out.push({ ...base, id: `${t.id}:mt:n`, tipo: 'texto', txt: m.f >= 3 ? 'MORTO' : 'ESTÁVEL', fs: r * 0.15 * (C.texto || 1), lado: 'c', px: 0, py: y0 - rc * 3.4, cor: m.f >= 3 ? '#ff6a76' : '#7af0a0', z: 6 });
+  if (m.f >= 3 || m.s >= 3) out.push({ ...base, id: `${t.id}:mt:n`, tipo: 'texto', txt: m.f >= 3 ? 'MORTO' : 'ESTÁVEL', w:r*1.6*(C.texto||1), fs: r * 0.15 * (C.texto || 1), lado: 'c', px: 0, py: y0 - rc * 3.4, cor: m.f >= 3 ? '#ff6a76' : '#7af0a0', z: 6 });
 }
 const caixa = (x, y, w, h) => [[Command.MOVE, x, y], [Command.LINE, x + w, y], [Command.LINE, x + w, y + h], [Command.LINE, x, y + h], [Command.CLOSE]];
 

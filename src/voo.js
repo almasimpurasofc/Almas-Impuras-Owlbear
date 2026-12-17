@@ -44,7 +44,7 @@ half4 main(float2 coord){
 
 export function planejaVoo(out,t,f,g,C,anel) {
   const q=altura(f);
-  if(!q && !(f.asasR>0))return;
+  if(!q && !f.vooAtivo && !(f.asasR>0))return;
   const estilo=estiloVoo(f), r=g.r, txt=metrosVoo(q);
   const base={tok:t.id,x:g.cx,y:g.cy}, y=-.60*r, fs=.235*r;
   const w=fs*(.57*txt.length+.7),h=.16*r,b=w/2;

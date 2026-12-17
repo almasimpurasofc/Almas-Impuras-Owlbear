@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.11.2 — Voo, mira, deslocamento e testes contra a morte · Codex · 2026-12-17
+
+- painel.js, habilidades.js e voo.js separam alturaQ do efeito manual vooAtivo. Pousar e descer a zero preservam o efeito. Desativar voo encerra o manual. Asas Demoníacas usam asasR fixo em 10 rodadas. Ignora ajustes anteriores e impede interrupção por pouso, descanso, reativação ou desfazer o uso. Mantém a contagem existente pela iniciativa.
+- principal.js, comum.js, painel.js e fundo.js usam sala.morteNpc, inicialmente mostra. Só GM oculta as marcas, o resultado, o histórico de testes e o aviso nos clientes de jogador para fichas de NPC, monstro ou sem jogadores autorizados. Metadados continuam compartilhados. ferida.js reserva largura para ESTÁVEL.
+- conjurar.js reutiliza a geometria de areas.js na prévia local. Conta criaturas visíveis por bloco, exclui o lançador das atingidas conforme a forma e atualiza antes da confirmação ao mover tokens. Passo Nebuloso Básico e Troca de Portais aplicam posições no mesmo updateItems após validar controle, alcance de 6 m pela diagonal alternada e ocupação. Consentimento e linha de visão conferidos na mesa. Sem automação de dano.
+- animacoes.js desenha as fendas e a poeira de Fissura por célula da reta, sem aura circular. Shader registrado em fundo.js. Não afeta Fissura no Ar.
+- Testes em teste/animacoes.mjs, teste/usos.mjs e teste/e2e.cjs com Chromium e SDK simulado. Verificar visual do shader em sala real. Manifests e pacote 0.11.2.
+
 ## 0.11.1 — Mira, barras e visibilidade de mana · Codex · 2026-12-17
 
 - src/conjurar.js agora abre a confirmação antes da ferramenta e usa uma ferramenta temporária com modo inicial próprio. A antiga dependência da troca de modo em Áreas de magia podia deixar a cena na forma padrão. A ferramenta é retirada ao terminar. Se o toque não tiver alvo, verifica a posição no token. conjurar.html e src/confirmar.js oferecem a lista de criaturas como alternativa, incluindo para Presa Jurada. Revalida permissões e visibilidade ao selecionar e confirmar. Para marcar uma área em chão vazio, toque diretamente no mapa.

@@ -1,6 +1,6 @@
-import OBR, { buildPath, Command } from '@owlbear-rodeo/sdk';
+import OBR, { buildPath, buildText, Command } from '@owlbear-rodeo/sdk';
 import { META, novoId, fichaDe, podeEditar, pagina, aplica } from './comum.js';
-import { celulas, contornoCmd, blocoToken, saida, magiaDe } from './areas.js';
+import { tokenNaArea, conjuradorFora, rotuloForma, dist35, celulas, contornoCmd, blocoToken, saida, magiaDe } from './areas.js';
 import { geoToken } from './geometria.js';
 import { efeitoDe, EFX } from './efeitos.js';
 import { disponiveis, rodadasEfeito, durDe, visual, nomeEfx } from './habilidades.js';
@@ -49,6 +49,8 @@ export function instalarMira(ctx){
   }
   function estado(aviso){
     const texto=!s.de?'Toque no conjurador que você controla.':
+      s.n==='Troca de Portais'?'Selecione duas criaturas voluntárias a até 6 m.':
+      s.n==='Passo Nebuloso Básico'?'Escolha uma casa livre e visível a até 6 m.':
       s.tipo==='eu'?'Confirme o efeito no próprio conjurador.':
       s.tipo==='area'?'Toque na área ou direção e confirme.':
       s.tipo==='ponto'?s.n==='Portal'?'Escolha a entrada e a saída.':'Toque na casa de destino.':
@@ -57,23 +59,42 @@ export function instalarMira(ctx){
       s.tipo==='grupo'?'Toque nos alvos. Repita para desmarcar.':'Toque no alvo e confirme.';
     const nomes=s.alvos.map(t=>t.name||'Alvo').join(', ');
     const lista=s.de&&s.tipo==='eu'?[]:s.tokens.filter(t=>s.de?visivel(t):autorizado(t)).map(t=>[t.id,t.name||'Sem nome']);
-    canal.postMessage({acao:'estado',id:s.id,n:s.n,pronto:pronto(),lista,etapa:!s.de?'Conjurador':['area','ponto'].includes(s.tipo)||s.tipo==='guia'&&!s.pontos.length?'Área centrada ou orientada pelo token':'Alvo',msg:aviso||[s.de?.name,texto,nomes].filter(Boolean).join(' · ')});
+    canal.postMessage({acao:'estado',id:s.id,n:s.n,pronto:pronto(),lista,etapa:!s.de?'Conjurador':['area','ponto'].includes(s.tipo)||s.tipo==='guia'&&!s.pontos.length?'Área centrada ou orientada pelo token':'Alvo',msg:aviso||[s.de?.name,s.resumo||texto,nomes].filter(Boolean).join(' · ')});
   }
-  const limpar=async()=>{if(s?.previa){await OBR.scene.local.deleteItems([s.id]);s.previa=false;}};
+  const limpar=async()=>{if(s?.previa){await OBR.scene.local.deleteItems(s.previa);s.previa=null;s.resumo=null;}};
   async function mostrar(aviso){
     await limpar();
     if(s.de){
       const d=D(),a=areaDe(s.n,s.de,s.pontos[0],d);
-      const cmd=a?contornoCmd(celulas(a),d):[];
+      const cel=a?celulas(a):[],cmd=contornoCmd(cel,d),extras=[];
+      const marcados=new Set([s.de,...s.alvos]);
+      if(cel.length){
+        s.tokens=await OBR.scene.items.getItems(visivel);
+        const casas=new Set(cel.map(c=>c.join(',')));
+        const dentro=s.tokens.filter(t=>(t.layer!=='PROP'||fichaDe(t))&&tokenNaArea(casas,blocoToken(t,d)));
+        const atingidos=dentro.filter(t=>t.id!==s.de.id||!conjuradorFora(a));
+        for(const t of atingidos)if(t.id!==s.de.id)marcados.add(t);
+        const forma=rotuloForma(a.f,magiaDe(s.n).t);
+        const qtd=dentro.length+' na área · '+atingidos.length+(atingidos.length===1?' atingida':' atingidas');
+        s.resumo=forma+' · '+qtd;
+        const xs=cel.map(c=>c[0]),cx=(Math.min(...xs)+Math.max(...xs)+1)*d/2,y=Math.min(...cel.map(c=>c[1]))*d;
+        [s.n+' · '+forma,qtd].forEach((txt,i)=>{
+          const fs=d*(i?.21:.26),w=fs*Math.max(18,txt.length);
+          extras.push(buildText().id(s.id+':info'+i).plainText(txt).textType('PLAIN').width(w).height(fs*1.45)
+            .fontSize(fs).fontWeight(700).textAlign('CENTER').textAlignVertical('MIDDLE').padding(0)
+            .fillColor(i?'#ffdf87':'#fff8ec').strokeColor('#150a07').strokeWidth(fs*.1)
+            .position({x:cx-w/2,y:y-d*(i?.31:.65)}).layer('TEXT').locked(true).disableHit(true).build());
+        });
+      }
       const marcar=(x,y,r)=>{
         for(let i=0;i<32;i++)cmd.push([i?Command.LINE:Command.MOVE,x+r*Math.cos(i*Math.PI/16),y+r*Math.sin(i*Math.PI/16)]);
         cmd.push([Command.CLOSE]);
       };
-      for(const t of [s.de,...new Set(s.alvos)]){const g=geoToken(t,d);marcar(g.cx,g.cy,g.r*1.04);}
+      for(const t of marcados){const g=geoToken(t,d);marcar(g.cx,g.cy,g.r*1.04);}
       if(!a)for(const p of s.pontos)marcar(p.x,p.y,d*.4);
-      await OBR.scene.local.addItems([buildPath().id(s.id).name('Prévia · '+s.n).layer('TEXT').locked(true).disableHit(true)
+      await OBR.scene.local.addItems([...extras,buildPath().id(s.id).name('Prévia · '+s.n).layer('TEXT').locked(true).disableHit(true)
         .commands(cmd).strokeColor('#ffdf87').strokeWidth(d*.035).fillColor('#f7be4a').fillOpacity(.15).build()]);
-      s.previa=true;
+      s.previa=[s.id,...extras.map(t=>t.id)];
     }
     estado(aviso);
   }
@@ -170,9 +191,13 @@ export function instalarMira(ctx){
     const r=e.n==='Presa Jurada'?0:(h&&durDe(f,h))||(e.cont?(rodadasEfeito(f,e)||e.r||0):0);
     const efeito={id:novoId(),n:e.n,k:e.k,el:e.el,r,alvos,pontos,area,hab:s.hab};
     const permanente=e.cont||r>0;
-    if(permanente||h){
-      let ok=false;
-      await OBR.scene.items.updateItems([de.id],([t])=>{
+    const passo=e.n==='Passo Nebuloso Básico',troca=e.n==='Troca de Portais';
+    if(permanente||h||passo||troca){
+      let ok=false,erro='';
+      const d=D(),ids=troca?[...new Set([de.id,...alvos])]:[de.id];
+      const ocupantes=passo||troca?await OBR.scene.items.getItems(i=>['CHARACTER','MOUNT'].includes(i.layer)||!!fichaDe(i)):[];
+      await OBR.scene.items.updateItems(ids,itens=>{
+        const t=itens.find(i=>i.id===de.id);
         if(!autorizado(t))return;
         const atual=fichaDe(t),mudancas={};
         if(h){
@@ -185,9 +210,34 @@ export function instalarMira(ctx){
           const lista=(atual.efx||[]).filter(x=>e.n!=='Presa Jurada'||x.n!==e.n);
           mudancas.efx=[...lista,efeito];
         }
-        aplica(atual,mudancas,e.n,OBR.player.id);t.metadata[META]=atual;ok=true;
+        if(passo||troca){
+          const mover=troca?alvos.map(id=>itens.find(i=>i.id===id)):[t];
+          if(mover.some(i=>!visivel(i)||i.layer==='PROP'&&!fichaDe(i)||ctx.papel()!=='GM'&&(i.locked||!podeEditar(i,fichaDe(i),ctx.papel(),OBR.player.id)))){
+            erro='Sem controle dos tokens. Peça ao mestre para realizar a ação.';return;
+          }
+          const origem=blocoToken(t,d),centros=mover.map(i=>geoToken(i,d));
+          const destinos=troca?centros.slice().reverse():[{cx:pontos[0].x,cy:pontos[0].y}];
+          const ocupados=ocupantes.filter(i=>!mover.some(m=>m.id===i.id)).map(i=>blocoToken(i,d));
+          const posicoes=[];
+          for(const [k,i] of mover.entries()){
+            const g=centros[k],alvo=destinos[k];
+            const position={x:i.position.x+alvo.cx-g.cx,y:i.position.y+alvo.cy-g.cy};
+            const casa=blocoToken({...i,position},d);
+            const b=troca?blocoToken(i,d):casa;
+            const delta=e=>Math.max(0,b[e]-origem[e]-origem.n+1,origem[e]-b[e]-b.n+1);
+            if(dist35(delta('x'),delta('y'))>4){erro='Fora do alcance de 6 m.';return;}
+            if(ocupados.some(o=>o.x<casa.x+casa.n&&casa.x<o.x+o.n&&o.y<casa.y+casa.n&&casa.y<o.y+o.n)){
+              erro='Destino ocupado. Escolha outra casa.';return;
+            }
+            ocupados.push(casa);posicoes.push(position);
+          }
+          if(passo)efeito.pontos=[{x:centros[0].cx,y:centros[0].cy},pontos[0]];
+          mover.forEach((i,k)=>i.position=posicoes[k]);
+        }
+        if(permanente||h){aplica(atual,mudancas,e.n,OBR.player.id);t.metadata[META]=atual;}
+        ok=true;
       });
-      if(!ok)return estado('Sem usos disponíveis ou sem permissão. Cancele a seleção.');
+      if(!ok)return estado(erro||'Sem usos disponíveis ou sem permissão. Cancele a seleção.');
     }
     // Uma falha na entrega do visual nunca deve oferecer um segundo débito.
     try { await OBR.broadcast.sendMessage(EFX,{...efeito,tok:de.id,mira:true},{destination:'ALL'}); }
@@ -211,6 +261,21 @@ export function instalarMira(ctx){
       else if(!s.hab)s.de=null;
       await mostrar();
     }else estado();
+  });
+  // Atualize a contagem se alguém mover uma criatura antes da confirmação.
+  let pendente=false;
+  OBR.scene.items.onChange(()=>{
+    if(!s?.resumo||pendente)return;
+    pendente=true;
+    const atual=s;
+    agendar(async()=>{
+      pendente=false;
+      if(s!==atual||!s.resumo)return;
+      const de=await ler(s.de.id);
+      if(!autorizado(de))return fechar();
+      s.de=de;
+      await mostrar();
+    });
   });
   OBR.scene.onReadyChange(()=>agendar(()=>fechar(false)));
   return OBR.tool.createMode({id:MIRA,icons:[{icon:pagina('acao/area.svg'),label:'Confirmar conjuração',filter:{activeTools:[FERR_MIRA]}}],cursors:[{cursor:'crosshair'}],

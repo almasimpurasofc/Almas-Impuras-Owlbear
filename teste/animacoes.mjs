@@ -34,6 +34,7 @@ for(const e of BIBLIOTECA){
   if(e.cont){
     const plano=[];
     continuos(plano,t,{efx:[ev]},mapa,100,{},new Map());
+    if(e.n==='Fissura')assert.ok(plano.length>0&&plano.every(i=>i.sksl==='poeira'&&i.w===100&&i.x%100===0&&i.y%100===0));
     assert.ok(plano.some(i=>i.tipo==='aura' && Number.isFinite(i.x) && Number.isFinite(i.y)),e.n);
   }
 }

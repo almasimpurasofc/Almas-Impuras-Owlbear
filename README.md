@@ -18,9 +18,15 @@ São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 
 - Escolha **Régua em metros (Almas Impuras)** na lateral e arraste entre casas ou criaturas. A linha acompanha o dedo ou mouse, só aparece para quem mede e desaparece imediatamente ao soltar. Na grade quadrada cada casa vale 1,5 m, mesmo com o mapa em pés. Uma, duas, três e quatro diagonais somam 1,5 m, 4,5 m, 6 m e 9 m.
 - No menu da régua, escolha o ícone de caminhada **Mover e medir**. Arraste uma criatura que você controla. Ao soltar, ela se desloca em casas inteiras e mantém a altitude. Esc cancela o movimento. Tokens bloqueados ou anexados não podem ser arrastados.
-- No token com ficha abra **Mais → Voo e altitude**. Escolha asas, uma das oito manas ou só altitude. Edite os metros ou use os botões de 1,5 m. **Pousar** limpa a altura e encerra as asas raciais. O modo Desempenho mostra apenas a placa de altitude.
+- No token com ficha abra **Mais → Voo e altitude**. Escolha asas, uma das oito manas ou só altitude. Edite os metros ou use os botões de 1,5 m. **Pousar** zera a altitude e mantém o efeito. **Desativar voo** encerra o voo manual. As asas raciais permanecem até terminar o minuto, mesmo no chão. O modo Desempenho mostra apenas a placa de altitude.
 - A régua usa a altura de cada criatura, com casas vazias no chão. Para um passo simultâneo em dois ou três eixos contamos uma diagonal. Subir acrescenta 1,5 m por nível de altura ao custo indicado. A medição simples não move a criatura.
-- Fichas de **Demônio** recebem o botão **Asas Demoníacas**. É uma Ação Bônus, com deslocamento de voo de 9 m por 1 minuto (10 rodadas). A altura é escolhida separadamente. Ajuste duração e usos em **Habilidades com usos**. Use **Descanso** no Owlbear para recuperar o uso racial. Avance os turnos ou rodadas para contar a duração.
+- Fichas de **Demônio** recebem o botão **Asas Demoníacas**. É uma Ação Bônus, com deslocamento de voo de 9 m por 1 minuto (10 rodadas). A altura é escolhida separadamente. Ajuste os usos em **Habilidades com usos**. Use **Descanso** no Owlbear para recuperar o uso racial. Avance os turnos ou rodadas para contar a duração.
+
+## Conjuração e privacidade
+
+- Ao escolher a área de uma magia, confira a forma, o tamanho e quantas criaturas visíveis estão dentro e seriam atingidas. A prévia acompanha movimentos até confirmar ou cancelar. O dano continua por conta da mesa.
+- **Passo Nebuloso Básico** move o conjurador para uma casa livre. Escolha um local visível a até 6 m. **Troca de Portais** inverte a posição de duas criaturas voluntárias a até 6 m do conjurador. Confirme o consentimento na mesa. Se faltar acesso a algum token, peça ao mestre para executar a troca.
+- Em **Mestre → O que os jogadores veem → Testes contra a morte dos NPCs e inimigos**, escolha **Só GM** para ocultar os resultados na interface. A indicação de Morrendo continua. Os metadados da cena são compartilhados pelo Owlbear.
 
 ## O que faz
 - **Iniciativa** — toque no número para editar ou no retrato para retirar o personagem da ordem. O token continua no mapa. O mestre pode remover qualquer participante e os jogadores podem remover apenas os que controlam.

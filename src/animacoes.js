@@ -42,12 +42,31 @@ function dados(t,e,visiveis,d){
 }
 function pontosOuOrigem(pontos,de){return pontos.length?pontos:[de];}
 
+// Uma janela de exatamente uma célula por trecho, sem halo fora da reta.
+export const POEIRA=`
+uniform float time;
+uniform vec2 size;
+uniform float fase;
+half4 main(float2 coord){
+  vec2 p=coord/size;
+  float t=time*1.3+fase;
+  float onda=sin(p.x*9.0+t)+cos(p.y*11.0+t+sin(p.x*8.0))+sin(p.x*15.0+p.y*17.0-t);
+  float grao=pow(max(0.0,sin(45.0*p.x+t)*cos(39.0*p.y+2.0*t)),8.0);
+  float a=0.32+0.065*onda+grao*0.38;
+  vec3 cor=mix(vec3(0.38,0.22,0.10),vec3(1.0,0.82,0.52),0.5+onda*0.15);
+  return half4(half3(cor*a),half(a));
+}`;
 export function continuos(out,origem,f,visiveis,d,C,indices){
   if(!f.efx?.length||C.efxv===false)return;
   for(const e of f.efx){
     const {cel,destinos,area}=dados(origem,e,visiveis,d);
     const [cor,luz]=coresEfx(e.el,f.mana);
     const id=origem.id+':conj:'+e.id;
+    if(e.n==='Fissura'){
+      for(const [i,j] of cel)out.push({id:id+':poeira:'+i+','+j,x:i*d,y:j*d,w:d,tipo:'aura',sksl:'poeira',
+        uni:[{name:'fase',value:i*1.7+j*2.3}],z:.2,camada:'DRAWING'});
+      continue;
+    }
     if(cel.length)out.push({id:id+':chao',x:0,y:0,tipo:'forma',cmd:contornoCmd(cel,d),cor,borda:luz,bw:.016*d,opac:.16,z:.2,camada:'DRAWING'});
     const unicos=new Map(destinos.map(p=>[p.id||p.x+','+p.y,p]));
     let j=0;
@@ -67,6 +86,18 @@ function quadro(n,k,de,p,d,t,cel,cores,indice){
   const [base,luz]=cores,angulo=Math.atan2(p.y-de.y,p.x-de.x);
   const partes=[], add=(cmd,cor,preenchimento,borda,esp=.019,op=1)=>partes.push({cmd,cor,preenchimento,borda,esp:esp*d,op});
   const fim=1-limite((t-.74)/.26), impacto=limite((t-.54)/.38);
+  if(n==='Fissura'){
+    for(const [k,[i,j]] of cel.entries()){
+      const u=limite(t*2-k/cel.length);
+      const pts=Array.from({length:9},(_,l)=>{
+        const x=(l/8-.5)*.83*u,y=.08*Math.sin(l*7.7+k);
+        return [(i+.5+x*Math.cos(angulo)-y*Math.sin(angulo))*d,(j+.5+x*Math.sin(angulo)+y*Math.cos(angulo))*d];
+      });
+      add(pol(pts,false),base,0,'#32150b',.088,fim*u);
+      add(pol(pts,false),base,0,luz,.024,fim*u);
+    }
+    return partes;
+  }
   if(cel.length)add(contornoCmd(cel,d),base,.22,luz,.015,fim);
   if(n==='Palma de Thenebris'){
     const q=limite((t-.14)/.5), y=p.y-d*1.65*(1-q*q);
@@ -129,13 +160,13 @@ function quadro(n,k,de,p,d,t,cel,cores,indice){
       const x=de.x+(p.x-de.x)*q-off*Math.sin(angulo),y=de.y+(p.y-de.y)*q+off*Math.cos(angulo)-Math.sin(q*Math.PI)*d*.34;
       add(mover(forma,x,y,angulo,d*(n==='Arremessar Rocha'?1.7:1)),terra?'#8c4a20':sangue?'#b41034':base,.97,terra?'#ffda94':gelo?'#dbffff':luz,.024,q===1?fim*.45:1);
     }
-  }else if(n==='Fissura'||/Taqat|Elétric|Eletricidade/.test(n)){
+  }else if(/Taqat|Elétric|Eletricidade/.test(n)){
     const q=limite(t*1.85),fimLinha=cel.length?2:1;
     const pontos=Array.from({length:19},(_,i)=>{
-      const u=i/18*q*fimLinha,b=d*.12*Math.sin(i*9.3+(n==='Fissura'?0:Math.floor(t*14)))*Math.sin(i*Math.PI/18);
+      const u=i/18*q*fimLinha,b=d*.12*Math.sin(i*9.3+Math.floor(t*14))*Math.sin(i*Math.PI/18);
       return [de.x+(p.x-de.x)*u-b*Math.sin(angulo),de.y+(p.y-de.y)*u+b*Math.cos(angulo)];
     });
-    add(pol(pontos,false),base,0,n==='Fissura'?'#32150b':base,.115,fim);
+    add(pol(pontos,false),base,0,base,.115,fim);
     add(pol(pontos,false),base,0,luz,.036,fim);
   }else if(cel.length){
     // Frentes de onda passam pelas casas na ordem da distância ao centro ou ao lançador.

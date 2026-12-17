@@ -65,3 +65,5 @@ Ao terminar qualquer mudança, acrescente uma entrada em `MUDANCAS.md` (data, br
 - 0.11.0 — Antes de alterar o fluxo de conjuração, ler MUDANCAS.md. A fonte é o PDF Alta Qualidade e o contrato da Ficha 0.10.0. Regerar a biblioteca e executar os três testes documentados.
 
 - 0.11.1 — A seleção de magias e habilidades tem ferramenta temporária própria e lista no painel. Não depende da ferramenta de áreas. Conferir vePm para novas representações de mana. Ver MUDANCAS.md e teste/e2e.cjs.
+
+- 0.11.2 — ver MUDANCAS.md. Pousar só zera altitude. Asas raciais obrigatórias por dez rodadas. Respeitar morteNpc e separar prévia local de área da movimentação após confirmar. Poeira de Fissura por célula.

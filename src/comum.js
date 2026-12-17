@@ -10,7 +10,7 @@ export const VINC = ID + '/vinc';     // metadata da cena: [{id, tipo, de, para,
 export const AREAS = ID + '/areas';  // metadata da cena: áreas de magia (ver areas.js)
 export const AVISO = ID + '/aviso';   // canal de mensagens: {tok, txt, cor}
 export const TAG = ID + '/barra';
-export const VERSAO = '0.11.1';
+export const VERSAO = '0.11.2';
 /* endereço de uma página da extensão com a marca da montagem (evita cópia velha no navegador) */
 export const pagina = (p, base = location.href) => { const u = new URL(p, base); u.searchParams.set('m', __MONTAGEM__); return u.href; };
 export const SITE = 'https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/';
@@ -46,7 +46,7 @@ export const novoId = () => Math.random().toString(36).slice(2, 9);
 export const limita = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ---------- regras da sala ---------- */
-export const SALA_PADRAO = () => ({ npc: 'tudo', jogador: 'tudo', pmJog: 'mostra', pmNpc: 'mostra', caNpc: 'mostra', caJog: 'mostra' });
+export const SALA_PADRAO = () => ({ morteNpc:'mostra', npc: 'tudo', jogador: 'tudo', pmJog: 'mostra', pmNpc: 'mostra', caNpc: 'mostra', caJog: 'mostra' });
 /* a CA deste token aparece para quem está olhando? Mestre e quem edita sempre veem;
    f.caV: '' = regra da sala (caJog/caNpc), 'mostra' ou 'esconde' */
 export function veCa(item, ficha, papel, sala, eu) {
@@ -55,6 +55,7 @@ export function veCa(item, ficha, papel, sala, eu) {
   if (ficha.caV === 'mostra') return true;
   return (ficha.jog && ficha.jog.length ? sala.caJog : sala.caNpc) !== 'esconde';
 }
+export const veMorte=(f,papel,sala)=>papel==='GM'||sala.morteNpc!=='esconde'||!!(f.jog?.length&&!f.app?.npc&&!f.app?.monstro);
 export function vePm(item, ficha, papel, sala, eu) {
   const regra = ficha.jog?.length ? sala.pmJog : sala.pmNpc;
   return papel === 'GM' || regra === 'mostra' || (regra !== 'gm' && podeEditar(item, ficha, papel, eu));

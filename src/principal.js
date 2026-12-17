@@ -111,6 +111,7 @@ async function mestre() {
     <p class="nt">Só GM esconde a barra, os números e os avisos de PM de todos os jogadores.</p>
     ${selCa('caJog', 'CA dos personagens dos jogadores')}
     ${selCa('caNpc', 'CA dos NPCs e inimigos')}
+    <div class="lin col"><span>Testes contra a morte dos NPCs e inimigos</span><div class="seg">${[['mostra','À mostra'],['esconde','Só GM']].map(([v,n])=>`<button data-s="morteNpc:${v}" aria-pressed="${s.morteNpc===v}" class="${s.morteNpc===v?'on':''}">${n}</button>`).join('')}</div></div>
     <p class="nt">Cada token pode ter a sua própria regra no painel (menu do token › Almas Impuras). Tokens escondidos e sob a névoa nunca mostram barras para os jogadores.</p>
     <h3>Combate</h3>
     <button class="btn main lg" data-a="rodada">Próxima rodada</button>

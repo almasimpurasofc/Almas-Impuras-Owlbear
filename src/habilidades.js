@@ -96,7 +96,7 @@ export const opcionais = f => HABS.filter(h => h.opc && (niveis(f)[nrm(h.c)] || 
 export const maxDe = (f, h) => Math.max(0, Math.round(h.max(nivelDe(f, h), mods(f), f) || 0));
 export const durAuto = (f, h) => Math.max(0, Math.round(h.dur(nivelDe(f, h), mods(f), f) || 0));
 export const durManual = (f, h) => Math.max(0, Math.round(num(h.id === 'surto' ? f.surtoR : f.habDur?.[h.id])));
-export const durDe = (f, h) => durManual(f, h) || durAuto(f, h);
+export const durDe = (f, h) => h.id==='asas-demoniacas'?10:durManual(f, h) || durAuto(f, h);
 export function rodadasEfeito(f, e) {
   if (num(f.efxR) > 0) return num(f.efxR);
   const h = /^dv-/.test(e.k) ? habDe('pal-divina') : HABS.find(h => h.n === e.n);
