@@ -1,4 +1,5 @@
 // Quadros vetoriais no cliente. Nenhuma trajetória é gravada como item da cena.
+import {agua,janelaAgua,persistirAgua,uniformes} from './vfx-agua.js';
 import {ar,janelaAr} from './vfx-ar.js';
 import {reproduzir} from './vfx.js';
 import OBR,{buildPath,buildEffect,Command} from '@owlbear-rodeo/sdk';
@@ -34,7 +35,10 @@ function marca(x,y,r){
 function dados(t,e,visiveis,d){
   const de=pos(t,d), pontos=Array.isArray(e.pontos)?e.pontos.slice(0,2).filter(ponto):[];
   const alvos=Array.isArray(e.alvos)?e.alvos.map(id=>visiveis.get(id)).filter(Boolean).map(t=>pos(t,d)):[];
-  const a=magiaDe(e.n), area=areaFissura(e) || a && (a.f==='reta' && e.area && e.area.f===a.f && Number.isFinite(e.area.ang) && Array.isArray(e.area.o) && e.area.o.length===2 && e.area.o.every(Number.isFinite)
+  const cone=e.n==='Névoa Congelante'&&e.area?.f==='cone'&&e.area.o?.length===2&&
+    Array.isArray(e.area.o)&&e.area.o.every(Number.isFinite)&&Number.isFinite(e.area.ang)&&
+    {f:'cone',o:e.area.o,ang:e.area.ang,R:Math.max(1,Math.round((e.tamanho>0&&e.tamanho<=60?e.tamanho:4.5)/1.5))};
+  const a=magiaDe(e.n), area=areaFissura(e) || cone || a && (a.f==='reta' && e.area && e.area.f===a.f && Number.isFinite(e.area.ang) && Array.isArray(e.area.o) && e.area.o.length===2 && e.area.o.every(Number.isFinite)
     ? {f:a.f,R:Math.max(1,Math.round((e.tamanho>0&&e.tamanho<=60?e.tamanho:a.t)/1.5)),ang:e.area.ang,o:e.area.o} : areaConfigurada(e.n,t,pontos[0],d,e.tamanho));
   let cel=[],centro;
   if(area){
@@ -66,6 +70,10 @@ export function continuos(out,origem,f,visiveis,d,C,indices){
     const {cel,destinos,area}=dados(origem,e,visiveis,d);
     const [cor,luz]=coresEfx(e.el,f.mana);
     const id=origem.id+':conj:'+e.id;
+    if(Object.hasOwn(agua,e.n)){
+      persistirAgua(out,id,e,destinos[0],d,cel,area);
+      continue;
+    }
     if(e.n==='Fissura'){
       for(const [i,j] of cel)out.push({id:id+':poeira:'+i+','+j,x:i*d,y:j*d,w:d,tipo:'aura',sksl:'poeira',
         uni:[{name:'fase',value:i*1.7+j*2.3}],z:.2,camada:'DRAWING'});
@@ -227,8 +235,21 @@ function quadro(n,k,de,p,d,t,cel,cores,indice){
 // Uma operação local por quadro, aguardando o SDK. Só o evento inicial passa pela rede.
 export async function animar(t,e,tokens,d,C){
   if(typeof e.n!=='string'||!e.n||C.efxv===false)return;
-  const {de,destinos,cel}=dados(t,e,tokens,d);
+  const {de,destinos,cel,area}=dados(t,e,tokens,d);
   if(!destinos.length)return;
+  if(Object.hasOwn(agua,e.n)){
+    // Durante a espera há uma só gota, desenhada por continuos().
+    if(e.n==='Deteriorar Ferimento'&&!e.espinhos&&e.r>0)return;
+    const [ms,shader]=agua[e.n];
+    const ferido=e.ferido&&tokens.get(e.ferido);
+    const j=janelaAgua(e,de,destinos[0],d,cel,area,ferido&&pos(ferido,d));
+    if(!j)return;
+    const item=buildEffect().id(novoId()).name(e.n).effectType('STANDALONE').blendMode('SRC_OVER')
+      .width(j.lado).height(j.lado).position(j.position).layer(area?'DRAWING':'ATTACHMENT')
+      .locked(true).disableHit(true).sksl(shader)
+      .uniforms(uniformes({prog:0,budget:10,...j.uni})).build();
+    return reproduzir(OBR.scene.local,item,e.encerrarAgua?640:ms,C.qual==='desempenho',j.mover);
+  }
   if(Object.hasOwn(ar,e.n)){
     const [ms,shader]=ar[e.n],p=destinos[0];
     // Sem confirmação do ponto anterior não projetamos um caminho fictício.

@@ -56,8 +56,10 @@ export const alcances={
   "Volí Tyfónas": "Toque"
 };
 export const bestas={'Céus':['Ar','Eletricidade'],'Planícies':['Fogo','Terra'],'Mares':['Água']};
-export const exigeOpcao=n=>['Retorno','Equinócio','Invocar Espírito da Natureza I'].includes(n);
+export const geloComAtaque=n=>n==='Cacos de Gelo'||n==='Flecha Gélida';
+export const exigeOpcao=n=>geloComAtaque(n)||['Retorno','Equinócio','Invocar Espírito da Natureza I'].includes(n);
 export function validaOpcao(n,op){
+  if(geloComAtaque(n)&&typeof op?.acerto==='boolean')return {acerto:op.acerto};
   if(n==='Retorno'&&typeof op?.mesmaOrigem==='boolean')return {mesmaOrigem:op.mesmaOrigem};
   if(n==='Equinócio'&&['Dia','Noite'].includes(op?.fase))return {fase:op.fase};
   if(n==='Invocar Espírito da Natureza I'&&Object.hasOwn(bestas,op?.besta)&&bestas[op.besta].includes(op.mana))return {besta:op.besta,mana:op.mana};

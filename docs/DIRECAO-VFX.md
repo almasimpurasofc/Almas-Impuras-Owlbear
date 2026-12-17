@@ -2,7 +2,7 @@
 
 As decisões específicas abaixo prevalecem sobre as propostas originais. Consultar o texto completo da edição Alta Qualidade antes de implementar. As páginas são as impressas. A mesa resolve acertos, dano, salvaguardas e jogadas com dados físicos. Mostrar chegada e dissipação sem simular o resultado. Quando a origem não estiver disponível, usar apenas o ponto confirmado.
 
-A versão 0.13.0 entrega os recursos comuns, ajustes por conjuração, coleta das opções 03, 53 e 54 e os quatro efeitos de Ar. Aguardar teste de Ar antes de Água. Implementar um elemento por vez e aguardar novo teste após cada etapa. Criação fica reservada. Revés, Sopro de Ventus e outras menções sem verbete ficam fora desta versão.
+A versão 0.13.0 entrega os recursos comuns, ajustes por conjuração, coleta das opções 03, 53 e 54 e os quatro efeitos de Ar. Ar aprovado em 0.13.1. Água implementada em 0.14.0. Aguardar teste de Água antes de Terra. Implementar um elemento por vez e aguardar novo teste após cada etapa. Criação fica reservada. Revés, Sopro de Ventus e outras menções sem verbete ficam fora desta versão.
 
 ## 01 · Fissura no Ar · Ar · p. 92
 

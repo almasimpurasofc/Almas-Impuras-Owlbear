@@ -50,20 +50,26 @@ export function instalarMira(ctx){
   const ler=async id=>(await OBR.scene.items.getItems([id]))[0];
   const faltaOpcao=()=>exigeOpcao(s.n)&&!s.op;
   const tamanho=()=>{const a=magiaDe(s.n);return !!a&&!a.al;};
-  const metrosMira=()=>!tamanho()&&s.m || alcance(s.n) || (s.n==='Fissura no Ar'?15:
+  const sangue=()=>s.n==='Flecha de Sangue';
+  const metrosMira=()=>!tamanho()&&s.m || alcance(s.n) ||
+    (sangue()?1.5:s.n==='Cacos de Gelo'?15:['Absorção Sanguínea','Bênção de Aqua','Deteriorar Ferimento','Estouro Gélido','Chão Escorregadio','Nuvem de Neblina'].includes(s.n)?9:0) || (s.n==='Fissura no Ar'?15:
     s.n==='Invocar Espírito da Natureza I'?6:s.n==='Retorno'&&s.op?.mesmaOrigem?9:0);
   const areaAtual=()=>areaConfigurada(s.n,s.de,s.pontos[0],D(),tamanho()?s.m:null);
   function config(){
     const e=efeitoDe(s.n);
     if(e?.c!=='Magia')return null;
     const baseR=s.de&&e.cont?rodadasEfeito(fichaDe(s.de),e)||e.r:e.r;
-    const baseM=tamanho()?magiaDe(s.n).t+' m':s.n==='Volí Tyfónas'?'Arma':s.n==='Passo Nebuloso Básico'?'6 m':alcances[s.n];
+    const baseM=tamanho()?magiaDe(s.n).t+' m':sangue()?'1,5 m da vítima':['Flecha Gélida','Volí Tyfónas'].includes(s.n)?'Arma':s.n==='Passo Nebuloso Básico'?'6 m':alcances[s.n];
     return {r:s.r,m:s.m,baseR,baseM,tamanho:tamanho()};
   }
   const pontoPendente=()=>s.n==='Equinócio'&&!s.pontos.length;
   function centroValido(p){
     const metros=metrosMira();
     if(!metros||tamanho())return true;
+    if(s.n==='Chão Escorregadio'||s.n==='Estouro Gélido'){
+      const [x,y,w]=areaConfigurada(s.n,s.de,p,D()).box;
+      return perto(blocoToken(s.de,D()),{x:x+Math.floor(w/2),y:y+Math.floor(w/2),n:1},metros);
+    }
     if(s.tipo==='ponto'||s.tipo==='guia'){
       const alvo={x:Math.floor(p.x/D()),y:Math.floor(p.y/D()),n:1};
       if(s.n==='Portal'){
@@ -78,15 +84,20 @@ export function instalarMira(ctx){
   }
   const dinamica=()=>seletiva(s.n)||alcance(s.n)||s.n==='Guardião do Refúgio'||metrosMira()>0;
   const maximo=()=>limite(s.n,fichaDe(s.de));
-  function invalido(t) {
+  function invalido(t,origem=s.alvos[0]) {
     if(!visivel(t)||t.layer==='PROP'&&!fichaDe(t))return 'Escolha uma criatura visível.';
     if(t.id===s.de.id && ['Guardião do Refúgio','Resposta Tática','Grito de Guerra'].includes(s.n))return 'Escolha outra criatura.';
     const metros=metrosMira();
-    if(metros&&!perto(blocoToken(s.de,D()),blocoToken(t,D()),metros))return 'Escolha uma criatura a até '+metros+' m.';
+    if(sangue()&&!origem)return '';
+    if(metros&&!perto(blocoToken(sangue()?origem:s.de,D()),blocoToken(t,D()),metros))return 'Escolha uma criatura a até '+metros+' m.';
     if(seletiva(s.n)&&!tokenNaArea(s.casas,blocoToken(t,D())))return 'Escolha dentro da área.';
     return '';
   }
   function instrucao(){
+    if(sangue())return !s.alvos.length?'1/2 · Escolha a vítima do ataque.':s.alvos.length===1?'2/2 · A mesma vítima ou alvo a até '+metrosMira()+' m dela.':'Ataque → magia';
+    if(s.n==='Sede Carmesim')return 'Selecione a criatura viva que você atingiu.';
+    if(s.n==='Absorção Sanguínea')return 'Selecione a criatura ferida por você.';
+    if(s.tipo==='area'&&s.resumo)return s.resumo;
     if(s.n==='Troca de Portais')return s.alvos.length+'/2 criaturas voluntárias a até '+metrosMira()+' m.';
     if(s.n==='Lanças de Terra')return s.alvos.length+'/3 lanças · até '+metrosMira()+' m. Pode repetir o alvo.';
     if(pontoPendente())return 'Escolha o centro a até '+metrosMira()+' m. Depois, até 3 criaturas.';
@@ -97,6 +108,7 @@ export function instalarMira(ctx){
   function pronto(){
     if(!s.de||faltaOpcao()||s.editando)return false;
     if(pontoPendente()||s.alvos.length>maximo())return false;
+    if(sangue())return s.alvos.length===2;
     if(s.tipo==='eu')return true;
     if(s.tipo==='guia')return !!s.pontos.length&&!!s.alvos.length;
     if(['ponto','area'].includes(s.tipo))return s.pontos.length===(s.n==='Portal'?2:1);
@@ -121,9 +133,9 @@ export function instalarMira(ctx){
     };
     const lista=s.tokens.filter(disponivel).map(t=>[t.id,(selecionados.has(t.id)?'✓ ':'')+(t.name||'Sem nome')]);
     const ponto=pontoPendente()||['area','ponto'].includes(s.tipo)||s.tipo==='guia'&&!s.pontos.length;
-    const etapa=!s.de?'Conjurador':ponto?'Área centrada ou orientada pelo token':'Alvo';
+    const etapa=!s.de?'Conjurador':sangue()?(s.alvos.length?'Alvo da magia':'Vítima do ataque'):ponto?'Área centrada ou orientada pelo token':'Alvo';
     const msg=aviso||[s.de?.name,dinamica()?texto:s.resumo||texto,nomes].filter(Boolean).join(' · ');
-    const extra=[s.op?.fase,s.op?.besta,s.op?.mana].filter(Boolean).join(' · ');
+    const extra=[s.op?.acerto===true?'Acertou':s.op?.acerto===false?'Só disparo':'',s.op?.fase,s.op?.besta,s.op?.mana].filter(Boolean).join(' · ');
     const ajuste=[s.r!=null?(s.r?s.r+' rod.':'Instantânea'):'',s.m!=null?s.m+' m':''].filter(Boolean).join(' · ');
     canal.postMessage({acao:'estado',id:s.id,n:s.n,pronto:pronto(),lista,etapa,extra,antes:faltaOpcao(),config:config(),msg:[ajuste,msg].filter(Boolean).join(' · ')});
   }
@@ -140,7 +152,9 @@ export function instalarMira(ctx){
       if(dinamica()){
         s.tokens=await OBR.scene.items.getItems(visivel);
         s.casas=new Set(cel.map(c=>c.join(',')));
-        const validos=s.alvos.map(a=>s.tokens.find(t=>t.id===a.id)).filter(t=>!invalido(t)).slice(0,maximo());
+        const atuais=s.alvos.map(a=>s.tokens.find(t=>t.id===a.id));
+        const validos=sangue()?(atuais[0]&&!invalido(atuais[0],null)?
+          atuais.filter(t=>!invalido(t,atuais[0])):[]):atuais.filter(t=>!invalido(t)).slice(0,maximo());
         if(validos.length!==s.alvos.length)aviso='Seleção mudou. Confira os alvos antes de confirmar.';
         s.alvos=validos;
       }
@@ -244,7 +258,10 @@ export function instalarMira(ctx){
       if(!visivel(t))return estado('Toque em uma criatura visível.');
       if(dinamica()&&invalido(t))return estado(invalido(t));
       if(t.id===s.de.id && s.n==='Presa Jurada')return estado('Escolha outra criatura.');
-      if(s.n==='Lanças de Terra'){
+      if(sangue()){
+        if(!s.alvos.length)s.alvos.push(t);
+        else s.alvos[1]=t;
+      }else if(s.n==='Lanças de Terra'){
         if(s.alvos.length===maximo())return estado('As três lanças já têm alvo. Use Voltar para trocar.');
         s.alvos.push(t);
       }else if(s.tipo==='grupo'){
@@ -279,6 +296,8 @@ export function instalarMira(ctx){
     const pontos=s.pontos, area=areaAtual();
     const r=s.r??(e.n==='Presa Jurada'?0:(h&&durDe(f,h))||(e.cont?(rodadasEfeito(f,e)||e.r||0):0));
     const efeito={id:novoId(),n:e.n,k:e.k,el:e.el,r,alvos,pontos,area,hab:s.hab};
+    if(sangue()){efeito.ferido=alvos[0];efeito.alvos=[alvos[1]];}
+    if(e.n==='Deteriorar Ferimento')efeito.por=OBR.player.id;
     if(s.op){
       Object.assign(efeito,s.op);
       if(s.op.fase)efeito.el=s.op.fase==='Dia'?'Luz':'Trevas';

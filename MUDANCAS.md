@@ -4,6 +4,15 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.14.0 — Etapa de Água · Codex
+
+- O autor aprovou Ar. A correção de barras 0.13.2 foi publicada e conferida antes desta etapa. Retomada detalhada em docs/PROGRESSO-VFX.md. Encerrar aqui para teste de Água antes de iniciar Terra.
+- Lidos os 11 verbetes de Água no PDF Alta Qualidade. src/vfx-agua.js, src/animacoes.js e src/fundo.js usam os efeitos locais, o relógio e o orçamento de Ar. Fases contínuas com tempo nativo e encerramento por remoção da área. SRC_OVER para conservar os vermelhos também em mapas claros. A conjuração segue pelo canal EFX sem transmitir quadros.
+- 05 Absorção Sanguínea puxa fios da vítima até o conjurador. 06 Bênção de Aqua reúne gotas do ambiente. 07 Cacos de Gelo forma um leque e recristaliza no acerto. 08 Chão Escorregadio cobre o quadrado com uma película de gelo. 09 Deteriorar Ferimento usa uma gota e espinhos. 10 Estouro Gélido ergue cristais no cubo. 11 Flecha de Sangue sai da vítima do ataque. 12 Flecha Gélida leva o frio às casas adjacentes no acerto. 13 Névoa Congelante segue o cone confirmado. 14 Nuvem de Neblina forma uma esfera persistente. 15 Sede Carmesim pulsa na ferida e depois no atacante.
+- src/conjurar.js, confirmar.js e opcoes-magia.js mantêm a engrenagem, ajustam o alcance das magias de Água em metros e permitem que a mesa informe o acerto em 07 e 12. Na 11, a vítima inicial e o alvo podem coincidir. O limite entre eles é de 1,5 m salvo ajuste da mesa. O evento informa a primeira vítima separadamente para preservar o alvo final.
+- src/agua-cena.js acompanha apenas os efeitos em curso. A primeira perda de PV ou PV temporários durante 09 dispara o visual quando registrada no token. Reduzir apenas o máximo, entrar na sala e gastar mana não disparam. A remoção por ID não altera outros efeitos. Dano, cura, acerto, salvaguardas e condições dependentes de teste permanecem manuais.
+- 159 testes de interface em Chromium com SDK simulado, compilação Vite, 109 efeitos percorridos, 18 shaders de Água compilados em Skia 144 e vídeo demonstrativo pré-renderizado. Validar fluidez e sincronização entre clientes reais, inclusive após saída do conjurador.
+
 ## 0.13.2 — Resposta das barras no celular · Codex
 
 - O autor aprovou Ar e pediu publicar a correção de PV, PM e barras extras antes de continuar Água. Esta versão contém só a correção das barras. Ponto de retomada em docs/PROGRESSO-VFX.md.

@@ -248,6 +248,8 @@ servidor.listen(0, async () => {
         await b.evaluate(b=>b.click(),null,{timeout:3500});
         await espera(200);
       };
+      if(n==='Cacos de Gelo')await opcao('Só disparo');
+      if(n==='Flecha Gélida')await opcao('Acertou');
       if(n==='Retorno')await opcao('Sim · retorno');
       if(n==='Equinócio')await opcao('Noite');
       if(n==='Invocar Espírito da Natureza I'){await opcao('Céus');await opcao('Ar');}
@@ -328,6 +330,47 @@ servidor.listen(0, async () => {
     confere('alcance e rodadas no evento e duração no token',corte.n==='Fissura no Ar'&&corte.r===2&&corte.alcance===6&&(await ficha(p,'t1')).efx.some(e=>e.id===corte.id));
     await iniciar('Fissura no Ar');await fimMira('ok');
     confere('próxima conjuração volta ao padrão',(await disparos()).at(-1).r===0);
+    await iniciar('Cacos de Gelo');await fimMira('ok');
+    confere('cacos sem acerto presumido',(await disparos()).at(-1).acerto===false);
+    await iniciar('Flecha Gélida');await fimMira('ok');
+    confere('flecha com acerto manual',(await disparos()).at(-1).acerto===true);
+    await iniciar('Flecha de Sangue');
+    confere('a primeira vítima não basta',await painelMira.locator('#ok').isDisabled());
+    await tocar(0);
+    confere('segunda vítima distante não vale',await painelMira.locator('#ok').isDisabled());
+    await tocar(1);await fimMira('ok');
+    const sangue=(await disparos()).at(-1);
+    confere('Flecha permite repetir a vítima',sangue.ferido==='t2'&&sangue.alvos.join()==='t2');
+    await iniciar('Flecha de Sangue');
+    await ajuste('','3');await tocar(0);await fimMira('ok');
+    const outro=(await disparos()).at(-1);
+    confere('segunda criatura e alcance ajustado',outro.ferido==='t2'&&outro.alvos.join()==='t1');
+    await iniciar('Chão Escorregadio');await fimMira('ok');
+    const chao=(await disparos()).at(-1);
+    confere('gelo dura no quadrado confirmado',await p.evaluate(id=>window.__obr.locais.some(i=>i.id.includes(id+':agua')&&i.width===450),chao.id));
+    await iniciar('Deteriorar Ferimento');await fimMira('ok');
+    const marca=(await disparos()).at(-1);
+    const gotas=()=>p.evaluate(id=>window.__obr.locais.filter(i=>i.id.includes(id+':agua')&&i.attachedTo==='t2').length,marca.id);
+    confere('uma gota no alvo',await gotas()===1);
+    const temporario=async v=>{
+      await p.evaluate(v=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].pvt=v,v);
+      await emite(p,'itens');await espera(290);
+    };
+    await temporario(2);
+    confere('ganhar PV temporários conserva a gota',await gotas()===1);
+    await temporario(1);await temporario(0);
+    confere('espinhos uma vez e demais efeitos intactos',await gotas()===0&&
+      (await disparos()).filter(i=>i.espinhos&&i.id===marca.id).length===1&&
+      (await ficha(p,'t1')).efx.some(e=>e.id===chao.id));
+    await iniciar('Deteriorar Ferimento');await fimMira('ok');
+    await iniciar('Deteriorar Ferimento');await fimMira('ok');
+    const hpAntes=(await ficha(p,'t2')).pv;
+    await p.evaluate(()=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].pv--);
+    await emite(p,'itens');await espera(450);
+    confere('gotas independentes sem dano automático',!(await ficha(p,'t1')).efx.some(e=>e.n==='Deteriorar Ferimento')&&
+      (await ficha(p,'t2')).pv===hpAntes-1&&(await disparos()).filter(e=>e.espinhos).length===3);
+    await p.evaluate(v=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].pv=v,hpAntes);
+    await emite(p,'itens');
     await iniciar('Retorno');await fimMira('ok');
     confere('trajeto de retorno confirmado',(await disparos()).at(-1).mesmaOrigem===true);
     await iniciar('Invocar Espírito da Natureza I');await fimMira('ok');

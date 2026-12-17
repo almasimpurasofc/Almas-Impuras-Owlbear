@@ -1,4 +1,6 @@
 import {limparVfx} from './vfx.js';
+import {observarAgua} from './agua-cena.js';
+import {continuosAgua} from './vfx-agua.js';
 import {tornozelos} from './vfx-ar.js';
 import { instalarMira } from './conjurar.js';
 import { POEIRA, continuos, animar } from './animacoes.js';
@@ -279,7 +281,7 @@ function constroi(it, fr) {
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
   if (it.tipo === 'aura') {
-    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl({ tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl(continuosAgua[it.sksl] || { tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;
@@ -314,6 +316,39 @@ function invalidarLocais() {
   vistos.clear();
   desenhos.clear();
 }
+const lerAgua=observarAgua();
+let consumoAgua=Promise.resolve();
+// Na sala inteira, apenas quem lançou a magia consome a gota. Se sair,
+// o primeiro mestre disponível assume. Só a remoção vai para a ficha.
+async function consumirGota({t,e,alvo}){
+  const eu=OBR.player.id;
+  if(!podeEditar(t,fichaDe(t),papel,eu))return;
+  if(e.por!==eu){
+    if(papel!=='GM')return;
+    const outros=await OBR.party.getPlayers();
+    if(outros.some(p=>p.id===e.por||p.role==='GM'&&p.id<eu))return;
+  }
+  let consumida=false;
+  await OBR.scene.items.updateItems([t.id],itens=>{
+    const atual=itens[0],f=fichaDe(atual);
+    if(!f||!podeEditar(atual,f,papel,eu))return;
+    const resto=(f.efx||[]).filter(x=>x.id!==e.id||x.n!==e.n||x.alvos?.[0]!==alvo.id);
+    if(resto.length===(f.efx||[]).length)return;
+    atual.metadata[META].efx=resto;
+    consumida=true;
+  });
+  if(consumida)await OBR.broadcast.sendMessage(EFX,{tok:t.id,id:e.id,n:e.n,alvos:[alvo.id],mira:true,espinhos:true},{destination:'ALL'});
+}
+function vigiarAgua(itens){
+  const {disparos,fins}=lerAgua(itens);
+  // Duas gotas do mesmo conjurador podem disparar no mesmo evento.
+  // A segunda atualização precisa ler o resultado da primeira.
+  for(const d of disparos)consumoAgua=consumoAgua.then(()=>consumirGota(d)).catch(console.warn);
+  for(const {t,e} of fins){
+    if((t.visible||papel==='GM')&&visao(t,fichaDe(t),papel,sala)!=='nada')
+      animar(t,{...e,encerrarAgua:true},new Map(),dpi,C).catch(console.warn);
+  }
+}
 async function reconcilia(itens) {
   if (itens) cenaPendente = itens;
   else planos.clear();
@@ -327,6 +362,7 @@ async function reconcilia(itens) {
       cenaPendente = null;
       const personagem = it => it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP';
       const todos = atuais ? atuais.filter(personagem) : await OBR.scene.items.getItems(personagem);
+      if(!atuais)vigiarAgua(todos);
       const tokens = todos.filter(ativo);
       blocosRegua = todos.filter(t => (t.visible || papel === 'GM') && (t.layer !== 'PROP' || ativo(t))).map(t => {
         const f=fichaDe(t);
@@ -559,7 +595,7 @@ OBR.onReady(async () => {
   OBR.player.onChange(async p => { if (p.role !== papel) { papel = p.role; reconcilia(); } ajustaMenu(p.selection); });
   const lerEscala = async () => { try { const e = await OBR.scene.grid.getScale(); escala = { m: e.parsed.multiplier, u: e.parsed.unit, d: e.parsed.digits }; } catch (e) { } };
   const pronta = async ok => {
-    if(!ok){limparVfx();selecaoMenu=undefined;}
+    if(!ok){lerAgua([]);limparVfx();selecaoMenu=undefined;}
     if (ok) {
       dpi = await OBR.scene.grid.getDpi(); await lerEscala(); cena = await OBR.scene.getMetadata(); reconcilia();
       if (papel === 'GM' && cena[AREAS]) OBR.scene.setMetadata({ [AREAS]: undefined }).catch(() => { });   // áreas da 0.3 (metadata) saem
@@ -583,6 +619,7 @@ OBR.onReady(async () => {
     if (!t.visible && papel !== 'GM') return;
     if(data.mira){
       const ids=Array.isArray(data.alvos)?data.alvos.filter(x=>typeof x==='string').slice(0,64):[];
+      if(data.n==='Flecha de Sangue'&&typeof data.ferido==='string')ids.push(data.ferido);
       const ts=ids.length?await OBR.scene.items.getItems([...new Set(ids)]):[];
       const mapa=new Map(ts.filter(x=>x.visible||papel==='GM').map(x=>[x.id,x]));
       return animar(t,{...data,alvos:ids},mapa,dpi,C).catch(console.warn);
@@ -601,6 +638,7 @@ OBR.onReady(async () => {
   OBR.scene.onReadyChange(pronta);
   OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });
   OBR.scene.items.onChange(its => {
+    vigiarAgua(its);
     Sinc.olha(its.filter(ativo));
     corrigeAreas(its);
     ajustaMenu(undefined,its);

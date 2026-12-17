@@ -73,3 +73,6 @@ SVG só com `path`, sem atributo repetido (com `circle` o ícone pode aparecer v
 - No painel, `data-q` é dos botões de quantidade: não reutilize.
 - Respeite a visibilidade: nada de token escondido ou sob a névoa para jogador (`visivel`, `visao`).
 - Desenhos no mapa são itens locais com `metadata[TAG]` e id estável; o `reconcilia` cria, muda e apaga só o que mudou (assinatura).
+
+### VFX de magias
+Consultar [o progresso](PROGRESSO-VFX.md) e [as decisões por magia](DIRECAO-VFX.md) antes de iniciar outro elemento. O repertório em efeitos.js continua identificando cada magia. A seleção de shaders por nome fica em animacoes.js. Os efeitos de Ar e Água usam vfx.js e os respectivos vfx-ar.js e vfx-agua.js. A observação de dano pertence a agua-cena.js. Atualizar os testes de tempo de vida, o simulador e os registros de progresso junto com o código.
