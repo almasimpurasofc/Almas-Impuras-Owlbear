@@ -20,7 +20,8 @@ import { habDe, disponiveis, opcionais, maxDe, durAuto, durManual, durDe, rodada
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (v, m) => m > 0 ? Math.max(0, Math.min(100, v / m * 100)) : 0;
-const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const relogio = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const hora = t => relogio.format(new Date(t));
 export const MODAL = ID + '/avancado';
 const elSurto = f => (f.surto && f.surto.el && f.surto.el.length ? f.surto.el : f.surtoEl && f.surtoEl.length ? f.surtoEl : f.mana || []).filter(e => AURA_EL[e]).slice(0, 2);
 const nrm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -283,11 +284,16 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     return h && !(f.asasR>0&&h.m?.some(([k])=>k==='asasR')) &&
       (veMorte(f,papel,sala)||!/contra a morte/i.test(h.txt));
   }
-  function avancado(f, pode) {
+  function sec(id, tit, corpo, extra = '') {
+    return `<details class="sec" data-sec="${id}" ${abertos[id] ? 'open' : ''}><summary>${tit}${extra}</summary>${corpo}</details>`;
+  }
+  function historico(f, pode) {
     const desfazivel=pode&&permiteDesfazer(f);
     if(!veMorte(f,papel,sala))f={...f,hist:(f.hist||[]).filter(h=>!/contra a morte/i.test(h.txt))};
+    return sec('hist', 'Histórico', `${(f.hist || []).length ? `<ol class="hist">${f.hist.map(h => `<li><time>${hora(h.t)}</time> ${esc(h.txt)}${h.u ? ` <small>· ${esc(h.u)}</small>` : ''}</li>`).join('')}</ol>${desfazivel ? '<button class="btn o lg" data-a="desfaz">↶ Desfazer a última</button>' : ''}` : '<p class="nt">Nenhuma mudança ainda.</p>'}`, (f.hist || []).length ? ` <small>${f.hist.length}</small>` : '');
+  }
+  function avancado(f, pode) {
     const dis = pode ? '' : 'disabled', gm = papel === 'GM';
-    const sec = (id, tit, corpo, extra = '') => `<details class="sec" data-sec="${id}" ${abertos[id] ? 'open' : ''}><summary>${tit}${extra}</summary>${corpo}</details>`;
     const seg = gm || pode, ativas = (f.cond || []).filter(c => seg || !c.s);
     const aprendidas = pode ? doPers(f) : [];
     const vs = vinc.filter(v => v.de === tokId || (v.para || []).includes(tokId));
@@ -343,7 +349,39 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         <label class="lin"><span>Os jogadores veem</span><select data-vis>${[['', 'Regra da sala (' + ({ tudo: 'tudo', pct: 'só %', barra: 'só a barra', nada: 'nada' }[(f.jog.length ? sala.jogador : sala.npc)]) + ')'], ['tudo', 'Barras e números'], ['pct', 'Só a porcentagem'], ['barra', 'Só a barra'], ['nada', 'Nada (escondido)']].map(([k, n]) => `<option value="${k}" ${f.vis === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <div class="jog">${jogadores.length ? jogadores.map(p => `<label><input type="checkbox" data-jog="${esc(p.id)}" ${f.jog.includes(p.id) ? 'checked' : ''}><i style="background:${esc(p.color)}"></i>${esc(p.name)}</label>`).join('') : '<p class="nt">Nenhum jogador na sala agora.</p>'}</div>
         <p class="nt">Marque quem pode editar este personagem. Quem criou o token também pode.</p>`) : ''}
-      ${sec('hist', 'Histórico', `${(f.hist || []).length ? `<ol class="hist">${f.hist.map(h => `<li><time>${hora(h.t)}</time> ${esc(h.txt)}${h.u ? ` <small>· ${esc(h.u)}</small>` : ''}</li>`).join('')}</ol>${desfazivel ? '<button class="btn o lg" data-a="desfaz">↶ Desfazer a última</button>' : ''}` : '<p class="nt">Nenhuma mudança ainda.</p>'}`, (f.hist || []).length ? ` <small>${f.hist.length}</small>` : '')}`;
+      ${historico(f, pode)}`;
+  }
+
+  // Um gasto comum não muda botões, permissões, condições ou habilidades.
+  // Se o estado de morte mudou ou outra parte da ficha mudou, refazer o painel.
+  function estrutura(t) {
+    const {pv,pvm,pvt,pm,pmm,hist,app,...resto}=fichaDe(t);
+    const {at,sinc,...dados}=app||{};
+    return JSON.stringify([t.id,t.name,t.visible,t.createdUserId,resto,app && dados]);
+  }
+  function atualizarVitais(antes, novo) {
+    if (!antes || !novo || estrutura(antes)!==estrutura(novo)) return false;
+    const f=fichaDe(novo), a=fichaDe(antes);
+    if (!podeEditar(novo,f,papel,eu) || naMorte(a)!==naMorte(f)) return false;
+    if (!av) {
+      if (!el.querySelector('.bls .pv input')) return false;
+      for (const k of ['pv','pvm','pvt','pm','pmm']) {
+        if (a[k]===f[k]) continue;
+        const campo=el.querySelector('[data-k="'+k+'"]');
+        if (campo) campo.defaultValue=campo.value=String(f[k]);
+      }
+      for (const k of ['pv','pm']) {
+        const barra=el.querySelector('.bl.'+k+' .mi i');
+        if (barra) barra.style.width=pct(f[k],f[k+'m'])+'%';
+      }
+    }
+    const h=el.querySelector('details[data-sec=hist]');
+    if (h && JSON.stringify(a.hist)!==JSON.stringify(f.hist)) {
+      abertos.hist=h.open;
+      h.outerHTML=historico(f,true);
+    }
+    ultimoCorpo=null;
+    return true;
   }
 
   let ultimoCorpo;
@@ -606,8 +644,10 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         if (!tokId) return;
         const n = itens.find(i => i.id === tokId) || null, novo = n && n.metadata[META] ? n : null;
         if (sigDe(novo) === sigDe(item)) return;
+        const antes = item;
         item = novo;
         if (editando()) { pendente = true; return; }
+        if (!pendente && atualizarVitais(antes, novo)) return;
         const ae = document.activeElement, qf = ae && ae.id === 'qtd' && el.contains(ae);
         desenha();
         if (qf && !menu) { const x = el.querySelector('#qtd'); if (x) x.focus(); }

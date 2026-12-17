@@ -41,6 +41,7 @@ function rolagemTokens() {
   new MutationObserver(() => { setas(); const on = box.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }).observe(box, { childList: true });
 }
 
+const pctLista=(v,m)=>(m ? Math.min(100,v/m*100) : 0)+'%';
 async function lista(itens) {
   const box = $('#tokens'); if (!box || !(await OBR.scene.isReady())) { if (box) box.innerHTML = ''; return; }
   const sala = salaDe(await OBR.room.getMetadata());
@@ -48,7 +49,24 @@ async function lista(itens) {
     if (!i.metadata?.[META]) return;
     const f = fichaDe(i); return papel === 'GM' || (i.visible && (podeEditar(i, f, papel, eu) || visao(i, f, papel, sala) !== 'nada'));
   });
-  box.innerHTML = its.length ? its.map(i => { const f = fichaDe(i); return `<button data-tok="${i.id}" class="${i.id === escolhido ? 'on' : ''}"><b>${esc(i.name || 'Token')}</b><span class="mb"><i class="pv" style="width:${f.pvm ? Math.min(100, f.pv / f.pvm * 100) : 0}%"></i></span>${vePm(i,f,papel,sala,eu)?`<span class="mb"><i class="pm" style="width:${f.pmm ? Math.min(100, f.pm / f.pmm * 100) : 0}%"></i></span>`:''}</button>`; }).join('')
+  // Preservar a faixa de tokens e sua rolagem quando só a largura muda.
+  const linhas=its.map(i=>{
+    const f=fichaDe(i);
+    const largura=k=>pctLista(f[k],f[k+'m']);
+    return {id:i.id,nome:i.name||'Token',pv:largura('pv'),pm:vePm(i,f,papel,sala,eu)?largura('pm'):null};
+  });
+  const botoes=box.children;
+  if (linhas.length && linhas.length===botoes.length && linhas.every((l,i)=>{
+    const b=botoes[i];
+    return b.dataset.tok===l.id && b.firstElementChild.textContent===l.nome &&
+      b.classList.contains('on')===(l.id===escolhido) && !!b.querySelector('.pm')===(l.pm!==null);
+  })) {
+    linhas.forEach((l,i)=>{
+      for (const k of ['pv','pm']) if (l[k]!==null) botoes[i].querySelector('.'+k).style.width=l[k];
+    });
+    return;
+  }
+  box.innerHTML = linhas.length ? linhas.map(l=>`<button data-tok="${esc(l.id)}" class="${l.id===escolhido?'on':''}"><b>${esc(l.nome)}</b><span class="mb"><i class="pv" style="width:${l.pv}"></i></span>${l.pm!==null?`<span class="mb"><i class="pm" style="width:${l.pm}"></i></span>`:''}</button>`).join('')
     : `<p class="nt">Nenhum personagem com ficha nesta cena. Toque com o botão direito (ou segure) num token e escolha <b>Ativar ficha de Almas Impuras</b>.</p>`;
 }
 

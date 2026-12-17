@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.12.2 — Resposta do painel e animações de vida no celular · Codex · main · 2026-12-17
+
+- O autor pediu manter as animações. Em `src/painel.js` e `src/principal.js`, ao editar PV, PV temporários e PM, atualizamos os valores, os preenchimentos e o histórico sem reconstruir controles nem a lista de personagens. Mudanças de permissões, morte ou estrutura continuam com desenho completo. Em `src/iniciativa.js` usamos os tokens já recebidos no evento.
+- `src/fundo.js` guarda os desenhos locais da extensão, reutiliza os planos de tokens inalterados e evita buscar toda a camada local a cada toque. No celular, reúne notificações próximas por 16 ms para o desenho. O envio à Ficha continua imediato pelo fluxo anterior. As animações retomam da posição desenhada quando a vida muda novamente. Preservados o trecho perdido, o pulso, os números flutuantes e as qualidades gráficas. Sem migração de dados.
+- Comparação com 0.12.1 em Chromium com toque, CPU limitada em 4× e SDK simulado, oito personagens com ficha. Três rodadas de oito cliques programáticos alternando Dano 1 e Cura 1, a partir de 17 PV sem temporários. Mediana do clique até o primeiro quadro com o saldo correto no campo de PV caiu de 171 para 34 ms. Intervalos entre quadros acima de 50 ms passaram de 51/452 para 30/447. A mesa de teste usa SVG. Ainda é preciso verificar o FPS em aparelho e sala reais.
+- Atualizados `docs/EXPANDIR.md`, versões, manifestos, `teste/obr-falso.js` e `teste/e2e.cjs`. Passaram 129 verificações de ponta a ponta, incluindo toques seguidos, quadros intermediários, limpeza dos efeitos, morte e cura. Passaram também build, docs, testes de usos, animações e os 9 testes do Mestre com OWLBEAR. Reverter o commit restaura a versão anterior.
+
 ## 0.12.1 — Teclado padrão nas barras · Codex · main · 2026-12-17
 
 - Por pedido do autor, src/ajuste.js e src/estilo.css deixam de exibir os três botões flutuantes ao editar no celular. src/painel.js usa campos de texto sem forçar teclado numérico nos ajustes com sinal. Enter ou saída confirmam. Vazio, sinal isolado e Esc cancelam. Preservado o seletor de quantidade para dano, cura e PM. Sem mudança de dados ou sincronização.

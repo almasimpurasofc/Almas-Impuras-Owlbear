@@ -16,8 +16,12 @@ const novoId = () => 'x' + (++seq) + Math.random().toString(36).slice(2, 6);
 
 function api(chave, evento) {
   return {
-    async getItems(f) { return copia(filtra(E[chave], f)); },
+    async getItems(f) {
+      if (chave === 'locais' && !Array.isArray(f)) E.leiturasLocais=(E.leiturasLocais||0)+1;
+      return copia(filtra(E[chave], f));
+    },
     async updateItems(f, fn, rapido) {
+      if (chave==='locais' && typeof f?.[0]==='object') E.lotesDiretos=(E.lotesDiretos||0)+1;
       const alvo = Array.isArray(f) && f.length && typeof f[0] === 'object' ? f.map(i => i.id) : f;
       const sel = filtra(E[chave], alvo), rascunho = copia(sel); fn(rascunho);
       rascunho.forEach(d => { const i = E[chave].findIndex(x => x.id === d.id); if (i >= 0) E[chave][i] = { ...d, lastModified: new Date().toISOString() }; });

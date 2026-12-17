@@ -27,6 +27,12 @@ Nomes e regras vêm do livro *Almas Impuras 2e*: não invente mecânica nova.
 - Do aparelho: `localStorage` com prefixo `ai-obr:`.
 - Toda mudança de ficha passa por `salva(fn, texto)` no painel: entra no histórico (desfazer) e aparece para todos.
 
+## Atualizações frequentes de vida e mana
+- Em `src/painel.js`, `atualizarVitais` mantém os campos montados para quem edita. Se criar outro controle que dependa de PV ou PM, atualize-o ali ou peça o desenho completo quando ele mudar.
+- Em `src/fundo.js`, inclua na chave de `planeja` qualquer dado novo de que o desenho dependa. Recalcule efeitos que dependam de outros tokens. Trate os planos já assinados como imutáveis.
+- Guarde em `desenhos` apenas itens locais da extensão. Use `quadroLocal` para agrupar a animação no toque. Ao editar uma ficha, continue lendo o saldo atual do token compartilhado.
+- Para conferir no celular, alterne dano e cura antes do fim da animação, gaste mana, atravesse a metade e o zero, depois recupere. Confira saldo, pulso, números flutuantes, estado de morte e histórico.
+
 ## Nova condição
 1. Em `src/condicoes.js`, acrescente em `CONDICOES`: `{ id: 'atordoado', n: 'Atordoado', cor: '#…', d: 'regra do livro' }` (`v: true` se tiver valor, como Sangramento).
 2. Desenhe `public/cond/<id>.svg` (64×64, mesmo estilo das outras) e gere o PNG: `node ferramentas/icones.cjs <id>`.

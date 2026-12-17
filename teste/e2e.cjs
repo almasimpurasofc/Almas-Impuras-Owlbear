@@ -59,6 +59,45 @@ servidor.listen(0, async () => {
     await p.evaluate(()=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].pv=14);
     await emite(p,'itens'); await p.keyboard.press('Enter'); await espera(180);
     confere('ajuste usa o saldo atualizado enquanto se digitava',(await ficha(p,'t1')).pv===12);
+    await edicao('[data-k=pvt]','0');
+    await espera(1700);
+    await p.evaluate(()=>{
+      const E=window.__obr;
+      E.leiturasLocais=E.lotesDiretos=0;
+      const menu=document.querySelector('#menu').contentDocument,pop=document.querySelector('#pop').contentDocument;
+      window.campos=[menu.querySelector('[data-k=pv]'),pop.querySelector('[data-k=pv]'),pop.querySelector('[data-tok=t1]')];
+      window.framesPV=new Set();
+      E.ouv.locais.push(itens=>{
+        const barra=itens.find(i=>i.id==='t1:pv:f');
+        if(barra)window.framesPV.add(JSON.stringify(barra.commands));
+      });
+    });
+    const alteraPV=acao=>painelToque.locator('[data-a='+acao+']').tap({timeout:3000});
+    await alteraPV('dano');
+    await espera(220);
+    confere('dano mantém trecho perdido e número flutuante no toque',await p.evaluate(()=>{
+      const l=window.__obr.locais;
+      return l.some(i=>i.id.startsWith('t1:pv:f:g:'))&&l.some(i=>i.text?.plainText==='−1 PV');
+    }));
+    await espera(550);
+    confere('barra de vida tem quadros intermediários',await p.evaluate(()=>window.framesPV.size>=3));
+    for(const a of ['cura','dano','dano','cura','cura'])await alteraPV(a);
+    await espera(2100);
+    confere('dano e cura rápidos preservam os campos e o saldo nos dois painéis',await p.evaluate(()=>{
+      const [a,b,t]=window.campos;
+      return a.isConnected && b.isConnected && t.isConnected && a.value==='12' && b.value==='12' &&
+        window.__obr.locais.some(i=>i.id==='t1:pv:n' && i.text.plainText==='12/17');
+    }));
+    confere('sem leituras globais nem resíduos, com desenhos locais reutilizados',await p.evaluate(()=>{
+      const E=window.__obr;
+      return E.leiturasLocais===0 && E.lotesDiretos>0 && !E.locais.some(i=>i.id.startsWith('t1:pv:f:g:')||i.text?.plainText==='−1 PV');
+    }));
+    await edicao(hp,'0');await espera(700);
+    confere('chegar a zero mostra morte no menu e mapa',await painelToque.locator('.morte').count()===1 &&
+      await p.evaluate(()=>window.__obr.locais.some(i=>i.id==='t1:ferida')));
+    await alteraPV('cura');await espera(750);
+    confere('curar retira a morte do menu e mapa',!(await painelToque.locator('.morte').count()) &&
+      !await p.evaluate(()=>window.__obr.locais.some(i=>i.id==='t1:ferida')));
     await p.close();
     p = await pagina('/teste/mesa.html?toque=1');
     let nuvem = {fichas:{xyz:{id:'xyz',atualizado:5,f:{nome:'Ana',pv:'31',pvm:'45',pm:'8',pmm:'10'}}}};
