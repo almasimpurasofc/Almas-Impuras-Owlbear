@@ -10,7 +10,7 @@ export const VINC = ID + '/vinc';     // metadata da cena: [{id, tipo, de, para,
 export const AREAS = ID + '/areas';  // metadata da cena: áreas de magia (ver areas.js)
 export const AVISO = ID + '/aviso';   // canal de mensagens: {tok, txt, cor}
 export const TAG = ID + '/barra';
-export const VERSAO = '0.15.0';
+export const VERSAO = '0.16.0';
 /* endereço de uma página da extensão com a marca da montagem (evita cópia velha no navegador) */
 export const pagina = (p, base = location.href) => { const u = new URL(p, base); u.searchParams.set('m', __MONTAGEM__); return u.href; };
 export const SITE = 'https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/';
@@ -23,6 +23,7 @@ export const ELEMENTOS = [
 /* ---------- ficha guardada no token ---------- */
 export const FICHA_PADRAO = () => ({
   v: 1, pv: 10, pvm: 10, pvt: 0, pm: 10, pmm: 10, ca: 10,
+  temporarios: [], // {id, n, valores, r | descanso, anim}. ajustes guarda só as diferenças aplicadas.
   rec: [],      // recursos com barra: {id, n, v, m, cor, lado: 'dir' (padrão) | 'esq'}
   cont: [],     // contadores: {id, n, v, cor, tk (mostrar no token, padrão sim)}
   cond: [],     // condições: {id, r, v, o, s} (ver condicoes.js)
@@ -79,9 +80,10 @@ export const naMorte = f => !!f && ((f.pvm > 0 && !f.semPv && (Number(f.pv) || 0
 export function alturaMenu(f, pode, so, nh = 0) {
   if (!f) return 200;
   if (so) return 170 + ((f.cond || []).some(c => !c.s) ? 38 : 0);
-  const faixa = pode || (f.cond || []).length ? 38 : 0;
+  const nCond=f.cond?.length||0;
+  const faixa=pode||nCond?38+34*Math.max(0,Math.ceil((nCond+(pode?4:2))/7)-1):0;
   const linhas = Math.ceil((4 + (f.rec || []).filter(r => !r.hab).length + (f.cont || []).length + 1) / 2);
-  const rols = (pode && f.app && f.app.tot ? 38 : 0) + (pode && nh ? 6 + 48 * Math.ceil(nh / 2) : 0);   // salvaguardas e habilidades
+  const rols = (pode && (f.app?.tot||f.baseManual||f.temporarios?.length) ? 38 : 0) + (pode && nh ? 6 + 48 * Math.ceil(nh / 2) : 0);   // salvaguardas e habilidades
   return Math.max(170, Math.min(640, 124 + (pode ? 77 : 0) + faixa + linhas * 63 - (pode ? 0 : 75) + (naMorte(f) && !so ? 44 : 0) + (f.conc && !so ? 42 : 0) + rols));
 }
 
@@ -111,7 +113,9 @@ export function cfg() {
 export function salvaCfg(c) { localStorage.setItem(CFG, JSON.stringify(c)); }
 
 /* ---------- mudanças com histórico (desfazer) ---------- */
+import { atualizar } from './modificadores.js';
 export function aplica(ficha, mudancas, txt, quem) {
+  mudancas=atualizar(ficha,{...mudancas});
   const m = [];
   for (const [k, v] of Object.entries(mudancas)) { if (ficha[k] !== v) { m.push([k, ficha[k], v]); ficha[k] = v; } }
   if (m.length) ficha.hist = [{ t: Date.now(), u: quem || '', txt, m }, ...(ficha.hist || [])].slice(0, 15);

@@ -1,3 +1,6 @@
+import { inconsciente, emFuria } from './automaticos.js';
+import { totais, efeitos, incluir, nivelTotal } from './modificadores.js';
+import { painelMod, acaoMod } from './painel-modificadores.js';
 import { editarBarras } from './ajuste.js';
 import { conhecida, escolhasDe, custoEscolha, grupoDe, gaiaDaFicha, vezesPerfume } from './escolhas.js';
 import { terreno,naPoeira,comPoeira } from './terreno.js';
@@ -80,7 +83,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         for(const {fn,txt} of passos){
           const antes = (num(f.pv) || 0) + (num(f.pvt) || 0);
           const r = fn(f); if (r && typeof r === 'object') aplica(f, r, txt, nome);
-          posDano(f, antes - ((num(f.pv) || 0) + (num(f.pvt) || 0)), x);
+          if(!r?.temporarios&&!r?.efx&&r)posDano(f, antes - ((num(f.pv) || 0) + (num(f.pvt) || 0)), x);
         }
         x.metadata[META] = f;
       }));
@@ -95,14 +98,18 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
      restantes e encerra) e em quem mantém concentração (pede o teste: CD 10 ou metade do dano) */
   function posDano(f, dn, x) {
     if (!(dn > 0)) return;
-    const ca = (f.efx || []).find(e => e.n === 'Cura Acelerada');
+    const ca = f.temporarios.find(e=>e.n==='Cura Acelerada')||(f.efx||[]).find(e=>!e.dirigido&&e.n==='Cura Acelerada');
     if (ca && (num(f.pv) || 0) <= 0) {
       const v = Math.max(1, Math.min(f.pvm || 1, num(ca.r) || 1));
-      f.pv = v; f.efx = f.efx.filter(e => e !== ca); f.morte = null;
+      f.pv=v;f.efx=(f.efx||[]).filter(e=>e!==ca);f.morte=null;
+      if(ca.origem){
+        f.temporarios=f.temporarios.filter(e=>e!==ca);
+        f.dispensados=[...(f.dispensados||[]),ca.id].slice(-80);
+      }
       f.hist = [{ t: Date.now(), u: nome, txt: `Cura Acelerada: voltou com ${v} PV`, m: [] }, ...(f.hist || [])].slice(0, 15);
       OBR.broadcast.sendMessage(AVISO, { tok: x.id, txt: `Cura Acelerada +${v}`, cor: '#7fd8ff' }, { destination: 'ALL' }).catch(() => { });
     }
-    if (vinc.some(v => v.tipo === 'concentracao' && v.de === x.id)) {
+    if (!emFuria(f) && vinc.some(v => v.tipo === 'concentracao' && v.de === x.id)) {
       const cd = Math.max(cdConc(dn), (f.conc && f.conc.cd) || 0);
       f.conc = { cd, t: Date.now() };
       OBR.broadcast.sendMessage(AVISO, { tok: x.id, txt: `Concentração! CD ${cd}`, cor: '#6fe0ff' }, { destination: 'ALL' }).catch(() => { });
@@ -125,7 +132,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   }
   /* rolagens da ficha do app: só as salvaguardas (o dono pediu sem armas no menu) */
   function rolagens(f, pode) {
-    const t = f.app && f.app.tot; if (!t || !pode) return '';
+    const t = (f.app?.tot||f.baseManual||f.temporarios.length)&&totais(f); if (!t || !pode) return '';
     const sv = SV_NOMES.map(([k, n]) => `<button class="rl" data-rs="${k}" title="Salvaguarda de ${n}.">${n} ${sinal(t.sv && t.sv[k])}</button>`).join('');
     return `<div class="rols">${sv}</div>`;
   }
@@ -137,6 +144,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const f0 = fichaDe(item), vis = visual(f0, h), nm = nomeEfx(f0, h);
     if(['presa','flechas-runicas','dobras','gaia-espinho','gaia-invoca','grito','estrategista','pal-magia','kiai'].includes(id)||['Inferioridade','Cura Acelerada','Passos do Vento','Precisão Elétrica'].includes(nm))
       return pedir(id==='gaia-invoca'?'Invocar Espírito da Natureza I':nm,tokId,id,av?MODAL:'');
+    if(id==='furia'&&inconsciente(f0))return OBR.notification.show('Não é possível entrar em Fúria inconsciente.','WARNING');
     if (h.tog) {
       const on = (f0.efx || []).some(e => e.hab === h.id);
       if (!on) OBR.broadcast.sendMessage(EFX, { tok: tokId, k: vis.k, el: vis.el, n: nm, mana: f0.mana }, { destination: 'ALL' }).catch(() => { });
@@ -144,7 +152,11 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     }
     const b0 = (f0.rec || []).find(r => r.hab === h.id);
     if (!b0 || num(b0.v) < qt) return OBR.notification.show(`Sem usos de ${h.n}. Volta no Descanso.`, 'WARNING');
+    const origem=tokId;
+    let interrompe=false;
     return salva(f => {
+      if(id==='furia'&&inconsciente(f))return;
+      if(id==='surto'&&f.surto)return;
       if (!f.rec.some(x => x.hab === h.id && num(x.v) >= qt)) return;
       const r = { rec: f.rec.map(x => x.hab === h.id ? { ...x, v: num(x.v) - qt } : x) };
       if (h.id === 'asas-demoniacas') {
@@ -157,10 +169,19 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         r.pm = Math.min(num(f.pmm), num(f.pm) + Math.max(0, md.int + Math.floor(nv / 2)));
       } else if (durDe(f, h)) {
         r.efx = [...(f.efx || []).filter(e => e.hab !== h.id && e.n !== nm), { id: novoId(), n: nm, k: vis.k, el: vis.el, r: durDe(f, h), hab: h.id }];
-        if (nm === 'Cura Acelerada') Object.assign(r, cura(f, 1));
+        if(id==='furia'){
+          r.efx=r.efx.filter(e=>!/concentração/i.test(efeitoDe(e.n)?.d||''));
+          interrompe=vinc.some(v=>v.de===origem&&v.tipo==='concentracao');
+        }
       }
       return r;
-    }, `${h.n}${qt > 1 ? ' −' + qt : ''} (${num(b0.v) - qt}/${b0.m})`);
+    }, `${h.n}${qt > 1 ? ' −' + qt : ''} (${num(b0.v) - qt}/${b0.m})`).then(async()=>{
+      if(!interrompe)return;
+      const [t]=await OBR.scene.items.getItems([origem]);
+      if(!t||!emFuria(fichaDe(t)||{}))return;
+      const m=await OBR.scene.getMetadata();
+      await OBR.scene.setMetadata({[VINC]:(m[VINC]||[]).filter(v=>v.de!==origem||v.tipo!=='concentracao')});
+    });
   }
   /* linha do menu: um botão por habilidade (toque = usar; liga/desliga acende) */
   function habLinha(f, pode) {
@@ -197,6 +218,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const l = (f.cond || []).filter(c => sec || !c.s);
     return `<div class="cds">${l.map(c => `<button class="cd" data-a="conds" title="${esc(condDe(c.id).n)}${c.r ? ' · ' + c.r + ' rodada(s)' : ''}${c.o ? ' · ' + esc(c.o) : ''}"><img src="./cond/${c.id}.png" alt="${esc(condDe(c.id).n)}">${c.r ? `<i>${c.r}</i>` : ''}${condDe(c.id).v && c.v ? `<i class="v">${c.v}</i>` : ''}</button>`).join('')}
       ${pode ? `<button class="cd mais" data-a="conds" title="Aplicar ou tirar condições">＋</button>` : ''}${!l.length && pode ? '<small>Condições</small>' : ''}
+      ${pode ? `<button class="cd mais" data-a="mods" aria-label="Modificadores temporários" title="Modificadores temporários">±${efeitos(f).length?`<i>${efeitos(f).length}</i>`:''}</button>` : ''}
       ${pode || f.surto ? `<button class="cd surto${f.surto ? ' on' : ''}" data-a="surto" ${pode ? '' : 'disabled'} style="--c:${corSurto(f)}" title="${f.surto ? 'Surto Elemental ativo' + (f.surto.r ? ' · ' + f.surto.r + ' rodada(s)' : '') + (pode ? ' (toque para encerrar)' : '') : 'Entrar em Surto Elemental'}">✦${f.surto && f.surto.r ? `<i>${f.surto.r}</i>` : ''}</button>` : ''}
       ${pode || (f.efx || []).length ? `<button class="cd surto efx${(f.efx || []).length ? ' on' : ''}" data-a="efxs" style="--c:${coresEfx((f.efx || [])[0]?.el, f.mana)[0]}" title="Efeitos de magias e habilidades${(f.efx || []).length ? ': ' + esc(f.efx.map(e => e.n).join(', ')) : ''}">✧${(f.efx || []).length ? `<i>${f.efx.length}</i>` : ''}</button>` : ''}</div>`;
   }
@@ -297,7 +319,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   /* ---------- configurações avançadas ---------- */
   function permiteDesfazer(f){
     const h=f.hist?.[0];
-    return h && !(f.asasR>0&&h.m?.some(([k])=>k==='asasR')) &&
+    return h && h.txt!=='Fim de modificador' && h.txt!=='Efeito recebido' && !(f.asasR>0&&h.m?.some(([k])=>k==='asasR')) &&
       (veMorte(f,papel,sala)||!/contra a morte/i.test(h.txt));
   }
   function sec(id, tit, corpo, extra = '') {
@@ -314,6 +336,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const aprendidas = pode ? doPers(f) : [];
     const vs = vinc.filter(v => v.de === tokId || (v.para || []).includes(tokId));
     return `
+      ${pode ? sec('mods','Modificadores temporários',painelMod(f,esc)) : ''}
       ${sec('cond', 'Condições', `
         ${f.poeira?'<p class="nt">Cego · Fissura. A cegueira da poeira termina ao sair da linha ou quando a magia acaba.</p>':''}
         ${pode ? `<div class="cgrid">${CONDICOES.map(c => { const on = (f.cond || []).some(x => x.id === c.id && !x.auto); return `<button data-cond="${c.id}" class="${on ? 'on' : ''}" style="--c:${c.cor}" title="${esc(c.d)}" aria-pressed="${on}"><img src="./cond/${c.id}.png" alt=""><span>${esc(c.n)}</span></button>`; }).join('')}</div>` : ''}
@@ -412,6 +435,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         if(barra)barra.style.width=pct(r.v,r.m)+'%';
       }
     }
+    const saldo=el.querySelector('[data-md-pv]');
+    if(saldo)saldo.textContent=f.pv+'/'+f.pvm;
     const h=el.querySelector('details[data-sec=hist]');
     if (h && JSON.stringify(a.hist)!==JSON.stringify(f.hist)) {
       abertos.hist=h.open;
@@ -422,6 +447,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   }
 
   let ultimoCorpo;
+
   function desenha() {
     if (!item) {
       el.innerHTML = `<div class="vazio"><img src="./icone.svg" alt=""><p>${tokId ? 'Este token ainda não tem ficha de Almas Impuras.' : 'Selecione um token na mesa para ver a ficha.'}</p>
@@ -490,6 +516,23 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const n = Math.max(1, num(qtd, 1)), f0 = item && fichaDe(item);
     if (b.dataset.q) { if (!e.detail) quantidade(qtd + Number(b.dataset.q)); return; }
     const a = b.dataset.a;
+    if(a==='mods'&&podeEditar(item,f0,papel,eu))return OBR.modal.open({id:MODAL,url:pagina('painel.html?av='+encodeURIComponent(tokId)+'&sec=mods'),width:420,height:620});
+    if(b.hasAttribute('data-aplicar-rd')&&podeEditar(item,f0,papel,eu)){
+      const valor=Number(el.querySelector('[data-fisico]').value);
+      if(Number.isSafeInteger(valor)&&valor>0)return salva(g=>dano(g,Math.max(0,valor-(totais(g).v.rd||0))),'Dano físico após RD');
+      return;
+    }
+    if(b.dataset.poder&&podeEditar(item,f0,papel,eu))return pedir(b.dataset.poder,tokId,'',av?MODAL:'');
+    if(b.closest('.modificadores')&&!b.dataset.desc){
+      if(!podeEditar(item,f0,papel,eu))return;
+      try {
+        const acao=acaoMod(b,el);
+        return salva(g=>{
+          if(!podeEditar(item,g,papel,eu))return;
+          try{return acao.mudar(g);} catch(e){OBR.notification.show(e.message,'WARNING');}
+        },acao.texto);
+      } catch(e){return OBR.notification.show(e.message,'WARNING');}
+    }
     if(a==='desativarvoo')return voo(f=>f.asasR>0?null:{alturaQ:0,vooAtivo:false},'Desativou voo');
     if (b.dataset.voo!=null) {
       const delta=Number(b.dataset.voo);
@@ -519,8 +562,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     }
     if (a === 'concok') return fimConc(true);
     if (a === 'concfalha') return fimConc(false);
-    if (b.dataset.rs && f0.app && f0.app.tot) {
-      const k = b.dataset.rs, n = (SV_NOMES.find(s => s[0] === k) || [, k])[1], x = teste(f0.app.tot.sv && f0.app.tot.sv[k]);
+    if (b.dataset.rs && podeEditar(item,f0,papel,eu)) {
+      const k = b.dataset.rs, n = (SV_NOMES.find(s => s[0] === k) || [, k])[1], x = teste(totais(f0).sv[k]);
       return anuncia(`${n}: ${x.total}${x.nat === 20 ? '!' : ''}`, `Salvaguarda de ${n}: ${x.txt} = ${x.total}${x.nat === 20 ? ' (natural 20)' : x.nat === 1 ? ' (natural 1)' : ''}`, '#f4d77a');
     }
     if (b.dataset.hu && escolhasDe(f0,b.dataset.hu)) {
@@ -529,7 +572,12 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     }
     if (b.dataset.hu) { const h = habDe(b.dataset.hu), br = (f0.rec || []).find(r => r.hab === b.dataset.hu); return usaHab(b.dataset.hu, h && h.id === 'resil' ? Math.max(1, Math.min(passoResil(f0), num(br && br.v))) : 1); }
     if (b.dataset.hres) { const p = passoResil(f0); return salva(f => ({ rec: f.rec.map(r => r.hab === 'resil' ? { ...r, v: Math.min(num(r.m), num(r.v) + p) } : r) }), `Resiliência +${p} (atingido)`); }
-    if (b.dataset.desc) return salva(f => ({ rec: descansa(f) }), 'Descanso: usos de volta');
+    if (b.dataset.desc) return salva(f=>{
+      let temporarios=f.temporarios.filter(e=>!e.descanso);
+      const pv=Math.floor(nivelTotal(f)/2);
+      if(f.app?.raca==='Anão'&&pv>0)temporarios=incluir(temporarios,{id:novoId(),n:'Gordura Anânica',fonte:'raca:anao',valores:{pvt:pv},descanso:true});
+      return {rec:descansa(f),temporarios};
+    },'Descanso: usos de volta');
     if ((b.dataset.hon||b.dataset.hoff)&&gaiaDaFicha(f0))return;
     if (b.dataset.hon) { const id = b.dataset.hon; abertos.hab = true; return salva(f => { const g = { ...f, habOn: [...new Set([...(f.habOn || []), id])] }; return { habOn: g.habOn, rec: sincHab(g) || g.rec }; }, 'Habilidade: ' + (habDe(id) || {}).n); }
     if (b.dataset.hoff) { const id = b.dataset.hoff; return salva(f => { const g = { ...f, habOn: (f.habOn || []).filter(x => x !== id) }; return { habOn: g.habOn, rec: sincHab(g) || g.rec }; }, 'Tirou habilidade: ' + (habDe(id) || {}).n); }
@@ -556,6 +604,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         }
         if(e.k.startsWith('dv-')&&divDe(f0)[1]===e.n&&disponiveis(f0).some(h=>h.id==='pal-divina'))return usaHab('pal-divina');
 
+        if(e.n==='Postura Defensiva'&&disponiveis(f0).some(h=>h.id==='postura'))return usaHab('postura');
         const h=disponiveis(f0).find(h=>!h.tog&&h.n===e.n);
         if(h && !['presa','flechas-runicas','dobras','grito','estrategista','kiai','gaia-espinho'].includes(h.id))return usaHab(h.id);
         return pedir(e.n,tokId,h?.id||'',av?MODAL:'');
@@ -583,6 +632,22 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const q = semAcento(t.value.trim());
     el.querySelectorAll('.efl [data-efn]').forEach(b => { b.hidden = !!q && !q.split(/\s+/).every(w => b.dataset.busca.includes(w)); });
     el.querySelectorAll('.efl h4').forEach(h => { const g = h.nextElementSibling; h.hidden = g && ![...g.children].some(b => !b.hidden); });
+  });
+  el.addEventListener('change',e=>{
+    if(e.target.hasAttribute('data-md-animar')&&podeEditar(item,fichaDe(item),papel,eu)){
+      const id=e.target.dataset.mdAnimar,k=e.target.value;
+      return salva(f=>{
+        if(!efeitos(f).some(x=>x.id===id))return;
+        const visualMod={...f.visualMod};
+        if(k==='padrao')delete visualMod[id];else visualMod[id]=k;
+        return {visualMod};
+      },'Animação do modificador');
+    }
+    if(e.target.hasAttribute('data-arma-mod')&&podeEditar(item,fichaDe(item),papel,eu)){
+      const armaMod=+e.target.value;
+      return salva(()=>({armaMod}),'Escolheu a arma tocada');
+    }
+    if(e.target.hasAttribute('data-md-un'))el.querySelector('[data-md-dur]').disabled=e.target.value==='descanso';
   });
   editarBarras(el, (t, calcular, texto) => {
     if (!item || !podeEditar(item, fichaDe(item), papel, eu)) return;

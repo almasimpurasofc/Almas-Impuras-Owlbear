@@ -1,3 +1,4 @@
+import { dirigidos, emFuria } from './automaticos.js';
 import { alcances, exigeOpcao, validaOpcao } from './opcoes-magia.js';
 import { limite, perto, seletiva, alcance, alcance9 } from './limites.js';
 import OBR, { buildPath, buildText, Command } from '@owlbear-rodeo/sdk';
@@ -11,11 +12,15 @@ import { MIRA, canalMira } from './mira.js';
 import { dadosCusto, calcular } from './custo.js';
 const FERR_MIRA=MIRA+'/mapa';
 
+const opcionais={'Olhar do Campeão':{k:'fraco',el:'Neutro'},'Segredo Viçoso':{k:'cura',el:'Criação'}};
+const podeUsar=(f,n)=>n==='Olhar do Campeão'?f.app?.orig==='Campeão':n!=='Segredo Viçoso'||f.app?.segredosGaia?.includes(n);
 const locais=['Ajudante de Terra','Invocar Espírito da Natureza I','Passo Nebuloso Básico','Portal'];
 const proprio=['Casca Rochosa','Dança das Lâminas','Escudo Pétreo','Golpe Veloz','Passos Leves','Transmutação Bestial I','Transmutação Bestial II'];
 const coletivos=['Lanças de Terra','Troca de Portais','Guardião do Refúgio','Estrategista','Grito de Guerra','Fado','Equinócio'];
 const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Flechas Rúnicas|Ataque com Escudo|Inferioridade|Cura Acelerada|Passos do Vento|Precisão Elétrica|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Golpe Pesado|Impacto Elemental|Canalização Divina|Égide|KIAI/;
 function destino(e){
+  if(e.n==='Olhar do Campeão')return 'alvo';
+  if(e.n==='Segredo Viçoso')return 'grupo';
   if(seletiva(e.n))return 'grupo';
   if(['Segredo Perfumado','Segredo Frutífero'].includes(e.n))return 'eu';
   if(magiaDe(e.n))return magiaDe(e.n).f==='emanacao'?'eu':'area';
@@ -96,6 +101,7 @@ export function instalarMira(ctx){
   }
   function instrucao(){
     if(sangue())return !s.alvos.length?'1/2 · Escolha a vítima do ataque.':s.alvos.length===1?'2/2 · A mesma vítima ou alvo a até '+metrosMira()+' m dela.':'Ataque → magia';
+    if(s.n==='Segredo Viçoso')return 'Escolha 2 ou mais aliados afetados pela magia.';
     if(s.n==='Sede Carmesim')return 'Selecione a criatura viva que você atingiu.';
     if(s.n==='Absorção Sanguínea')return 'Selecione a criatura ferida por você.';
     if(s.tipo==='area'&&s.resumo)return s.resumo;
@@ -110,6 +116,7 @@ export function instalarMira(ctx){
     if(!s.de||faltaOpcao()||s.editando)return false;
     if(pontoPendente()||s.alvos.length>maximo())return false;
     if(sangue())return s.alvos.length===2;
+    if(s.n==='Segredo Viçoso')return s.alvos.length>=2;
     if(s.tipo==='eu')return true;
     if(s.tipo==='guia')return !!s.pontos.length&&!!s.alvos.length;
     if(['ponto','area'].includes(s.tipo))return s.pontos.length===(s.n==='Portal'?2:1);
@@ -166,6 +173,7 @@ export function instalarMira(ctx){
         const casas=new Set(cel.map(c=>c.join(',')));
         const dentro=s.tokens.filter(t=>(t.layer!=='PROP'||fichaDe(t))&&tokenNaArea(casas,blocoToken(t,d)));
         const atingidos=seletiva(s.n)?s.alvos:dentro.filter(t=>t.id!==s.de.id||!conjuradorFora(a));
+        s.atingidos=atingidos.length;
         for(const t of atingidos)if(t.id!==s.de.id)marcados.add(t);
         const forma=rotuloForma(a.f,a.R*1.5);
         const qtd=dentro.length+' na área · '+atingidos.length+(atingidos.length===1?' atingida':' atingidas');
@@ -206,7 +214,7 @@ export function instalarMira(ctx){
     }
   }
   async function iniciar(d){
-    if(!efeitoDe(d.n)&&!d.hab)return;
+    if(!efeitoDe(d.n)&&!d.hab&&!Object.hasOwn(opcionais,d.n))return;
     if(s)await fechar();
     const hab=d.hab||'';
     const t=d.origem?await ler(d.origem):null;
@@ -259,7 +267,7 @@ export function instalarMira(ctx){
     }else if(s.tipo!=='eu'){
       if(!visivel(t))return estado('Toque em uma criatura visível.');
       if(dinamica()&&invalido(t))return estado(invalido(t));
-      if(t.id===s.de.id && s.n==='Presa Jurada')return estado('Escolha outra criatura.');
+      if(t.id===s.de.id && ['Presa Jurada','Olhar do Campeão'].includes(s.n))return estado('Escolha outra criatura.');
       if(sangue()){
         if(!s.alvos.length)s.alvos.push(t);
         else s.alvos[1]=t;
@@ -297,11 +305,15 @@ export function instalarMira(ctx){
     const grupo=grupoDe(s.n);
     if(!conhecida(f,s.n)||(grupo&&f.app&&!f.app.monstro&&h?.id!==grupo))return estado('Escolha essa habilidade no app da Ficha e sincronize o token.');
     if(s.hab&&!h)return estado('Esta habilidade não está mais disponível.');
-    const e=efeitoDe(s.n)||{n:s.n,...visual(f,h)};
+    if(!podeUsar(f,s.n))return estado('Habilidade indisponível na ficha.');
+    const e=efeitoDe(s.n)||{n:s.n,...(opcionais[s.n]||visual(f,h))};
+    if(emFuria(f)&&/concentração/i.test(e.d||''))return estado('Fúria impede concentração.');
     s.de=de;
     const pontos=s.pontos, area=areaAtual();
-    const r=s.r??(e.n==='Presa Jurada'?0:(h&&durDe(f,h))||(e.cont?(rodadasEfeito(f,e)||e.r||0):0));
+    const r=opcionais[s.n]?1:s.r??(e.n==='Presa Jurada'?0:(h&&durDe(f,h))||(e.cont?(rodadasEfeito(f,e)||e.r||0):0));
     const efeito={id:novoId(),n:e.n,k:e.k,el:e.el,r,alvos,pontos,area,hab:s.hab};
+    if(opcionais[s.n]||(h&&Object.hasOwn(dirigidos,e.n)))efeito.dirigido=true;
+    if(s.n==='Segredo Viçoso')efeito.dado=1+Math.floor(Math.random()*4);
     if(sangue()){efeito.ferido=alvos[0];efeito.alvos=[alvos[1]];}
     if(e.n==='Deteriorar Ferimento')efeito.por=OBR.player.id;
     if(s.op){
@@ -347,7 +359,7 @@ export function instalarMira(ctx){
           mudancas.rec=atual.rec.map(b=>b===recurso?{...b,v:b.v-gasto,ajuste:(b.ajuste||0)+1}:b);
         }
         if(permanente){
-          const lista=(atual.efx||[]).filter(x=>e.n!=='Presa Jurada'||x.n!==e.n);
+          const lista=(atual.efx||[]).filter(x=>x.n!==e.n||(!efeito.dirigido&&e.n!=='Presa Jurada'));
           mudancas.efx=[...lista,efeito];
         }
         if(passo||troca){
@@ -384,7 +396,11 @@ export function instalarMira(ctx){
     // Uma falha na entrega do visual nunca deve oferecer um segundo débito.
     try { await OBR.broadcast.sendMessage(EFX,{...efeito,tok:de.id,mira:true},{destination:'ALL'}); }
     catch { await OBR.notification.show('Falha ao transmitir a animação. Confira os usos antes de repetir.','WARNING'); }
-    finally { await fechar(); }
+    finally {
+      const vicoso=magia&&f.app?.segredosGaia?.includes('Segredo Viçoso')&&(alvos.length>=2||area&&s.atingidos>=2);
+      await fechar();
+      if(vicoso)await iniciar({n:'Segredo Viçoso',origem:de.id});
+    }
   }
   canal.onmessage=({data:d})=>agendar(async()=>{
     if(d.acao==='iniciar')return iniciar(d);

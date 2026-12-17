@@ -14,6 +14,8 @@ let blocosRegua=[], mapaTerreno;
    mestre vê os números de todos enquanto os jogadores veem só o que a regra da sala permite.
    As barras ficam na camada ATTACHMENT (abaixo da névoa) e seguem o token (attachedTo). */
 import OBR, { buildPath, buildText, buildImage, buildEffect, Command } from '@owlbear-rodeo/sdk';
+import { visuais } from './modificadores.js';
+import { sincronizarDestinos } from './beneficiarios.js';
 import { META, TAG, ID, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, veMorte, vePm, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
 import { arcoBarra, anel, trecho, ponto, geoToken, estado } from './geometria.js';
 import { planejaCond, planejaVinculos } from './combate.js';
@@ -104,9 +106,10 @@ function planeja(tokens, todos) {
     /* condições: por fora de tudo (barras finas incluídas) */
     planejaFerida(out, t, f, g, C, anel);
     if(veMorte(f,papel,sala))planejaMorte(out, t, f, g, C);
-    planejaAura(out, t, f, g, C, anel);
-    planejaVoo(out,t,f,g,C,anel);
-    continuos(out,t,f,visiveis,dpi,C,indices);
+    const visual=f.temporarios.length||f.visualMod||f.efx?.some(e=>e.dirigido)?visuais(f):f;
+    planejaAura(out,t,visual,g,C,anel);
+    planejaVoo(out,t,visual,g,C,anel);
+    continuos(out,t,visual,visiveis,dpi,C,indices);
     const seg=papel==='GM'||podeEditar(t,f,papel,eu);
     planejaCond(out, t, comPoeira(f,naPoeira(t,dpi,mapaTerreno),seg), g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, seg);
     if (chave) proximos.set(t.id,{chave,itens:out.slice(inicio)});
@@ -364,6 +367,8 @@ async function reconcilia(itens) {
       const todos = atuais ? atuais.filter(personagem) : await OBR.scene.items.getItems(personagem);
       if(!atuais)vigiarAgua(todos);
       const tokens = todos.filter(ativo);
+      const recebidos=sincronizarDestinos(OBR,tokens,papel);
+      if(recebidos)await recebidos;
       blocosRegua = todos.filter(t => (t.visible || papel === 'GM') && (t.layer !== 'PROP' || ativo(t))).map(t => {
         const f=fichaDe(t);
         return { ...blocoToken(t,dpi), token:t, id:t.id, z:f && visao(t,f,papel,sala)!=='nada' ? altura(f) : 0 };

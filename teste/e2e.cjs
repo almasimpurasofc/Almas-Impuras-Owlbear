@@ -25,6 +25,69 @@ servidor.listen(0, async () => {
   try {
     /* 1. barras no token */
     let p;
+    {
+    p=await pagina('/teste/mesa.html?toque=1');
+    p.setDefaultTimeout(4200);
+    const menu=p.frameLocator('#menu'), av=p.frameLocator('#modal');
+    const definir=async patch=>{
+      await p.evaluate(patch=>Object.assign(window.__obr.itens[0].metadata['br.almasimpuras/ficha'],patch),patch);
+      await emite(p,'itens');await espera(700);
+    };
+    await definir({app:{cls:'Berserker 2 / Elementar 5',tot:{md:{for:3,con:1,int:2}},dados:{atr:{for:17,con:12,int:14,des:14,car:10,sab:11}}}});
+    await menu.locator('[data-hu=furia]').tap();await espera(400);
+    const ativo=await ficha(p,'t1');
+    confere('Fúria no botão do token',ativo.pv===31&&ativo.pvm===31&&ativo.ca===16,JSON.stringify([ativo.pv,ativo.pvm,ativo.ca]));
+    await menu.locator('[data-a=mods]').tap();
+    const md=av.locator('.modificadores');
+    await md.waitFor();
+    await p.locator('#modal').evaluate(x=>{x.style.width='355px';x.style.height='680px';});
+    await md.locator('[data-fim-mod]').tap();await espera(380);
+    const fim=await ficha(p,'t1');
+    confere('Fim de Fúria pelo painel',fim.pv===17&&fim.pvm===17&&fim.ca===18&&fim.cond.some(c=>c.id==='exaustao'));
+    await md.locator('[data-md-un]').selectOption('descanso');
+    await md.locator('[data-md-campo]').selectOption('for');
+    await md.locator('[data-aplica-mod]').tap();await espera(350);
+    confere('Força até o descanso',(await md.innerText()).includes('19 (+4)'));
+    await md.locator('[data-desc]').tap();await espera(400);
+    confere('Descanso retira aumento',(await md.innerText()).includes('17 (+3)'));
+    await md.locator('[data-atalho=pmm]').tap();await espera(350);
+    await av.locator('[data-a=fechar]').tap();await espera(200);
+    confere('PM máximos', (await ficha(p,'t1')).pmm===18);
+    await p.frameLocator("#pop").locator("[data-aba=mestre]").click();await espera(280);
+    await p.frameLocator('#pop').locator('[data-a=rodada]').evaluate(b=>b.click());await espera(400);
+    confere('Fim ao avançar a rodada',(await ficha(p,'t1')).pmm===13);
+    await definir({efx:[{id:'ex',n:'Cura Acelerada',r:3,dirigido:true,k:'dv-aqua',hab:'pal-divina',alvos:['t2']}]});
+    const t2=await ficha(p,'t2');
+    confere('Cura em outro token',t2.pv===4&&t2.temporarios?.length===1,JSON.stringify([t2.pv,t2.temporarios]));
+    await definir({efx:[]});
+    confere('Retirada a partir da origem',(await ficha(p,'t2')).temporarios?.length===0);
+    await p.close();
+    }
+    p=await pagina('/teste/mesa.html?toque=1');
+    const menuMod=p.frameLocator('#menu'), painelMod=p.frameLocator('#modal');
+    await menuMod.locator('[data-a=mods]').tap({timeout:3000});
+    const painelTemp=painelMod.locator('.modificadores');
+    await painelTemp.waitFor({timeout:4000});
+    confere('painel de modificadores cabe na largura',await painelTemp.evaluate(x=>x.scrollWidth<=x.clientWidth+1));
+    await painelTemp.locator('[data-md-un]').selectOption('min');
+    await painelTemp.locator('[data-md-anim]').selectOption('invoca');
+    await painelTemp.locator('[data-atalho=ca]').tap();await espera(520);
+    const verMod=()=>p.evaluate(()=>window.__obr.locais.some(i=>i.id.includes('t1:conj:mod-')));
+    const primeira=await ficha(p,'t1');
+    confere('atalho de CA, minuto e animação',primeira.ca===19&&primeira.temporarios[0]?.r===10&&await verMod());
+    await painelTemp.locator('[data-md-animar]').selectOption('off');
+    await painelTemp.locator('[data-md-animar]').blur();await espera(460);
+    confere('desligar só o visual',!(await verMod())&&(await ficha(p,'t1')).ca===19);
+    await painelTemp.locator('[data-md-nome]').fill('Magia de teste');
+    await painelTemp.locator('[data-md-campo]').selectOption('ca');
+    await painelTemp.locator('[data-aplica-mod]').tap();await espera(350);
+    confere('fontes independentes', (await ficha(p,'t1')).ca===21);
+    await painelTemp.locator('[data-fim-mod]').last().tap();await espera(350);
+    confere('encerrar uma fonte mantém a outra', (await ficha(p,'t1')).ca===19);
+    await painelTemp.locator('[data-fim-mod]').tap();await espera(350);
+    confere('CA original ao encerrar', (await ficha(p,'t1')).ca===18);
+    await p.close();
+
     p = await pagina('/teste/mesa.html?toque=1');
     const painelToque = p.frameLocator('#menu');
     const edicao = async (campo, texto, tecla='Enter') => {

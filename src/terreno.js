@@ -20,10 +20,11 @@ export function terreno(itens,dpi,gm=false) {
       else if(m.terreno==='natural')somar(natural,celulasCena(t,dpi));
       else if(m.terreno==='dificil')somar(dificil,celulasCena(t,dpi));
     }
+    if(t.metadata?.[META]?.temporarios?.some(e=>e.origem&&e.n==='Passos do Vento'))vento.add(t.id);
     for(const e of t.metadata?.[META]?.efx||[]){
       const a=areaFissura(e);
       if(a)somar(poeira,celulas(a).map(c=>c.join(',')));
-      if(e.n==='Passos do Vento')somar(vento,e.alvos?.length?e.alvos:[t.id]);
+      if(!e.dirigido&&e.n==='Passos do Vento')somar(vento,e.alvos?.length?e.alvos:[t.id]);
     }
   }
   somar(dificil,poeira);

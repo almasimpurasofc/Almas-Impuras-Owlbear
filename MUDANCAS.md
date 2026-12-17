@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.16.0 — Modificadores temporários · Codex · main · 2026-12-17
+
+- Sobre a 0.15.0. O autor aprovou somar fontes diferentes e renovar a mesma, tempo de jogo (10 rodadas por minuto, 600 por hora), Fúria e Surto pelo livro e o grupo de posturas e efeitos com duração. As demais habilidades situacionais e magias não foram automatizadas. Referências no Drive, Almas Impuras 2e - Alta Qualidade e Ficha Almas Impuras 2e V 1.1, conferidas com os dados da Ficha.
+- Modelo em src/modificadores.js, comum.js, app-ficha.js e sinc.js. app.dados traz escores e componentes dos testes, inclusive no vínculo antigo. temporarios identifica as fontes e ajustes registra as diferenças materializadas. assinatura e doToken removem as parcelas temporárias. Uma Fúria concede e retira PV também no saldo. PV temporários gastos não reaparecem na renovação. Nível de cada habilidade vem da classe. Usos de descanso conservam a base da conta.
+- Painel ± em painel.js, painel-modificadores.js e estilo.css. Atalhos, personalizados, atributos ausentes, limite de DES, testes, arma tocada, dano físico com RD, relógio em rodadas, descanso e encerramento. Iniciativa e rolagens usam os derivados. Animação opcional reaproveita os efeitos locais de fundo.js e voo.js.
+- Habilidades e condições em automaticos.js, habilidades.js, condicoes.js, beneficiarios.js, conjurar.js, iniciativa.js e terreno.js. Mira para beneficiários, conferência de edição no destino e término pela fonte. A decisão de interceptar, identificar quem derrubou um alvo, indicar aliados, qual arma foi tocada e qual dano é físico continua com a mesa. Ver docs/MODIFICADORES.md e README.
+- Compilação por etapa e final, npm run docs, oito scripts .mjs, 183 verificações npm run e2e em Chromium com SDK simulado e nove testes do Mestre passaram. O aviso do Vite sobre fontes.css é anterior e o CSS está em dist/. A mira também foi testada com Grito, Cura Acelerada, Olhar e Segredo Viçoso no simulador. Pendente conferir aparelho físico, renderização no Owlbear e sincronização real com conta e dois jogadores. Para reverter, encerre antes os modificadores da sala e reverta este commit.
+
 ## 0.15.0 — Custo das magias e Foco Elemental · Codex · main · 2026-12-17
 
 - Integrado sobre 0.14.0. Mantidos os efeitos de Ar e Água, terreno, seleção de alvos, engrenagem de alcance e duração e ajustes das barras. Esta versão não inicia a etapa Terra.

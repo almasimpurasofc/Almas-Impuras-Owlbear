@@ -31,7 +31,8 @@ export async function mudaIni(fn) {
   return r;
 }
 /* entra (rolando d20 + bônus) ou sai */
-export const rolaToken = it => { const f = fichaDe(it), b = num(f && f.inib), d = d20(); return { id: it.id, tok: it.id, n: it.name || 'Personagem', v: d + b, b, txt: `d20 ${d} ${fm(b)}` }; };
+import { atualizar, rodar, totais } from './modificadores.js';
+export const rolaToken = it => { const f = fichaDe(it), b = f?totais(f).ini:0, d = d20(); return { id: it.id, tok: it.id, n: it.name || 'Personagem', v: d + b, b, txt: `d20 ${d} ${fm(b)}` }; };
 export async function alternaTokens(its) {
   return mudaIni(st => {
     const atual = st.lista[st.vez];
@@ -45,7 +46,7 @@ export async function alternaTokens(its) {
 }
 
 /* conta 1 rodada numa ficha: condições, Surto e efeitos; empurra em fins o que acabou */
-function passaUma(f0, nome, fins) {
+function passaUma(f0, nome, fins,turno=false) {
   const f = { ...FICHA_PADRAO(), ...f0 }, { cond, fim } = passaRodada(f), su = rodadaSurto(f);
   fim.forEach(c => fins.push(`${condDe(c.id).n} (${nome})`));
   if (f.asasR>0 && --f.asasR===0) {
@@ -55,9 +56,11 @@ function passaUma(f0, nome, fins) {
   if (su.fim) fins.push(`Surto Elemental (${nome})`);
   const efx = (f.efx || []).map(e => e.r > 0 ? { ...e, r: e.r - 1, fim: e.r === 1 } : e);
   efx.filter(e => e.fim).forEach(e => fins.push(`${e.n} (${nome})`));
-  return { ...f, cond, surto: su.surto, efx: efx.filter(e => !e.fim) };
+  const r=atualizar(f,{cond,surto:su.surto,efx:efx.filter(e=>!e.fim),temporarios:rodar(f,fins,nome,turno)});
+  if(f.temporarios.length!==r.temporarios.length||f.efx?.length!==r.efx.length&&f.efx?.some(e=>e.hab))r.hist=[{t:Date.now(),txt:'Fim de modificador',m:[]} ,...(f.hist||[])].slice(0,15);
+  return {...f,...r};
 }
-const temDuracao = m => m && (m.asasR>0 || (m.cond || []).some(c => c.r > 0) || (m.surto && m.surto.r > 0) || (m.efx || []).some(e => e.r > 0));
+const temDuracao = m => m && (m.temporarios?.some(e=>e.r&&!e.origem)||m.asasR>0 || (m.cond || []).some(c => c.r > 0) || (m.surto && m.surto.r > 0) || (m.efx || []).some(e => e.r > 0));
 
 /* conta 1 rodada em tudo que tem duração; devolve o que acabou.
    fora = ids que já contam no próprio turno (os que estão na iniciativa) e ficam de fora aqui */
@@ -79,12 +82,13 @@ export async function comecaTurno(tok) {
   try {
     await OBR.scene.items.updateItems([tok], d => d.forEach(x => {
       let f = { ...FICHA_PADRAO(), ...x.metadata[META] };
-      if ((f.efx || []).some(e => e.n === 'Cura Acelerada') && f.pv < f.pvm) {
+      if ((f.temporarios.some(e=>e.valores.regen>0)||(f.efx||[]).some(e=>!e.dirigido&&e.n==='Cura Acelerada')) && f.pv<f.pvm) {
         f.pv = Math.min(f.pvm, (Number(f.pv) || 0) + 1); if (f.pv > 0) f.morte = null;
         f.hist = [{ t: Date.now(), u: '', txt: 'Cura Acelerada: +1 PV no início do turno', m: [] }, ...(f.hist || [])].slice(0, 15);
         avisos.push(['+1 PV', '#7fd8ff']);
       }
-      if (temDuracao(f)) f = passaUma(f, x.name, fins);
+      if (f.pv>0&&f.cond.some(c=>c.fimFuria))f.cond=f.cond.filter(c=>!c.fimFuria);
+      if (temDuracao(f)) f = passaUma(f, x.name, fins,true);
       if (naMorte(f)) avisos.push(['Teste contra a morte!', '#ff6a76']);
       x.metadata[META] = f;
     }));
@@ -136,9 +140,10 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
     if (a === 'fecha') return acao ? OBR.action.close() : OBR.popover.close(JANELA_INI);
     if (a === 'sel') { const s = (await OBR.player.getSelection()) || [], its = (await OBR.scene.items.getItems(s)).filter(tokenOk).filter(i => papel === 'GM' || podeEditar(i, fichaDe(i), papel, eu)); if (its.length) await alternaTokens(its); return desenha(); }
     if (a === 'todos') { const its = await OBR.scene.items.getItems(i => tokenOk(i) && i.metadata && i.metadata[META]); await mudaIni(st => { for (const it of its) if (!st.lista.some(x => x.tok === it.id)) st.lista.push(rolaToken(it)); ordena(st); }); return desenha(); }
-    let fins = null;
+    let fins = null, anterior;
     await mudaIni(async st => {
       const atual = st.lista[st.vez];
+      anterior=atual?.tok;
       if (a === 'tira') { const i = st.lista.findIndex(x => x.id === id); if (i >= 0 && pode(st.lista[i])) { st.lista.splice(i, 1); if (st.vez > i) st.vez--; } }
       if (a === 'rola') { const x = st.lista.find(y => y.id === id), t = x && porId.get(x.tok); if (x && t) Object.assign(x, rolaToken(t), { id: x.id }); ordena(st, atual); }
       if (a === 'rolanpc') { for (const x of st.lista) { const t = porId.get(x.tok), f = t && fichaDe(t); if (t && !(f && f.jog && f.jog.length)) Object.assign(x, rolaToken(t), { id: x.id }); } ordena(st, atual); }
@@ -148,6 +153,11 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
       if (a === 'fim') { st.lista = []; st.rod = 1; st.vez = 0; }
     });
     if (a === 'prox') {
+      if(anterior&&fichaDe(porId.get(anterior))?.temporarios.some(e=>e.terminando))
+        await OBR.scene.items.updateItems([anterior],itens=>itens.forEach(t=>{
+          const f=fichaDe(t);
+          if(f)t.metadata[META]={...f,temporarios:f.temporarios.filter(e=>!e.terminando)};
+        }));
       const st2 = iniDe(await OBR.scene.getMetadata()), cur = st2.lista[st2.vez], acabou = [];
       if (fins) acabou.push(...(await contaRodada(st2.lista.map(x => x.tok).filter(Boolean))).fins);   // quem não está na iniciativa conta na virada
       if (cur && cur.tok) acabou.push(...(await comecaTurno(cur.tok)).fins);

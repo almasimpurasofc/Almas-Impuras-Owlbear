@@ -71,7 +71,8 @@ export function niveis(f) {
   return m;
 }
 const MD0 = { for: 0, des: 0, con: 0, int: 0, sab: 0, car: 0 };
-export const mods = f => Object.fromEntries(Object.keys(MD0).map(k => [k, num(f.mdM?.[k] ?? f.app?.tot?.md?.[k])]));
+import { totais } from './modificadores.js';
+export const mods = f => totais(f).md;
 // Backups mais antigos podem trazer só os atributos, sem tot.md.
 export function totaisFicha(x, anterior) {
   const t = x.tot || {}, md = { ...t.md };
@@ -94,8 +95,18 @@ export function disponiveis(f) {
 /* opcionais que ainda dá para ligar (segredos da classe que tem; os talentos vêm da ficha do app) */
 export const opcionais = f => gaiaDaFicha(f)?[]:HABS.filter(h => h.opc && (niveis(f)[nrm(h.c)] || 0) >= h.min && !(f.habOn || []).includes(h.id));
 
-export const maxDe = (f, h) => Math.max(0, Math.round(h.max(nivelDe(f, h), mods(f), f) || 0));
-export const durAuto = (f, h) => Math.max(0, Math.round(h.dur(nivelDe(f, h), mods(f), f) || 0));
+// Usos por descanso sincronizam com a conta. Um efeito temporário não concede
+// permanentemente usos adicionais a cada ativação e desativação.
+function modsBase(f){
+  const md={};
+  for(const k of Object.keys(MD0)){
+    const valor=f.app?.dados?.atr?.[k]??f.baseManual?.[k];
+    md[k]=valor!=null?Math.floor((valor-10)/2):num(f.mdM?.[k]??f.app?.tot?.md?.[k]);
+  }
+  return md;
+}
+export const maxDe = (f, h) => Math.max(0, Math.round(h.max(nivelDe(f, h), modsBase(f), f) || 0));
+export const durAuto = (f, h) => Math.max(0, Math.round(h.dur(nivelDe(f, h), h.id==='furia'?modsBase(f):mods(f), f) || 0));
 export const durManual = (f, h) => Math.max(0, Math.round(num(h.id === 'surto' ? f.surtoR : f.habDur?.[h.id])));
 export const durDe = (f, h) => h.id==='asas-demoniacas'?10:durManual(f, h) || durAuto(f, h);
 export function rodadasEfeito(f, e) {

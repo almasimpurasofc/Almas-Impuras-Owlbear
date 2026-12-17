@@ -366,3 +366,21 @@ body.janela-ini .ini { padding-top: 2px; }
 
 .ajustavel::placeholder { color: #f3e7d39c; }
 @media (pointer:coarse) { .bl input.ajustavel { font-size:16px; } }
+
+/* Modificadores no painel avançado */
+.modificadores { display:grid; gap:8px; font-size:12px; min-width:0; }
+.modificadores .md-grade,.modificadores .md-par { display:grid; gap:7px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.modificadores .md-par { grid-template-columns:minmax(62px,1fr) minmax(0,2.6fr); }
+.modificadores :is(input,select,.btn) { width:100%; min-width:0; min-height:40px; white-space:normal; }
+.modificadores label { display:grid; align-content:end; gap:4px; }
+.modificadores article,.modificadores details { padding:8px; border:1px solid var(--borda); border-radius:9px; overflow-wrap:anywhere; }
+.modificadores summary { padding:6px 0; }
+.modificadores b,.modificadores strong { color:var(--ouro); }
+.modificadores time { font-variant-numeric:tabular-nums; }
+.modificadores details .btn { margin-top:8px; }
+.modificadores input { background:#100509; border:1px solid var(--borda); color:var(--texto); padding:8px; border-radius:9px; }
+.modificadores input::placeholder { color:var(--apagado); }
+.modificadores input[type=number] { text-align:center; font-weight:600; font-size:16px; }
+.modificadores article { display:grid; gap:8px; }
+.modificadores article p { margin:0; }
+.modificadores :is(input,select,.btn):focus-visible { outline:2px solid var(--ouro); outline-offset:1px; }

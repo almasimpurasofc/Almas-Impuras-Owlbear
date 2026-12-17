@@ -89,6 +89,10 @@ Abra **Mais → Efeitos de magias e habilidades** no token. Selecione pelo mapa 
 3. Em **Settings › Pages › Source**, escolha **GitHub Actions**: o `.github/workflows/pages.yml` monta e publica o `dist/` a cada push no `main`.
 4. Instale na sala pelo seu `https://<usuário>.github.io/<repositório>/manifest.json`.
 
+## Modificadores temporários
+
+Use **±** no token para aplicar bônus e penalidades, escolher a duração e controlar as animações. Veja o [guia de uso e testes](docs/MODIFICADORES.md) para conferir a sincronização e as habilidades automatizadas.
+
 ## Atualizar
 1. Suba a versão em `src/comum.js` (`VERSAO`), `public/manifest.json`, `public/manifest-iniciativa.json` (campo `version` e os `?v=`) e `package.json`.
 2. Anote em `MUDANCAS.md` e faça o push no `main`. Em uns minutos o site novo está no ar; quem está na sala recarrega a página para pegar.

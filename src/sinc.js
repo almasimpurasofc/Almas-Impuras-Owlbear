@@ -1,3 +1,4 @@
+import { dadosFicha } from './modificadores.js';
 /* Só o dispositivo conectado à conta lê e grava a ficha. No canal da sala
    trafega apenas o pedido de atualização de um token, nunca a sessão. */
 import OBR from '@owlbear-rodeo/sdk';
@@ -48,13 +49,15 @@ async function receber(B, uid, forcarId) {
   for (const [id,e] of estados) {
     if (forcarId && id !== forcarId) continue;
     const x = fichas.get(e.fid);
-    if (x && e.semFoco && (x.atualizado || 0) === e.at) {
+    if (x && e.incompleta && (x.atualizado || 0) === e.at) {
       await OBR.scene.items.updateItems([id], itens => {
         const f=itens[0]?.metadata?.[META];
-        if (mesmo(f,e) && f.app.at===e.at && !Array.isArray(f.app.foco))
-          f.app.foco=[...new Set(x.foco || [])];
+        if (mesmo(f,e) && f.app.at===e.at){
+          if(!Array.isArray(f.app.foco)) f.app.foco=[...new Set(x.foco || [])];
+          f.app.dados ??= dadosFicha(x);
+        }
       });
-      e.semFoco=false;
+      e.incompleta=false;
     }
     if (!x || (!forcarId && (x.atualizado || 0) <= (e.at || 0))) continue;
     if (e.gravando || e.timer) {
@@ -115,7 +118,7 @@ export function olha(tokens) {
     const s = assinatura(f), e = estados.get(t.id);
     if (!e || !mesmo(f,e) || f.app.at !== e.at) {
       clearTimeout(e?.timer);
-      estados.set(t.id, { chave: chave(f.app), fid: f.app.fid, base:s, ultima:s, at:f.app.at, semFoco:!Array.isArray(f.app.foco) });
+      estados.set(t.id, { chave: chave(f.app), fid: f.app.fid, base:s, ultima:s, at:f.app.at, incompleta:!Array.isArray(f.app.foco)||!f.app.dados });
       novo = true;
     } else if (s !== e.ultima) {
       e.ultima = s;

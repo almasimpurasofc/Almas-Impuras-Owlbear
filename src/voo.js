@@ -52,7 +52,7 @@ export function planejaVoo(out,t,f,g,C,anel) {
     .map(([x,y],i)=>[i?Command.LINE:Command.MOVE,x,y]).concat([[Command.CLOSE]]);
   if(q)out.push({...base,id:t.id+':voo:placa',tipo:'forma',cmd,cor:'#180d23',borda:'#ffe3a1',bw:r*.017,opac:.93,z:8},
     {...base,id:t.id+':voo:altura',tipo:'texto',txt,fs,w,lado:'c',px:0,py:y,cor:'#fff3c7',z:9});
-  if(C.qual==='desempenho'||estilo==='Só altitude')return;
+  if(C.qual==='desempenho'||f.ocultarAsas||estilo==='Só altitude')return;
   if(estilo.startsWith('Asas')){
     const R=2.18*r;
     out.push({tok:t.id,id:t.id+':voo:asas',tipo:'aura',sksl:'asas',w:R*2,x:g.cx-R,y:g.cy-R,z:0,

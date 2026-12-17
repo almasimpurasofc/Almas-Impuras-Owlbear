@@ -10,7 +10,7 @@ export const CONDICOES = [
   { id: 'amedrontado', n: 'Amedrontado', cor: '#6a3fa0', d: SEM_REGRA },
   { id: 'confuso', n: 'Confuso', cor: '#a0508a', d: SEM_REGRA },
   { id: 'envenenado', n: 'Envenenado', cor: '#3f8a3a', d: SEM_REGRA },
-  { id: 'exaustao', n: 'Exaustão', cor: '#8a7a3a', d: SEM_REGRA },
+  { id: 'exaustao', n: 'Exaustão', v: true, cor: '#8a7a3a', d: SEM_REGRA },
   { id: 'incapacitado', n: 'Incapacitado', cor: '#6a6a6a', d: SEM_REGRA + ' Um agarrador Incapacitado solta quem estava agarrado.' },
   { id: 'inconsciente', n: 'Inconsciente', cor: '#3a4f8a', d: SEM_REGRA },
   { id: 'morrendo', n: 'Morrendo', cor: '#a3182b', d: 'Recebida quando os Pontos de Vida chegam a 0.' },

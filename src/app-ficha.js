@@ -1,3 +1,4 @@
+import { dadosFicha, baseDoToken, atualizar } from './modificadores.js';
 /* Etapa 5: integração com o aplicativo de ficha (almasimpurasofc/Almas-Impuras-APP).
    Duas formas, as duas grátis:
    1) Sem conta: colar o código/link de compartilhar do app (AIF1./AIF0., "#ficha=") ou abrir o .json
@@ -61,7 +62,7 @@ export function paraToken(x, f0 = {}) {
   for (const c of ss.cond || []) {
     const d = CONDICOES.find(k => norm(k.n) === norm(c.n)); if (!d || cs.some(k => k.id === d.id)) continue;
     const velha = (f0.cond || []).find(k => k.id === d.id);
-    cs.push({ v: d.v ? 1 : 0, o: '', s: false, ...velha, id: d.id, r: Math.max(0, nn(c.r) || 0) });
+    cs.push({ v: d.v ? 1 : 0, o: '', s: false, ...velha, ...(d.id==="exaustao"&&c.v?{v:c.v}:{}), id: d.id, r: Math.max(0, nn(c.r) || 0) });
   }
   r.cond = x.ss ? cs : (f0.cond || []);   // com modo sessão, a ficha manda nas condições
   /* habilidades viram botões; recursos manuais com máximo viram barras */
@@ -73,7 +74,7 @@ export function paraToken(x, f0 = {}) {
   r.app = {
     ...(f0.app || {}), monstro: monstro(x), npc: tipoFicha(x)===2, fimPresa: ss.fimPresa || 0, ...escolhas, fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '',
     // A duração da Fúria não inclui aumentos temporários de Constituição.
-    conBase: nn(f.con) == null ? null : Math.floor((nn(f.con) - 10) / 2),
+    dados: dadosFicha(x), conBase: nn(f.con) == null ? null : Math.floor((nn(f.con) - 10) / 2),
     tot: totaisFicha(x, x.id && f0.app?.fid === x.id ? f0.app?.tot : null), dv: x.dv || null, foco: [...new Set(x.foco || [])], mag: [...new Set([...(x.known || []), ...(x.foco || [])])], tal: [...new Set([...((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), ...escolhas.marciais])], at: x.atualizado || Date.now()
   };
   if (f0.app?.fid !== x.id || (ss.fimPresa || 0) > (f0.app?.fimPresa || 0))
@@ -105,17 +106,19 @@ export function paraToken(x, f0 = {}) {
   r.rec = rec; r.cont = cont;
   const hb = sincHab({ ...f0, ...r });   // usos das habilidades pelo nível novo
   if (hb) r.rec = hb;
-  return r;
+  return atualizar(f0,r,true);
 }
 
 /* ---------- token → app (só o que muda na mesa) ---------- */
-export const assinatura = f => JSON.stringify([f.pv, f.pvm, f.pvt, f.pm, f.pmm, (f.cond || []).map(c => [c.id, c.r]), (f.rec || []).filter(r=>r.hab!=='asas-demoniacas').map(r => r.hab ? [r.hab, r.v, r.m, r.mf] : [r.n, r.v]), (f.cont || []).map(c => [c.n, c.v]), f.ca]);
+const assinar = f => JSON.stringify([f.pv, f.pvm, f.pvt, f.pm, f.pmm, (f.cond || []).map(c => c.id==="exaustao"?[c.id,c.r,c.v]:[c.id,c.r]), (f.rec || []).filter(r=>r.hab!=='asas-demoniacas').map(r => r.hab ? [r.hab, r.v, r.m, r.mf] : [r.n, r.v]), (f.cont || []).map(c => [c.n, c.v]), f.ca]);
+export const assinatura = f => assinar(baseDoToken(f));
 export function doToken(x, f, base) {
+  f=baseDoToken(f);
   const y = JSON.parse(JSON.stringify(x)), g = y.f = y.f || {}, ss = y.ss = y.ss || {};
   g.pv = String(f.pv); g.pvt = f.pvt ? String(f.pvt) : ''; g.pm = String(f.pm);
   for (const k of ['pvm','pmm','ca']) if (f[k] != null) g[k] = String(f[k]);
   const ant = ss.cond || [];
-  ss.cond = (f.cond || []).map(c => { const d = CONDICOES.find(k => k.id === c.id) || { n: c.id }, a = ant.find(k => norm(k.n) === norm(d.n)); return { n: d.n, d: (a && a.d) || '', r: c.r || 0 }; })
+  ss.cond = (f.cond || []).map(c => { const d = CONDICOES.find(k => k.id === c.id) || { n: c.id }, a = ant.find(k => norm(k.n) === norm(d.n)); return { n: d.n, d: (a && a.d) || '', r: c.r || 0, ...(c.id==='exaustao'?{v:c.v||1}:{}) }; })
     .concat(ant.filter(a => !CONDICOES.some(d => norm(d.n) === norm(a.n))));   // condições inventadas na ficha ficam
   const recursos = f.rec || [];
   ss.cont = (ss.cont || []).map(c => {
