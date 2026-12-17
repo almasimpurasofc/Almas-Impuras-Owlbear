@@ -117,6 +117,14 @@ servidor.listen(0, async () => {
         c.postMessage({acao:'iniciar',n,hab});c.close();
       },[n,hab]);
       await p.waitForSelector('#miraTeste',{state:'attached',timeout:3500});
+      const opcao=async texto=>{
+        const b=p.frameLocator('#miraTeste').getByRole('button',{name:texto,exact:true});
+        await b.evaluate(b=>b.click(),null,{timeout:3500});
+        await espera(200);
+      };
+      if(n==='Retorno')await opcao('Sim · retorno');
+      if(n==='Equinócio')await opcao('Noite');
+      if(n==='Invocar Espírito da Natureza I'){await opcao('Céus');await opcao('Ar');}
       await espera(250);await tocar(0);await tocar(1);
     };
     const fimMira=async botao=>{
@@ -174,6 +182,32 @@ servidor.listen(0, async () => {
     await p.evaluate(f=>window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f,antesF);
     await emite(p,'itens');await espera(400);
     confere('encerrar Fissura retira Cego',!await cego());
+    const painelMira=p.frameLocator('#miraTeste');
+    const ajuste=async(r,m)=>{
+      await painelMira.locator('#gear').evaluate(b=>b.click());
+      await painelMira.locator('#dur').fill(r);
+      await painelMira.locator('#alc').fill(m);
+      confere('ajustes cabem no painel',await cabe());
+      await painelMira.locator('form').evaluate(f=>f.requestSubmit());
+      await espera(220);
+    };
+    await iniciar('Fissura no Ar');
+    const cabe=()=>painelMira.locator('main').evaluate(el=>el.scrollWidth<=286&&el.offsetHeight<=182);
+    confere('mira compacta com engrenagem cabe em 286 × 182',await cabe());
+    await ajuste('2','1,5');
+    confere('diminuir alcance invalida o alvo',await painelMira.locator('#ok').isDisabled());
+    await ajuste('2','6');
+    await tocar(1);await fimMira('ok');
+    const corte=(await disparos()).at(-1);
+    confere('alcance e rodadas no evento e duração no token',corte.n==='Fissura no Ar'&&corte.r===2&&corte.alcance===6&&(await ficha(p,'t1')).efx.some(e=>e.id===corte.id));
+    await iniciar('Fissura no Ar');await fimMira('ok');
+    confere('próxima conjuração volta ao padrão',(await disparos()).at(-1).r===0);
+    await iniciar('Retorno');await fimMira('ok');
+    confere('trajeto de retorno confirmado',(await disparos()).at(-1).mesmaOrigem===true);
+    await iniciar('Invocar Espírito da Natureza I');await fimMira('ok');
+    confere('besta e mana no evento',(await disparos()).at(-1).besta==='Céus'&&(await disparos()).at(-1).el==='Ar');
+    await p.evaluate(f=>window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f,antesF);
+    await emite(p,'itens');await espera(350);
     const orig=await ficha(p,'t1');
     const sab=async v=>{
       await p.evaluate(v=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].mdM={sab:v},v);
@@ -188,28 +222,31 @@ servidor.listen(0, async () => {
     await p.evaluate(i=>window.__obr.itens[i].position={x:2100,y:180},extra);
     for(const n of ['Grito de Guerra','Estrategista','Resposta Tática','Lanças de Terra']){
       await iniciar(n);await tocar(extra);
-      confere(n+' rejeita alvo distante',(await mir.locator('p').innerText()).includes('a até '));
+      confere(n+' rejeita alvo distante',(await mir.locator('#mira p').innerText()).includes('a até '));
       await fimMira('sair');
     }
     await p.evaluate(i=>window.__obr.itens[i].position={...window.__obr.itens[1].position},extra);
     await sab(1);await iniciar('Guardião do Refúgio');
     await tocar(extra);
-    confere('SAB +1 bloqueia excedente', (await mir.locator('p').innerText()).includes('Limite de 1'));
+    confere('SAB +1 bloqueia excedente', (await mir.locator('#mira p').innerText()).includes('Limite de 1'));
     await tocar(1);await tocar(0);
     confere('Guardião exclui o próprio caçador',await mir.locator('#ok').isDisabled());
     await sab(2);
     await mir.locator('select').selectOption('extra0',{timeout:3000});await espera(170);
     await tocar(1);
-    confere('lista e mapa compartilham SAB +2',(await mir.locator('p').innerText()).includes('2/2'));
+    confere('lista e mapa compartilham SAB +2',(await mir.locator('#mira p').innerText()).includes('2/2'));
     await sab(0);
     confere('SAB zero retira seleção',await mir.locator('#ok').isDisabled());
     await sab(1);await tocar(1);await fimMira('ok');
     confere('apenas outra criatura recebe Guardião',(await disparos()).at(-1).alvos.join()==='t2');
     for(const n of ['Equinócio','Fado']){
       await iniciar(n);
-      if(n==='Equinócio')await tocar(1);
+      if(n==='Equinócio'){
+        confere('Noite antes da área',(await mir.locator('strong').innerText()).includes('Noite'));
+        await tocar(1);
+      }
       await tocar(extra);await tocar(extra+1);await tocar(extra+2);
-      confere(n+' bloqueia o quarto alvo',(await mir.locator('p').innerText()).includes('Limite de 3'));
+      confere(n+' bloqueia o quarto alvo',(await mir.locator('#mira p').innerText()).includes('Limite de 3'));
       await fimMira('sair');
     }
     await p.evaluate(([i,f])=>{window.__obr.itens.splice(i,3);window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f;},[extra,orig]);

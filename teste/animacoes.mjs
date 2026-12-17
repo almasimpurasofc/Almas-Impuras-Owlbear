@@ -25,6 +25,14 @@ for(const e of BIBLIOTECA){
   E.ouv.locais=[itens=>{
     if(!itens.length)return;
     quadros++;
+    if(e.el==='Ar'&&e.c==='Magia'){
+      assert.equal(itens.length,1);
+      const [fx]=itens;
+      assert.equal(fx.blendMode,'PLUS');
+      assert.ok(fx.uniforms.some(v=>v.name==='prog'&&v.value>=0&&v.value<=1));
+      assert.ok(fx.sksl.includes('half4 main'));
+      return;
+    }
     assert.ok(itens.every(i=>i.commands.length && i.commands.every(c=>c.every(Number.isFinite))),e.n);
     assert.ok(itens.every(i=>i.style.fillOpacity>=0 && i.style.fillOpacity<=1 && i.style.strokeOpacity>=0 && i.style.strokeOpacity<=1),e.n);
   }];

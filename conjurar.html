@@ -1,4 +1,29 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conjurar</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:transparent;color:#fff1de;font:13px system-ui}main{padding:9px;background:linear-gradient(145deg,#471325,#170811);border:1px solid #c99751;border-radius:14px}strong{color:#ffda93;font:600 16px Georgia;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}p{margin:5px 0;min-height:36px;max-height:56px;overflow:auto}div{display:flex;gap:5px}button{flex:1;border:1px solid #a87c48;background:#2a0a14;border-radius:9px;color:inherit;min-height:38px;font-size:13px}#ok{background:#f4cb7d;color:#271017;font-weight:bold}button:disabled{opacity:.48}
-select{width:100%;height:34px;background:#2a0a14;color:#ffdf94;border:1px solid #916535;border-radius:7px;margin-bottom:6px;font:13px system-ui}p{max-height:48px}</style></head><body><main><strong>Conjurar</strong><p>Escolha o conjurador na cena.</p><select aria-label="Escolher criatura"></select><div><button id="sair">Cancelar</button><button id="voltar">Voltar</button><button id="ok" disabled>Confirmar</button></div></main><script type="module" src="./src/confirmar.js"></script></body></html>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:transparent;color:#fff1de;font:13px system-ui}
+main{padding:9px;background:linear-gradient(145deg,#471325,#170811);border:1px solid #c99751;border-radius:14px}
+strong{color:#ffda93;font:600 16px Georgia;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+p{margin:5px 0;min-height:36px;max-height:48px;overflow:auto}
+div{display:flex;gap:5px}
+button{flex:1;min-width:0;border:1px solid #a87c48;background:#2a0a14;border-radius:9px;color:inherit;min-height:38px;font-size:13px;padding:3px}
+.primary{background:linear-gradient(#ffe1a4,#d19b43);color:#271017;font-weight:bold}
+button:disabled{opacity:.48}
+select,input{width:100%;height:34px;background:#2a0a14;color:#ffdf94;border:1px solid #916535;border-radius:7px;margin:0 0 6px;padding:4px;font:13px system-ui}
+#gear{flex:0 0 37px;color:#ffda93;display:grid;place-items:center}
+[hidden]{display:none!important}
+label{flex:1;min-width:0;color:#ffd794}
+small{display:block;line-height:15px;min-height:30px;margin:4px 0;color:#f0cfa9}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffdb91}
+</style></head><body><main><strong>Conjurar</strong>
+<section id="mira"><p aria-live="polite">Escolha o conjurador na cena.</p><select aria-label="Escolher criatura"></select>
+<div><button id="sair">Cancelar</button><button id="voltar">Voltar</button>
+<button id="gear" title="Ajustar conjuração" aria-label="Ajustar conjuração" hidden>
+<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2h4l.6 2.6 2.1 1.2 2.5-.7 2 3.5-1.9 1.9v3l1.9 1.9-2 3.5-2.5-.7-2.1 1.2L14 22h-4l-.6-2.6-2.1-1.2-2.5.7-2-3.5 1.9-1.9v-3L2.8 8.6l2-3.5 2.5.7 2.1-1.2Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
+<button class="primary" id="ok" disabled>Confirmar</button></div></section>
+<form hidden><small></small><div>
+<label>Rodadas<input id="dur" type="number" min="0" max="99999" inputmode="numeric"></label>
+<label><span>Alcance (m)</span><input id="alc" type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?"></label>
+</div><div><button type="button" id="fechar">Voltar</button><button type="button" id="padrao">Padrão</button><button class="primary">Aplicar</button></div></form>
+<section id="antes" hidden><p></p><div></div><div><button id="cancelar">Cancelar</button></div></section>
+</main><script type="module" src="./src/confirmar.js"></script></body></html>

@@ -6,7 +6,7 @@ import { niveis } from './habilidades.js';
 export function areaFissura(e) {
   const a=e.area;
   if(e.n==='Fissura' && a?.f==='reta' && Array.isArray(a.o) && a.o.length===2 &&
-      a.o.every(Number.isFinite) && Number.isFinite(a.ang))return {f:'reta',R:4,o:a.o,ang:a.ang};
+      a.o.every(Number.isFinite) && Number.isFinite(a.ang))return {f:'reta',R:e.tamanho>0&&e.tamanho<=60?Math.max(1,Math.round(e.tamanho/1.5)):4,o:a.o,ang:a.ang};
 }
 
 export function terreno(itens,dpi,gm=false) {

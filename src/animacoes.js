@@ -1,11 +1,13 @@
 // Quadros vetoriais no cliente. Nenhuma trajetória é gravada como item da cena.
-import OBR,{buildPath,Command} from '@owlbear-rodeo/sdk';
+import {ar} from './vfx-ar.js';
+import {reproduzir} from './vfx.js';
+import OBR,{buildPath,buildEffect,Command} from '@owlbear-rodeo/sdk';
 import {novoId,fichaDe} from './comum.js';
 import {geoToken} from './geometria.js';
 import {areaFissura} from './terreno.js';
 import {seletiva} from './limites.js';
 import {blocoToken,tokenNaArea,celulas,contornoCmd,magiaDe} from './areas.js';
-import {areaDe} from './conjurar.js';
+import {areaConfigurada} from './conjurar.js';
 import {coresEfx,planejaEfx} from './efeitos.js';
 
 const tau=Math.PI*2, limite=v=>Math.min(1,Math.max(0,v));
@@ -33,7 +35,7 @@ function dados(t,e,visiveis,d){
   const de=pos(t,d), pontos=Array.isArray(e.pontos)?e.pontos.slice(0,2).filter(ponto):[];
   const alvos=Array.isArray(e.alvos)?e.alvos.map(id=>visiveis.get(id)).filter(Boolean).map(t=>pos(t,d)):[];
   const a=magiaDe(e.n), area=areaFissura(e) || a && (a.f==='reta' && e.area && e.area.f===a.f && Number.isFinite(e.area.ang) && Array.isArray(e.area.o) && e.area.o.length===2 && e.area.o.every(Number.isFinite)
-    ? {f:a.f,R:Math.round(a.t/1.5),ang:e.area.ang,o:e.area.o} : areaDe(e.n,t,pontos[0],d));
+    ? {f:a.f,R:Math.max(1,Math.round((e.tamanho>0&&e.tamanho<=60?e.tamanho:a.t)/1.5)),ang:e.area.ang,o:e.area.o} : areaConfigurada(e.n,t,pontos[0],d,e.tamanho));
   let cel=[],centro;
   if(area){
     cel=celulas(area);
@@ -83,6 +85,10 @@ export function continuos(out,origem,f,visiveis,d,C,indices){
       const indice=indices.get(chave)||0;indices.set(chave,indice+1);
       const r=p.r||(area?Math.max(.5,area.R*(area.f==='quadrado'?.45:.68)):.45)*d;
       const g={cx:p.x,cy:p.y,r};
+      if(e.n==='Passos Leves'){
+        out.push({id:id+':pes',tok:p.id,tipo:'aura',sksl:'tornozelos',uni:[],x:p.x-1.5*r,y:p.y-1.5*r,w:r*3,z:1});
+        continue;
+      }
       planejaEfx(out,{id:p.id},{mana:f.mana,efx:[e]},g,C,indice,id+':'+j++);
       if(e.n==='Presa Jurada')out.push({id:id+':presa',tok:p.id,x:p.x,y:p.y,tipo:'forma',
         cmd:marca(0,0,r*1.15),cor:'#ff942b',opac:.32,borda:'#ffcd60',bw:r*.047,z:4});
@@ -124,11 +130,6 @@ function quadro(n,k,de,p,d,t,cel,cores,indice){
       add(mover([[.21,0],[0,.075],[-.065,.045],[-.1,0],[-.065,-.05],[0,-.075]],x,y,drena?angulo:a,d*.8),'#970c28',.94,'#ff7182',.015,fim);
     }
     if(drena)add(arco(de.x,de.y,d*(.18+.48*impacto)),'#ff5161',.13,'#ffb7aa',.033,impacto*fim);
-  }else if(n==='Retorno'||n==='Volí Tyfónas'){
-    const q=n==='Retorno'?Math.sin(Math.PI*t):limite(t/.66);
-    const x=de.x+(p.x-de.x)*q,y=de.y+(p.y-de.y)*q;
-    if(n==='Retorno')add(mover(flecha,x,y,angulo+tau*t*2,d),base,.9,luz,.024,fim);
-    else for(let i=0;i<6;i++)add(arco(x,y+d*(.27-.11*i),d*(.08+i*.065),t*16+i,t*16+i+4.95,d*.089),base,.13,i%2?luz:base,.032,fim);
   }else if(n==='Espírito da Sorte'||n==='Guardião do Refúgio'){
     const q=limite(t*1.75),x=de.x+(p.x-de.x+.38*d)*q,y=de.y+(p.y-de.y-.42*d)*q-d*Math.sin(q*Math.PI)*.35;
     add(arco(x,y,.095*d),luz,.95,base,.034,fim);
@@ -158,7 +159,7 @@ function quadro(n,k,de,p,d,t,cel,cores,indice){
       const a=tau*i/lados+s*t*2.2;return [p.x+r*Math.cos(a),p.y+r*Math.sin(a)];
     })),base,.075,s===1?luz:base,.025,fim);
     add(mover([[0,-.32],[.08,-.06],[.24,0],[.08,.06],[0,.32],[-.08,.06],[-.24,0],[-.08,-.06]],p.x,p.y,t*3,d),base,.88,luz,.02,fim);
-  }else if(n==='Lanças de Terra'||/Flecha|Disparo|Tensionar|Cacos de Gelo|Arremessar Rocha|Fissura no Ar/.test(n)){
+  }else if(n==='Lanças de Terra'||/Flecha|Disparo|Tensionar|Cacos de Gelo|Arremessar Rocha/.test(n)){
     const terra=n==='Lanças de Terra',gelo=/Gelo|Gélida/.test(n),sangue=/Sangue/.test(n);
     const forma=terra?lanca:/Cacos|Rocha/.test(n)?estilhaço:flecha;
     const total=terra?3:n==='Cacos de Gelo'?7:1;
@@ -228,6 +229,20 @@ export async function animar(t,e,tokens,d,C){
   if(typeof e.n!=='string'||!e.n||C.efxv===false)return;
   const {de,destinos,cel}=dados(t,e,tokens,d);
   if(!destinos.length)return;
+  if(Object.hasOwn(ar,e.n)){
+    const [ms,shader]=ar[e.n],p=destinos[0];
+    // Sem confirmação do ponto anterior não projetamos um caminho fictício.
+    const origem=e.n==='Passos Leves'||(e.n==='Retorno'&&!e.mesmaOrigem)?p:de;
+    const margem=Math.max(d*1.48,1.55*de.r);
+    const x=Math.min(origem.x,p.x)-margem,y=Math.min(origem.y,p.y)-margem;
+    const local=q=>({x:(q.x-x)/d,y:(q.y-y)/d});
+    const uni={prog:0,budget:10,unidade:d,inicio:local(origem),destino:local(p),raioToken:Math.max(.2,(origem.r||d*0.5)/d)};
+    const item=buildEffect().id(novoId()).name(e.n).effectType('STANDALONE').blendMode('PLUS')
+      .width(Math.abs(origem.x-p.x)+2*margem).height(Math.abs(origem.y-p.y)+2*margem)
+      .position({x,y}).layer('ATTACHMENT').locked(true).disableHit(true).sksl(shader)
+      .uniforms(Object.entries(uni).map(([name,value])=>({name,value}))).build();
+    return reproduzir(OBR.scene.local,item,ms,C.qual==='desempenho');
+  }
   de.quantidade=destinos.length;
   const cores=coresEfx(e.el,fichaDe(t)?.mana);
   const quadros=u=>destinos.flatMap((p,i)=>quadro(e.n,e.k,de,p,d,u,cel,cores,i));

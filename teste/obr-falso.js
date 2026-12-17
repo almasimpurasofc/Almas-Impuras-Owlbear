@@ -61,7 +61,7 @@ const OBR = {
   notification: { async show(m, t) { E.avisos.push([m, t || 'DEFAULT']); } },
   popover: { async open(o) {
     if(!o.id.endsWith('/conjurar'))return;
-    const tela=T.document.createElement('iframe');tela.id='miraTeste';tela.src=o.url;
+    const tela=T.document.createElement('iframe');tela.id='miraTeste';tela.src=o.url;tela.width=o.width;tela.height=o.height;
     T.document.body.append(tela);
   }, async close(id) { if(id.endsWith('/conjurar')) T.document.querySelector('#miraTeste')?.remove(); } },
   modal: { async open(m) { E.modal = m; emite('modal', m); }, async close() { E.modal = null; emite('modal', null); } },

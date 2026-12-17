@@ -38,6 +38,12 @@ Fissura aplica Cego dentro da poeira e altera o custo das casas da linha. Para c
 
 Fichas antigas de Discípulo de Gaia conservam os segredos configurados no token até a primeira escolha na Ficha. Os talentos marciais adicionais aparecem junto aos talentos do personagem. Confira os pré-requisitos na mesa.
 
+## Ajustar uma conjuração
+
+Em **Magias**, toque na engrenagem ao lado de **Confirmar**. Informe rodadas e alcance em metros e toque em **Aplicar**. O ajuste vale só para este lançamento. Use **Padrão** para limpar os dois campos. Com zero rodadas o efeito é instantâneo. Para áreas que começam no conjurador, ajuste a dimensão da área em vez da distância até o centro.
+
+Em **Retorno**, confirme se continua no ponto de arremesso. Se mudou de posição, marque a localização da arma para ver o vento ali. Em **Equinócio**, escolha Dia ou Noite. Em **Invocar Espírito da Natureza I**, escolha a besta e sua mana antes de apontar a casa. A mesa resolve ataques, dano e salvaguardas.
+
 ## Escolha de alvos
 
 Abra **Mais → Efeitos de magias e habilidades** no token. Selecione pelo mapa ou pela lista. Em grupos, toque de novo para desmarcar. Em **Lanças de Terra**, repetir o alvo atribui outra lança. Use **Voltar** para retirar a última.

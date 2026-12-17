@@ -1,3 +1,4 @@
+import { alcances, exigeOpcao, validaOpcao } from './opcoes-magia.js';
 import { limite, perto, seletiva, alcance, alcance9 } from './limites.js';
 import OBR, { buildPath, buildText, Command } from '@owlbear-rodeo/sdk';
 import { conhecida, grupoDe, custoEscolha } from './escolhas.js';
@@ -24,8 +25,11 @@ function destino(e){
   return ataque.test(e.n)?'alvo':'eu';
 }
 export function areaDe(n,origem,p,D){
+  return areaConfigurada(n,origem,p,D);
+}
+export function areaConfigurada(n,origem,p,D,tamanho){
   const m=magiaDe(n); if(!m)return;
-  const blk=blocoToken(origem,D),R=Math.round(m.t/1.5);
+  const blk=blocoToken(origem,D),R=Math.max(1,Math.round((tamanho>0&&tamanho<=60?tamanho:m.t)/1.5));
   const area={f:m.f,R};
   if(m.f==='emanacao')area.blk=blk;
   else if(!p)return;
@@ -44,31 +48,54 @@ export function instalarMira(ctx){
   const visivel=t=>t && (t.visible || ctx.papel()==='GM') && ['CHARACTER','MOUNT','PROP'].includes(t.layer);
   const autorizado=t=>visivel(t)&&fichaDe(t)&&podeEditar(t,fichaDe(t),ctx.papel(),OBR.player.id);
   const ler=async id=>(await OBR.scene.items.getItems([id]))[0];
+  const faltaOpcao=()=>exigeOpcao(s.n)&&!s.op;
+  const tamanho=()=>{const a=magiaDe(s.n);return !!a&&!a.al;};
+  const metrosMira=()=>!tamanho()&&s.m || alcance(s.n) || (s.n==='Fissura no Ar'?15:
+    s.n==='Invocar Espírito da Natureza I'?6:s.n==='Retorno'&&s.op?.mesmaOrigem?9:0);
+  const areaAtual=()=>areaConfigurada(s.n,s.de,s.pontos[0],D(),tamanho()?s.m:null);
+  function config(){
+    const e=efeitoDe(s.n);
+    if(e?.c!=='Magia')return null;
+    const baseR=s.de&&e.cont?rodadasEfeito(fichaDe(s.de),e)||e.r:e.r;
+    const baseM=tamanho()?magiaDe(s.n).t+' m':s.n==='Volí Tyfónas'?'Arma':s.n==='Passo Nebuloso Básico'?'6 m':alcances[s.n];
+    return {r:s.r,m:s.m,baseR,baseM,tamanho:tamanho()};
+  }
   const pontoPendente=()=>s.n==='Equinócio'&&!s.pontos.length;
   function centroValido(p){
+    const metros=metrosMira();
+    if(!metros||tamanho())return true;
+    if(s.tipo==='ponto'||s.tipo==='guia'){
+      const alvo={x:Math.floor(p.x/D()),y:Math.floor(p.y/D()),n:1};
+      if(s.n==='Portal'){
+        const a=s.pontos[0];
+        if(!a||a===p||s.pontos.length===2&&s.pontos[1]!==p)return true;
+        return perto({x:Math.floor(a.x/D()),y:Math.floor(a.y/D()),n:1},alvo,metros);
+      }
+      return perto(blocoToken(s.de,D()),alvo,metros);
+    }
     const x=Math.round(p.x/D()),y=Math.round(p.y/D());
-    return perto(blocoToken(s.de,D()),{x:x-1,y:y-1,n:2});
+    return perto(blocoToken(s.de,D()),{x:x-1,y:y-1,n:2},metros);
   }
-  const dinamica=()=>seletiva(s.n)||alcance(s.n)||s.n==='Guardião do Refúgio';
+  const dinamica=()=>seletiva(s.n)||alcance(s.n)||s.n==='Guardião do Refúgio'||metrosMira()>0;
   const maximo=()=>limite(s.n,fichaDe(s.de));
   function invalido(t) {
     if(!visivel(t)||t.layer==='PROP'&&!fichaDe(t))return 'Escolha uma criatura visível.';
     if(t.id===s.de.id && ['Guardião do Refúgio','Resposta Tática','Grito de Guerra'].includes(s.n))return 'Escolha outra criatura.';
-    const metros=alcance(s.n);
+    const metros=metrosMira();
     if(metros&&!perto(blocoToken(s.de,D()),blocoToken(t,D()),metros))return 'Escolha uma criatura a até '+metros+' m.';
     if(seletiva(s.n)&&!tokenNaArea(s.casas,blocoToken(t,D())))return 'Escolha dentro da área.';
     return '';
   }
   function instrucao(){
-    if(s.n==='Troca de Portais')return s.alvos.length+'/2 criaturas voluntárias a até 6 m.';
-    if(s.n==='Lanças de Terra')return s.alvos.length+'/3 lanças · até 15 m. Pode repetir o alvo.';
-    if(pontoPendente())return 'Escolha o centro a até 9 m. Depois, até 3 criaturas.';
+    if(s.n==='Troca de Portais')return s.alvos.length+'/2 criaturas voluntárias a até '+metrosMira()+' m.';
+    if(s.n==='Lanças de Terra')return s.alvos.length+'/3 lanças · até '+metrosMira()+' m. Pode repetir o alvo.';
+    if(pontoPendente())return 'Escolha o centro a até '+metrosMira()+' m. Depois, até 3 criaturas.';
     if(s.n==='Guardião do Refúgio')return maximo() ? 'SAB · '+s.alvos.length+'/'+maximo()+' outras criaturas. Toque para alternar.' : 'Sem alvos. Confira o modificador de Sabedoria na ficha.';
     if(seletiva(s.n))return s.alvos.length+'/3 escolhidas · '+s.resumo;
     if(alcance9(s.n))return (s.n==='Resposta Tática'?'1 aliado':s.alvos.length+' selecionados')+' · até 9 m';
   }
   function pronto(){
-    if(!s.de)return false;
+    if(!s.de||faltaOpcao()||s.editando)return false;
     if(pontoPendente()||s.alvos.length>maximo())return false;
     if(s.tipo==='eu')return true;
     if(s.tipo==='guia')return !!s.pontos.length&&!!s.alvos.length;
@@ -77,36 +104,38 @@ export function instalarMira(ctx){
   }
   function estado(aviso){
     const texto=!s.de?'Toque no conjurador que você controla.':
-      dinamica()?instrucao():
-      s.n==='Passo Nebuloso Básico'?'Escolha uma casa livre e visível a até 6 m.':
+      instrucao()||(
+      s.n==='Passo Nebuloso Básico'?'Escolha uma casa livre e visível a até '+(s.m??6)+' m.':
       s.tipo==='eu'?'Confirme o efeito no próprio conjurador.':
       s.tipo==='area'?'Toque na área ou direção e confirme.':
       s.tipo==='ponto'?s.n==='Portal'?'Escolha a entrada e a saída.':'Toque na casa de destino.':
       s.tipo==='guia'&&!s.pontos.length?'Escolha uma casa e depois uma criatura.':
-      s.tipo==='grupo'?'Toque nos alvos. Repita para desmarcar.':'Toque no alvo e confirme.';
+      s.tipo==='grupo'?'Toque nos alvos. Repita para desmarcar.':'Toque no alvo e confirme.');
     const nomes=s.alvos.map(t=>t.name||'Alvo').join(', ');
     const selecionados=new Set(s.alvos.map(t=>t.id));
     const disponivel=t=>{
       if(!s.de)return autorizado(t);
       if(s.tipo==='eu'||!visivel(t))return false;
-      if(!dinamica()||pontoPendente())return true;
+      if(!dinamica()||pontoPendente()||s.tipo==='area'||s.tipo==='ponto')return true;
       return !invalido(t)&&(s.tipo!=='grupo'||s.alvos.length<maximo()||selecionados.has(t.id));
     };
     const lista=s.tokens.filter(disponivel).map(t=>[t.id,(selecionados.has(t.id)?'✓ ':'')+(t.name||'Sem nome')]);
     const ponto=pontoPendente()||['area','ponto'].includes(s.tipo)||s.tipo==='guia'&&!s.pontos.length;
     const etapa=!s.de?'Conjurador':ponto?'Área centrada ou orientada pelo token':'Alvo';
     const msg=aviso||[s.de?.name,dinamica()?texto:s.resumo||texto,nomes].filter(Boolean).join(' · ');
-    canal.postMessage({acao:'estado',id:s.id,n:s.n,pronto:pronto(),lista,etapa,msg});
+    const extra=[s.op?.fase,s.op?.besta,s.op?.mana].filter(Boolean).join(' · ');
+    const ajuste=[s.r!=null?(s.r?s.r+' rod.':'Instantânea'):'',s.m!=null?s.m+' m':''].filter(Boolean).join(' · ');
+    canal.postMessage({acao:'estado',id:s.id,n:s.n,pronto:pronto(),lista,etapa,extra,antes:faltaOpcao(),config:config(),msg:[ajuste,msg].filter(Boolean).join(' · ')});
   }
   const limpar=async()=>{if(s?.previa){await OBR.scene.local.deleteItems(s.previa);s.previa=null;s.resumo=null;}};
   async function mostrar(aviso){
     await limpar();
     if(s.de){
-      if(s.n==='Equinócio'&&s.pontos.length&&!centroValido(s.pontos[0])){
+      if(s.pontos.some(p=>!centroValido(p))){
         s.pontos=[];s.alvos=[];
-        aviso='Centro fora do alcance. Escolha outro a até 9 m.';
+        aviso='Fora do alcance. Escolha de novo a até '+metrosMira()+' m.';
       }
-      const d=D(),a=areaDe(s.n,s.de,s.pontos[0],d);
+      const d=D(),a=areaAtual();
       const cel=a?celulas(a):[],cmd=contornoCmd(cel,d),extras=[];
       if(dinamica()){
         s.tokens=await OBR.scene.items.getItems(visivel);
@@ -122,7 +151,7 @@ export function instalarMira(ctx){
         const dentro=s.tokens.filter(t=>(t.layer!=='PROP'||fichaDe(t))&&tokenNaArea(casas,blocoToken(t,d)));
         const atingidos=seletiva(s.n)?s.alvos:dentro.filter(t=>t.id!==s.de.id||!conjuradorFora(a));
         for(const t of atingidos)if(t.id!==s.de.id)marcados.add(t);
-        const forma=rotuloForma(a.f,magiaDe(s.n).t);
+        const forma=rotuloForma(a.f,a.R*1.5);
         const qtd=dentro.length+' na área · '+atingidos.length+(atingidos.length===1?' atingida':' atingidas');
         s.resumo=forma+' · '+qtd;
         const xs=cel.map(c=>c[0]),cx=(Math.min(...xs)+Math.max(...xs)+1)*d/2,y=Math.min(...cel.map(c=>c[1]))*d;
@@ -191,7 +220,7 @@ export function instalarMira(ctx){
     await mostrar();
   }
   async function toque(ev){
-    if(!s)return;
+    if(!s||faltaOpcao()||s.editando)return;
     const id=visivel(ev.target)?ev.target.id:ev.target?.attachedTo||ev.target?.id;
     let t=id?await ler(id):null;
     if(!visivel(t)&&ev.pointerPosition){
@@ -208,7 +237,7 @@ export function instalarMira(ctx){
       s.de=t;
     }else if(pontoPendente()||['ponto','area'].includes(s.tipo)||s.tipo==='guia'&&!s.pontos.length){
       const p=ev.pointerPosition;
-      if(pontoPendente()&&!centroValido(p))return estado('O centro deve ficar a até 9 m.');
+      if(!centroValido(p))return estado('Escolha um ponto a até '+metrosMira()+' m.');
       if(s.n!=='Portal'||s.pontos.length===2)s.pontos=[];
       s.pontos.push(s.tipo==='area'||pontoPendente()?p:{x:(Math.floor(p.x/D())+.5)*D(),y:(Math.floor(p.y/D())+.5)*D()});
     }else if(s.tipo!=='eu'){
@@ -246,10 +275,17 @@ export function instalarMira(ctx){
     if(!conhecida(f,s.n)||(grupo&&f.app&&!f.app.monstro&&h?.id!==grupo))return estado('Escolha essa habilidade no app da Ficha e sincronize o token.');
     if(s.hab&&!h)return estado('Esta habilidade não está mais disponível.');
     const e=efeitoDe(s.n)||{n:s.n,...visual(f,h)};
-    const pontos=s.pontos, area=areaDe(s.n,de,pontos[0],D());
-    const r=e.n==='Presa Jurada'?0:(h&&durDe(f,h))||(e.cont?(rodadasEfeito(f,e)||e.r||0):0);
+    s.de=de;
+    const pontos=s.pontos, area=areaAtual();
+    const r=s.r??(e.n==='Presa Jurada'?0:(h&&durDe(f,h))||(e.cont?(rodadasEfeito(f,e)||e.r||0):0));
     const efeito={id:novoId(),n:e.n,k:e.k,el:e.el,r,alvos,pontos,area,hab:s.hab};
-    const permanente=e.cont||r>0;
+    if(s.op){
+      Object.assign(efeito,s.op);
+      if(s.op.fase)efeito.el=s.op.fase==='Dia'?'Luz':'Trevas';
+      if(s.op.mana)efeito.el=s.op.mana;
+    }
+    if(s.m!=null)efeito[tamanho()?'tamanho':'alcance']=s.m;
+    const permanente=s.r!=null?r>0:e.cont||r>0;
     const passo=e.n==='Passo Nebuloso Básico',troca=e.n==='Troca de Portais';
     if(permanente||h||passo||troca){
       let ok=false,erro='';
@@ -285,7 +321,7 @@ export function instalarMira(ctx){
             const casa=blocoToken({...i,position},d);
             const b=troca?blocoToken(i,d):casa;
             const delta=e=>Math.max(0,b[e]-origem[e]-origem.n+1,origem[e]-b[e]-b.n+1);
-            if(dist35(delta('x'),delta('y'))>4){erro='Fora do alcance de 6 m.';return;}
+            if(dist35(delta('x'),delta('y'))>(s.m??6)/1.5){erro='Fora do alcance de '+(s.m??6)+' m.';return;}
             if(ocupados.some(o=>o.x<casa.x+casa.n&&casa.x<o.x+o.n&&o.y<casa.y+casa.n&&casa.y<o.y+o.n)){
               erro='Destino ocupado. Escolha outra casa.';return;
             }
@@ -307,6 +343,24 @@ export function instalarMira(ctx){
   canal.onmessage=({data:d})=>agendar(async()=>{
     if(d.acao==='iniciar')return iniciar(d);
     if(!s||s.id!==d.id)return;
+    if(d.acao==='opcao'&&faltaOpcao()){
+      s.op=validaOpcao(s.n,d.op);
+      return mostrar();
+    }
+    if(d.acao==='editar'&&config()){s.editando=true;return;}
+    if(d.acao==='fechar'){s.editando=false;return estado();}
+    if(d.acao==='ajustar'&&config()){
+      s.editando=false;
+      if(d.r!==null&&(!Number.isInteger(d.r)||d.r<0||d.r>99999))return estado('Duração inválida.');
+      if(d.m!==null&&(!Number.isFinite(d.m)||d.m<=0||d.m>(tamanho()?60:9999)))return estado('Alcance inválido.');
+      s.r=d.r;
+      s.m=d.m&&tamanho()?Math.max(1,Math.round(d.m/1.5))*1.5:d.m;
+      if(proprio.includes(s.n)){
+        s.tipo=s.m?'alvo':'eu';
+        if(!s.m)s.alvos=[];
+      }
+      return mostrar();
+    }
     if(d.acao==='escolher'){
       const t=await ler(d.token);
       if(!visivel(t))return estado('Token indisponível. Escolha outro.');
@@ -318,6 +372,7 @@ export function instalarMira(ctx){
     if(d.acao==='voltar'){
       if(s.alvos.length)s.alvos.pop();
       else if(s.pontos.length)s.pontos.pop();
+      else if(exigeOpcao(s.n)&&s.op)s.op=null;
       else if(!s.hab)s.de=null;
       await mostrar();
     }else estado();

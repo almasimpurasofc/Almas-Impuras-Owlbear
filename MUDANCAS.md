@@ -4,6 +4,15 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.12.0 — Etapa 2 dos VFX, Ar e ajustes da conjuração · Codex
+
+- docs/DIRECAO-VFX.md registra 54 verbetes pela ordem da revisão e as decisões do autor. Parar para teste de Ar. Não iniciar Água antes dele. O código dos demais elementos ainda usa as animações anteriores.
+- vfx.js tem funções SkSL compartilhadas para curvas, brilho, rastros, corte, raios, estilhaços, ondas e partículas. Efeitos de Ar usam um item local aditivo PLUS e atualizam só prog, com requestAnimationFrame, tempo real, modo leve, até 12 emissões e 10 partículas por efeito (3 sob carga ou modo leve). Liberação no finally e cancelamento ao fechar a cena. Sem tráfego de rede por quadro.
+- vfx-ar.js e animacoes.js tratam 01 Fissura no Ar (arco e rasgo espacial), 02 Passos Leves (fios e laços persistentes), 03 Retorno (trajeto confirmado ou vento localizado se já se moveu) e 04 Volí Tyfónas (tufão e pulso sônico). Sem rolagem nem empurrão automático. fundo.js registra o efeito contínuo dos tornozelos.
+- conjurar.html, confirmar.js e conjurar.js usam a mesma mira e o mesmo broadcast. A engrenagem só muda esta conjuração. Ajustes de r substituem a duração do livro, inclusive zero. O alcance explícito filtra alvos e pontos e é revalidado antes da confirmação. Em áreas que partem do conjurador o ajuste tamanho usa a grade, até 60 m. Em magias pessoais com alvo único, preencher alcance libera outro alvo. Campos vazios retomam os valores anteriores. Para alcance de arma, cabe à mesa informar os metros.
+- opcoes-magia.js guarda referências de alcance da Ficha e valida as escolhas iniciais. O evento e o efeito persistente registram fase em Equinócio e besta e mana em Invocar Espírito da Natureza I. A animação específica desses dois fica para suas etapas.
+- npm run build, node teste/usos.mjs, node teste/terreno.mjs, node teste/vfx.mjs, node teste/animacoes.mjs e npm run e2e. Os 119 testes de interface são em Chromium com SDK simulado. Cinco shaders validados à parte com Skia 144. Pendente medir taxa de quadros e observar sincronização entre clientes reais. O vídeo local a 60 fps é pré-renderizado.
+
 ## 0.11.5 — Fissura, terreno e régua · Codex
 
 - terreno.js compartilha as casas de Fissura entre animacoes.js, fundo.js e painel.js. Condição Cego derivada das áreas visíveis na cena, sem gravar na conta nem editar outro token. Dura enquanto houver poeira sobre qualquer casa ocupada. Mantém cegueira de outra origem. Caído exige teste. Fissura no Ar é independente.
