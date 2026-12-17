@@ -156,6 +156,44 @@ servidor.listen(0, async () => {
     confere('Troca simultânea',(await pos())[1].x===675&&(await pos())[0].x===antes[1].x);
     await p.evaluate(a=>a.forEach((v,i)=>window.__obr.itens[i].position=v),antes);await emite(p,'itens');
     const orig=await ficha(p,'t1');
+    const sab=async v=>{
+      await p.evaluate(v=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].mdM={sab:v},v);
+      await emite(p,'itens');await espera(240);
+    };
+    const extra=await p.evaluate(()=>{
+      const a=window.__obr.itens,i=a.length;
+      for(let k=0;k<3;k++)a.push({...structuredClone(a[1]),id:'extra'+k,name:'Extra '+k,metadata:{}});
+      return i;
+    });
+    const mir=p.frameLocator('#miraTeste');
+    await p.evaluate(i=>window.__obr.itens[i].position={x:2100,y:180},extra);
+    for(const n of ['Grito de Guerra','Estrategista','Resposta Tática','Lanças de Terra']){
+      await iniciar(n);await tocar(extra);
+      confere(n+' rejeita alvo distante',(await mir.locator('p').innerText()).includes('a até '));
+      await fimMira('sair');
+    }
+    await p.evaluate(i=>window.__obr.itens[i].position={...window.__obr.itens[1].position},extra);
+    await sab(1);await iniciar('Guardião do Refúgio');
+    await tocar(extra);
+    confere('SAB +1 bloqueia excedente', (await mir.locator('p').innerText()).includes('Limite de 1'));
+    await tocar(1);await tocar(0);
+    confere('Guardião exclui o próprio caçador',await mir.locator('#ok').isDisabled());
+    await sab(2);
+    await mir.locator('select').selectOption('extra0',{timeout:3000});await espera(170);
+    await tocar(1);
+    confere('lista e mapa compartilham SAB +2',(await mir.locator('p').innerText()).includes('2/2'));
+    await sab(0);
+    confere('SAB zero retira seleção',await mir.locator('#ok').isDisabled());
+    await sab(1);await tocar(1);await fimMira('ok');
+    confere('apenas outra criatura recebe Guardião',(await disparos()).at(-1).alvos.join()==='t2');
+    for(const n of ['Equinócio','Fado']){
+      await iniciar(n);
+      if(n==='Equinócio')await tocar(1);
+      await tocar(extra);await tocar(extra+1);await tocar(extra+2);
+      confere(n+' bloqueia o quarto alvo',(await mir.locator('p').innerText()).includes('Limite de 3'));
+      await fimMira('sair');
+    }
+    await p.evaluate(([i,f])=>{window.__obr.itens.splice(i,3);window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f;},[extra,orig]);
     const fichaAprendida=(await import('../src/app-ficha.js')).paraToken({
       cls:[{n:'Caçador',l:4},{n:'Elementar',l:4}],focosCaca:['Tensionar','Preparo','Disparo Preciso'],dobras:['Mirada','Certeira']
     });

@@ -1,3 +1,4 @@
+import { limite, perto, seletiva, alcance, alcance9 } from './limites.js';
 import OBR, { buildPath, buildText, Command } from '@owlbear-rodeo/sdk';
 import { conhecida, grupoDe, custoEscolha } from './escolhas.js';
 import { META, novoId, fichaDe, podeEditar, pagina, aplica } from './comum.js';
@@ -10,9 +11,11 @@ const FERR_MIRA=MIRA+'/mapa';
 
 const locais=['Ajudante de Terra','Invocar Espírito da Natureza I','Passo Nebuloso Básico','Portal'];
 const proprio=['Casca Rochosa','Dança das Lâminas','Escudo Pétreo','Golpe Veloz','Passos Leves','Transmutação Bestial I','Transmutação Bestial II'];
-const coletivos=['Lanças de Terra','Troca de Portais','Guardião do Refúgio','Estrategista','Grito de Guerra','Segredo Perfumado'];
-const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Flechas Rúnicas|Ataque com Escudo|Inferioridade|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Golpe Pesado|Impacto Elemental|Canalização Divina|Égide|KIAI/;
+const coletivos=['Lanças de Terra','Troca de Portais','Guardião do Refúgio','Estrategista','Grito de Guerra','Fado','Equinócio'];
+const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Flechas Rúnicas|Ataque com Escudo|Inferioridade|Cura Acelerada|Passos do Vento|Precisão Elétrica|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Golpe Pesado|Impacto Elemental|Canalização Divina|Égide|KIAI/;
 function destino(e){
+  if(seletiva(e.n))return 'grupo';
+  if(['Segredo Perfumado','Segredo Frutífero'].includes(e.n))return 'eu';
   if(magiaDe(e.n))return magiaDe(e.n).f==='emanacao'?'eu':'area';
   if(locais.includes(e.n))return 'ponto';
   if(e.n==='Ataque Guiado')return 'guia';
@@ -41,8 +44,32 @@ export function instalarMira(ctx){
   const visivel=t=>t && (t.visible || ctx.papel()==='GM') && ['CHARACTER','MOUNT','PROP'].includes(t.layer);
   const autorizado=t=>visivel(t)&&fichaDe(t)&&podeEditar(t,fichaDe(t),ctx.papel(),OBR.player.id);
   const ler=async id=>(await OBR.scene.items.getItems([id]))[0];
+  const pontoPendente=()=>s.n==='Equinócio'&&!s.pontos.length;
+  function centroValido(p){
+    const x=Math.round(p.x/D()),y=Math.round(p.y/D());
+    return perto(blocoToken(s.de,D()),{x:x-1,y:y-1,n:2});
+  }
+  const dinamica=()=>seletiva(s.n)||alcance(s.n)||s.n==='Guardião do Refúgio';
+  const maximo=()=>limite(s.n,fichaDe(s.de));
+  function invalido(t) {
+    if(!visivel(t)||t.layer==='PROP'&&!fichaDe(t))return 'Escolha uma criatura visível.';
+    if(t.id===s.de.id && ['Guardião do Refúgio','Resposta Tática','Grito de Guerra'].includes(s.n))return 'Escolha outra criatura.';
+    const metros=alcance(s.n);
+    if(metros&&!perto(blocoToken(s.de,D()),blocoToken(t,D()),metros))return 'Escolha uma criatura a até '+metros+' m.';
+    if(seletiva(s.n)&&!tokenNaArea(s.casas,blocoToken(t,D())))return 'Escolha dentro da área.';
+    return '';
+  }
+  function instrucao(){
+    if(s.n==='Troca de Portais')return s.alvos.length+'/2 criaturas voluntárias a até 6 m.';
+    if(s.n==='Lanças de Terra')return s.alvos.length+'/3 lanças · até 15 m. Pode repetir o alvo.';
+    if(pontoPendente())return 'Escolha o centro a até 9 m. Depois, até 3 criaturas.';
+    if(s.n==='Guardião do Refúgio')return maximo() ? 'SAB · '+s.alvos.length+'/'+maximo()+' outras criaturas. Toque para alternar.' : 'Sem alvos. Confira o modificador de Sabedoria na ficha.';
+    if(seletiva(s.n))return s.alvos.length+'/3 escolhidas · '+s.resumo;
+    if(alcance9(s.n))return (s.n==='Resposta Tática'?'1 aliado':s.alvos.length+' selecionados')+' · até 9 m';
+  }
   function pronto(){
     if(!s.de)return false;
+    if(pontoPendente()||s.alvos.length>maximo())return false;
     if(s.tipo==='eu')return true;
     if(s.tipo==='guia')return !!s.pontos.length&&!!s.alvos.length;
     if(['ponto','area'].includes(s.tipo))return s.pontos.length===(s.n==='Portal'?2:1);
@@ -50,30 +77,50 @@ export function instalarMira(ctx){
   }
   function estado(aviso){
     const texto=!s.de?'Toque no conjurador que você controla.':
-      s.n==='Troca de Portais'?'Selecione duas criaturas voluntárias a até 6 m.':
+      dinamica()?instrucao():
       s.n==='Passo Nebuloso Básico'?'Escolha uma casa livre e visível a até 6 m.':
       s.tipo==='eu'?'Confirme o efeito no próprio conjurador.':
       s.tipo==='area'?'Toque na área ou direção e confirme.':
       s.tipo==='ponto'?s.n==='Portal'?'Escolha a entrada e a saída.':'Toque na casa de destino.':
       s.tipo==='guia'&&!s.pontos.length?'Escolha uma casa e depois uma criatura.':
-      s.n==='Lanças de Terra'?'Distribua até 3 lanças. Pode repetir o alvo.':
       s.tipo==='grupo'?'Toque nos alvos. Repita para desmarcar.':'Toque no alvo e confirme.';
     const nomes=s.alvos.map(t=>t.name||'Alvo').join(', ');
-    const lista=s.de&&s.tipo==='eu'?[]:s.tokens.filter(t=>s.de?visivel(t):autorizado(t)).map(t=>[t.id,t.name||'Sem nome']);
-    canal.postMessage({acao:'estado',id:s.id,n:s.n,pronto:pronto(),lista,etapa:!s.de?'Conjurador':['area','ponto'].includes(s.tipo)||s.tipo==='guia'&&!s.pontos.length?'Área centrada ou orientada pelo token':'Alvo',msg:aviso||[s.de?.name,s.resumo||texto,nomes].filter(Boolean).join(' · ')});
+    const selecionados=new Set(s.alvos.map(t=>t.id));
+    const disponivel=t=>{
+      if(!s.de)return autorizado(t);
+      if(s.tipo==='eu'||!visivel(t))return false;
+      if(!dinamica()||pontoPendente())return true;
+      return !invalido(t)&&(s.tipo!=='grupo'||s.alvos.length<maximo()||selecionados.has(t.id));
+    };
+    const lista=s.tokens.filter(disponivel).map(t=>[t.id,(selecionados.has(t.id)?'✓ ':'')+(t.name||'Sem nome')]);
+    const ponto=pontoPendente()||['area','ponto'].includes(s.tipo)||s.tipo==='guia'&&!s.pontos.length;
+    const etapa=!s.de?'Conjurador':ponto?'Área centrada ou orientada pelo token':'Alvo';
+    const msg=aviso||[s.de?.name,dinamica()?texto:s.resumo||texto,nomes].filter(Boolean).join(' · ');
+    canal.postMessage({acao:'estado',id:s.id,n:s.n,pronto:pronto(),lista,etapa,msg});
   }
   const limpar=async()=>{if(s?.previa){await OBR.scene.local.deleteItems(s.previa);s.previa=null;s.resumo=null;}};
   async function mostrar(aviso){
     await limpar();
     if(s.de){
+      if(s.n==='Equinócio'&&s.pontos.length&&!centroValido(s.pontos[0])){
+        s.pontos=[];s.alvos=[];
+        aviso='Centro fora do alcance. Escolha outro a até 9 m.';
+      }
       const d=D(),a=areaDe(s.n,s.de,s.pontos[0],d);
       const cel=a?celulas(a):[],cmd=contornoCmd(cel,d),extras=[];
-      const marcados=new Set([s.de,...s.alvos]);
-      if(cel.length){
+      if(dinamica()){
         s.tokens=await OBR.scene.items.getItems(visivel);
+        s.casas=new Set(cel.map(c=>c.join(',')));
+        const validos=s.alvos.map(a=>s.tokens.find(t=>t.id===a.id)).filter(t=>!invalido(t)).slice(0,maximo());
+        if(validos.length!==s.alvos.length)aviso='Seleção mudou. Confira os alvos antes de confirmar.';
+        s.alvos=validos;
+      }
+      const marcados=new Set([s.de,...s.alvos.filter(t=>t.id!==s.de.id)]);
+      if(cel.length){
+        if(!dinamica())s.tokens=await OBR.scene.items.getItems(visivel);
         const casas=new Set(cel.map(c=>c.join(',')));
         const dentro=s.tokens.filter(t=>(t.layer!=='PROP'||fichaDe(t))&&tokenNaArea(casas,blocoToken(t,d)));
-        const atingidos=dentro.filter(t=>t.id!==s.de.id||!conjuradorFora(a));
+        const atingidos=seletiva(s.n)?s.alvos:dentro.filter(t=>t.id!==s.de.id||!conjuradorFora(a));
         for(const t of atingidos)if(t.id!==s.de.id)marcados.add(t);
         const forma=rotuloForma(a.f,magiaDe(s.n).t);
         const qtd=dentro.length+' na área · '+atingidos.length+(atingidos.length===1?' atingida':' atingidas');
@@ -159,19 +206,22 @@ export function instalarMira(ctx){
     if(!s.de){
       if(!autorizado(t))return estado('Toque num token com ficha que você possa editar.');
       s.de=t;
-    }else if(['ponto','area'].includes(s.tipo)||s.tipo==='guia'&&!s.pontos.length){
+    }else if(pontoPendente()||['ponto','area'].includes(s.tipo)||s.tipo==='guia'&&!s.pontos.length){
       const p=ev.pointerPosition;
+      if(pontoPendente()&&!centroValido(p))return estado('O centro deve ficar a até 9 m.');
       if(s.n!=='Portal'||s.pontos.length===2)s.pontos=[];
-      s.pontos.push(s.tipo==='area'?p:{x:(Math.floor(p.x/D())+.5)*D(),y:(Math.floor(p.y/D())+.5)*D()});
+      s.pontos.push(s.tipo==='area'||pontoPendente()?p:{x:(Math.floor(p.x/D())+.5)*D(),y:(Math.floor(p.y/D())+.5)*D()});
     }else if(s.tipo!=='eu'){
       if(!visivel(t))return estado('Toque em uma criatura visível.');
+      if(dinamica()&&invalido(t))return estado(invalido(t));
       if(t.id===s.de.id && s.n==='Presa Jurada')return estado('Escolha outra criatura.');
       if(s.n==='Lanças de Terra'){
-        if(s.alvos.length===3)return estado('As três lanças já têm alvo. Use Voltar para trocar.');
+        if(s.alvos.length===maximo())return estado('As três lanças já têm alvo. Use Voltar para trocar.');
         s.alvos.push(t);
       }else if(s.tipo==='grupo'){
         if(s.alvos.some(x=>x.id===t.id))s.alvos=s.alvos.filter(x=>x.id!==t.id);
-        else if(s.alvos.length<(s.n==='Troca de Portais'?2:64))s.alvos.push(t);
+        else if(s.alvos.length<maximo())s.alvos.push(t);
+        else return estado('Limite de '+maximo()+' atingido. Desmarque um alvo para trocar.');
       }else s.alvos=[t];
     }
     await mostrar();
@@ -180,6 +230,12 @@ export function instalarMira(ctx){
     if(!pronto())return estado();
     const de=await ler(s.de.id);
     if(!autorizado(de))return fechar();
+    if(dinamica()){
+      s.de=de;
+      const antes=s.alvos.length;
+      await mostrar();
+      if(antes!==s.alvos.length||!pronto())return;
+    }
     const alvos=s.alvos.map(t=>t.id);
     if(alvos.length){
       const atuais=await OBR.scene.items.getItems([...new Set(alvos)]);
@@ -269,12 +325,12 @@ export function instalarMira(ctx){
   // Atualize a contagem se alguém mover uma criatura antes da confirmação.
   let pendente=false;
   OBR.scene.items.onChange(()=>{
-    if(!s?.resumo||pendente)return;
+    if(!s?.de||(!s.resumo&&!dinamica())||pendente)return;
     pendente=true;
     const atual=s;
     agendar(async()=>{
       pendente=false;
-      if(s!==atual||!s.resumo)return;
+      if(s!==atual||!s.de)return;
       const de=await ler(s.de.id);
       if(!autorizado(de))return fechar();
       s.de=de;

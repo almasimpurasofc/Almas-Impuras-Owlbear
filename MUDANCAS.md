@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.11.4 — Limites de alvos por habilidade · Codex · 2026-12-17
+
+- src/limites.js e src/conjurar.js aplicam as regras dos capítulos 3 e 7 do livro Alta Qualidade na mira do mapa, na lista e ao confirmar. Guardião do Refúgio usa mods(f).sab da ficha (inclui o ajuste manual existente), sem permitir o próprio caçador. Com modificador ausente ou não positivo a mira não admite alvos. Atualizar a ficha vinculada se necessário. Sem mudança no contrato da Ficha.
+- Estrategista permite o próprio guerreiro e aliados. Grito de Guerra aceita outros aliados. Resposta Tática aceita um aliado. Todos a até 9 m, medidos entre as casas mais próximas com diagonal alternada. Mantido o teto técnico de 64 destinos do receptor. Não inferir facção pelo dono ou pela permissão de edição. Visão, audição, consentimento e condições de uso ficam com a mesa.
+- Fado e Equinócio pedem até três escolhas distintas na área. Equinócio pede primeiro um centro até 9 m e considera criaturas no círculo de 6 m dentro do alcance de 9 m na seleção. animacoes.js preserva o contorno e só aplica a aura aos selecionados presentes na área, inclusive ao voltar. Preserva áreas antigas sem lista. Lanças de Terra permite repetir até três disparos a 15 m. Troca de Portais exige dois tokens distintos a 6 m.
+- painel.js encaminha Cura Acelerada, Passos do Vento e Precisão Elétrica à mira de um alvo. Segredos Perfumado e Frutífero não abrem seleção coletiva. A mira relê a cena antes de confirmar e solicita revisão se a seleção encolher.
+- Testes em teste/e2e.cjs (Chromium e SDK simulado) e teste/animacoes.mjs (modificador, distância, saída e retorno à aura). Rodar também node teste/usos.mjs e npm run build. Conferir ao vivo com dois jogadores.
+
 ## 0.11.3 — Escolhas de classe da Ficha 0.10.4 · Codex · 2026-12-17
 
 - src/escolhas.js reúne os nomes usados por efeitos.js e valida o que chega em app-ficha.js por vínculo, sincronização ou importação. A ordem da ficha define as opções ativas. O app guarda as demais em reserva. Aumentar o número de usos no token não libera novas escolhas.

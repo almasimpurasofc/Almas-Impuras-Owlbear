@@ -110,7 +110,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   function usaHab(id, qt = 1) {
     const h = habDe(id); if (!h || !item) return;
     const f0 = fichaDe(item), vis = visual(f0, h), nm = nomeEfx(f0, h);
-    if(['presa','flechas-runicas','dobras','gaia-espinho','gaia-invoca','grito','estrategista','pal-magia','kiai'].includes(id)||nm==='Inferioridade')
+    if(['presa','flechas-runicas','dobras','gaia-espinho','gaia-invoca','grito','estrategista','pal-magia','kiai'].includes(id)||['Inferioridade','Cura Acelerada','Passos do Vento','Precisão Elétrica'].includes(nm))
       return pedir(id==='gaia-invoca'?'Invocar Espírito da Natureza I':nm,tokId,id,av?MODAL:'');
     if (h.tog) {
       const on = (f0.efx || []).some(e => e.hab === h.id);

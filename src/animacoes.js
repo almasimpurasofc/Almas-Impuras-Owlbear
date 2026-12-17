@@ -2,7 +2,8 @@
 import OBR,{buildPath,Command} from '@owlbear-rodeo/sdk';
 import {novoId,fichaDe} from './comum.js';
 import {geoToken} from './geometria.js';
-import {celulas,contornoCmd,magiaDe} from './areas.js';
+import {seletiva} from './limites.js';
+import {blocoToken,tokenNaArea,celulas,contornoCmd,magiaDe} from './areas.js';
 import {areaDe} from './conjurar.js';
 import {coresEfx,planejaEfx} from './efeitos.js';
 
@@ -68,7 +69,13 @@ export function continuos(out,origem,f,visiveis,d,C,indices){
       continue;
     }
     if(cel.length)out.push({id:id+':chao',x:0,y:0,tipo:'forma',cmd:contornoCmd(cel,d),cor,borda:luz,bw:.016*d,opac:.16,z:.2,camada:'DRAWING'});
-    const unicos=new Map(destinos.map(p=>[p.id||p.x+','+p.y,p]));
+    // O contorno continua no chão. Só os beneficiários na área recebem a aura.
+    let ativos=destinos;
+    if(seletiva(e.n)&&e.alvos?.length){
+      const casas=new Set(cel.map(c=>c.join(',')));
+      ativos=e.alvos.map(id=>visiveis.get(id)).filter(t=>t&&tokenNaArea(casas,blocoToken(t,d))).map(t=>pos(t,d));
+    }
+    const unicos=new Map(ativos.map(p=>[p.id||p.x+','+p.y,p]));
     let j=0;
     for(const p of unicos.values()){
       const chave=p.id||p.x+','+p.y;

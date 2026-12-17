@@ -36,6 +36,14 @@ São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 
 Fichas antigas de Discípulo de Gaia conservam os segredos configurados no token até a primeira escolha na Ficha. Os talentos marciais adicionais aparecem junto aos talentos do personagem. Confira os pré-requisitos na mesa.
 
+## Escolha de alvos
+
+Abra **Mais → Efeitos de magias e habilidades** no token. Selecione pelo mapa ou pela lista. Em grupos, toque de novo para desmarcar. Em **Lanças de Terra**, repetir o alvo atribui outra lança. Use **Voltar** para retirar a última.
+
+- **Guardião do Refúgio** permite escolher outras criaturas até o modificador de Sabedoria. Com Sabedoria 16, o caçador pode escolher até três. Se o valor estiver ausente, sincronize a ficha.
+- **Fado** parte do conjurador e **Equinócio** pede primeiro o centro. Escolha até três criaturas na área e confirme. O contorno mostra a área inteira e a aura identifica quem está recebendo o efeito.
+- **Grito de Guerra**, **Estrategista** e **Resposta Tática** usam alcance de 9 m. A mesa confirma quem é aliado e as condições de visão e audição.
+
 ## O que faz
 - **Iniciativa** — toque no número para editar ou no retrato para retirar o personagem da ordem. O token continua no mapa. O mestre pode remover qualquer participante e os jogadores podem remover apenas os que controlam.
 - **Barras curvas** presas à moldura do token: vida à esquerda, mana à direita, vida temporária e recursos de classe em arcos finos por fora. Acompanham o token, animam ao mudar (o pedaço perdido some aos poucos), PV e PM abaixo da metade pulsam suavemente. Só Morrendo altera o retrato. Tokens estáticos e animados.

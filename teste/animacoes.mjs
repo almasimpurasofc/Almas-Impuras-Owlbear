@@ -5,12 +5,12 @@ import { resolve } from 'node:path';
 const r=await build({
   stdin:{contents:`export {animar,continuos} from './src/animacoes.js';
     export {BIBLIOTECA} from './src/efeitos.js';
-    export {magiaDe} from './src/areas.js';`,resolveDir:process.cwd()},
+    export {limite,perto} from './src/limites.js'; export {magiaDe} from './src/areas.js';`,resolveDir:process.cwd()},
   alias:{'@owlbear-rodeo/sdk':resolve('teste/obr-falso.js')},
   bundle:true,platform:'node',format:'esm',write:false
 });
 globalThis.window={top:{}};
-const {animar,continuos,BIBLIOTECA,magiaDe}=await import('data:text/javascript;base64,'+Buffer.from(r.outputFiles[0].text).toString('base64'));
+const {animar,continuos,BIBLIOTECA,magiaDe,limite,perto}=await import('data:text/javascript;base64,'+Buffer.from(r.outputFiles[0].text).toString('base64'));
 const E=window.top.__obr;
 let hora=0,quadros=0;
 globalThis.performance={now:()=>hora};
@@ -39,3 +39,24 @@ for(const e of BIBLIOTECA){
   }
 }
 console.log(BIBLIOTECA.length+' efeitos verificados.');
+for(const n of ['Fado','Equinócio']){
+  const ev={...BIBLIOTECA.find(e=>e.n===n),id:'seletiva',alvos:['b'],pontos:[{x:600,y:300}]};
+  for(const x of [650,1900,650]){
+    const plano=[];
+    mapa.set('b',{...t,id:'b',position:{x,y:350}});
+    mapa.set('c',{...t,id:'c',position:{x:620,y:350}});
+    continuos(plano,t,{efx:[ev]},mapa,100,{},new Map());
+    assert.deepEqual(plano.filter(i=>i.tipo==='aura').map(i=>i.tok),x===650?['b']:[],n);
+  }
+}
+import {paraToken} from '../src/app-ficha.js';
+for(let sab=1;sab<=30;sab++){
+  const f=paraToken({cls:[{n:'Caçador',l:2}],f:{sab}});
+  assert.equal(limite('Guardião do Refúgio',f),Math.max(0,Math.floor((sab-10)/2)));
+}
+const a={x:0,y:0,n:1};
+assert.ok(perto(a,{x:4,y:4,n:1}));
+assert.ok(!perto(a,{x:5,y:5,n:1}));
+assert.ok(perto({...a,n:2},{x:7,y:0,n:1}));
+assert.ok(!perto({...a,n:2},{x:8,y:0,n:1}));
+console.log('OK · 30 valores de Sabedoria, diagonal alternada e blocos grandes');
