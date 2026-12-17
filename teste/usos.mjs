@@ -75,3 +75,10 @@ console.log('OK: cinco durações, usos por classe, ficha parcial e ajustes manu
 const mesclada = doToken({f:{pv:'18',pm:'11'}}, {pv:13,pm:5}, assinatura({pv:18,pm:5}));
 assert.equal(mesclada.f.pm,'11');
 assert.equal(mesclada.f.pv,'13');
+const dem = {id:'d',f:{raca:'Demônio'},ss:{cont:[]}};
+const alado = paraToken(dem);
+assert.equal(alado.rec.find(r=>r.hab==='asas-demoniacas').v,1);
+alado.rec[0].v=0;
+assert.equal(paraToken(dem,alado).rec[0].v,0);
+assert.equal(doToken(dem,alado).ss.cont.length,0);
+assert.equal(paraToken({...dem,f:{raca:'Humano'}},alado).rec.length,0);

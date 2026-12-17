@@ -1,3 +1,6 @@
+import { ASAS, planejaVoo } from './voo.js';
+import { regua, altura } from './regua.js';
+let blocosRegua=[];
 /* Página de fundo: roda para cada pessoa da sala, o tempo todo.
    Desenha, como itens LOCAIS (só no aparelho de quem vê), as barras curvas presas a cada token
    que tem ficha de Almas Impuras. Assim cada um escolhe a própria qualidade gráfica e cores, e o
@@ -7,7 +10,7 @@ import OBR, { buildPath, buildText, buildImage, buildEffect, Command } from '@ow
 import { META, TAG, ID, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
 import { anel, trecho, ponto, geoToken, estado } from './geometria.js';
 import { planejaCond, planejaVinculos } from './combate.js';
-import { planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
+import { blocoToken, planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
 import { ferramentaAreas } from './ferramenta-areas.js';
 import { planejaAura, AURA_SKSL } from './aura.js';
 import { planejaFerida, planejaMana, planejaMorte, FERIDA_SKSL, MANA_SKSL } from './ferida.js';
@@ -78,6 +81,7 @@ function planeja(tokens, todos) {
     planejaMana(out, t, f, g, C);
     planejaMorte(out, t, f, g, C);
     planejaAura(out, t, f, g, C, anel);
+    planejaVoo(out,t,f,g,C,anel);
     planejaEfx(out, t, f, g, C);
     planejaCond(out, t, f, g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, papel === 'GM' || podeEditar(t, f, papel, eu));
   }
@@ -166,7 +170,7 @@ function constroi(it, fr) {
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
   if (it.tipo === 'aura') {
-    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl({ efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL, mana: MANA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl({ asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL, mana: MANA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;
@@ -199,6 +203,10 @@ async function reconcilia() {
       if (!(await OBR.scene.isReady())) { vistos.clear(); continue; }
       const todos = await OBR.scene.items.getItems(it => it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP');
       const tokens = todos.filter(ativo);
+      blocosRegua = todos.filter(t => (t.visible || papel === 'GM') && (t.layer !== 'PROP' || ativo(t))).map(t => {
+        const f=fichaDe(t);
+        return { ...blocoToken(t,dpi), id:t.id, z:f && visao(t,f,papel,sala)!=='nada' ? altura(f) : 0 };
+      });
       areaItens = await OBR.scene.items.getItems(i => !!(i.metadata && i.metadata[AREA]));
       flutua(tokens); Sinc.olha(tokens);
       const plano = planeja(tokens, todos), quer = new Map(plano.map(p => [p.id, p]));
@@ -220,7 +228,7 @@ async function reconcilia() {
       apagar.forEach(id => { vistos.delete(id); mostrado.delete(id); });
       if (apagar.length) await OBR.scene.local.deleteItems(apagar);
       if (novos.length) {
-        const nv = novos.map(p => { const it = constroi(p); if (p.tipo === 'aura') it.uniforms = it.uniforms.map(u => u.name === 'ativ' ? { ...u, value: 0 } : u); return it; });
+        const nv = novos.map(p => { const it = constroi(p); if (p.id.endsWith(':aura')) it.uniforms = it.uniforms.map(u => u.name === 'ativ' ? { ...u, value: 0 } : u); return it; });
         await OBR.scene.local.addItems(nv); novos.filter(p => p.id.endsWith(':aura')).forEach(p => animaAura(p.id, 0, 1)); novos.forEach(p => p.tipo === 'barra' && mostrado.set(p.id, p.fr)); }
       if (muda.length) {
         const fixos = muda.filter(p => p.tipo !== 'barra' || !anima(p));
@@ -392,6 +400,7 @@ OBR.onReady(async () => {
     const agora = Date.now(), fim = areaItens.filter(i => { const m = i.metadata[AREA]; return m.ate && m.ate < agora && (m.por === OBR.player.id || papel === 'GM'); });
     if (fim.length) OBR.scene.items.deleteItems(fim.map(i => i.id)).catch(() => { });
   }, 5000);
+  regua({dpi:()=>dpi,blocos:()=>blocosRegua});
   ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala });
   OBR.scene.onReadyChange(pronta);
   OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });

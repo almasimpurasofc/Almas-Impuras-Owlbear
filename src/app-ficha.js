@@ -11,7 +11,7 @@
    ca,ini,des,raca,mana,...}, known:[magias], l:{tal:[{n}]}, cls:[{n,l}], ss:{cond:[{n,d,r}], cont:[{n,v,max}]}}. */
 import { novoId, num, ELEMENTOS } from './comum.js';
 import { CONDICOES } from './condicoes.js';
-import { sincHab, habDe, totaisFicha, maxDe, disponiveis } from './habilidades.js';
+import { demonio, sincHab, habDe, totaisFicha, maxDe, disponiveis } from './habilidades.js';
 
 export const FB = { k: 'AIzaSyCKht6BOd4_2-wPxrM_8B6TKlmegUdwxWY', p: 'almas-impuras-tcg' };   // mesmo projeto do app (chave pública da web)
 const CONTA = 'ai-obr:conta';
@@ -74,6 +74,11 @@ export function paraToken(x, f0 = {}) {
     tot: totaisFicha(x, x.id && f0.app?.fid === x.id ? f0.app?.tot : null), dv: x.dv || null, mag: [...new Set([...(x.known || []), ...(x.foco || [])])], tal: ((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), at: x.atualizado || Date.now()
   };
   const ficha = { ...f0, ...r };
+  // O app remove contadores raciais desconhecidos. A mesa mantém esse uso por token.
+  if (!demonio(ficha) || (x.id && f0.app?.fid !== x.id)) {
+    if (f0.asasR) { r.asasR = 0; r.alturaQ = 0; }
+    for(let i=rec.length-1;i>=0;i--) if(rec[i].hab==='asas-demoniacas')rec.splice(i,1);
+  }
   const habilidades = disponiveis(ficha).filter(h => !h.tog);
   for (const c of ss.cont || []) {
     if (!c || !c.n) continue;
@@ -98,7 +103,7 @@ export function paraToken(x, f0 = {}) {
 }
 
 /* ---------- token → app (só o que muda na mesa) ---------- */
-export const assinatura = f => JSON.stringify([f.pv, f.pvm, f.pvt, f.pm, f.pmm, (f.cond || []).map(c => [c.id, c.r]), (f.rec || []).map(r => r.hab ? [r.hab, r.v, r.m, r.mf] : [r.n, r.v]), (f.cont || []).map(c => [c.n, c.v])]);
+export const assinatura = f => JSON.stringify([f.pv, f.pvm, f.pvt, f.pm, f.pmm, (f.cond || []).map(c => [c.id, c.r]), (f.rec || []).filter(r=>r.hab!=='asas-demoniacas').map(r => r.hab ? [r.hab, r.v, r.m, r.mf] : [r.n, r.v]), (f.cont || []).map(c => [c.n, c.v])]);
 export function doToken(x, f, base) {
   const y = JSON.parse(JSON.stringify(x)), g = y.f = y.f || {}, ss = y.ss = y.ss || {};
   g.pv = String(f.pv); g.pvt = f.pvt ? String(f.pvt) : ''; g.pm = String(f.pm);
@@ -117,7 +122,7 @@ export function doToken(x, f, base) {
   });
   // Fichas antigas podem ainda não ter o contador criado pelo app.
   for (const r of recursos) {
-    if (r.hab && !r.ap && !ss.cont.some(c => c.hab === r.hab))
+    if (r.hab && r.hab!=='asas-demoniacas' && !r.ap && !ss.cont.some(c => c.hab === r.hab))
       ss.cont.push({ hab: r.hab, n: r.n, v: r.v, max: r.m, ...(r.mf ? { mf: 1 } : {}) });
   }
   if (base) {

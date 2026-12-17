@@ -60,9 +60,22 @@ servidor.listen(0, async () => {
     confere('barras de PV e PM no token', barras === 2);
     confere('sem ferramenta Alvos e com Áreas de magia', await p.evaluate(() => {
       const E = window.__obr;
-      return E.ferr?.id === 'br.almasimpuras/areas' && !Object.keys(E.modos).some(id => id.startsWith('br.almasimpuras/alvo/'));
+      return !!E.ferramentas['br.almasimpuras/areas'] && !Object.keys(E.modos).some(id => id.startsWith('br.almasimpuras/alvo/'));
     }));
     /* 2. dano pelo menu do token */
+    const medir = async (a,b) => p.evaluate(([a,b])=>{
+      const E=window.__obr,modo=E.modos['br.almasimpuras/regua/metros'];
+      const ev=([x,y])=>({pointerPosition:{x:(x+.5)*E.dpi,y:(y+.5)*E.dpi}});
+      const alvo=a[0]===1&&a[1]===1?E.itens[0]:null;
+      modo.onToolDown({},{...ev(a),target:alvo}); modo.onToolDragMove({},{...ev(b),target:alvo}); modo.onToolUp({},{...ev(b),target:alvo});
+    },[a,b]);
+    const valor=()=>p.evaluate(()=>window.__obr.locais.find(i=>i.id.endsWith('regua/metros/valor'))?.text.plainText);
+    for(const [n,v] of [[1,'1,5 m'],[2,'4,5 m'],[3,'6 m'],[4,'9 m']]){
+      await medir([-5,-5],[-5+n,-5+n]);await espera(100);
+      confere(n+' diagonais = '+v,await valor()===v);
+    }
+    await p.evaluate(()=>window.__obr.modos['br.almasimpuras/regua/metros'].onDeactivate());
+    confere('trocar de ferramenta limpa a régua',!await valor());
     const m = p.frameLocator('#menu');
     await m.locator('[data-a=dano]').click(); await espera(400);
     confere('dano tira 1 do PV temporário primeiro', (await ficha(p, 't1')).pvt === 9);
@@ -77,6 +90,24 @@ servidor.listen(0, async () => {
     const pop = p.frameLocator('#pop');
     await pop.locator('[data-aba=mestre]').click(); await espera(300); await pop.locator('[data-a=rodada]').click(); await espera(600);
     confere('Próxima rodada acaba a condição de 1 rodada', !(await ficha(p, 't1')).cond.length);
+    const asas=m.locator('[data-hu=asas-demoniacas]');
+    confere('sem raça não recebe Asas Demoníacas',!(await asas.count()));
+    await p.evaluate(()=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].app={raca:'Demônio',cls:''});
+    await emite(p,'itens');await espera(650);
+    await asas.click({timeout:3000});await espera(350);
+    const negras=()=>p.evaluate(()=>window.__obr.locais.some(i=>i.id==='t1:voo:asas'&&i.uniforms[0].value===0));
+    confere('Asas Demoníacas automáticas, sem decolagem forçada',await negras() && (await ficha(p,'t1')).asasR===10 && !(await ficha(p,'t1')).alturaQ && await asas.isDisabled());
+    await p.evaluate(()=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].alturaQ=2);
+    await emite(p,'itens');await espera(300);
+    for(let i=0;i<9;i++){await pop.locator('[data-a=rodada]').click();await espera(120);}
+    confere('asas ainda presentes na décima rodada',await negras() && (await ficha(p,'t1')).asasR===1);
+    await pop.locator('[data-a=rodada]').click();await espera(500);
+    confere('expiração tira asas e altura, sem devolver o uso',!await negras() && !(await ficha(p,'t1')).alturaQ && await asas.isDisabled());
+    await m.locator('[data-a=avancado]').click();
+    const janela=p.frameLocator('#modal');
+    await janela.locator('[data-sec=hab] summary').click({timeout:3000});
+    await janela.locator('[data-desc]').click();await espera(350);
+    confere('Descanso recupera Asas Demoníacas',await asas.isEnabled());
     await p.close(); p = await pagina('/teste/mesa.html?papel=PLAYER&sel=t1');
     const jogador = p.frameLocator('#menu');
     /* Habilidades de uma ficha vinculada e barra manual de mesmo nome. */
@@ -98,6 +129,23 @@ servidor.listen(0, async () => {
     await jogador.locator('[data-a=avancado]').click();
     await p.locator('#modal').evaluate(el => el.width = '320');
     const av = p.frameLocator('#modal');
+    await av.locator('[data-sec=voo] summary').click();
+    await av.locator('[data-voo="1"]').click();await espera(350);
+    const vooItens=()=>p.evaluate(()=>window.__obr.locais.filter(i=>i.id.startsWith('t1:voo:')));
+    confere('subir ativa ar sem gastar Surto',(await vooItens()).some(i=>i.id.endsWith(':mana')&&i.uniforms.find(u=>u.name==='ativ').value===1)&&!(await ficha(p,'t1')).surto);
+    await av.locator('[data-voo-estilo]').selectOption({label:'Asas negras'});
+    await av.locator('[data-voo-estilo]').blur();await espera(350);
+    await av.locator('[data-altura]').fill('3');await av.locator('[data-altura]').blur();await espera(350);
+    confere('altitude digitada e asas presas ao token',(await vooItens()).some(i=>i.attachedTo==='t1'&&i.id.endsWith(':asas'))&&(await vooItens()).some(i=>i.text?.plainText==='3 m'));
+    await medir([3,1],[1,1]);await espera(300);
+    confere('voo ascendente mostra distância e custo',await valor()==='4,5 m  ·  Custo 7,5 m',await valor());
+    await medir([1,1],[3,1]);await espera(300);
+    confere('descer sem adicional',await valor()==='4,5 m');
+    await av.locator('[data-voo-estilo]').selectOption({label:'Asas de luz'});await av.locator('[data-voo-estilo]').blur();await espera(300);
+    confere('troca de plumagem',(await vooItens()).some(i=>i.id.endsWith(':asas')&&i.uniforms[0].value===1));
+    await av.locator('[data-voo="0"]').click();await espera(300);
+    confere('pousar remove a placa e as asas',!(await vooItens()).length);
+    await av.locator('[data-sec=voo] summary').click();
     await av.locator('[data-sec=hab] summary').click();
     confere('usos visíveis no celular', await av.locator('.usos[data-r=auto]').evaluate(el =>
       [...el.querySelectorAll('input')].every(i => i.getBoundingClientRect().right <= innerWidth)) &&

@@ -1,3 +1,5 @@
+import { estilosVoo, estiloVoo } from './voo.js';
+import { altura, metrosVoo } from './regua.js';
 /* Painel do personagem. Três formas, mesmo código:
    - 'menu'  (painel.html, no menu do token): compacto, em blocos; ⚙ abre as configurações avançadas.
    - 'cheio' (index.html, botão da extensão): blocos + seções avançadas embaixo.
@@ -103,7 +105,10 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     return salva(f => {
       if (!f.rec.some(x => x.hab === h.id && num(x.v) >= qt)) return;
       const r = { rec: f.rec.map(x => x.hab === h.id ? { ...x, v: num(x.v) - qt } : x) };
-      if (h.id === 'surto') {
+      if (h.id === 'asas-demoniacas') {
+        if (!podeEditar(item,f,papel,eu) || !disponiveis(f).some(k=>k.id===h.id)) return;
+        r.asasR = durDe(f,h);
+      } else if (h.id === 'surto') {
         const md = mods(f), nv = niveis(f).elementar || 1;
         Object.assign(r, ligaSurto(f, f.surtoEl, durDe(f, h)));
         r.pm = Math.min(num(f.pmm), num(f.pm) + Math.max(0, md.int + Math.floor(nv / 2)));
@@ -121,7 +126,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       if (h.tog) { const on = (f.efx || []).some(e => e.hab === h.id); return `<button class="hb tg${on ? ' on' : ''}" data-hu="${h.id}" title="${esc(h.d)}${on ? ' (toque para desfazer)' : ''}">${on ? '◉' : '○'} ${esc(h.cu || h.n)}</button>`; }
       const b = (f.rec || []).find(r => r.hab === h.id); if (!b) return '';
       const rs = h.id === 'resil' ? `<button class="hb mais" data-hres="1" title="Atingido por um ataque: recupera ${passoResil(f)}">＋${passoResil(f)}</button>` : '';
-      return `<span class="hbw"><button class="hb" data-hu="${h.id}" style="--c:${esc(b.cor || h.cor || '#d8b25a')}" ${num(b.v) > 0 ? '' : 'data-vazio="1" disabled'} title="${esc(h.d)}"><span>${esc(h.cu || h.b || h.n)}</span><b>${Math.max(0, num(b.m) - num(b.v))}/${num(b.m)} usados</b></button>${rs}</span>`;
+      return `<span class="hbw"><button class="hb" data-hu="${h.id}" style="--c:${esc(b.cor || h.cor || '#d8b25a')}" ${num(b.v) > 0 ? '' : 'data-vazio="1" disabled'} title="${esc(h.d)}"><span>${esc(h.cu || h.b || h.n)}${h.id==='asas-demoniacas' && f.asasR>0?' · '+num(f.asasR)+' rod.':''}</span><b>${Math.max(0, num(b.m) - num(b.v))}/${num(b.m)} usados</b></button>${rs}</span>`;
     }).join('')}</div>`;
   }
 
@@ -244,6 +249,15 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
           ${pode ? `<button class="tira" data-ctira="${c.id}" title="Tirar ${esc(d.n)}">✕</button>` : ''}</div>`; }).join('')}</div>` : '<p class="nt">Nenhuma condição.</p>'}
         <p class="nt">Rodadas 0 = sem duração. O mestre conta as rodadas no botão da extensão › Mestre › Próxima rodada. ${NAO_ACUMULA}</p>`)}
       ${vs.length ? sec('vinc', 'Vínculos', `<div class="lista">${vs.map(v => `<div class="li vl"><span>${esc(acaoDe(v.tipo).n)}: ${esc(nomes.get(v.de) || '?')} → ${esc((v.para || []).map(p => nomes.get(p) || '?').join(', '))}</span>${pode || gm ? `<button data-vtira="${v.id}" title="Desfazer">✕</button>` : ''}</div>`).join('')}</div>`) : ''}
+      ${sec('voo', 'Voo e altitude', `
+        ${f.asasR>0?`<p class="nt">Asas Demoníacas · 9 m de voo · ${num(f.asasR)} rodada(s) restantes</p>`:''}
+        <label class="lin"><span>Efeito de voo</span><select data-voo-estilo ${f.asasR>0?'disabled':dis}>${estilosVoo.map(n=>`<option ${estiloVoo(f)===n?'selected':''}>${n}</option>`).join('')}</select></label>
+        <label class="lin"><span>Altitude (m)</span><input type="number" inputmode="decimal" min="0" step="1.5" data-altura value="${altura(f)*1.5}" ${dis}></label>
+        <div class="g2"><button class="btn o" data-voo="-1" ${altura(f)?dis:'disabled'}>Descer 1,5 m</button>
+        <button class="btn main" data-voo="1" ${dis}>Subir 1,5 m</button></div>
+        <p class="nt">Cada 1,5 m de subida custa 3 m de movimento. A altitude é arredondada para o quadrado mais próximo.</p>
+        ${altura(f)||f.asasR>0?`<button class="btn o lg" data-voo="0" ${dis}>Pousar</button>`:''}
+      `, ' · '+(altura(f)?metrosVoo(altura(f)):'No chão'))}
       ${sec('rec', 'Barras e contadores', `
         <div class="lista">${(f.rec || []).map((r, i) => r.hab ? '' : `<div class="li" data-r="${r.id}"><input class="nm" data-rk="n" value="${esc(r.n)}" ${dis} placeholder="Nome"><input type="number" data-rk="v" value="${r.v}" ${dis}><span>/</span><input type="number" data-rk="m" value="${r.m}" ${dis}>${pode ? `<input type="color" data-rk="cor" value="${esc(r.cor || '#d8b25a')}" title="Cor"><button data-lado="${i}" class="lado" title="Lado da barra no token: ${r.lado === 'esq' ? 'esquerda (vida)' : 'direita (mana)'}">${r.lado === 'esq' ? 'Esq' : 'Dir'}</button><button data-mv="rec:${i}:-1" title="Subir">↑</button><button data-mv="rec:${i}:1" title="Descer">↓</button><button data-del="rec:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}
         ${(f.cont || []).map((c, i) => `<div class="li ct" data-c="${c.id}"><input class="nm" data-ck="n" value="${esc(c.n)}" ${dis} placeholder="Contador"><input type="number" data-ck="v" value="${c.v}" ${dis}>${pode ? `<input type="color" data-ck="cor" value="${esc(corCont(c, i))}" title="Cor"><button data-tk="${i}" class="tg ${c.tk === false ? '' : 'on'}" title="Mostrar no token">◉</button><button data-mv="cont:${i}:-1" title="Subir">↑</button><button data-mv="cont:${i}:1" title="Descer">↓</button><button data-del="cont:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}</div>
@@ -251,7 +265,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         <div class="li ini-b"><span class="nm">Bônus de iniciativa</span><input type="number" inputmode="numeric" data-inib value="${esc(f.inib || 0)}" ${dis} title="Somado ao d20 ao entrar na iniciativa (Destreza, Iniciativa Aprimorada +3…)"></div>
         ${pode ? `<div class="g2"><button class="btn o" data-a="novorec">＋ Barra</button><button class="btn o" data-a="novocont">＋ Contador</button></div>` : ''}
         <p class="nt">Barras (recursos de classe) aparecem em arcos finos por fora: do lado direito, junto da mana (Dir), ou do esquerdo, junto da vida (Esq); toque para trocar. Contadores ficam nos blocos do menu e, com ◉ ligado, em selos no alto do token.</p>`)}
-      ${f.app && f.app.cls ? sec('hab', 'Habilidades com usos', habSec(f, pode), disponiveis(f).length ? ` <small>${disponiveis(f).length}</small>` : '') : ''}
+      ${f.app && (f.app.cls || disponiveis(f).length) ? sec('hab', 'Habilidades com usos', habSec(f, pode), disponiveis(f).length ? ` <small>${disponiveis(f).length}</small>` : '') : ''}
       ${sec('efx', 'Efeitos de magias e habilidades', `
         ${(f.efx || []).length ? `<div class="lista">${f.efx.map(e => `<div class="li vl"><span><i class="pt" style="--c:${coresEfx(e.el, f.mana)[0]}"></i>${esc(e.n)} <small>${esc(tipoDe(e.k).n)}${e.r ? ' · ' + e.r + ' rodada(s)' : ''}</small></span>${pode ? `<span class="ac"><button data-efr="${e.id}:-1">−</button><button data-efr="${e.id}:1">＋</button><button data-eftira="${e.id}" title="Tirar">✕</button></span>` : ''}</div>`).join('')}</div>` : '<p class="nt">Nenhum efeito contínuo ativo.</p>'}
         ${pode ? `<input class="busca" data-efb placeholder="Buscar magia, habilidade ou talento" value="">
@@ -297,11 +311,19 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   }
 
   el.addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('details[data-sec]'); if (d) abertos[d.dataset.sec] = d.open; }, true);   /* tudo começa fechado (pedido do dono); só lembra enquanto a janela está aberta */
+  function voo(fn,txt){
+    if(!item || !podeEditar(item,fichaDe(item),papel,eu))return;
+    return salva(f=>podeEditar(item,f,papel,eu)?fn(f):null,txt);
+  }
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     const n = Math.max(1, num(qtd, 1)), f0 = item && fichaDe(item);
     if (b.dataset.q) { qtd = Math.max(1, num(qtd, 1) + num(b.dataset.q)); const i = el.querySelector('#qtd'); if (i) i.value = qtd; return; }
     const a = b.dataset.a;
+    if (b.dataset.voo!=null) {
+      const delta=Number(b.dataset.voo);
+      return voo(f=>delta?{alturaQ:Math.max(0,altura(f)+delta)}:{alturaQ:0,asasR:0},delta>0?'Subiu 1,5 m':delta<0?'Desceu 1,5 m':'Pousou');
+    }
     if (a === 'ativar') return OBR.scene.items.updateItems([tokId], d => d.forEach(x => { x.metadata[META] = FICHA_PADRAO(); })).catch(() => OBR.notification.show('Sem permissão para mudar este token.', 'ERROR'));
     if (a === 'conds') { return OBR.modal.open({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId) + '&sec=cond'), width: 420, height: 620 }); }
     if (b.dataset.cond) { const id = b.dataset.cond, on = (f0.cond || []).some(c => c.id === id); return salva(f => on ? tiraCond(f, id) : aplicaCond(f, id), (on ? 'Tirou ' : '') + condDe(id).n); }
@@ -331,7 +353,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     }
     if (b.dataset.hu) { const h = habDe(b.dataset.hu), br = (f0.rec || []).find(r => r.hab === b.dataset.hu); return usaHab(b.dataset.hu, h && h.id === 'resil' ? Math.max(1, Math.min(passoResil(f0), num(br && br.v))) : 1); }
     if (b.dataset.hres) { const p = passoResil(f0); return salva(f => ({ rec: f.rec.map(r => r.hab === 'resil' ? { ...r, v: Math.min(num(r.m), num(r.v) + p) } : r) }), `Resiliência +${p} (atingido)`); }
-    if (b.dataset.desc) return salva(f => ({ rec: descansa(f) }), 'Descanso: usos de volta');
+    if (b.dataset.desc) return salva(f => ({ rec: descansa(f), ...(f.asasR>0?{asasR:0,alturaQ:0}:{}) }), 'Descanso: usos de volta');
     if (b.dataset.hon) { const id = b.dataset.hon; abertos.hab = true; return salva(f => { const g = { ...f, habOn: [...new Set([...(f.habOn || []), id])] }; return { habOn: g.habOn, rec: sincHab(g) || g.rec }; }, 'Habilidade: ' + (habDe(id) || {}).n); }
     if (b.dataset.hoff) { const id = b.dataset.hoff; return salva(f => { const g = { ...f, habOn: (f.habOn || []).filter(x => x !== id) }; return { habOn: g.habOn, rec: sincHab(g) || g.rec }; }, 'Tirou habilidade: ' + (habDe(id) || {}).n); }
     if (a === 'desfaz') return salva(f => { const h = desfaz(f); if (h) OBR.notification.show('Desfeito: ' + h.txt); }, '');
@@ -375,6 +397,16 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   });
   el.addEventListener('change', e => {
     const t = e.target;
+    if(t.hasAttribute('data-voo-estilo') && estilosVoo.includes(t.value)){
+      const estilo=t.value;
+      return voo(()=>({vooEstilo:estilo}),'Voo · '+estilo);
+    }
+    if(t.hasAttribute('data-altura')){
+      if(!Number.isFinite(t.valueAsNumber)){ t.value=t.defaultValue; return; }
+      const q=Math.max(0,Math.round(t.valueAsNumber/1.5));
+      t.value=String(q*1.5);
+      return voo(()=>({alturaQ:q}),'Altitude · '+metrosVoo(q));
+    }
     if (t.id === 'qtd') { qtd = Math.max(1, num(t.value, 1)); return; }
     if (t.dataset.efrod != null) { const v = Math.max(0, Math.round(num(t.value))); return salva(() => ({ efxR: v }), 'Rodadas do efeito = ' + v); }
     if (t.dataset.dur) return mudaDuracao(t.dataset.dur, t.value);

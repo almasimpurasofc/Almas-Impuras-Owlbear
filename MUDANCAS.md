@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-17 · Codex · main · 0.10.0 — Régua, voo e Asas Demoníacas
+
+- src/regua.js e public/acao/regua.svg. Ferramenta da extensão principal, local e temporária. Reutiliza blocoToken e dist35. Considera as casas mais próximas, sem mudar a escala da cena. Em 3D usa os dois maiores deslocamentos absolutos para contar passos diagonais, e soma ao custo a diferença positiva de altura. A grade é quadrada, 1,5 m por casa. Sem compartilhamento da régua e sem desconto automático.
+- src/fundo.js, voo.js, painel.js e estilo.css. alturaQ em quadrados, vooEstilo e asasR em rodadas na metadata da ficha do token, com histórico. Sem altura definida significa solo. Placa interna separada dos contadores e da iniciativa. Asas SkSL com penas, ou animação elemental da aura sem ligar Surto. Desempenho omite efeitos. Regras existentes de visibilidade e edição.
+- src/habilidades.js, iniciativa.js e app-ficha.js. Livro parcial, Demônios p. 10, também conferido em dados.js da Ficha. Asas Demoníacas usa a raça vinculada, uma vez por Descanso, Ação Bônus, 9 m por 1 minuto. Conversão de 10 rodadas pelo exemplo de Escolher 20 (20 rodadas em cerca de 2 minutos). Sem impor decolagem. Pousar ou terminar encerra e zera a altura, sem dano automático. O uso é do token, fora de ss.cont e da assinatura de sincronização, porque a Ficha remove contadores automáticos desconhecidos. Descanso na mesa restaura o saldo. Não altera o bônus de perícia no app.
+- Testes com build Vite, node teste/usos.mjs, Chromium com SDK simulado e compilação isolada das asas em Skia. Validar na sala real o toque, posição e outros complementos. Para reverter, restaurar 0e38e5b e republicar ambos os manifestos com versão nova. Os campos extras são opcionais.
+
 ## 2026-12-16 · Codex · main · 0.9.9 — Sincronização da ficha
 
 - Em Ficha do app, Sincronizar agora pede nova leitura da conta. Só o GM e quem vinculou podem pedir, substituir ou remover vínculos de conta. A primeira importação continua com os editores. O vínculo guarda o ID Owlbear em app.por. Para antigos sem autor, exige a conta correspondente e acesso de edição. Importar arquivo não restaura credenciais nem vínculo.

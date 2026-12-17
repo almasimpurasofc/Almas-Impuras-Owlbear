@@ -48,12 +48,16 @@ export async function alternaTokens(its) {
 function passaUma(f0, nome, fins) {
   const f = { ...FICHA_PADRAO(), ...f0 }, { cond, fim } = passaRodada(f), su = rodadaSurto(f);
   fim.forEach(c => fins.push(`${condDe(c.id).n} (${nome})`));
+  if (f.asasR>0 && --f.asasR===0) {
+    f.alturaQ=0;
+    fins.push(`Asas Demoníacas (${nome})`);
+  }
   if (su.fim) fins.push(`Surto Elemental (${nome})`);
   const efx = (f.efx || []).map(e => e.r > 0 ? { ...e, r: e.r - 1, fim: e.r === 1 } : e);
   efx.filter(e => e.fim).forEach(e => fins.push(`${e.n} (${nome})`));
   return { ...f, cond, surto: su.surto, efx: efx.filter(e => !e.fim) };
 }
-const temDuracao = m => m && ((m.cond || []).some(c => c.r > 0) || (m.surto && m.surto.r > 0) || (m.efx || []).some(e => e.r > 0));
+const temDuracao = m => m && (m.asasR>0 || (m.cond || []).some(c => c.r > 0) || (m.surto && m.surto.r > 0) || (m.efx || []).some(e => e.r > 0));
 
 /* conta 1 rodada em tudo que tem duração; devolve o que acabou.
    fora = ids que já contam no próprio turno (os que estão na iniciativa) e ficam de fora aqui */

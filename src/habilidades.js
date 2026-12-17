@@ -35,6 +35,7 @@ const kataDe = f => KATAS[num(f.habCfg && f.habCfg.kata, 0)] || KATAS[0];
    dur = rodadas do efeito contínuo ao usar (0 = instantâneo). */
 const H = o => ({ min: 1, rec: 'longo', el: 'Neutro', dur: () => 0, ...o });
 export const HABS = [
+  H({ id: 'asas-demoniacas', n: 'Asas Demoníacas', b: 'Asas Demoníacas', c: 'Raça', max: () => 1, dur: () => 10, rec: 'curto', k: 'transf', el: 'Trevas', cor: '#ac88ed', d: 'Ação Bônus. Voo de 9 m por 1 minuto (10 rodadas), uma vez por Descanso. A raça recebe +2 em Voo. Ajuste a altura em Voo e altitude.' }),
   H({ id: 'foco-caca', n: 'Foco de Caça', b: 'Foco', c: 'Caçador', max: nv => [2, 2, 2, 3, 3, 3, 4, 4, 4, 5][Math.min(10, nv) - 1], k: 'forca', cor: '#8fcf6a', d: '1 ponto por habilidade de foco (Preparo gasta 2).' }),
   H({ id: 'gaia-invoca', n: 'Invocação grátis', b: 'Invocar', c: 'Discípulo de Gaia', max: () => 1, rec: 'curto', k: 'invoca', el: '', cor: '#6fd08c', d: 'Ligação Primordial: Invocar Espírito da Natureza na maior categoria sem PM, 1 vez por Descanso (rodada completa).' }),
   H({ id: 'gaia-espinho', n: 'Segredo Espinhoso', b: 'Espinhos', c: 'Discípulo de Gaia', opc: 1, max: (nv, md) => pos(3 + md.sab), k: 'impacto', el: 'Terra', cor: '#9bbd4a', d: 'Chicote de Espinhos sem PM, 3 + mod. de Sabedoria vezes por dia.' }),
@@ -78,7 +79,8 @@ export function totaisFicha(x, anterior) {
   return { ...t, md };
 }
 const temTal = (f, n) => ((f.app && f.app.tal) || []).some(t => nrm(t) === nrm(n));
-export const nivelDe = (f, h) => h.c === 'Talento' ? (temTal(f, h.n) ? 1 : 0) : (niveis(f)[nrm(h.c)] || 0);
+export const demonio = f => /^(demonios?|demoniac[oa]s?|raca demoniaca)$/.test(nrm(f.app?.raca));
+export const nivelDe = (f, h) => h.id === 'asas-demoniacas' ? Number(demonio(f)) : h.c === 'Talento' ? (temTal(f, h.n) ? 1 : 0) : (niveis(f)[nrm(h.c)] || 0);
 
 /* habilidades que o personagem tem agora */
 export function disponiveis(f) {
