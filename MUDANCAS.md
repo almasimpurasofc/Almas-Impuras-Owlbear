@@ -4,6 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.11.5 — Fissura, terreno e régua · Codex
+
+- terreno.js compartilha as casas de Fissura entre animacoes.js, fundo.js e painel.js. Condição Cego derivada das áreas visíveis na cena, sem gravar na conta nem editar outro token. Dura enquanto houver poeira sobre qualquer casa ocupada. Mantém cegueira de outra origem. Caído exige teste. Fissura no Ar é independente.
+- regua.js usa o mesmo mapa no arrasto e na medição. Distância geométrica preservada. Ao entrar em uma casa difícil, 2 unidades em reta, 3 na diagonal, sem somar áreas repetidas. Traçado reto por interpolação. Em trajetos com altitude positiva em uma das pontas, considera o trajeto aéreo. Passos do Vento ignora a dificuldade e Guardião do Refúgio ignora somente a natural. Chão Escorregadio exige salvaguarda, sem custo dobrado no texto.
+- principal.js, areas.js e ferramenta-areas.js permitem classificar áreas livres como normais, difíceis naturais ou mágicas. Testes em teste/terreno.mjs, teste/animacoes.mjs e teste/e2e.cjs, incluindo retirar a magia sem mover o alvo. Conferir em mesa real.
+
 ## 0.11.4 — Limites de alvos por habilidade · Codex · 2026-12-17
 
 - src/limites.js e src/conjurar.js aplicam as regras dos capítulos 3 e 7 do livro Alta Qualidade na mira do mapa, na lista e ao confirmar. Guardião do Refúgio usa mods(f).sab da ficha (inclui o ajuste manual existente), sem permitir o próprio caçador. Com modificador ausente ou não positivo a mira não admite alvos. Atualizar a ficha vinculada se necessário. Sem mudança no contrato da Ficha.

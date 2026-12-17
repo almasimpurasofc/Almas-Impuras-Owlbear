@@ -1,5 +1,6 @@
 import OBR, { Command, buildPath, buildText } from '@owlbear-rodeo/sdk';
 import { ID } from './comum.js';
+import { extraTerreno } from './terreno.js';
 import { dist35 } from './areas.js';
 
 const ferramenta = ID + '/regua', modo = ferramenta + '/metros';
@@ -11,13 +12,15 @@ function eixo(a,b,k) {
   const i = Math.max(a[k], Math.min(b[k],a[k]+a.n-1));
   return [i, Math.max(b[k], Math.min(i,b[k]+b.n-1))];
 }
-export function medir(a,b) {
+export function medir(a,b,mapa,tamanho=1) {
   const [x,u] = eixo(a,b,'x'), [y,v] = eixo(a,b,'y');
   const dz = b.z - a.z;
   // Em três eixos, um passo com movimento simultâneo em dois ou três eixos é uma diagonal.
   const [maior,menor] = [Math.abs(u-x),Math.abs(v-y),Math.abs(dz)].sort((p,q)=>q-p);
   const distancia = dist35(maior,menor);
-  return { x,y,u,v,distancia,custo:distancia+Math.max(0,dz) };
+  const m={ x,y,u,v,distancia,custo:distancia+Math.max(0,dz) };
+  m.custo+=extraTerreno(m,a,b,mapa,tamanho);
+  return m;
 }
 
 function desenho({distancia,custo},D,{x:X,y:Y},{x:U,y:V}) {
@@ -74,11 +77,11 @@ export async function regua(ctx) {
   const livre=t=>t && !t.locked && !t.attachedTo && t.visible && ctx.podeMover(t);
   function iniciarPasso(c,e){
     if(origem || !e?.pointerPosition)return;
-    const token=ponto(e).token;
+    const bloco=ponto(e),token=bloco.token;
     if(!livre(token) || e.target && (e.target.id!==token.id || e.target.locked))return;
     inicio={...e.pointerPosition};
-    origem={x:0,y:0,n:1,z:0};
-    const a=arraste={token,dx:0,dy:0};
+    origem={...bloco,n:1};
+    const a=arraste={token,tamanho:bloco.n,dx:0,dy:0};
     // A interação é temporária. Mesmo se o SDK responder após soltar, sempre encerrá-la.
     a.pronta=OBR.interaction.startItemInteraction([token]).then(([atualiza,para])=>{
       a.para=para;
@@ -124,10 +127,10 @@ export async function regua(ctx) {
       const casas=d=>Math.sign(d)*Math.round(Math.abs(d)/D);
       a.x=casas(a.dx); a.y=casas(a.dy);
       a.previa?.();
-      return mostra(desenho(medir(origem,{x:a.x,y:a.y,n:1,z:0}),D,inicio,ultima));
+      return mostra(desenho(medir(origem,{x:origem.x+a.x,y:origem.y+a.y,n:1,z:origem.z},ctx.terreno(),a.tamanho),D,inicio,ultima));
     }
     // A linha segue o ponteiro livremente. Só a distância usa as casas da grade.
-    mostra(desenho(medir(origem,ponto(e)),ctx.dpi(),inicio,ultima));
+    mostra(desenho(medir(origem,ponto(e),ctx.terreno()),ctx.dpi(),inicio,ultima));
   }
   function iniciar(c,e){
     if(origem || !e?.pointerPosition)return;

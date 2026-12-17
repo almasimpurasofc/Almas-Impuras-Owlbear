@@ -71,3 +71,5 @@ Ao terminar qualquer mudança, acrescente uma entrada em `MUDANCAS.md` (data, br
 - 0.11.3 — Ficha 0.10.4. Ver MUDANCAS.md e src/escolhas.js. Manter focosCaca independente de foco, dobras independente da quantidade de dados, segredosGaia ausente compatível com escolha manual e marciais separado dos talentos comuns na origem. Validar também na confirmação da mira. Rodar teste/usos.mjs e npm run e2e.
 
 - 0.11.4 — Limites por habilidade em src/limites.js. A mira é comum ao mapa e à lista. Manter a validação antes de confirmar, a origem dos modificadores em mods(f) e a distinção entre criaturas dentro da área e selecionadas. Ver MUDANCAS.md.
+
+- 0.11.5 — Condições de área e custo da régua usam terreno.js. Não persistir Cego automático na ficha. Ver teste/terreno.mjs.

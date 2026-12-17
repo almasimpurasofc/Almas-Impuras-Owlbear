@@ -2,6 +2,7 @@
 import OBR,{buildPath,Command} from '@owlbear-rodeo/sdk';
 import {novoId,fichaDe} from './comum.js';
 import {geoToken} from './geometria.js';
+import {areaFissura} from './terreno.js';
 import {seletiva} from './limites.js';
 import {blocoToken,tokenNaArea,celulas,contornoCmd,magiaDe} from './areas.js';
 import {areaDe} from './conjurar.js';
@@ -31,7 +32,7 @@ function marca(x,y,r){
 function dados(t,e,visiveis,d){
   const de=pos(t,d), pontos=Array.isArray(e.pontos)?e.pontos.slice(0,2).filter(ponto):[];
   const alvos=Array.isArray(e.alvos)?e.alvos.map(id=>visiveis.get(id)).filter(Boolean).map(t=>pos(t,d)):[];
-  const a=magiaDe(e.n), area=a && (a.f==='reta' && e.area && e.area.f===a.f && Number.isFinite(e.area.ang) && Array.isArray(e.area.o) && e.area.o.length===2 && e.area.o.every(Number.isFinite)
+  const a=magiaDe(e.n), area=areaFissura(e) || a && (a.f==='reta' && e.area && e.area.f===a.f && Number.isFinite(e.area.ang) && Array.isArray(e.area.o) && e.area.o.length===2 && e.area.o.every(Number.isFinite)
     ? {f:a.f,R:Math.round(a.t/1.5),ang:e.area.ang,o:e.area.o} : areaDe(e.n,t,pontos[0],d));
   let cel=[],centro;
   if(area){

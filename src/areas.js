@@ -27,7 +27,7 @@ export const FORMAS = [
 ];
 /* opções da próxima área (aba Magias, só neste aparelho) */
 export const OPCOES = 'ai-obr:areaop';
-export const OPC_PADRAO = () => ({ dur: 'pers', pres: 'fixa', man: false, t: 3, l: 3, ab: 0, al: 0 });
+export const OPC_PADRAO = () => ({ terreno:'normal', dur: 'pers', pres: 'fixa', man: false, t: 3, l: 3, ab: 0, al: 0 });
 export const opcoes = () => { try { return { ...OPC_PADRAO(), ...JSON.parse(localStorage.getItem(OPCOES) || '{}') }; } catch (e) { return OPC_PADRAO(); } };
 export const TEMPO = 120000;   // área temporária: some em 2 minutos (ou na próxima rodada)
 export const formaDe = id => FORMAS.find(f => f.id === id) || FORMAS[0];
@@ -166,7 +166,7 @@ export function contornoCmd(cel, s) {
 
 /* ---------- área ⇄ item da cena ---------- */
 export const coresArea = (m, corPadrao) => { const c1 = cor(m.el) || corPadrao || '#b48cff'; return [c1, cor(m.el2) || c1]; };
-export const nomeArea = m => `${m.n || 'Área'} · ${rotuloForma(m.f, m.t, { l: m.W && m.W * (m.mc || 1.5), ab: m.ab && m.ab !== 90 ? m.ab : 0, box: m.box, mc: m.mc, L: m.L })}`;
+export const nomeArea = m => `${m.n || (m.terreno==='natural'?'Difícil natural':m.terreno==='dificil'?'Difícil mágico':'Área')} · ${rotuloForma(m.f, m.t, { l: m.W && m.W * (m.mc || 1.5), ab: m.ab && m.ab !== 90 ? m.ab : 0, box: m.box, mc: m.mc, L: m.L })}`;
 const soma = (p, dx, dy) => p && [p[0] + dx, p[1] + dy];
 /* espec em quadrados da cena (o, blk, box, pts absolutos) → {meta relativa, P (cruzamento, em quadrados)} */
 export function relativa(e) {

@@ -2,7 +2,8 @@ import { instalarMira } from './conjurar.js';
 import { POEIRA, continuos, animar } from './animacoes.js';
 import { ASAS, planejaVoo } from './voo.js';
 import { regua, altura } from './regua.js';
-let blocosRegua=[];
+import { terreno, naPoeira, comPoeira } from './terreno.js';
+let blocosRegua=[], mapaTerreno;
 /* Página de fundo: roda para cada pessoa da sala, o tempo todo.
    Desenha, como itens LOCAIS (só no aparelho de quem vê), as barras curvas presas a cada token
    que tem ficha de Almas Impuras. Assim cada um escolhe a própria qualidade gráfica e cores, e o
@@ -87,7 +88,13 @@ function planeja(tokens, todos) {
     planejaAura(out, t, f, g, C, anel);
     planejaVoo(out,t,f,g,C,anel);
     continuos(out,t,f,visiveis,dpi,C,indices);
-    planejaCond(out, t, f, g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, papel === 'GM' || podeEditar(t, f, papel, eu));
+    const seg=papel==='GM'||podeEditar(t,f,papel,eu);
+    planejaCond(out, t, comPoeira(f,naPoeira(t,dpi,mapaTerreno),seg), g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, seg);
+  }
+  if(mapaTerreno.poeira.size)for(const t of visiveis.values()){
+    if(ativo(t)||t.layer==='PROP'||!naPoeira(t,dpi,mapaTerreno))continue;
+    const g=geoToken(t,dpi);
+    planejaCond(out,t,comPoeira({},true,false),g,g.r,C,false);
   }
   if (C.areas && areaItens.length) planejaAreas(out, { itens: areaItens, tokens: todos, dpi, papel, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])), enfeite: C.qual !== 'desempenho' });
   if (C.alvos) planejaVinculos(out, { vinc: cena[VINC], tokens: todos, dpi, papel });
@@ -213,6 +220,7 @@ async function reconcilia() {
         return { ...blocoToken(t,dpi), token:t, id:t.id, z:f && visao(t,f,papel,sala)!=='nada' ? altura(f) : 0 };
       });
       areaItens = await OBR.scene.items.getItems(i => !!(i.metadata && i.metadata[AREA]));
+      mapaTerreno=terreno([...tokens,...areaItens],dpi,papel==='GM');
       flutua(tokens); Sinc.olha(tokens);
       const plano = planeja(tokens, todos), quer = new Map(plano.map(p => [p.id, p]));
       const locais = await OBR.scene.local.getItems(i => i.metadata && i.metadata[TAG]);
@@ -426,7 +434,7 @@ OBR.onReady(async () => {
     const agora = Date.now(), fim = areaItens.filter(i => { const m = i.metadata[AREA]; return m.ate && m.ate < agora && (m.por === OBR.player.id || papel === 'GM'); });
     if (fim.length) OBR.scene.items.deleteItems(fim.map(i => i.id)).catch(() => { });
   }, 5000);
-  regua({dpi:()=>dpi,blocos:()=>blocosRegua, podeMover:t=>podeEditar(t,fichaDe(t),papel,OBR.player.id)});
+  regua({terreno:()=>mapaTerreno,dpi:()=>dpi,blocos:()=>blocosRegua, podeMover:t=>podeEditar(t,fichaDe(t),papel,OBR.player.id)});
   instalarMira({papel:()=>papel,dpi:()=>dpi});
   ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala });
   OBR.scene.onReadyChange(pronta);

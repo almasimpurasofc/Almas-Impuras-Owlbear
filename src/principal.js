@@ -139,12 +139,12 @@ async function magias() {
     ${FORMAS.map(f => MAGIAS.some(m => m.f === f.id) ? `<h3>${f.n}</h3><p class="nt dica">${f.d}</p><div class="mgs">${grupo(f)}</div>` : '').join('')}
     <h3>Magias pessoais e de alvo</h3><div class="mgs">${catalogo.filter(m=>!m.f).map(botao).join('')}</div>
     <h3>Opções de área livre</h3>${(() => { const o = opcoes(), sg = (k, l) => `<div class="seg">${l.map(([v, n]) => `<button data-op="${k}:${v}" class="${String(o[k]) === v ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-      return sg('dur', [['pers', 'Persistente'], ['temp', 'Temporária']]) + sg('pres', [['fixa', 'Fixa no cenário'], ['presa', 'Presa ao conjurador']]) + sg('man', [['false', 'Medidas do livro'], ['true', 'Medidas à mão']])
+      return '<p class="nt">Terreno para novas áreas livres</p>'+sg('terreno', [['normal','Normal'],['natural','Difícil natural'],['dificil','Difícil mágico']])+'<p class="nt">A régua considera as casas da área. Guardião do Refúgio ignora apenas a dificuldade natural.</p>'+sg('dur', [['pers', 'Persistente'], ['temp', 'Temporária']]) + sg('pres', [['fixa', 'Fixa no cenário'], ['presa', 'Presa ao conjurador']]) + sg('man', [['false', 'Medidas do livro'], ['true', 'Medidas à mão']])
         + (o.man ? `<div class="opm">${[['t', 'Tamanho (m)'], ['l', 'Largura (m)'], ['ab', 'Abertura do cone (°)'], ['al', 'Alcance (m)']].map(([k, n]) => `<label>${n}<input type="number" min="0" step="${k === 'ab' ? 15 : 1.5}" data-opn="${k}" value="${o[k] || ''}" placeholder="${k === 'ab' ? 'livro' : k === 'al' ? '—' : ''}"></label>`).join('')}</div>` : '')
         + '<p class="nt">Temporária some em 2 minutos ou na próxima rodada. Presa ao conjurador anda junto com ele.</p>'; })()}
     <h3>Área livre</h3><div class="seg">${FORMAS.map(f => `<button data-livre="${f.id}" class="${e && e.n === '' && e.f === f.id ? 'on' : ''}">${f.n}</button>`).join('')}</div>
     <p class="nt">Sem magia escolhida, o tamanho sai do arraste, de 1,5 em 1,5 m.</p>
-    <h3>Na cena</h3>${areas.length ? `<div class="lista">${areas.map(a => `<div class="li vl"><span><i class="pt" style="--c:${corEl(a.el)}"></i>${esc(nomeArea(a))}${a.ate ? ' · temporária' : ''}${a.pres === 'presa' ? ' · presa' : ''} <small>(${esc(nomes.get(a.por) || 'outro jogador')})</small></span>${a.por === eu || papel === 'GM' ? `<span class="ac">${['reta', 'cone', 'retangulo'].includes(a.f) ? `<button data-gira="${a.id}:-15" title="Girar −15°">⟲</button><button data-gira="${a.id}:15" title="Girar +15°">⟳</button>` : ''}${a.f !== 'livre' ? `<button data-tam="${a.id}:-1.5" title="Menor">−</button><button data-tam="${a.id}:1.5" title="Maior">＋</button>` : ''}<button data-atira="${a.id}" title="Apagar">✕</button></span>` : ''}</div>`).join('')}</div>
+    <h3>Na cena</h3>${areas.length ? `<div class="lista">${areas.map(a => `<div class="li vl"><span><i class="pt" style="--c:${corEl(a.el)}"></i>${esc(nomeArea(a))}${a.ate ? ' · temporária' : ''}${a.pres === 'presa' ? ' · presa' : ''} <small>(${esc(nomes.get(a.por) || 'outro jogador')})</small></span>${a.por === eu || papel === 'GM' ? `<span class="ac">${!a.n?`<button data-solo="${a.id}" title="Alternar terreno">${a.terreno==='natural'?'Natural':a.terreno==='dificil'?'Mágico':'Normal'}</button>`:''}${['reta', 'cone', 'retangulo'].includes(a.f) ? `<button data-gira="${a.id}:-15" title="Girar −15°">⟲</button><button data-gira="${a.id}:15" title="Girar +15°">⟳</button>` : ''}${a.f !== 'livre' ? `<button data-tam="${a.id}:-1.5" title="Menor">−</button><button data-tam="${a.id}:1.5" title="Maior">＋</button>` : ''}<button data-atira="${a.id}" title="Apagar">✕</button></span>` : ''}</div>`).join('')}</div>
       <div class="g2"><button class="btn o" data-a="minhas">Apagar as minhas</button>${papel === 'GM' ? '<button class="btn o" data-a="todas">Apagar todas</button>' : ''}</div>` : '<p class="nt">Nenhuma área na cena.</p>'}
     <p class="nt">As áreas pegam quadrados inteiros, pela regra de distância do D&amp;D 3.5 (na diagonal, o 1º quadrado vale 1,5 m, o 2º 3 m, e assim por diante). A reta tem 1 quadrado de largura e o cone é um quarto de círculo (90°); mude em Medidas à mão. A área posta é um desenho da cena: com a ferramenta de mover do Owlbear dá para selecionar, arrastar, girar e apagar. ⟲ ⟳ giram e − ＋ mudam o tamanho. O aro nos tokens mostra quem está na área: quem decide é o mestre.</p>`;
 }
@@ -161,6 +161,15 @@ document.addEventListener('click', async e => {
   if (b.dataset.mg) return pedir(b.dataset.mg);
   if (b.dataset.livre) { await usaArea(b.dataset.livre, ''); return; }
   if (b.dataset.op) { const [k, v] = b.dataset.op.split(':'), o = opcoes(); o[k] = k === 'man' ? v === 'true' : v; localStorage.setItem(OPCOES, JSON.stringify(o)); magias(); return; }
+  if(b.dataset.solo){
+    const dpi=await OBR.scene.grid.getDpi();
+    await OBR.scene.items.updateItems([b.dataset.solo],ls=>ls.forEach(x=>{
+      const m=x.metadata[AREA];
+      if(!m||m.n||m.por!==eu&&papel!=='GM')return;
+      mudaArea(x,dpi,o=>({...o,terreno:o.terreno==='natural'?'dificil':o.terreno==='dificil'?'normal':'natural'}));
+    }));
+    return magias();
+  }
   if (b.dataset.gira || b.dataset.tam) {
     const [id, d] = (b.dataset.gira || b.dataset.tam).split(':'), n = +d, dpi = await OBR.scene.grid.getDpi();
     await OBR.scene.items.updateItems([id], l => l.forEach(x => mudaArea(x, dpi, m => b.dataset.gira

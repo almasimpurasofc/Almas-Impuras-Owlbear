@@ -154,6 +154,7 @@ export async function ferramentaAreas(ctx) {
 
   const grava = async e => {
     const op = opcoes();
+    if(!e.n)e.terreno=op.terreno;
     if (op.dur === 'temp') e.ate = Date.now() + TEMPO;
     if (op.pres === 'presa' && e.de && e.f !== 'emanacao') e.pres = 'presa';
     e.por = OBR.player.id; e.t0 = Date.now();

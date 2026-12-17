@@ -155,6 +155,25 @@ servidor.listen(0, async () => {
     await iniciar('Troca de Portais');await tocar(0);await fimMira('ok');
     confere('Troca simultânea',(await pos())[1].x===675&&(await pos())[0].x===antes[1].x);
     await p.evaluate(a=>a.forEach((v,i)=>window.__obr.itens[i].position=v),antes);await emite(p,'itens');
+    /* Teste da poeira */
+    const cego=()=>p.evaluate(()=>window.__obr.locais.some(i=>i.id==='t2:kcego:i'));
+    const moverAlvo=async v=>{
+      await p.evaluate(v=>window.__obr.itens[1].position=v,v);
+      await emite(p,'itens');await espera(300);
+    };
+    const antesF=await ficha(p,'t1');
+    await iniciar('Fissura');await fimMira('ok');await espera(300);
+    confere('Fissura cega na linha',await cego());
+    await medir([1,1],[3,1]);await espera(130);
+    confere('custo de duas casas difíceis',await valor()==='3 m  ·  Custo 6 m',await valor());
+    await soltar('onToolUp');
+    await moverAlvo({x:470,y:480});
+    confere('sair da poeira retira Cego',!await cego());
+    await moverAlvo(antes[1]);
+    confere('voltar à poeira reaplica Cego',await cego());
+    await p.evaluate(f=>window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f,antesF);
+    await emite(p,'itens');await espera(400);
+    confere('encerrar Fissura retira Cego',!await cego());
     const orig=await ficha(p,'t1');
     const sab=async v=>{
       await p.evaluate(v=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].mdM={sab:v},v);

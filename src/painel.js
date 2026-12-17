@@ -1,4 +1,5 @@
 import { conhecida, escolhasDe, custoEscolha, grupoDe, gaiaDaFicha, vezesPerfume } from './escolhas.js';
+import { terreno,naPoeira,comPoeira } from './terreno.js';
 import { pedir } from './mira.js';
 import { estilosVoo, estiloVoo } from './voo.js';
 import { altura, metrosVoo } from './regua.js';
@@ -46,6 +47,8 @@ const ENGRENAGEM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 1
 const ESCUDO = '<svg viewBox="0 0 24 24" class="esc" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>';
 
 export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
+  let dpi=150, mapa, itensCena=[];
+  const atualizaMapa=()=>{mapa=terreno(itensCena,dpi,papel==='GM');};
   let ultHab = '', eu = '', nome = '', papel = 'PLAYER', jogadores = [], sala = salaDe({}), tokId = null, item = null, qtd = 1, abertos = sec0 ? { [sec0]: true } : {}, vinc = [], nomes = new Map();
   const menu = modo === 'menu', av = modo === 'av';
 
@@ -281,8 +284,11 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const vs = vinc.filter(v => v.de === tokId || (v.para || []).includes(tokId));
     return `
       ${sec('cond', 'Condições', `
-        ${pode ? `<div class="cgrid">${CONDICOES.map(c => { const on = (f.cond || []).some(x => x.id === c.id); return `<button data-cond="${c.id}" class="${on ? 'on' : ''}" style="--c:${c.cor}" title="${esc(c.d)}" aria-pressed="${on}"><img src="./cond/${c.id}.png" alt=""><span>${esc(c.n)}</span></button>`; }).join('')}</div>` : ''}
-        ${ativas.length ? `<div class="clis">${ativas.map(c => { const d = condDe(c.id); return `<div class="cli" data-cid="${c.id}" style="--c:${d.cor}">
+        ${f.poeira?'<p class="nt">Cego · Fissura. A cegueira da poeira termina ao sair da linha ou quando a magia acaba.</p>':''}
+        ${pode ? `<div class="cgrid">${CONDICOES.map(c => { const on = (f.cond || []).some(x => x.id === c.id && !x.auto); return `<button data-cond="${c.id}" class="${on ? 'on' : ''}" style="--c:${c.cor}" title="${esc(c.d)}" aria-pressed="${on}"><img src="./cond/${c.id}.png" alt=""><span>${esc(c.n)}</span></button>`; }).join('')}</div>` : ''}
+        ${ativas.length ? `<div class="clis">${ativas.map(c => { const d = condDe(c.id);
+          if(c.auto)return `<div class="cli" data-auto="cego"><img src="./cond/cego.png" alt=""><div class="cin"><b>Cego · Fissura</b><small>${esc(d.d)}</small></div></div>`;
+          return `<div class="cli"  data-cid="${c.id}" style="--c:${d.cor}">
           <img src="./cond/${c.id}.png" alt=""><div class="cin"><b>${esc(d.n)}${c.s ? ' <small>· só o mestre vê</small>' : ''}</b><small>${esc(d.d)}</small>
           <div class="cct"><span>Rodadas</span><span class="st">${pode ? '<button data-cr="-1">−</button>' : ''}<input type="number" inputmode="numeric" data-ck2="r" value="${c.r || 0}" ${dis}>${pode ? '<button data-cr="1">＋</button>' : ''}</span>
           ${d.v ? `<span>Valor</span><span class="st">${pode ? '<button data-cvv="-1">−</button>' : ''}<input type="number" inputmode="numeric" data-ck2="v" value="${c.v || 0}" ${dis}>${pode ? '<button data-cvv="1">＋</button>' : ''}</span>` : ''}</div>
@@ -340,7 +346,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         ${tokId && !av ? `<button class="btn main" data-a="ativar">Ativar ficha</button>` : ''}</div>`;
       return;
     }
-    const f = fichaDe(item), pode = podeEditar(item, f, papel, eu), v = visao(item, f, papel, sala);
+    const base=fichaDe(item), pode=podeEditar(item,base,papel,eu), v=visao(item,base,papel,sala);
+    const f=comPoeira(base,naPoeira(item,dpi,mapa),pode||papel==='GM');
     if (!pode && v === 'nada') { el.innerHTML = `<div class="vazio"><p>O mestre escondeu os dados deste personagem.</p></div>`; return; }
     /* saldos das habilidades: cria/ajusta pelo nível (uma vez por mudança, sem histórico) */
     if (pode) { const n = sincHab(f); if (n) { const sg = tokId + JSON.stringify(n.map(r => [r.hab, r.m])); if (sg !== ultHab) { ultHab = sg; setTimeout(() => salva(g => { const x = sincHab(g); if (x) g.rec = x; }, ''), 0); } } }
@@ -511,12 +518,17 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       sala = salaDe(await OBR.room.getMetadata()); jogadores = (await OBR.party.getPlayers()).filter(p => p.role !== 'GM');
       OBR.room.onMetadataChange(m => { sala = salaDe(m); desenha(); });
       OBR.party.onChange(p => { jogadores = p.filter(x => x.role !== 'GM'); desenha(); });
-      OBR.player.onChange(p => { if (p.role !== papel) { papel = p.role; desenha(); } nome = p.name; });
+      OBR.player.onChange(p => { if (p.role !== papel) { papel = p.role; atualizaMapa(); desenha(); } nome = p.name; });
       const lerCena = async m => { vinc = (m && m[VINC]) || []; };
       try { await lerCena(await OBR.scene.getMetadata()); } catch (e) { }
       OBR.scene.onMetadataChange(async m => { const a = JSON.stringify(vinc); await lerCena(m); if (JSON.stringify(vinc) !== a) desenha(); });
       const lerNomes = l => { nomes = new Map(l.map(i => [i.id, i.name])); };
-      try { lerNomes(await OBR.scene.items.getItems(i => i.layer === 'CHARACTER' || i.layer === 'MOUNT' || i.layer === 'PROP')); } catch (e) { }
+      try {
+        dpi=await OBR.scene.grid.getDpi();
+        itensCena=await OBR.scene.items.getItems();
+        lerNomes(itensCena);atualizaMapa();
+      } catch (e) { }
+      OBR.scene.grid.onChange(g=>{if(g?.dpi&&g.dpi!==dpi){dpi=g.dpi;atualizaMapa();desenha();}});
       /* só redesenha quando o token escolhido muda (o mestre mexendo em outro token não apaga o que se digita)
          e, com um campo em edição, espera a pessoa sair dele */
       const sigDe = n => n ? JSON.stringify([n.name, n.visible, n.createdUserId, n.metadata[META]]) : '';
@@ -524,10 +536,11 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const editando = () => { const ae = document.activeElement; return ae && el.contains(ae) && ae.matches('input:not([type=checkbox]):not([type=color]), textarea, select') && ae.id !== 'qtd'; };
       el.addEventListener('focusout', () => setTimeout(() => { if (pendente && !editando()) { pendente = false; desenha(); } }, 0));
       OBR.scene.items.onChange(itens => {
-        lerNomes(itens);
+        const anterior=naPoeira(item,dpi,mapa);
+        itensCena=itens;atualizaMapa();lerNomes(itens);
         if (!tokId) return;
         const n = itens.find(i => i.id === tokId) || null, novo = n && n.metadata[META] ? n : null;
-        if (sigDe(novo) === sigDe(item)) return;
+        if (sigDe(novo) === sigDe(item)&&anterior===naPoeira(novo,dpi,mapa)){item=novo;return;}
         item = novo;
         if (editando()) { pendente = true; return; }
         const ae = document.activeElement, qf = ae && ae.id === 'qtd' && el.contains(ae);

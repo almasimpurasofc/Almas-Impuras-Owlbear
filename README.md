@@ -16,6 +16,8 @@ São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 
 ## Régua e voo
 
+Fissura aplica Cego dentro da poeira e altera o custo das casas da linha. Para classificar outra área, use **Magias → Opções de área livre** ou toque no terreno em **Na cena**. A régua e o modo Mover e medir mostram a distância e, se diferente, o custo. Terreno difícil custa 3 m por casa reta e 4,5 m na diagonal. Passos do Vento e o voo ignoram o custo extra. Um Caçador a partir do 2º nível ignora terreno difícil natural.
+
 - Escolha **Régua em metros (Almas Impuras)** na lateral e arraste entre casas ou criaturas. A linha acompanha o dedo ou mouse, só aparece para quem mede e desaparece imediatamente ao soltar. Na grade quadrada cada casa vale 1,5 m, mesmo com o mapa em pés. Uma, duas, três e quatro diagonais somam 1,5 m, 4,5 m, 6 m e 9 m.
 - No menu da régua, escolha o ícone de caminhada **Mover e medir**. Arraste uma criatura que você controla. Ao soltar, ela se desloca em casas inteiras e mantém a altitude. Esc cancela o movimento. Tokens bloqueados ou anexados não podem ser arrastados.
 - No token com ficha abra **Mais → Voo e altitude**. Escolha asas, uma das oito manas ou só altitude. Edite os metros ou use os botões de 1,5 m. **Pousar** zera a altitude e mantém o efeito. **Desativar voo** encerra o voo manual. As asas raciais permanecem até terminar o minuto, mesmo no chão. O modo Desempenho mostra apenas a placa de altitude.
