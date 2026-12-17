@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.13.2 — Resposta das barras no celular · Codex
+
+- O autor aprovou Ar e pediu publicar a correção de PV, PM e barras extras antes de continuar Água. Esta versão contém só a correção das barras. Ponto de retomada em docs/PROGRESSO-VFX.md.
+- fundo.js usa o relógio de envio para agrupar os desenhos por toque, com uma chamada em andamento e até 30 atualizações por segundo. Sai a espera fixa de 80 ms além do tempo do SDK. A interpolação usa o instante do envio e, depois do quadro inicial, só troca os comandos do traçado. Mantém o pulso, o trecho perdido, a subida dos números e o modo Desempenho. Corrigida também a contagem de números simultâneos de PV e PM. A seleção e as regras da sala são reutilizadas entre os eventos do SDK no fundo e na lista de personagens.
+- geometria.js usa até quatro curvas cúbicas por barra. Os 40 casos de teste/barras.mjs passaram de 49.847 para 13.584 caracteres de comandos JSON. A mesa simulada em teste/mesa.js também desenha as curvas. A prévia dos ajustes e os demais efeitos continuam com a geometria original.
+- painel.js preserva os campos das barras manuais em alterações de saldo e máximo. Ações rápidas consecutivas do mesmo tipo aguardando a gravação podem compartilhar a próxima atualização. Cada toque é aplicado ao saldo em ordem, com verificações pós-dano e histórico. Uma ação diferente ou outro token abre novo lote. Sem alterar o protocolo da Ficha.
+- Testar no aparelho em qualidade Alta. Tocar em Dano, Cura, − PM e + PM, editar com sinal uma barra manual e o máximo dela e verificar os dois painéis, o token e o histórico. Verificar em mesa real com vários jogadores. Testes locais em Chromium com SDK simulado e scripts barras, usos, terreno, animacoes e vfx. 147 testes de interface passaram. Em quatro cliques alternados de dano e cura no painel de toque em Chromium, primeiro quadro em 28–55 ms (antes 103–112 ms), 15–16 quadros por transição (antes 7). Sem medição de FPS em telefone físico.
+
 ## 0.13.1 — Desempenho dos VFX de Ar · Codex
 
 - O autor aprovou o visual e relatou lentidão no PC e celular. Etapa ainda em Ar, aguardando novo teste da mesa. Água não foi iniciada.

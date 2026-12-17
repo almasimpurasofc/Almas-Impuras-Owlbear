@@ -56,19 +56,32 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
 
   // A próxima operação precisa ler o resultado da anterior, mesmo em toques rápidos.
   let fila = Promise.resolve();
-  function salva(fn, txt) {
+  let ultimoLote;
+  function salva(fn, txt, acao) {
     const alvo = tokId;
-    fila = fila.then(() => gravar(alvo, fn, txt));
+    // Somente toques iguais que ainda aguardam a escrita anterior.
+    // Cada toque conserva a ordem, o histórico, os limites e a concentração.
+    if(acao&&ultimoLote?.acao===acao&&ultimoLote.alvo===alvo){
+      ultimoLote.passos.push({fn,txt});
+      return fila;
+    }
+    const lote=ultimoLote={alvo,acao,passos:[{fn,txt}]};
+    fila = fila.then(() => {
+      if(ultimoLote===lote)ultimoLote=null;
+      return gravar(alvo,lote.passos);
+    });
     return fila;
   }
-  async function gravar(tokId, fn, txt) {
+  async function gravar(tokId, passos) {
     if (!tokId) return;
     try {
       await OBR.scene.items.updateItems([tokId], d => d.forEach(x => {
         const f = fichaDe(x) || FICHA_PADRAO();
-        const antes = (num(f.pv) || 0) + (num(f.pvt) || 0);
-        const r = fn(f); if (r && typeof r === 'object') aplica(f, r, txt, nome);
-        posDano(f, antes - ((num(f.pv) || 0) + (num(f.pvt) || 0)), x);
+        for(const {fn,txt} of passos){
+          const antes = (num(f.pv) || 0) + (num(f.pvt) || 0);
+          const r = fn(f); if (r && typeof r === 'object') aplica(f, r, txt, nome);
+          posDano(f, antes - ((num(f.pv) || 0) + (num(f.pvt) || 0)), x);
+        }
         x.metadata[META] = f;
       }));
     } catch (e) { OBR.notification.show('Sem permissão para mudar este token.', 'ERROR'); }
@@ -361,9 +374,14 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   // Um gasto comum não muda botões, permissões, condições ou habilidades.
   // Se o estado de morte mudou ou outra parte da ficha mudou, refazer o painel.
   function estrutura(t) {
-    const {pv,pvm,pvt,pm,pmm,hist,app,...resto}=fichaDe(t);
+    const {pv,pvm,pvt,pm,pmm,hist,app,rec,...resto}=fichaDe(t);
     const {at,sinc,...dados}=app||{};
-    return JSON.stringify([t.id,t.name,t.visible,t.createdUserId,resto,app && dados]);
+    const barras=(rec||[]).map(r=>{
+      if(r.hab)return r;
+      const {v,m,...config}=r;
+      return config;
+    });
+    return JSON.stringify([t.id,t.name,t.visible,t.createdUserId,resto,barras,app && dados]);
   }
   function atualizarVitais(antes, novo) {
     if (!antes || !novo || estrutura(antes)!==estrutura(novo)) return false;
@@ -379,6 +397,19 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       for (const k of ['pv','pm']) {
         const barra=el.querySelector('.bl.'+k+' .mi i');
         if (barra) barra.style.width=pct(f[k],f[k+'m'])+'%';
+      }
+    }
+    for(const [i,r] of (f.rec||[]).entries()){
+      if(r.hab||(a.rec[i].v===r.v&&a.rec[i].m===r.m))continue;
+      // Tanto os campos rápidos quanto os de Mais › Barras e contadores.
+      for(const linha of el.querySelectorAll('[data-r]')){
+        if(linha.dataset.r!==String(r.id))continue;
+        for(const k of ['v','m']){
+          const campo=linha.querySelector('[data-rk="'+k+'"]');
+          if(campo)campo.defaultValue=campo.value=String(r[k]);
+        }
+        const barra=linha.querySelector('.mi i');
+        if(barra)barra.style.width=pct(r.v,r.m)+'%';
       }
     }
     const h=el.querySelector('details[data-sec=hist]');
@@ -474,10 +505,10 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (a === 'avancado') return OBR.modal.open({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId)), width: 420, height: 620 });
     if (a === 'fechar') return OBR.modal.close(MODAL);
     if (a === 'appf') return OBR.modal.open({ id: ID + '/app', url: pagina('app.html?tok=' + encodeURIComponent(tokId)), width: 440, height: 640 });
-    if (a === 'dano') return salva(f => dano(f, n), `−${n} PV (dano)`);
-    if (a === 'cura') return salva(f => cura(f, n), `+${n} PV (cura)`);
-    if (a === 'gasta') return salva(f => gasta(f, n), `−${n} PM`);
-    if (a === 'recupera') return salva(f => recupera(f, n), `+${n} PM`);
+    if (a === 'dano') return salva(f => dano(f, n), `−${n} PV (dano)`, a);
+    if (a === 'cura') return salva(f => cura(f, n), `+${n} PV (cura)`, a);
+    if (a === 'gasta') return salva(f => gasta(f, n), `−${n} PM`, a);
+    if (a === 'recupera') return salva(f => recupera(f, n), `+${n} PM`, a);
     if((a==='rolamorte'||b.dataset.mt)&&!veMorte(f0,papel,sala))return;
     if (b.dataset.mt) { const [k, i] = b.dataset.mt.split(':'); return salva(f => { const m = { ...MORTE_PADRAO(), ...(f.morte || {}) }; m[k] = m[k] === +i + 1 ? +i : +i + 1; return { morte: m }; }, `Contra a morte: ${k === 's' ? 'sucessos' : 'falhas'}`); }
     if (a === 'rolamorte') { const d = 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 20), x = rolaMorte(f0, d); OBR.notification.show('Contra a morte: ' + x.txt, d === 20 || d >= 10 ? 'SUCCESS' : 'ERROR'); return salva(() => x.r, 'Contra a morte: ' + x.txt); }

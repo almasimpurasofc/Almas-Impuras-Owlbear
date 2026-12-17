@@ -13,7 +13,7 @@ let blocosRegua=[], mapaTerreno;
    As barras ficam na camada ATTACHMENT (abaixo da névoa) e seguem o token (attachedTo). */
 import OBR, { buildPath, buildText, buildImage, buildEffect, Command } from '@owlbear-rodeo/sdk';
 import { META, TAG, ID, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, veMorte, vePm, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
-import { anel, trecho, ponto, geoToken, estado } from './geometria.js';
+import { arcoBarra, anel, trecho, ponto, geoToken, estado } from './geometria.js';
 import { planejaCond, planejaVinculos } from './combate.js';
 import { blocoToken, planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
 import { ferramentaAreas } from './ferramenta-areas.js';
@@ -195,6 +195,7 @@ function retirar(id) {
 const quadros = [];
 let loteAtivo = false;
 async function enviarQuadros() {
+  ultimoEnvio=performance.now();
   const lote = quadros.splice(0);
   const ids = [...new Set(lote.flatMap(q => q.ids))];
   try {
@@ -210,10 +211,12 @@ async function enviarQuadros() {
     if (quadros.length) agendarLote();
   }
 }
+let ultimoEnvio=-Infinity;
 function agendarLote() {
   if (loteAtivo) return;
   loteAtivo = true;
-  setTimeout(enviarQuadros, 80);
+  // Primeiro quadro imediato. A espera do SDK já conta no intervalo.
+  setTimeout(enviarQuadros,Math.max(0,1000/30-(performance.now()-ultimoEnvio)));
 }
 function quadroLocal(ids, aplicar, rapido) {
   if (!toque.matches) return alterarLocais(ids, aplicar, rapido);
@@ -227,8 +230,8 @@ const ativosFlut = new Map();   // token → quantos estão subindo agora (para 
 async function aviso(t, txt, cor, extra = 0, grande = false) {
   if (!C.flut) return;
   const g = geoToken(t, dpi), fs = g.r * (grande ? 0.34 : 0.28) * C.texto, w = fs * 8, h = fs * 1.4;
-  const n = (ativosFlut.get(t.id) || 0) + extra; ativosFlut.set(t.id, n + 1);
-  const id = `${ID}/f${++nFlut}`, y0 = g.cy - g.r * 1.62 - n * h * 0.95;
+  const n = (ativosFlut.get(t.id) || 0); ativosFlut.set(t.id, n + 1);
+  const id = `${ID}/f${++nFlut}`, y0 = g.cy - g.r * 1.62 - Math.max(extra,n) * h * 0.95;
   const it = buildText().id(id).name('Almas Impuras').attachedTo(t.id).layer('ATTACHMENT').locked(true).disableHit(true).disableAutoZIndex(true).zIndex(30)
     .disableAttachmentBehavior(['SCALE', 'ROTATION', 'COPY', 'LOCKED']).metadata({ [TAG + '/f']: 1 })
     .plainText(txt).textType('PLAIN').width(w).height(h).fontSize(fs).fontWeight(800).textAlign('CENTER').textAlignVertical('MIDDLE')
@@ -237,7 +240,7 @@ async function aviso(t, txt, cor, extra = 0, grande = false) {
   const fim = () => { ativosFlut.set(t.id, Math.max(0, (ativosFlut.get(t.id) || 1) - 1)); retirar(id); };
   try { await sobrepor(it); } catch (e) { return fim(); }
   if (C.qual === 'desempenho') return setTimeout(fim, 1300);
-  const dur = C.qual === 'alta' ? 1500 : 1100, passo = toque.matches ? 180 : C.qual === 'alta' ? 40 : 100, t0 = performance.now(), sobe = g.r * 0.5;
+  const dur = C.qual === 'alta' ? 1500 : 1100, passo = toque.matches ? 100 : C.qual === 'alta' ? 40 : 100, t0 = performance.now(), sobe = g.r * 0.5;
   let ocupado = false;
   const tm = setInterval(async () => {
     if (ocupado) return;
@@ -254,7 +257,7 @@ const comum = (b, it) => (it.tok ? b.attachedTo(it.tok) : b).id(it.id).name('Alm
   .locked(true).disableHit(true).disableAutoZIndex(true).zIndex(it.z).visible(true)
   .disableAttachmentBehavior(['SCALE', 'ROTATION', 'COPY', 'LOCKED']).metadata({ [TAG]: { tok: it.tok } });
 
-function cmdBarra(it, fr) { const [a0, a1] = trecho(it.lado, it.arco, fr); return fr <= 0.001 ? [] : anel(it.ra, it.rb, a0, a1); }
+function cmdBarra(it, fr) { const [a0, a1] = trecho(it.lado, it.arco, fr); return fr <= 0.001 ? [] : arcoBarra(it.ra, it.rb, a0, a1); }
 
 const escudo = (s, x, y) => [[-1, -0.85], [0, -1.08], [1, -0.85], [1, 0.05], [0.86, 0.45], [0.52, 0.8], [0, 1.08], [-0.52, 0.8], [-0.86, 0.45], [-1, 0.05]]
   .map(([a, b], i) => [i ? Command.LINE : Command.MOVE, x + a * s, y + b * s]).concat([[Command.CLOSE]]);
@@ -428,26 +431,43 @@ function anima(p) {
     mostrado.set(p.id,p.fr);
     return false;
   }
-  const passo = toque.matches ? 10 : C.qual === 'alta' ? 33 : 90, dur = C.qual === 'alta' ? 480 : 360, t0 = performance.now();
+  const passo = toque.matches ? 1 : C.qual === 'alta' ? 33 : 90, dur = C.qual === 'alta' ? 480 : 360, t0 = performance.now();
   const fantasma = C.qual === 'alta' && p.fr < de ? p.id + ':g:' + t0 : null;
-  if (fantasma) sobrepor(comum(buildPath(), { ...p, id: fantasma, z: 3 }).metadata({}).commands(anel(p.ra, p.rb, ...faixa(p, p.fr, de))).fillColor('#fff1e0').fillOpacity(0.85).strokeWidth(0).build()).catch(() => { });
+  if (fantasma) sobrepor(comum(buildPath(), { ...p, id: fantasma, z: 3 }).metadata({}).commands(arcoBarra(p.ra, p.rb, ...faixa(p, p.fr, de))).fillColor('#fff1e0').fillOpacity(0.85).strokeWidth(0).build()).catch(() => { });
   function parar() {
     clearTimeout(timer);
     anims.delete(p.id);
     if (fantasma) retirar(fantasma);
   }
+  let primeiro=true;
   async function quadro() {
-    const k = limita((performance.now() - t0) / dur, 0, 1);
-    const fr = de + (p.fr - de) * (1 - Math.pow(1 - k, 3));
-    const n = constroi(p, fr);
+    let k=0;
     const ids = fantasma ? [p.id, fantasma] : [p.id];
     try {
-      await quadroLocal(ids, itens => itens.forEach(x => {
+      await quadroLocal(ids, itens => {
         if (anims.get(p.id) !== parar) return;
-        if (x.id === p.id) { copia(x, n); desenhos.set(p.id,n); mostrado.set(p.id,fr); }
-        else x.style.fillOpacity = 0.85 * (1 - k);
-      }), k < 1);
-    } catch (_) {}
+        // Medir na hora do envio para não desenhar um quadro já atrasado.
+        k=limita((performance.now()-t0)/dur,0,1);
+        const fr=de+(p.fr-de)*(1-(1-k)**3);
+        for(const x of itens){
+          if(x.id!==p.id){ x.style.fillOpacity=.85*(1-k); continue; }
+          // Só o primeiro quadro precisa da cor, da opacidade e da posição.
+          if(primeiro){
+            const base=constroi(p,fr);
+            copia(x,base);
+            desenhos.set(p.id,base);
+            primeiro=false;
+          }else x.commands=cmdBarra(p,fr);
+          mostrado.set(p.id,fr);
+        }
+      },performance.now()-t0<dur);
+    } catch (_) {
+      if(anims.get(p.id)!==parar)return;
+      parar();
+      vistos.delete(p.id);
+      invalidarLocais();
+      return;
+    }
     if (anims.get(p.id) !== parar) return;
     if (k >= 1) parar();
     else timer = setTimeout(quadro, passo);
@@ -497,9 +517,12 @@ async function menuPainel(altura) {
     embed: { url: pagina('painel.html'), height: altura }
   });
 }
+let selecaoMenu;
 async function ajustaMenu(sel, itens) {
   try {
-    const id = (sel || (await OBR.player.getSelection()) || [])[0];
+    if(sel!==undefined)selecaoMenu=sel;
+    selecaoMenu??=await OBR.player.getSelection()||[];
+    const id=selecaoMenu[0];
     const it = id ? (itens ? itens.find(i => i.id === id) : (await OBR.scene.items.getItems([id]))[0]) : null, f = it && fichaDe(it);
     if (!f) return;
     const pode = podeEditar(it, f, papel, OBR.player.id), v = visao(it, f, papel, sala);
@@ -536,7 +559,7 @@ OBR.onReady(async () => {
   OBR.player.onChange(async p => { if (p.role !== papel) { papel = p.role; reconcilia(); } ajustaMenu(p.selection); });
   const lerEscala = async () => { try { const e = await OBR.scene.grid.getScale(); escala = { m: e.parsed.multiplier, u: e.parsed.unit, d: e.parsed.digits }; } catch (e) { } };
   const pronta = async ok => {
-    if(!ok)limparVfx();
+    if(!ok){limparVfx();selecaoMenu=undefined;}
     if (ok) {
       dpi = await OBR.scene.grid.getDpi(); await lerEscala(); cena = await OBR.scene.getMetadata(); reconcilia();
       if (papel === 'GM' && cena[AREAS]) OBR.scene.setMetadata({ [AREAS]: undefined }).catch(() => { });   // áreas da 0.3 (metadata) saem

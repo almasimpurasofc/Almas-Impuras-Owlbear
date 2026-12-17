@@ -42,9 +42,10 @@ function rolagemTokens() {
 }
 
 const pctLista=(v,m)=>(m ? Math.min(100,v/m*100) : 0)+'%';
+let regrasLista;
 async function lista(itens) {
-  const box = $('#tokens'); if (!box || !(await OBR.scene.isReady())) { if (box) box.innerHTML = ''; return; }
-  const sala = salaDe(await OBR.room.getMetadata());
+  const box = $('#tokens'); if (!box || (!itens && !(await OBR.scene.isReady()))) { if (box) box.innerHTML = ''; return; }
+  const sala = regrasLista??=salaDe(await OBR.room.getMetadata());
   const its = (itens || await OBR.scene.items.getItems(i => i.metadata?.[META])).filter(i => {
     if (!i.metadata?.[META]) return;
     const f = fichaDe(i); return papel === 'GM' || (i.visible && (podeEditar(i, f, papel, eu) || visao(i, f, papel, sala) !== 'nada'));
@@ -235,7 +236,7 @@ OBR.onReady(async () => {
     if (s && s !== escolhido) { escolhido = s; await painel.carrega(s); lista(); if (aba === 'magias') magias(); }
   });
   OBR.scene.items.onChange(itens => { lista(itens); if (aba === 'magias') magias(); });
-  OBR.room.onMetadataChange(() => lista());
+  OBR.room.onMetadataChange(m => {regrasLista=salaDe(m);lista();});
   OBR.scene.onReadyChange(() => lista());
   OBR.scene.onMetadataChange(() => { if (aba === 'magias') magias(); });
   rolagemTokens(); abas(); lista();

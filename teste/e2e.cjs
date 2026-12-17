@@ -52,7 +52,9 @@ servidor.listen(0, async () => {
     confere('teclado de toque, sinal e confirmação',(await ficha(p,'t1')).pm===9);
     await edicao(mana,'0');
     confere('zero explícito substitui PM',(await ficha(p,'t1')).pm===0);
+    const extraToque=await painelToque.locator('[data-r=r1] [data-rk=v]').elementHandle();
     await edicao('[data-r=r1] [data-rk=v]','-1');
+    confere('barra extra mantém o campo e sua largura',await extraToque.evaluate(i=>i.isConnected&&i.value==='1'&&i.closest('.bl').querySelector('.mi i').style.width.startsWith('33')));
     confere('barra extra aceita ajuste',(await ficha(p,'t1')).rec[0].v===1);
     await painelToque.locator(hp).tap();
     await p.keyboard.type('-2');
@@ -81,6 +83,15 @@ servidor.listen(0, async () => {
     }));
     await espera(550);
     confere('barra de vida tem quadros intermediários',await p.evaluate(()=>window.framesPV.size>=3));
+    const contagem=await p.evaluate(()=>window.framesPV.size);
+    confere('arcos compactos e mais quadros no toque',contagem>=8&&await p.evaluate(()=>window.__obr.locais.filter(i=>/^t1:.*:f$/.test(i.id)).every(i=>i.commands.length<=7)),contagem+' quadros distintos');
+    await painelToque.locator('[data-a=recupera]').evaluate(b=>{for(let i=0;i<4;i++)b.click();});
+    await espera(200);
+    const rajada=await ficha(p,'t1');
+    confere('toques de mana no mesmo ciclo mantêm quatro entradas no histórico',rajada.pm===4&&rajada.hist.slice(0,4).every(h=>h.txt==='+1 PM'));
+    await painelToque.locator('[data-a=gasta]').evaluate(b=>{for(let i=0;i<4;i++)b.click();});
+    await espera(200);
+    confere('consumo rápido de mana volta a zero',(await ficha(p,'t1')).pm===0);
     for(const a of ['cura','dano','dano','cura','cura'])await alteraPV(a);
     await espera(2100);
     confere('dano e cura rápidos preservam os campos e o saldo nos dois painéis',await p.evaluate(()=>{

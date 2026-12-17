@@ -44,3 +44,24 @@ export function geoToken(item, dpiCena) {
 
 /* nível da barra: normal / crítico (≤ 25%) / vazio */
 export const estado = (v, m) => (m <= 0 ? 'normal' : v <= 0 ? 'vazio' : v / m <= 0.25 ? 'critico' : 'normal');
+
+// Duas curvas de Bézier por lado bastam até o arco máximo de 170°.
+// Mantém os extremos exatos e reduz o volume de comandos por atualização.
+export function arcoBarra(r1,r2,a0,a1) {
+  const n=Math.ceil(Math.abs(a1-a0)/90)||1;
+  const cmd=[[Command.MOVE,...ponto(r2,a0)]];
+  function curva(r,de,ate){
+    const passo=(ate-de)/n, k=4/3*Math.tan(rad(passo)/4);
+    let [x,y]=ponto(r,de);
+    for(let i=1;i<=n;i++){
+      const [u,v]=ponto(r,de+i*passo);
+      cmd.push([Command.CUBIC,x-y*k,y+x*k,u+v*k,v-u*k,u,v]);
+      x=u;y=v;
+    }
+  }
+  curva(r2,a0,a1);
+  cmd.push([Command.LINE,...ponto(r1,a1)]);
+  curva(r1,a1,a0);
+  cmd.push([Command.CLOSE]);
+  return cmd;
+}
