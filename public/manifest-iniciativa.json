@@ -1,16 +1,16 @@
 {
   "name": "Almas Impuras · Iniciativa",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "manifest_version": 1,
   "author": "Almas Impuras RPG",
   "description": "Ordem de iniciativa, rodadas e vez para Almas Impuras RPG. Use junto com a extensão Almas Impuras (mesma cena, mesmos dados).",
-  "background_url": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/iniciativa-fundo.html?v=0.10.0",
+  "background_url": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/iniciativa-fundo.html?v=0.10.1",
   "homepage_url": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/",
   "icon": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/acao/iniciativa-cor.svg",
   "action": {
     "title": "Iniciativa",
     "icon": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/acao/iniciativa.svg",
-    "popover": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/iniciativa.html?acao=1&v=0.10.0",
+    "popover": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/iniciativa.html?acao=1&v=0.10.1",
     "height": 480,
     "width": 300
   }

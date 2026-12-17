@@ -4,6 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 2026-12-17 · Codex · main · 0.10.1 — Régua acompanha o ponteiro
+
+- Em src/regua.js, a origem fica no ponto pressionado e a ponta acompanha cada movimento, inclusive dentro da mesma casa. A etiqueta segue a linha. O cálculo usa a grade como antes, incluindo blocos de criaturas, diagonais alternadas e altitude.
+- Soltar, encerrar ou cancelar o arraste e trocar de ferramenta removem linha e etiqueta pelo mesmo caminho, sem o temporizador de 1,6 s. Sem alterações nos dados da cena ou das fichas.
+- teste/e2e.cjs lê o valor durante o arraste e verifica a limpeza dos quatro itens locais, além de movimentos rápidos dentro da casa. Verificar com npm run build, node teste/usos.mjs e npm run e2e (SDK simulado).
+
 ## 2026-12-17 · Codex · main · 0.10.0 — Régua, voo e Asas Demoníacas
 
 - src/regua.js e public/acao/regua.svg. Ferramenta da extensão principal, local e temporária. Reutiliza blocoToken e dist35. Considera as casas mais próximas, sem mudar a escala da cena. Em 3D usa os dois maiores deslocamentos absolutos para contar passos diagonais, e soma ao custo a diferença positiva de altura. A grade é quadrada, 1,5 m por casa. Sem compartilhamento da régua e sem desconto automático.

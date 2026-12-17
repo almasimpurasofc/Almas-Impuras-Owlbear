@@ -16,7 +16,7 @@ São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 
 ## Régua e voo
 
-- Escolha **Régua em metros (Almas Impuras)** na lateral e arraste entre casas ou criaturas. A linha só aparece para quem mede e desaparece após soltar. Na grade quadrada cada casa vale 1,5 m, mesmo com o mapa em pés. Uma, duas, três e quatro diagonais somam 1,5 m, 4,5 m, 6 m e 9 m.
+- Escolha **Régua em metros (Almas Impuras)** na lateral e arraste entre casas ou criaturas. A linha acompanha o dedo ou mouse, só aparece para quem mede e desaparece imediatamente ao soltar. Na grade quadrada cada casa vale 1,5 m, mesmo com o mapa em pés. Uma, duas, três e quatro diagonais somam 1,5 m, 4,5 m, 6 m e 9 m.
 - No token com ficha abra **Mais → Voo e altitude**. Escolha asas, uma das oito manas ou só altitude. Edite os metros ou use os botões de 1,5 m. **Pousar** limpa a altura e encerra as asas raciais. O modo Desempenho mostra apenas a placa de altitude.
 - A régua usa a altura de cada criatura, com casas vazias no chão. Para um passo simultâneo em dois ou três eixos contamos uma diagonal. Subir acrescenta 1,5 m por nível de altura ao custo indicado. Nada é descontado ou movido automaticamente.
 - Fichas de **Demônio** recebem o botão **Asas Demoníacas**. É uma Ação Bônus, com deslocamento de voo de 9 m por 1 minuto (10 rodadas). A altura é escolhida separadamente. Ajuste duração e usos em **Habilidades com usos**. Use **Descanso** no Owlbear para recuperar o uso racial. Avance os turnos ou rodadas para contar a duração.

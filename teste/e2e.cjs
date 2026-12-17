@@ -67,15 +67,28 @@ servidor.listen(0, async () => {
       const E=window.__obr,modo=E.modos['br.almasimpuras/regua/metros'];
       const ev=([x,y])=>({pointerPosition:{x:(x+.5)*E.dpi,y:(y+.5)*E.dpi}});
       const alvo=a[0]===1&&a[1]===1?E.itens[0]:null;
-      modo.onToolDown({},{...ev(a),target:alvo}); modo.onToolDragMove({},{...ev(b),target:alvo}); modo.onToolUp({},{...ev(b),target:alvo});
+      modo.onToolDown({},{...ev(a),target:alvo}); modo.onToolDragMove({},{...ev(b),target:alvo});
     },[a,b]);
     const valor=()=>p.evaluate(()=>window.__obr.locais.find(i=>i.id.endsWith('regua/metros/valor'))?.text.plainText);
+    const soltar=async evento=>p.evaluate(evento=>window.__obr.modos['br.almasimpuras/regua/metros'][evento]({},{}),evento);
     for(const [n,v] of [[1,'1,5 m'],[2,'4,5 m'],[3,'6 m'],[4,'9 m']]){
       await medir([-5,-5],[-5+n,-5+n]);await espera(100);
       confere(n+' diagonais = '+v,await valor()===v);
+      const evento=['onToolUp','onToolDragEnd','onToolDragCancel','onDeactivate'][n-1];
+      await soltar(evento);
+      confere(evento+' apaga a régua sem espera',await p.evaluate(()=>!window.__obr.locais.some(i=>i.id.includes('/regua/'))));
     }
-    await p.evaluate(()=>window.__obr.modos['br.almasimpuras/regua/metros'].onDeactivate());
-    confere('trocar de ferramenta limpa a régua',!await valor());
+    await p.evaluate(()=>{
+      const modo=window.__obr.modos['br.almasimpuras/regua/metros'];
+      modo.onToolDown({},{pointerPosition:{x:17,y:29}});
+      for(let x=42;x<=99;x++)modo.onToolMove({},{pointerPosition:{x,y:62}});
+    });
+    await espera(60);
+    confere('linha acompanha até movimentos dentro de uma casa',await valor()==='0 m' && await p.evaluate(()=>{
+      const [a,b]=window.__obr.locais.find(i=>i.id.endsWith('regua/metros/fio')).commands;
+      return a[1]===17 && a[2]===29 && b[1]===99 && b[2]===62;
+    }));
+    await soltar('onToolUp');
     const m = p.frameLocator('#menu');
     await m.locator('[data-a=dano]').click(); await espera(400);
     confere('dano tira 1 do PV temporário primeiro', (await ficha(p, 't1')).pvt === 9);
@@ -139,8 +152,10 @@ servidor.listen(0, async () => {
     confere('altitude digitada e asas presas ao token',(await vooItens()).some(i=>i.attachedTo==='t1'&&i.id.endsWith(':asas'))&&(await vooItens()).some(i=>i.text?.plainText==='3 m'));
     await medir([3,1],[1,1]);await espera(300);
     confere('voo ascendente mostra distância e custo',await valor()==='4,5 m  ·  Custo 7,5 m',await valor());
+    await soltar('onToolUp');
     await medir([1,1],[3,1]);await espera(300);
     confere('descer sem adicional',await valor()==='4,5 m');
+    await soltar('onToolDragEnd');
     await av.locator('[data-voo-estilo]').selectOption({label:'Asas de luz'});await av.locator('[data-voo-estilo]').blur();await espera(300);
     confere('troca de plumagem',(await vooItens()).some(i=>i.id.endsWith(':asas')&&i.uniforms[0].value===1));
     await av.locator('[data-voo="0"]').click();await espera(300);

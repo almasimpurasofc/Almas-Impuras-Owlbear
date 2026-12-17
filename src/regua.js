@@ -20,10 +20,8 @@ export function medir(a,b) {
   return { x,y,u,v,distancia,custo:distancia+Math.max(0,dz) };
 }
 
-function desenho(m,D) {
-  const {x,y,u,v,distancia,custo} = m;
+function desenho({distancia,custo},D,{x:X,y:Y},{x:U,y:V}) {
   const valor = metrosVoo(distancia) + (custo>distancia ? '  ·  Custo ' + metrosVoo(custo) : '');
-  const X=(x+.5)*D,Y=(y+.5)*D,U=(u+.5)*D,V=(v+.5)*D;
   const M=Command.MOVE,L=Command.LINE;
   const traço=[[M,X,Y],[L,U,V]], r=D*.075;
   for(const [a,b] of [[X,Y],[U,V]]) traço.push([M,a-r,b],[L,a,b-r],[L,a+r,b],[L,a,b+r],[Command.CLOSE]);
@@ -39,7 +37,7 @@ function desenho(m,D) {
 }
 
 export async function regua(ctx) {
-  let origem,ultima='',fila,ocupado=false,ids=[],limpar;
+  let origem,inicio,ultima,fila,ocupado=false,ids=[];
   // Agrupa movimentos rápidos sem acumular chamadas ao SDK.
   async function mostra(itens) {
     fila=itens;
@@ -72,26 +70,29 @@ export async function regua(ctx) {
     const t=blocos.find(b=>b.id===ev.target?.id && (!origem || cobre(b))) || blocos.find(cobre);
     return t || {x,y,n:1,z:0};
   }
-  function cancelar(){ clearTimeout(limpar); origem=null; ultima=''; mostra(null); }
+  function cancelar(){
+    origem=inicio=ultima=null;
+    return mostra(null);
+  }
   function mover(c,e){
-    if(!origem)return;
-    const m=medir(origem,ponto(e)),chave=JSON.stringify(m);
-    if(chave!==ultima){ultima=chave;mostra(desenho(m,ctx.dpi()));}
+    if(!origem || !e?.pointerPosition)return;
+    const {x,y}=e.pointerPosition;
+    if(ultima?.x===x && ultima.y===y)return;
+    ultima={x,y};
+    // A linha segue o ponteiro livremente. Só a distância usa as casas da grade.
+    mostra(desenho(medir(origem,ponto(e)),ctx.dpi(),inicio,ultima));
   }
   function iniciar(c,e){
-    if(origem)return;
-    clearTimeout(limpar); origem=ponto(e); mover(c,e);
-  }
-  function soltar(c,e){
-    if(!origem)return;
-    if(e?.pointerPosition)mover(c,e);
-    origem=null; limpar=setTimeout(cancelar,1600);
+    if(origem || !e?.pointerPosition)return;
+    inicio={...e.pointerPosition};
+    origem=ponto(e);
+    mover(c,e);
   }
   const icon=new URL('acao/regua.svg',location.href).href;
   await OBR.tool.create({id:ferramenta,icons:[{icon,label:'Régua em metros (Almas Impuras)'}],defaultMode:modo});
   await OBR.tool.createMode({id:modo,icons:[{icon,label:'Arraste para medir · diagonais alternadas',filter:{activeTools:[ferramenta]}}],
     cursors:[{cursor:'crosshair'}],onToolDown:iniciar,onToolDragStart:iniciar,onToolMove:mover,onToolDragMove:mover,
-    onToolDragEnd:soltar,onToolUp:soltar,onToolDragCancel:cancelar,onDeactivate:cancelar,
+    onToolDragEnd:cancelar,onToolUp:cancelar,onToolDragCancel:cancelar,onDeactivate:cancelar,
     onKeyDown(c,e){if(e.key==='Escape')cancelar();}});
   OBR.scene.onReadyChange(cancelar);
 }
