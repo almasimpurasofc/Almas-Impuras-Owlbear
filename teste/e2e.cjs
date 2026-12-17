@@ -26,6 +26,38 @@ servidor.listen(0, async () => {
     /* 1. barras no token */
     let p;
     p = await pagina('/teste/mesa.html?toque=1');
+    const painelToque = p.frameLocator('#menu');
+    const edicao = async (campo, texto, tecla='Enter') => {
+      const t=painelToque.locator(campo);
+      await t.tap({timeout:2300});
+      if (texto) await p.keyboard.type(texto);
+      await p.keyboard.press(tecla);
+      await espera(120);
+    };
+    const hp='[data-k=pv]', mana='[data-k=pm]';
+    await edicao(hp,''); await edicao(mana,'-'); await edicao(hp,'-7','Escape');
+    confere('vazio, sinal isolado e Escape não alteram o token',!(await ficha(p,'t1')).hist.length);
+    await edicao(hp,'-5');
+    confere('edição direta de PV aplica -5 sem apagar', (await ficha(p,'t1')).pv===12);
+    await edicao(hp,'+8','Tab');
+    confere('sair confirma uma vez e limita ao máximo',(await ficha(p,'t1')).pv===17);
+    await painelToque.locator(mana).tap();
+    await painelToque.locator('[data-sinal="-"]').tap({timeout:2400});
+    await p.keyboard.type('4');
+    await painelToque.locator('.sinais button:last-child').tap({timeout:2400});
+    await espera(150);
+    confere('teclado de toque, sinal e confirmação',(await ficha(p,'t1')).pm===9);
+    await edicao(mana,'0');
+    confere('zero explícito substitui PM',(await ficha(p,'t1')).pm===0);
+    await edicao('[data-r=r1] [data-rk=v]','-1');
+    confere('barra extra aceita ajuste',(await ficha(p,'t1')).rec[0].v===1);
+    await painelToque.locator(hp).tap();
+    await p.keyboard.type('-2');
+    await p.evaluate(()=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].pv=14);
+    await emite(p,'itens'); await p.keyboard.press('Enter'); await espera(180);
+    confere('ajuste usa o saldo atualizado enquanto se digitava',(await ficha(p,'t1')).pv===12);
+    await p.close();
+    p = await pagina('/teste/mesa.html?toque=1');
     let nuvem = {fichas:{xyz:{id:'xyz',atualizado:5,f:{nome:'Ana',pv:'31',pvm:'45',pm:'8',pmm:'10'}}}};
     await p.route('https://firestore.googleapis.com/**', async r => {
       if(r.request().method()==='PATCH') {
@@ -109,6 +141,24 @@ servidor.listen(0, async () => {
       return a[1]===17 && a[2]===29 && b[1]===99 && b[2]===62;
     }));
     await soltar('onToolUp');
+    const canal='br.almasimpuras/regua/linha';
+    const olho=()=>p.evaluate(()=>window.__obr.acoesF['br.almasimpuras/regua/olho'].onClick());
+    const mensagens=()=>p.evaluate(c=>window.__obr.msgs.filter(([k])=>k===c).map(([,m])=>m),canal);
+    confere('régua começa privada, sem mensagens',(await mensagens()).length===0);
+    await medir([-5,-5],[-3,-3]); await olho(); await espera(120);
+    const pacote=(await mensagens()).at(-1);
+    confere('olho aberto transmite só a medição',pacote.linha.distancia===3 &&
+      Object.keys(pacote.linha).sort().join()==='custo,distancia,u,v,x,y');
+    const remoto=(id,data)=>p.evaluate(([c,connectionId,data])=>window.__obrEmite('msg:'+c,{connectionId,data}),[canal,id,data]);
+    const linhas=()=>p.evaluate(c=>window.__obr.locais.filter(i=>i.id.startsWith(c+'/')&&i.id.endsWith('/valor')).map(i=>i.text.plainText),canal);
+    await remoto('a',pacote);await remoto('b',pacote);await espera(80);
+    confere('duas réguas remotas independentes e uma local',(await linhas()).join()==='4,5 m,4,5 m'&&await valor()==='4,5 m');
+    await olho();
+    const fim=(await mensagens()).at(-1);
+    await remoto('a',fim);await remoto('a',pacote);await espera(80);
+    confere('olho fechado retira a linha pública e ignora pacote atrasado',fim.linha===null&&(await linhas()).length===1&&!!await valor());
+    await remoto('b',fim);await soltar('onToolUp');
+    await olho();
     const passo=evento=>p.evaluate(evento=>{
       const E=window.__obr,t=E.itens[0],modo=E.modos['br.almasimpuras/regua/mover'];
       const ev=(d=0)=>({target:t,pointerPosition:{x:t.position.x+10+d,y:t.position.y+d}});
@@ -118,7 +168,10 @@ servidor.listen(0, async () => {
     },evento);
     await passo(290);await espera(80);
     confere('prévia segue o dedo e conta duas diagonais',await valor()==='4,5 m' && await p.evaluate(()=>window.__obr.previa[0].position.x===460));
+    confere('Mover e medir também compartilha',(await mensagens()).at(-1).linha.distancia===3);
     await passo('onToolDragCancel');
+    confere('cancelar apaga a medição pública',(await mensagens()).at(-1).linha===null);
+    await olho();
     confere('cancelar preserva origem',await p.evaluate(()=>!window.__obr.previa && window.__obr.itens[0].position.x===170));
     await passo(290);await passo('onToolDragEnd');await espera(180);
     confere('soltar move na grade e apaga a medida',!await valor() && await p.evaluate(()=>window.__obr.itens[0].position.x===470));

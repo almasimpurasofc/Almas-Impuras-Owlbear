@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.12.0 — Ajustes com sinal, olho da régua e desempenho no celular · Codex · main · 2026-12-17
+
+- src/ajuste.js, painel.js e estilo.css. Nos campos de barras, máximos, CA, contadores e usos, o saldo vira referência ao focar. Enter, saída do campo ou ✓ confirmam. Vazio, sinal isolado, texto inválido e Esc cancelam. Valor sem sinal substitui, + ou − opera sobre o valor lido na gravação. PV direto edita a barra escolhida. Dano continua absorvendo primeiro os PV temporários. Mantidos histórico, permissões e sincronização da Ficha.
+- src/regua.js e public/acao/olho*.svg. Olho começa fechado e vale para medir e mover. Aberto envia apenas geometria e medidas pelo canal remoto br.almasimpuras/regua/linha. As réguas são locais por conexão, com limite de frequência e expiração após 3,6 s sem sinal. Fechar o olho mantém a linha própria. Sem alteração dos dados persistentes dos tokens.
+- src/fundo.js agrupa quadros locais no toque, sem sobrepor chamadas de barras, pulsos e números flutuantes. Gera o caminho dos trilhos só ao construir itens. src/principal.js reutiliza o evento da cena. No Chromium com toque e SDK simulado, em 1,85 s após Dano 1 (sem PV temporários) ou −1 PM, 39 → 17 e 39 → 15 chamadas locais respectivamente frente à 0.11.5. Não mede FPS em aparelho físico.
+- README, docs/EXPANDIR, versões de pacotes, src/comum.js e dois manifestos. Passaram npm run build, npm run docs, node teste/usos.mjs, node teste/animacoes.mjs e npm run e2e (122 verificações com teste/obr-falso.js e teste/e2e.cjs). Conferido o menu em larguras de 220 e 256 px. Pendente validar FPS e o olho em sala real com dois aparelhos atualizados. Reverter o commit restaura o comportamento anterior.
+
 ## 0.11.5 — CA, sincronização e controles de toque · Codex · 2026-12-17 · codex/sincronizacao-ca-barras
 
 - src/app-ficha.js inclui CA na assinatura e em doToken, preserva zeros e compara os recursos pela habilidade ou nome para não repor outra barra alterada na conta. src/sinc.js rejeita leituras antigas e guarda a última atualização durante envios. O formato permanece compatível com a Ficha e o Mestre. Usar com Ficha 0.10.5 para combinar alterações simultâneas nos dois lados.

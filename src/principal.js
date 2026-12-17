@@ -41,10 +41,11 @@ function rolagemTokens() {
   new MutationObserver(() => { setas(); const on = box.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }).observe(box, { childList: true });
 }
 
-async function lista() {
+async function lista(itens) {
   const box = $('#tokens'); if (!box || !(await OBR.scene.isReady())) { if (box) box.innerHTML = ''; return; }
   const sala = salaDe(await OBR.room.getMetadata());
-  const its = (await OBR.scene.items.getItems(i => i.metadata && i.metadata[META])).filter(i => {
+  const its = (itens || await OBR.scene.items.getItems(i => i.metadata?.[META])).filter(i => {
+    if (!i.metadata?.[META]) return;
     const f = fichaDe(i); return papel === 'GM' || (i.visible && (podeEditar(i, f, papel, eu) || visao(i, f, papel, sala) !== 'nada'));
   });
   box.innerHTML = its.length ? its.map(i => { const f = fichaDe(i); return `<button data-tok="${i.id}" class="${i.id === escolhido ? 'on' : ''}"><b>${esc(i.name || 'Token')}</b><span class="mb"><i class="pv" style="width:${f.pvm ? Math.min(100, f.pv / f.pvm * 100) : 0}%"></i></span>${vePm(i,f,papel,sala,eu)?`<span class="mb"><i class="pm" style="width:${f.pmm ? Math.min(100, f.pm / f.pmm * 100) : 0}%"></i></span>`:''}</button>`; }).join('')
@@ -206,7 +207,7 @@ OBR.onReady(async () => {
     const s = (p.selection || [])[0];
     if (s && s !== escolhido) { escolhido = s; await painel.carrega(s); lista(); if (aba === 'magias') magias(); }
   });
-  OBR.scene.items.onChange(() => { lista(); if (aba === 'magias') magias(); });
+  OBR.scene.items.onChange(itens => { lista(itens); if (aba === 'magias') magias(); });
   OBR.room.onMetadataChange(() => lista());
   OBR.scene.onReadyChange(() => lista());
   OBR.scene.onMetadataChange(() => { if (aba === 'magias') magias(); });

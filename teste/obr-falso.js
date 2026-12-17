@@ -66,7 +66,7 @@ const OBR = {
   }, async close(id) { if(id.endsWith('/conjurar')) T.document.querySelector('#miraTeste')?.remove(); } },
   modal: { async open(m) { E.modal = m; emite('modal', m); }, async close() { E.modal = null; emite('modal', null); } },
   _ouve: ouve, action: { async setBadgeText() { }, async open() { }, async close() { E.fechou=true; } },
-  broadcast: { async sendMessage(c, data, o) { E.msgs.push([c, data]); emite('msg:' + c, { data, connectionId: 'x' }); }, onMessage: (c, f) => ouve('msg:' + c, f) },
+  broadcast: { async sendMessage(c, data, o) { E.msgs.push([c, data]); if(o?.destination!=='REMOTE') emite('msg:' + c, { data, connectionId: 'x' }); }, onMessage: (c, f) => ouve('msg:' + c, f) },
   interaction: { async startItemInteraction(itens){
     const previa=E.previa=copia(itens);
     return [fn=>fn(previa),()=>{if(E.previa===previa)E.previa=null;}];

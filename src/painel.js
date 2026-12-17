@@ -1,3 +1,4 @@
+import { editarBarras } from './ajuste.js';
 import { conhecida, escolhasDe, custoEscolha, grupoDe, gaiaDaFicha, vezesPerfume } from './escolhas.js';
 import { pedir } from './mira.js';
 import { estilosVoo, estiloVoo } from './voo.js';
@@ -158,7 +159,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   /* ---------- blocos: PV, PM, CA, PV temp., barras e contadores ---------- */
   function blocos(f, pode, so) {
     const dis = pode ? '' : 'disabled';
-    const n = (attr, v) => `<input type="number" inputmode="numeric" ${attr} value="${esc(v)}" ${dis}>`;
+    const n = (attr, v) => `<input type="text" class="ajustavel" inputmode="numeric" enterkeyhint="done" autocomplete="off" title="Valor, + para somar ou − para subtrair" ${attr} value="${esc(v)}" ${dis}>`;
     const fra = (cls, rot, k, km) => `<div class="bl ${cls}"><small>${rot}</small>
       ${so ? `<b class="pc">${so === 'barra' ? '' : Math.round(pct(f[k], f[km])) + '%'}</b>` : `<span class="vv">${n(`data-k="${k}"`, f[k])}<i>/</i>${n(`data-k="${km}"`, f[km])}</span>`}<span class="mi"><i style="width:${pct(f[k], f[km])}%"></i></span></div>`;
     if (so) return `<div class="bls">${fra('pv', 'PV', 'pv', 'pvm')}${vePm(item,f,papel,sala,eu)?fra('pm', 'PM', 'pm', 'pmm'):''}</div>`;
@@ -256,8 +257,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         : `<button class="btn main" data-hu="${h.id}" ${b && num(b.v) > 0 && !(h.id==='asas-demoniacas'&&f.asasR>0) ? '' : 'disabled'}>${h.id === 'resil' ? 'Reduzir ' + Math.min(passoResil(f), num(b && b.v)) : 'Usar'}</button>${h.id === 'resil' ? `<button class="btn o" data-hres="1">Atingido +${passoResil(f)}</button>` : ''}`;
       return `<div class="hab" data-hab="${h.id}" style="--c:${esc((b && b.cor) || h.cor || '#d8b25a')}"><div class="hin"><b>${esc(h.n)}</b> <small>${est}</small>
         ${b && !h.tog ? `<div class="usos" data-r="${esc(b.id)}">
-          <label>Total<input type="number" min="0" inputmode="numeric" data-rk="m" value="${num(b.m)}" ${dis}></label>
-          <label>Restantes<input type="number" min="0" max="${num(b.m)}" inputmode="numeric" data-rk="v" value="${num(b.v)}" ${dis}></label>
+          <label>Total<input type="text" class="ajustavel" inputmode="numeric" enterkeyhint="done" autocomplete="off" title="Valor, + para somar ou − para subtrair" data-rk="m" value="${num(b.m)}" ${dis}></label>
+          <label>Restantes<input type="text" class="ajustavel" inputmode="numeric" enterkeyhint="done" autocomplete="off" title="Valor, + para somar ou − para subtrair" data-rk="v" value="${num(b.v)}" ${dis}></label>
         </div>` : ''}
         ${b && !h.tog && pode && (b.mf || (b.mAuto === false && !b.ap)) ? `<button class="btn o limite" data-mauto="${h.id}">Total automático · ${maxDe(f, h)}</button>` : ''}
         ${campoRodadas(f, h, pode)}
@@ -313,8 +314,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         ${f.asasR>0?'<small>Pousar mantém as asas até o fim do minuto obrigatório.</small>':altura(f)||f.vooAtivo?`<button class="btn lg" data-a="desativarvoo" ${dis}>Desativar voo</button>`:''}
       `, ' · '+(altura(f)?metrosVoo(altura(f)):'No chão'))}
       ${sec('rec', 'Barras e contadores', `
-        <div class="lista">${(f.rec || []).map((r, i) => r.hab ? '' : `<div class="li" data-r="${r.id}"><input class="nm" data-rk="n" value="${esc(r.n)}" ${dis} placeholder="Nome"><input type="number" data-rk="v" value="${r.v}" ${dis}><span>/</span><input type="number" data-rk="m" value="${r.m}" ${dis}>${pode ? `<input type="color" data-rk="cor" value="${esc(r.cor || '#d8b25a')}" title="Cor"><button data-lado="${i}" class="lado" title="Lado da barra no token: ${r.lado === 'esq' ? 'esquerda (vida)' : 'direita (mana)'}">${r.lado === 'esq' ? 'Esq' : 'Dir'}</button><button data-mv="rec:${i}:-1" title="Subir">↑</button><button data-mv="rec:${i}:1" title="Descer">↓</button><button data-del="rec:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}
-        ${(f.cont || []).map((c, i) => `<div class="li ct" data-c="${c.id}"><input class="nm" data-ck="n" value="${esc(c.n)}" ${dis} placeholder="Contador"><input type="number" data-ck="v" value="${c.v}" ${dis}>${pode ? `<input type="color" data-ck="cor" value="${esc(corCont(c, i))}" title="Cor"><button data-tk="${i}" class="tg ${c.tk === false ? '' : 'on'}" title="Mostrar no token">◉</button><button data-mv="cont:${i}:-1" title="Subir">↑</button><button data-mv="cont:${i}:1" title="Descer">↓</button><button data-del="cont:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}</div>
+        <div class="lista">${(f.rec || []).map((r, i) => r.hab ? '' : `<div class="li" data-r="${r.id}"><input class="nm" data-rk="n" value="${esc(r.n)}" ${dis} placeholder="Nome"><input type="text" class="ajustavel" inputmode="numeric" enterkeyhint="done" autocomplete="off" title="Valor, + para somar ou − para subtrair" data-rk="v" value="${r.v}" ${dis}><span>/</span><input type="text" class="ajustavel" inputmode="numeric" enterkeyhint="done" autocomplete="off" title="Valor, + para somar ou − para subtrair" data-rk="m" value="${r.m}" ${dis}>${pode ? `<input type="color" data-rk="cor" value="${esc(r.cor || '#d8b25a')}" title="Cor"><button data-lado="${i}" class="lado" title="Lado da barra no token: ${r.lado === 'esq' ? 'esquerda (vida)' : 'direita (mana)'}">${r.lado === 'esq' ? 'Esq' : 'Dir'}</button><button data-mv="rec:${i}:-1" title="Subir">↑</button><button data-mv="rec:${i}:1" title="Descer">↓</button><button data-del="rec:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}
+        ${(f.cont || []).map((c, i) => `<div class="li ct" data-c="${c.id}"><input class="nm" data-ck="n" value="${esc(c.n)}" ${dis} placeholder="Contador"><input type="text" class="ajustavel" inputmode="numeric" enterkeyhint="done" autocomplete="off" title="Valor, + para somar ou − para subtrair" data-ck="v" value="${c.v}" ${dis}>${pode ? `<input type="color" data-ck="cor" value="${esc(corCont(c, i))}" title="Cor"><button data-tk="${i}" class="tg ${c.tk === false ? '' : 'on'}" title="Mostrar no token">◉</button><button data-mv="cont:${i}:-1" title="Subir">↑</button><button data-mv="cont:${i}:1" title="Descer">↓</button><button data-del="cont:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}</div>
         ${f.app && f.app.tot ? '' : `<div class="li ini-b"><span class="nm">Bônus de concentração</span><input type="number" inputmode="numeric" data-concb value="${esc(f.concB || 0)}" ${dis} title="Somado ao d20 no teste de concentração (Fortitude + Estabilidade Arcana…). Com a ficha do app, vem dela."></div>`}
         <div class="li ini-b"><span class="nm">Bônus de iniciativa</span><input type="number" inputmode="numeric" data-inib value="${esc(f.inib || 0)}" ${dis} title="Somado ao d20 ao entrar na iniciativa (Destreza, Iniciativa Aprimorada +3…)"></div>
         ${pode ? `<div class="g2"><button class="btn o" data-a="novorec">＋ Barra</button><button class="btn o" data-a="novocont">＋ Contador</button></div>` : ''}
@@ -507,6 +508,42 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     el.querySelectorAll('.efl [data-efn]').forEach(b => { b.hidden = !!q && !q.split(/\s+/).every(w => b.dataset.busca.includes(w)); });
     el.querySelectorAll('.efl h4').forEach(h => { const g = h.nextElementSibling; h.hidden = g && ![...g.children].some(b => !b.hidden); });
   });
+  editarBarras(el, (t, calcular, texto) => {
+    if (!item || !podeEditar(item, fichaDe(item), papel, eu)) return;
+    const k = t.dataset.k;
+    const positivo = v => Math.max(0, calcular(v));
+    if (k) {
+      const rotulo = {pv:'PV',pvm:'PV máx.',pvt:'PV temp.',pm:'PM',pmm:'PM máx.',ca:'CA'}[k];
+      return salva(f => {
+        const v = positivo(f[k]), r = { [k]:v };
+        if (k === 'pv') {
+          r.pv = Math.min(v, f.pvm);
+          if (r.pv > 0 && f.morte) r.morte = null;
+        }
+        if (k === 'pm') r.pm = Math.min(v, f.pmm);
+        if (k === 'pvm' && f.pv > v) r.pv = v;
+        if (k === 'pmm' && f.pm > v) r.pm = v;
+        return r;
+      }, rotulo + (/^[+−-]/.test(texto) ? ' ' : ' = ') + texto);
+    }
+    const li = t.closest('[data-r],[data-c]');
+    if (!li) return;
+    const lista = li.dataset.r ? 'rec' : 'cont', id = li.dataset.r || li.dataset.c;
+    const campo = t.dataset.rk || t.dataset.ck;
+    return salva(f => ({ [lista]: f[lista].map(x => {
+      if (x.id !== id) return x;
+      if (lista === 'cont') return {...x, v:calcular(x.v)};
+      const r = {...x};
+      if (x.hab) r.ajuste = num(x.ajuste) + 1;
+      if (campo === 'm') {
+        r.m = positivo(x.m);
+        if (x.hab) { r.mAuto = false; r.mf = 1; }
+      }
+      r.v = Math.min(num(r.m), campo === 'v' ? positivo(x.v) : num(x.v));
+      return r;
+    }) }), (campo === 'm' ? 'Máximo ' : 'Valor ') + texto);
+  });
+
   el.addEventListener('change', e => {
     const t = e.target;
     if(t.hasAttribute('data-voo-estilo') && estilosVoo.includes(t.value)){
@@ -525,21 +562,12 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (t.dataset.hcfg) { const k = t.dataset.hcfg, v = k === 'perf' ? Math.max(1, Math.round(num(t.value, 1))) : +t.value; return salva(f => { const g = { ...f, habCfg: { ...(f.habCfg || {}), [k]: v } }; return { habCfg: g.habCfg, rec: sincHab(g) || g.rec }; }, k === 'dv' ? 'Divindade: ' + DIVINDADES[v][0] : k === 'kata' ? 'Kata: ' + KATAS[v][0] : 'Segredo Perfumado ×' + v); }
     if (t.dataset.concb != null) { const v = Math.round(num(t.value)); return salva(() => ({ concB: v }), 'Bônus de concentração = ' + v); }
     if (t.dataset.inib != null) { const v = Math.round(num(t.value)); return salva(() => ({ inib: v }), 'Bônus de iniciativa = ' + v); }
-    if (t.dataset.k) { const k = t.dataset.k, v = Math.max(0, Math.round(num(t.value))); return salva(f => { const r = { [k]: v }; if (k === 'pv') { r.pv = Math.min(v, f.pvm); if (r.pv > 0 && f.morte) r.morte = null; } if (k === 'pm') r.pm = Math.min(v, f.pmm); if (k === 'pvm' && f.pv > v) r.pv = v; if (k === 'pmm' && f.pm > v) r.pm = v; return r; }, ({ pv: 'PV', pvm: 'PV máx.', pvt: 'PV temp.', pm: 'PM', pmm: 'PM máx.', ca: 'CA' }[k]) + ' = ' + v); }
+    if (t.matches('.ajustavel')) return; // confirmado ao perder o foco
     const li = t.closest('[data-r],[data-c]');
     if (li && (t.dataset.rk || t.dataset.ck)) {
-      const lista = li.dataset.r ? 'rec' : 'cont', id = li.dataset.r || li.dataset.c, k = t.dataset.rk || t.dataset.ck, v = k === 'n' || k === 'cor' ? t.value : num(t.value);
-      if (li.classList.contains('usos')) {
-        if (t.disabled || !item || !podeEditar(item, fichaDe(item), papel, eu) || t.value === '') { t.value = t.defaultValue; return; }
-        const valor = Math.max(0, Math.round(v));
-        return salva(f => ({ rec: f.rec.map(x => {
-          if (x.id !== id || !x.hab) return x;
-          const ajuste = num(x.ajuste) + 1;
-          return k === 'm' ? { ...x, ajuste, m: valor, mAuto: false, mf: 1, v: Math.min(valor, num(x.v)) }
-            : { ...x, ajuste, v: Math.min(valor, num(x.m)) };
-        }) }), k === 'm' ? 'Ajustou total de usos' : 'Ajustou usos restantes');
-      }
-      return salva(f => ({ [lista]: f[lista].map(x => x.id === id ? { ...x, [k]: v, ...(k === 'm' && x.v > v ? { v } : {}), ...(k === 'm' && x.hab ? { mAuto: false } : {}) } : x) }), `${k === 'n' ? 'Nome' : k === 'cor' ? 'Cor' : 'Valor'}: ${v}`);
+      const lista = li.dataset.r ? 'rec' : 'cont', id = li.dataset.r || li.dataset.c;
+      const k = t.dataset.rk || t.dataset.ck, v = t.value;
+      return salva(f => ({ [lista]: f[lista].map(x => x.id === id ? { ...x, [k]: v } : x) }), `${k === 'n' ? 'Nome' : 'Cor'}: ${v}`);
     }
     if (t.dataset.ck2) { const id = t.closest('[data-cid]').dataset.cid, k = t.dataset.ck2, v = k === 's' ? t.checked : k === 'o' ? t.value.slice(0, 40) : Math.max(0, Math.round(num(t.value)));
       return salva(f => ({ cond: f.cond.map(c => c.id === id ? { ...c, [k]: v } : c) }), `${condDe(id).n}: ${{ r: 'rodadas', v: 'valor', o: 'origem', s: 'segredo' }[k]} ${k === 's' ? (v ? 'sim' : 'não') : v}`); }

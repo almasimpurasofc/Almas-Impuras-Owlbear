@@ -43,7 +43,7 @@ function planeja(tokens, todos) {
     const numeros = v === 'pct' ? 'pct' : v === 'barra' ? 'barras' : C.mostra;
     const barra = (k, lado, val, max, cor, ra, rb, rotulo) => {
       const fr = max > 0 ? limita(val / max, 0, 1) : 0, est = estado(val, max);
-      out.push({ ...base, id: `${t.id}:${k}:t`, tipo: 'trilho', cmd: anel(ra - borda, rb + borda, ...trecho(lado, arco, 1)), cor: C.cores.trilho, opac: C.opac * 0.8, borda: est === 'vazio' && k === 'pm' ? '#7a7f8c' : C.cores.borda, bw: borda, z: 1 });
+      out.push({ ...base, id: `${t.id}:${k}:t`, tipo: 'trilho', ra:ra-borda, rb:rb+borda, lado, arco, cor: C.cores.trilho, opac: C.opac * 0.8, borda: est === 'vazio' && k === 'pm' ? '#7a7f8c' : C.cores.borda, bw: borda, z: 1 });
       out.push({ ...base, id: `${t.id}:${k}:f`, tipo: 'barra', ritmo: C.ferida!==false && C.qual!=='desempenho' && (k==='pv'||k==='pm') && fr>0 ? Math.max(0,1-2*fr) : 0, lado, arco, ra, rb, fr, cor, opac: C.opac, est, z: 2 });
       if (rotulo && numeros !== 'barras') {
         // Reservar duas colunas dentro da largura do token, inclusive com três dígitos.
@@ -127,6 +127,39 @@ function gastos(t, f, antes, agora) {
     tocaEfx(t, { k: vi.k, el: vi.el, mana: f.mana, n: `${/^pal-/.test(x.h.id) ? nomeEfx(f, x.h) : x.h.b || x.h.n}${x.mx != null && v === 'tudo' ? ` ${x.v}/${x.mx}` : ''}` });
   }
 }
+// No celular, agrupar todos os quadros locais em uma chamada por vez.
+// A edição dos tokens e a sincronização não passam por essa fila.
+const quadros = [];
+let loteAtivo = false;
+async function enviarQuadros() {
+  const lote = quadros.splice(0);
+  const ids = [...new Set(lote.flatMap(q => q.ids))];
+  try {
+    await OBR.scene.local.updateItems(ids, itens => {
+      const porId = new Map(itens.map(it => [it.id,it]));
+      for (const q of lote) q.aplicar(q.ids.map(id => porId.get(id)).filter(Boolean));
+    }, lote.every(q => q.rapido));
+    lote.forEach(q => q.ok());
+  } catch (erro) {
+    lote.forEach(q => q.falha(erro));
+  } finally {
+    loteAtivo = false;
+    if (quadros.length) agendarLote();
+  }
+}
+function agendarLote() {
+  if (loteAtivo) return;
+  loteAtivo = true;
+  setTimeout(enviarQuadros, 80);
+}
+function quadroLocal(ids, aplicar, rapido) {
+  if (!toque.matches) return OBR.scene.local.updateItems(ids, aplicar, rapido);
+  return new Promise((ok, falha) => {
+    quadros.push({ids, aplicar, rapido, ok, falha});
+    agendarLote();
+  });
+}
+
 const ativosFlut = new Map();   // token → quantos estão subindo agora (para empilhar)
 async function aviso(t, txt, cor, extra = 0, grande = false) {
   if (!C.flut) return;
@@ -141,13 +174,13 @@ async function aviso(t, txt, cor, extra = 0, grande = false) {
   const fim = () => { ativosFlut.set(t.id, Math.max(0, (ativosFlut.get(t.id) || 1) - 1)); OBR.scene.local.deleteItems([id]).catch(() => { }); };
   try { await OBR.scene.local.addItems([it]); } catch (e) { return fim(); }
   if (C.qual === 'desempenho') return setTimeout(fim, 1300);
-  const dur = C.qual === 'alta' ? 1500 : 1100, passo = C.qual === 'alta' && !toque.matches ? 40 : 100, t0 = performance.now(), sobe = g.r * 0.5;
+  const dur = C.qual === 'alta' ? 1500 : 1100, passo = toque.matches ? 180 : C.qual === 'alta' ? 40 : 100, t0 = performance.now(), sobe = g.r * 0.5;
   let ocupado = false;
   const tm = setInterval(async () => {
     if (ocupado) return;
     ocupado = true;
     const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 2), o = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
-    await OBR.scene.local.updateItems([id], d => d.forEach(x => { x.position = { x: g.cx - w / 2, y: y0 - h / 2 - sobe * e }; x.text.style.fillOpacity = o; x.text.style.strokeOpacity = 0.9 * o; }), k < 1).catch(() => { });
+    await quadroLocal([id], d => d.forEach(x => { x.position = { x: g.cx - w / 2, y: y0 - h / 2 - sobe * e }; x.text.style.fillOpacity = o; x.text.style.strokeOpacity = 0.9 * o; }), k < 1).catch(() => { });
     ocupado = false;
     if (k >= 1) { clearInterval(tm); fim(); }
   }, passo);
@@ -190,7 +223,7 @@ function constroi(it, fr) {
   const b = comum(buildPath(), it);
   if (it.tipo === 'linha') return b.commands(it.cmd).fillOpacity(0).strokeColor(it.cor).strokeOpacity(0.9).strokeWidth(it.w).strokeDash(it.dash || []).build();
   if (it.tipo === 'forma') return b.commands(it.cmd).fillColor(it.cor).fillOpacity(it.opac).strokeColor(it.borda).strokeOpacity(1).strokeWidth(it.bw).build();
-  if (it.tipo === 'trilho') return b.commands(it.cmd).fillColor(it.cor).fillOpacity(it.opac).strokeColor(it.borda).strokeOpacity(0.9).strokeWidth(it.bw).build();
+  if (it.tipo === 'trilho') return b.commands(cmdBarra(it, 1)).fillColor(it.cor).fillOpacity(it.opac).strokeColor(it.borda).strokeOpacity(0.9).strokeWidth(it.bw).build();
   const cor = it.est === 'critico' ? clareia(it.cor) : it.cor;
   return b.commands(cmdBarra(it, fr ?? it.fr)).fillColor(cor).fillOpacity(it.opac).strokeColor('#000000').strokeOpacity(0).strokeWidth(0).build();
 }
@@ -307,7 +340,7 @@ function anima(p) {
   const de = mostrado.get(p.id);
   mostrado.set(p.id, p.fr);
   if (C.qual === 'desempenho' || de == null || Math.abs(de - p.fr) < 0.001) return false;
-  const passo = C.qual === 'alta' && !toque.matches ? 33 : 90, dur = C.qual === 'alta' ? 480 : 360, t0 = performance.now();
+  const passo = toque.matches ? 10 : C.qual === 'alta' ? 33 : 90, dur = C.qual === 'alta' ? 480 : 360, t0 = performance.now();
   const fantasma = C.qual === 'alta' && p.fr < de ? p.id + ':g:' + t0 : null;
   if (fantasma) OBR.scene.local.addItems([comum(buildPath(), { ...p, id: fantasma, z: 3 }).metadata({}).commands(anel(p.ra, p.rb, ...faixa(p, p.fr, de))).fillColor('#fff1e0').fillOpacity(0.85).strokeWidth(0).build()]).catch(() => { });
   function parar() {
@@ -321,7 +354,8 @@ function anima(p) {
     const n = constroi(p, fr);
     const ids = fantasma ? [p.id, fantasma] : [p.id];
     try {
-      await OBR.scene.local.updateItems(ids, itens => itens.forEach(x => {
+      await quadroLocal(ids, itens => itens.forEach(x => {
+        if (anims.get(p.id) !== parar) return;
         if (x.id === p.id) copia(x, n);
         else x.style.fillOpacity = 0.85 * (1 - k);
       }), k < 1);
@@ -347,7 +381,7 @@ function ajustaPulso(plano) {
     atualizando=true;
     const agora=performance.now();
     try{
-      await OBR.scene.local.updateItems([...pulsantes.keys()], itens=>{
+      await quadroLocal([...pulsantes.keys()], itens=>{
         for(const x of itens){
           const p=pulsantes.get(x.id);
           if(!p||anims.has(x.id))continue;
@@ -358,7 +392,7 @@ function ajustaPulso(plano) {
       },true);
     }catch(e){ /* a cena pode ter sido fechada */ }
     finally{atualizando=false;}
-  },120);
+  },toque.matches ? 270 : 120);
 }
 
 /* ---------- menu de contexto ---------- */

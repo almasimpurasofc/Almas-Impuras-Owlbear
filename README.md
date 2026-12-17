@@ -14,9 +14,16 @@ São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 1. Na sala, abra **Extensões** (peça de quebra-cabeça) › **Adicionar extensão personalizada** e cole o link.
 2. Ative a extensão na sala. O mestre instala; os jogadores da sala recebem junto.
 
+## Ajustar as barras
+
+Toque no valor atual de PV, PM ou de uma barra de recurso. O valor anterior fica como referência enquanto você digita. Com 18 PV, digite `-5` para ficar com 13, `+2` para recuperar dois até o máximo ou `10` para definir 10 PV. Zero é um valor válido. Para descontar primeiro dos PV temporários, use **Dano**.
+
+Confirme com Enter, ao sair do campo ou com **✓** no celular. No teclado de toque, use os botões **−** e **+** se faltarem os sinais. Deixe em branco ou pressione Esc para cancelar. Os ajustes com sinal usam o saldo da mesa no momento da confirmação. Também funcionam nos máximos, na CA, em PV temporários, nos contadores e nos usos.
+
 ## Régua e voo
 
-- Escolha **Régua em metros (Almas Impuras)** na lateral e arraste entre casas ou criaturas. A linha acompanha o dedo ou mouse, só aparece para quem mede e desaparece imediatamente ao soltar. Na grade quadrada cada casa vale 1,5 m, mesmo com o mapa em pés. Uma, duas, três e quatro diagonais somam 1,5 m, 4,5 m, 6 m e 9 m.
+- Escolha **Régua em metros (Almas Impuras)** na lateral e arraste entre casas ou criaturas. A linha acompanha o dedo ou mouse, começa privada e desaparece ao soltar. Na grade quadrada cada casa vale 1,5 m, mesmo com o mapa em pés. Uma, duas, três e quatro diagonais somam 1,5 m, 4,5 m, 6 m e 9 m.
+- Toque no **olho fechado** para mostrar a linha, a distância e o custo de subida a todos que usam a extensão atualizada. Toque no **olho aberto** para ocultar a medição dos demais. A escolha vale nos dois modos e volta a ser privada ao trocar de cena ou recarregar.
 - No menu da régua, escolha o ícone de caminhada **Mover e medir**. Arraste uma criatura que você controla. Ao soltar, ela se desloca em casas inteiras e mantém a altitude. Esc cancela o movimento. Tokens bloqueados ou anexados não podem ser arrastados.
 - No token com ficha abra **Mais → Voo e altitude**. Escolha asas, uma das oito manas ou só altitude. Edite os metros ou use os botões de 1,5 m. **Pousar** zera a altitude e mantém o efeito. **Desativar voo** encerra o voo manual. As asas raciais permanecem até terminar o minuto, mesmo no chão. O modo Desempenho mostra apenas a placa de altitude.
 - A régua usa a altura de cada criatura, com casas vazias no chão. Para um passo simultâneo em dois ou três eixos contamos uma diagonal. Subir acrescenta 1,5 m por nível de altura ao custo indicado. A medição simples não move a criatura.
