@@ -67,3 +67,5 @@ Ao terminar qualquer mudança, acrescente uma entrada em `MUDANCAS.md` (data, br
 - 0.11.1 — A seleção de magias e habilidades tem ferramenta temporária própria e lista no painel. Não depende da ferramenta de áreas. Conferir vePm para novas representações de mana. Ver MUDANCAS.md e teste/e2e.cjs.
 
 - 0.11.2 — ver MUDANCAS.md. Pousar só zera altitude. Asas raciais obrigatórias por dez rodadas. Respeitar morteNpc e separar prévia local de área da movimentação após confirmar. Poeira de Fissura por célula.
+
+- 0.11.3 — Ficha 0.10.4. Ver MUDANCAS.md e src/escolhas.js. Manter focosCaca independente de foco, dobras independente da quantidade de dados, segredosGaia ausente compatível com escolha manual e marciais separado dos talentos comuns na origem. Validar também na confirmação da mira. Rodar teste/usos.mjs e npm run e2e.

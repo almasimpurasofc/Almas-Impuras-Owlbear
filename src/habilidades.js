@@ -6,6 +6,7 @@
    (fundo.js, `gastos`), também quando o saldo baixa pelo − ou pela ficha do app.
    Habilidades de liga/desliga (Postura Defensiva, Arma Abençoada, Ataque Poderoso…) viram efeitos contínuos.
    Nada é rolado aqui: os testes são feitos na mesa ou pelo Dice+. */
+import { gaiaDaFicha, vezesPerfume } from './escolhas.js';
 import { novoId, num } from './comum.js';
 import { efeitoDe } from './efeitos.js';
 
@@ -42,7 +43,7 @@ export const HABS = [
   H({ id: 'foco-caca', n: 'Foco de Caça', b: 'Foco', c: 'Caçador', max: nv => [2, 2, 2, 3, 3, 3, 4, 4, 4, 5][Math.min(10, nv) - 1], k: 'forca', cor: '#8fcf6a', d: '1 ponto por habilidade de foco (Preparo gasta 2).' }),
   H({ id: 'gaia-invoca', n: 'Invocação grátis', b: 'Invocar', c: 'Discípulo de Gaia', max: () => 1, rec: 'curto', k: 'invoca', el: '', cor: '#6fd08c', d: 'Ligação Primordial: Invocar Espírito da Natureza na maior categoria sem PM, 1 vez por Descanso (rodada completa).' }),
   H({ id: 'gaia-espinho', n: 'Segredo Espinhoso', b: 'Espinhos', c: 'Discípulo de Gaia', opc: 1, max: (nv, md) => pos(3 + md.sab), k: 'impacto', el: 'Terra', cor: '#9bbd4a', d: 'Chicote de Espinhos sem PM, 3 + mod. de Sabedoria vezes por dia.' }),
-  H({ id: 'gaia-perfume', n: 'Segredo Perfumado', b: 'Perfumado', c: 'Discípulo de Gaia', opc: 1, max: (nv, md, f) => 2 * Math.max(1, num(f.habCfg && f.habCfg.perf, 1)), k: 'forca', el: 'Criação', cor: '#e59ad8', d: '2d20 (fica o maior) num teste de perícia de Carisma, 2 vezes ao dia (+2 a cada vez que escolher o segredo).' }),
+  H({ id: 'gaia-perfume', n: 'Segredo Perfumado', b: 'Perfumado', c: 'Discípulo de Gaia', opc: 1, max: (nv, md, f) => 1 + vezesPerfume(f), k: 'forca', el: 'Criação', cor: '#e59ad8', d: '2d20 (fica o maior) num teste de perícia de Carisma, 2 vezes ao dia (+1 por escolha adicional).' }),
   H({ id: 'gaia-fruto', n: 'Segredo Frutífero', b: 'Frutos', c: 'Discípulo de Gaia', opc: 1, max: () => 1, rec: 'curto', k: 'cura', el: 'Criação', cor: '#f0a05a', d: 'Cria frutos (metade do nível de Gaia), 1 vez por Descanso.' }),
   H({ id: 'surto', n: 'Surto Elemental', b: 'Surto', c: 'Elementar', dur: (nv, md) => Math.max(1, 3 + md.int), max: () => 1, rec: 'curto', k: 'forca', el: '', cor: '#b98cff', d: 'Ação Padrão: 3 + mod. de Inteligência rodadas e recupera mod. de Inteligência + metade do nível em PM. 1 vez por Descanso.' }),
   H({ id: 'resil', n: 'Resiliência', cu: 'Resil.', b: 'Resiliência', c: 'Escudeiro', max: (nv, md) => pos(5 + nv + md.con), rec: 'meio', k: 'escudo', cor: '#c9a35a', d: 'Reduz o dano (até 2, +2 nos níveis 4, 7 e 10) gastando o mesmo tanto; atingido por ataque recupera 2 (+2 nos mesmos níveis). O Descanso devolve até a metade.' }),
@@ -88,10 +89,10 @@ export const nivelDe = (f, h) => h.id === 'asas-demoniacas' ? Number(demonio(f))
 /* habilidades que o personagem tem agora */
 export function disponiveis(f) {
   const on = f.habOn || [];
-  return HABS.filter(h => { const nv = nivelDe(f, h); return nv >= h.min && (!h.opc || on.includes(h.id)); });
+  return HABS.filter(h => { const nv = nivelDe(f, h); return nv >= h.min && (!h.opc || (gaiaDaFicha(f) ? f.app.segredosGaia.includes(h.n) : on.includes(h.id))); });
 }
 /* opcionais que ainda dá para ligar (segredos da classe que tem; os talentos vêm da ficha do app) */
-export const opcionais = f => HABS.filter(h => h.opc && (niveis(f)[nrm(h.c)] || 0) >= h.min && !(f.habOn || []).includes(h.id));
+export const opcionais = f => gaiaDaFicha(f)?[]:HABS.filter(h => h.opc && (niveis(f)[nrm(h.c)] || 0) >= h.min && !(f.habOn || []).includes(h.id));
 
 export const maxDe = (f, h) => Math.max(0, Math.round(h.max(nivelDe(f, h), mods(f), f) || 0));
 export const durAuto = (f, h) => Math.max(0, Math.round(h.dur(nivelDe(f, h), mods(f), f) || 0));
@@ -139,7 +140,7 @@ export function sincHab(f) {
       rec[i] = { ...r, v: num(r.m) }; mudou = true;
     }
   }
-  const l = rec.filter(r => !r.hab || tem.has(r.hab) || r.mAuto === false);
+  const l = rec.filter(r => !r.hab || tem.has(r.hab) || (r.mAuto === false && !(gaiaDaFicha(f)&&habDe(r.hab)?.opc)));
   if (l.length !== rec.length) mudou = true;
   return mudou ? l : null;
 }

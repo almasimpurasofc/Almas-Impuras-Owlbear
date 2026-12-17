@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.11.3 — Escolhas de classe da Ficha 0.10.4 · Codex · 2026-12-17
+
+- src/escolhas.js reúne os nomes usados por efeitos.js e valida o que chega em app-ficha.js por vínculo, sincronização ou importação. A ordem da ficha define as opções ativas. O app guarda as demais em reserva. Aumentar o número de usos no token não libera novas escolhas.
+- focosCaca tem duas escolhas de Caçador no 1º e mais uma nos níveis 4, 7 e 10. Não confundir com foco, as magias do Elementar. dobras aceita nomes antigos sem prefixo e dá duas opções no 4º de Elementar, mais uma no 7º e 10º. O crescimento separado dos dados permanece em habilidades.js.
+- segredosGaia e marciais têm uma vaga nos níveis 1, 4, 7 e 10 de Discípulo de Gaia e Guerreiro, respectivamente. Os marciais entram na lista de talentos sem duplicar nomes. Com segredosGaia ausente, preservar habOn e habCfg.perf dos tokens antigos. Uma lista vazia explícita retira as escolhas. Só Segredo Perfumado se repete, com dois usos e mais um a cada repetição. A Ficha traz os segredos descritos no Círculo I.
+- painel.js e painel-menu.js abrem o grupo ao tocar em Foco ou Dobras. As ações disponíveis mostram os custos. A biblioteca respeita as escolhas, inclusive no caso de Disparo Preciso, também nome de talento. conjurar.js valida a escolha e o saldo na confirmação e antes de gastar. Preparo custa dois pontos, demais habilidades de Foco um, cada Dobra um dado. Cancelar não consome. Nenhuma alteração nos efeitos visuais.
+- Verificação local com npm run build, node teste/usos.mjs, node teste/animacoes.mjs e npm run e2e em Chromium com SDK simulado. Casos incluem multiclasse, compatibilidade, importação e retorno, cancelar Dobra Mirada, confirmar Preparo e retirar uma escolha com a mira aberta. Em sala real, sincronizar uma ficha atualizada e confirmar o saldo em dois aparelhos.
+
 ## 0.11.2 — Voo, mira, deslocamento e testes contra a morte · Codex · 2026-12-17
 
 - painel.js, habilidades.js e voo.js separam alturaQ do efeito manual vooAtivo. Pousar e descer a zero preservam o efeito. Desativar voo encerra o manual. Asas Demoníacas usam asasR fixo em 10 rodadas. Ignora ajustes anteriores e impede interrupção por pouso, descanso, reativação ou desfazer o uso. Mantém a contagem existente pela iniciativa.

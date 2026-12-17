@@ -156,6 +156,37 @@ servidor.listen(0, async () => {
     confere('Troca simultânea',(await pos())[1].x===675&&(await pos())[0].x===antes[1].x);
     await p.evaluate(a=>a.forEach((v,i)=>window.__obr.itens[i].position=v),antes);await emite(p,'itens');
     const orig=await ficha(p,'t1');
+    const fichaAprendida=(await import('../src/app-ficha.js')).paraToken({
+      cls:[{n:'Caçador',l:4},{n:'Elementar',l:4}],focosCaca:['Tensionar','Preparo','Disparo Preciso'],dobras:['Mirada','Certeira']
+    });
+    await p.evaluate(r=>Object.assign(window.__obr.itens[0].metadata['br.almasimpuras/ficha'],r),fichaAprendida);
+    await emite(p,'itens');await espera(400);
+    const escModal=p.frameLocator('#modal'), recurso=async h=>(await ficha(p,'t1')).rec.find(r=>r.hab===h).v;
+    const escolher=async(h,n)=>{
+      await p.frameLocator('#menu').locator('[data-hu="'+h+'"]').click({timeout:3500});
+      const linha=escModal.locator('[data-hab="'+h+'"]');
+      await linha.waitFor({state:'visible',timeout:3500});
+      confere('somente opções aprendidas de '+h,await linha.locator('[data-efn]').count()===(h==='dobras'?2:3)
+        && !(await escModal.locator('[data-efn="Dobra Acelerada"],[data-efn="Recuar"]').count()));
+      if(h==='foco-caca')await linha.screenshot({path:'/tmp/foco-owl.png'});
+      await linha.locator('[data-efn="'+n+'"]').click({timeout:3000});
+      await p.waitForSelector('#miraTeste',{state:'attached',timeout:3000});await espera(220);
+    };
+    await escolher('foco-caca','Preparo');
+    confere('abrir escolhas preserva foco',await recurso('foco-caca')===3);
+    await fimMira('ok');
+    confere('Preparo consome dois pontos',await recurso('foco-caca')===1);
+    await escolher('dobras','Dobra Mirada');await tocar(1);await fimMira('sair');
+    confere('cancelar Dobra Mirada preserva dados',await recurso('dobras')===2);
+    await escolher('dobras','Dobra Mirada');await tocar(1);await fimMira('ok');
+    confere('Dobra Mirada consome um dado no alvo',await recurso('dobras')===1 && (await disparos()).at(-1).alvos[0]==='t2');
+    await iniciar('Tensionar','foco-caca');
+    await p.evaluate(()=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].app.focosCaca=[]);
+    await p.frameLocator('#miraTeste').locator('#ok').evaluate(b=>b.click());await espera(180);
+    confere('escolha retirada antes de confirmar não gasta foco',await recurso('foco-caca')===1);
+    await fimMira('sair');
+    await p.evaluate(f=>window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f,orig);
+    await emite(p,'itens');await espera(400);
     await p.evaluate(()=>{
       const E=window.__obr, f=E.itens[0].metadata['br.almasimpuras/ficha'];
       f.app={cls:'Caçador 3'};f.rec.push({id:'p',hab:'presa',v:1,m:1,n:'Presa'});

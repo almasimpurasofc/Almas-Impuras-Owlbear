@@ -46,7 +46,7 @@ const multi = {
 };
 const combinado = { habOn: ['gaia-espinho','gaia-perfume','gaia-fruto'], habCfg: { perf: 2 } };
 Object.assign(combinado, paraToken(multi, combinado));
-const limites = { presa:3,'flechas-runicas':6,dobras:3,'foco-caca':4,'gaia-invoca':1,'gaia-espinho':6,'gaia-perfume':4,'gaia-fruto':1,surto:1,resil:16,mente:4,'pal-divina':1,'pal-magia':1,kiai:3,sento:2,furia:2,estrategista:1,grito:2 };
+const limites = { presa:3,'flechas-runicas':6,dobras:3,'foco-caca':4,'gaia-invoca':1,'gaia-espinho':6,'gaia-perfume':3,'gaia-fruto':1,surto:1,resil:16,mente:4,'pal-divina':1,'pal-magia':1,kiai:3,sento:2,furia:2,estrategista:1,grito:2 };
 for (const [id, m] of Object.entries(limites)) {
   const r = combinado.rec.find(x => x.hab === id);
   assert.equal(r.m, m, id);
@@ -90,3 +90,28 @@ assert.deepEqual(paraToken(cacador,marcado).efx,[{n:'Armadura de Terra'}]);
 marcado.app.fimPresa=100;
 assert.equal(paraToken(cacador,marcado).efx,undefined);
 console.log('OK: apenas a nova ordem de retirada limpa a presa.');
+
+const escolhasTeste={
+ cls:[{n:'Caçador',l:1},{n:'Elementar',l:6},{n:'Guerreiro',l:1},{n:'Discípulo de Gaia',l:4}],
+ focosCaca:['Preparo','Preparo','Tensionar','Recuar'],dobras:['Mirada','Dobra Eficiente','Dobra Certeira'],
+ marciais:['Ataque Poderoso','Égide'],segredosGaia:['Segredo Perfumado','Segredo Perfumado'],
+ l:{tal:[{n:'Outro'}]},foco:['Fissura'],ss:{cont:[{hab:'foco-caca',n:'Foco',max:12,v:5,mf:1}]}
+};
+const inicial=paraToken(escolhasTeste);
+assert.deepEqual(inicial.app.focosCaca,['Preparo','Tensionar']);
+assert.deepEqual(inicial.app.dobras,['Dobra Mirada','Dobra Eficiente']);
+assert.deepEqual(inicial.app.mag,['Fissura']);
+assert.deepEqual(inicial.app.tal,['Outro','Ataque Poderoso']);
+assert.equal(inicial.rec.find(r=>r.hab==='gaia-perfume').m,3);
+assert.equal(inicial.rec.find(r=>r.hab==='dobras').m,3);
+assert.equal(inicial.rec.find(r=>r.hab==='foco-caca').v,5);
+const salvo=doToken(escolhasTeste,inicial);
+for(const k of ['focosCaca','dobras','marciais','segredosGaia'])assert.deepEqual(salvo[k],escolhasTeste[k]);
+salvo.cls[0].l=4;salvo.cls[1].l=7;salvo.segredosGaia=['Segredo Viçoso','Segredo Frondoso'];
+const acima=paraToken(salvo,inicial);
+assert.equal(acima.app.focosCaca.length,3);
+assert.equal(acima.app.dobras.length,3);
+assert.ok(!acima.rec.some(r=>r.hab==='gaia-perfume'));
+salvo.cls[1].l=3;
+assert.deepEqual(paraToken(salvo,acima).app.dobras,[]);
+console.log('OK: escolhas por nível, talentos, recursos manuais e ida e volta da ficha.');

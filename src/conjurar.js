@@ -1,4 +1,5 @@
 import OBR, { buildPath, buildText, Command } from '@owlbear-rodeo/sdk';
+import { conhecida, grupoDe, custoEscolha } from './escolhas.js';
 import { META, novoId, fichaDe, podeEditar, pagina, aplica } from './comum.js';
 import { tokenNaArea, conjuradorFora, rotuloForma, dist35, celulas, contornoCmd, blocoToken, saida, magiaDe } from './areas.js';
 import { geoToken } from './geometria.js';
@@ -185,6 +186,8 @@ export function instalarMira(ctx){
       if(alvos.some(id=>!atuais.some(t=>t.id===id&&visivel(t))))return estado('Alvo indisponível. Volte e selecione novamente.');
     }
     const f=fichaDe(de), h=s.hab&&disponiveis(f).find(x=>x.id===s.hab);
+    const grupo=grupoDe(s.n);
+    if(!conhecida(f,s.n)||(grupo&&f.app&&!f.app.monstro&&h?.id!==grupo))return estado('Escolha essa habilidade no app da Ficha e sincronize o token.');
     if(s.hab&&!h)return estado('Esta habilidade não está mais disponível.');
     const e=efeitoDe(s.n)||{n:s.n,...visual(f,h)};
     const pontos=s.pontos, area=areaDe(s.n,de,pontos[0],D());
@@ -201,8 +204,9 @@ export function instalarMira(ctx){
         if(!autorizado(t))return;
         const atual=fichaDe(t),mudancas={};
         if(h){
+          if(!conhecida(atual,e.n)||!disponiveis(atual).some(a=>a.id===h.id))return;
           const recurso=atual.rec?.find(b=>b.hab===h.id);
-          const gasto=e.n==='Preparo'?2:1;
+          const gasto=custoEscolha(e.n);
           if(!recurso||recurso.v<gasto)return;
           mudancas.rec=atual.rec.map(b=>b===recurso?{...b,v:b.v-gasto,ajuste:(b.ajuste||0)+1}:b);
         }

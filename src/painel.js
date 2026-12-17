@@ -1,3 +1,4 @@
+import { conhecida, escolhasDe, custoEscolha, grupoDe, gaiaDaFicha, vezesPerfume } from './escolhas.js';
 import { pedir } from './mira.js';
 import { estilosVoo, estiloVoo } from './voo.js';
 import { altura, metrosVoo } from './regua.js';
@@ -25,8 +26,21 @@ const nrm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''
 /* efeitos que o personagem tem pela ficha do app: magias conhecidas, talentos e habilidades das classes */
 /* nível mínimo das habilidades de classe da biblioteca (livro, cap. 3) */
 const NV_MIN = { 'Guardião do Refúgio':2,'Flechas Rúnicas':3,'Dobrador de Essência':4, 'Aparar': 3, 'Estudar Alvo': 5, 'Postura Defensiva': 2, 'Guarda Fechada': 4, 'Grito de Guerra': 7, 'Impulso Decisivo': 10, 'Sentō no Kata': 2 };
-const doPers = f => { if (!f.app) return []; const n = new Set([...(f.app.mag || []), ...(f.app.tal || [])].map(nrm)), nv = niveis(f), dv = divDe(f)[1];
-  return BIBLIOTECA.filter(e => e.n.startsWith("Dobra ") ? (f.app.dobras||[]).some(d=>d===e.n||'Dobra '+d===e.n) : n.has(nrm(e.n)) || (e.c !== 'Magia' && e.c !== 'Talento' && (nv[nrm(e.c)] || 0) >= (NV_MIN[e.n] || 1) && (!/^dv-/.test(e.k) || e.n === dv))); };
+function doPers(f) {
+  if (!f.app) return [];
+  const nomes = new Set([...(f.app.mag || []), ...(f.app.tal || [])].map(nrm));
+  const nv = niveis(f), dv = divDe(f)[1];
+  return BIBLIOTECA.filter(e => {
+    if (!conhecida(f, e.n)) return false;
+    const nivel = nv[nrm(e.c)] || 0;
+    // Um talento homônimo (Disparo Preciso) não concede uma habilidade de Foco.
+    const grupo = grupoDe(e.n);
+    if (grupo) return nivel >= (grupo === 'dobras' ? 4 : 1);
+    if (nomes.has(nrm(e.n))) return true;
+    return e.c !== 'Magia' && e.c !== 'Talento' && nivel >= (NV_MIN[e.n] || 1)
+      && (!/^dv-/.test(e.k) || e.n === dv);
+  });
+}
 const corSurto = f => (ELEMENTOS.find(e => e[0] === elSurto(f)[0]) || [, '#d8b25a'])[1];
 const ENGRENAGEM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
 const ESCUDO = '<svg viewBox="0 0 24 24" class="esc" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>';
@@ -206,19 +220,30 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       h.n + ' · ' + (v ? v + ' rodada(s)' : 'duração automática'));
   }
 
+  function opcoesHab(f,h,b,pode){
+    const opcoes=escolhasDe(f,h.id);
+    if(!opcoes)return '';
+    if(!opcoes.length)return '<small>Escolha no app da Ficha em Habilidades e recursos e sincronize o token.</small>';
+    return `<div class="apr-op">${opcoes.map(n=>{
+      const gasto=custoEscolha(n), saldo=num(b?.v);
+      const custo=h.id==='dobras'?'1 dado':gasto===2?'2 pontos':'1 ponto';
+      return `<button class="btn o" data-efn="${esc(n)}" ${!pode||saldo<gasto?'disabled':''}><span>${esc(n)}</span><small>${custo}</small></button>`;
+    }).join('')}</div>`;
+  }
   function habSec(f, pode) {
     const dis = pode ? '' : 'disabled', l = disponiveis(f), cfg = f.habCfg || {}, nv = niveis(f), on = f.habOn || [];
     const sel = (k, ops, v) => `<select data-hcfg="${k}" ${dis}>${ops.map(([val, txt]) => `<option value="${val}" ${String(v) === String(val) ? 'selected' : ''}>${esc(txt)}</option>`).join('')}</select>`;
     const extra = h => h.id === 'pal-divina' ? `<label class="lin"><span>Divindade</span>${divPossiveis(f).length > 1 ? sel('dv', divPossiveis(f).map(d => [DIVINDADES.indexOf(d), `${d[0]} · ${d[1]}`]), DIVINDADES.indexOf(divDe(f))) : `<b>${esc(divDe(f)[0])} · ${esc(divDe(f)[1])}</b>`}</label>${deusesApp(f).length ? `<small>Da ficha do app: ${esc(deusesApp(f).join(', '))}</small>` : ''}`
       : h.id === 'pal-magia' ? (magDiv(f) ? `<small>Magia escolhida: <b>${esc(magDiv(f))}</b></small>` : '<small>Marque a Magia Divina com ✠ no Grimório do app.</small>')
       : h.id === 'sento' ? `<label class="lin"><span>Kata</span>${sel('kata', KATAS.map((k, i) => [i, `${k[0]} (${k[1]})`]), cfg.kata || 0)}</label>`
+      : h.id === 'gaia-perfume' && gaiaDaFicha(f) ? `<small>Escolhas na ficha · ${vezesPerfume(f)}</small>`
       : h.id === 'gaia-perfume' ? `<label class="lin"><span>Vezes que escolheu</span><input type="number" min="1" data-hcfg="perf" value="${esc(cfg.perf || 1)}" ${dis}></label>` : '';
     const linha = h => {
       const b = (f.rec || []).find(r => r.hab === h.id), ef = (f.efx || []).find(e => e.hab === h.id);
       const est = h.tog ? (ef ? `<b>ativa</b>${ef.r ? ' · ' + ef.r + ' rodada(s)' : ''}` : 'desligada') : b ? `<b>${Math.max(0, num(b.m) - num(b.v))} de ${num(b.m)} usados</b> · ${(h.rec === 'meio' ? 'o Descanso devolve até a metade' : h.rec === 'combate' ? '1 por combate' : 'volta no Descanso')}` : '';
-      const bt = !pode ? '' : h.tog ? `<button class="btn ${ef ? 'o' : 'main'}" data-hu="${h.id}">${ef ? 'Desativar' : 'Ativar'}</button>`
+      const bt = !pode || escolhasDe(f,h.id) ? '' : h.tog ? `<button class="btn ${ef ? 'o' : 'main'}" data-hu="${h.id}">${ef ? 'Desativar' : 'Ativar'}</button>`
         : `<button class="btn main" data-hu="${h.id}" ${b && num(b.v) > 0 && !(h.id==='asas-demoniacas'&&f.asasR>0) ? '' : 'disabled'}>${h.id === 'resil' ? 'Reduzir ' + Math.min(passoResil(f), num(b && b.v)) : 'Usar'}</button>${h.id === 'resil' ? `<button class="btn o" data-hres="1">Atingido +${passoResil(f)}</button>` : ''}`;
-      return `<div class="hab" style="--c:${esc((b && b.cor) || h.cor || '#d8b25a')}"><div class="hin"><b>${esc(h.n)}</b> <small>${est}</small>
+      return `<div class="hab" data-hab="${h.id}" style="--c:${esc((b && b.cor) || h.cor || '#d8b25a')}"><div class="hin"><b>${esc(h.n)}</b> <small>${est}</small>
         ${b && !h.tog ? `<div class="usos" data-r="${esc(b.id)}">
           <label>Total<input type="number" min="0" inputmode="numeric" data-rk="m" value="${num(b.m)}" ${dis}></label>
           <label>Restantes<input type="number" min="0" max="${num(b.m)}" inputmode="numeric" data-rk="v" value="${num(b.v)}" ${dis}></label>
@@ -226,12 +251,14 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         ${b && !h.tog && pode && (b.mf || (b.mAuto === false && !b.ap)) ? `<button class="btn o limite" data-mauto="${h.id}">Total automático · ${maxDe(f, h)}</button>` : ''}
         ${campoRodadas(f, h, pode)}
         <small class="hd">${esc(h.d)}</small>${extra(h)}
-        ${h.id==='dobras'?(f.app?.dobras||[]).map(n=>`<button data-efn="${esc(n.startsWith('Dobra ')?n:'Dobra '+n)}">${esc(n)}</button>`).join(''):''}
+        ${opcoesHab(f,h,b,pode)}
         ${h.id==='presa'?(f.efx||[]).filter(e=>e.n==='Presa Jurada').map(e=>`<button data-eftira="${esc(e.id)}">Retirar marca</button>`).join(''):''}</div>
-        <div class="hac">${bt}${on.includes(h.id) && pode ? `<button class="tira" data-hoff="${h.id}" title="Tirar">✕</button>` : ''}</div></div>`;
+        <div class="hac">${bt}${on.includes(h.id) && pode && !gaiaDaFicha(f) ? `<button class="tira" data-hoff="${h.id}" title="Tirar">✕</button>` : ''}</div></div>`;
     };
     const op = pode ? opcionais(f) : [];
     return `<p class="nt">Classes da ficha do app: <b>${esc(f.app.cls)}</b>.</p>
+      ${f.app.segredosGaia?.length?`<p class="nt">Segredos da Natureza · ${esc(f.app.segredosGaia.join(', '))}</p>`:''}
+      ${f.app.marciais?.length?`<p class="nt">Talentos do Guerreiro · ${esc(f.app.marciais.join(', '))}</p>`:''}
       ${l.length ? `<div class="lista">${l.map(linha).join('')}</div>` : `<p class="nt">${Object.keys(nv).length ? 'Nenhuma habilidade com usos nesses níveis.' : 'A ficha do app não tem classe.'}</p>`}
       ${op.length ? `<h4>Segredos da Natureza</h4><div class="chips">${op.map(h => `<button data-hon="${h.id}" title="${esc(h.d)}" style="--c:${esc(h.cor || '#d8b25a')}"><i></i>${esc(h.n)}</button>`).join('')}</div>` : ''}
       ${pode && l.length ? `<button class="btn o lg" data-desc="1">Descanso: recuperar os usos</button>` : ''}
@@ -250,6 +277,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const dis = pode ? '' : 'disabled', gm = papel === 'GM';
     const sec = (id, tit, corpo, extra = '') => `<details class="sec" data-sec="${id}" ${abertos[id] ? 'open' : ''}><summary>${tit}${extra}</summary>${corpo}</details>`;
     const seg = gm || pode, ativas = (f.cond || []).filter(c => seg || !c.s);
+    const aprendidas = pode ? doPers(f) : [];
     const vs = vinc.filter(v => v.de === tokId || (v.para || []).includes(tokId));
     return `
       ${sec('cond', 'Condições', `
@@ -284,7 +312,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       ${sec('efx', 'Efeitos de magias e habilidades', `
         ${(f.efx || []).length ? `<div class="lista">${f.efx.map(e => `<div class="li vl"><span><i class="pt" style="--c:${coresEfx(e.el, f.mana)[0]}"></i>${esc(e.n)} <small>${Array.isArray(e.alvos)&&e.alvos.length?' → '+esc(e.alvos.map(id=>nomes.get(id)||'alvo').join(', '))+' · ':''}${esc(tipoDe(e.k).n)}${e.r ? ' · ' + e.r + ' rodada(s)' : ''}</small></span>${pode ? `<span class="ac">${e.n==='Presa Jurada'?'':`<button data-efr="${e.id}:-1">−</button><button data-efr="${e.id}:1">＋</button>`}<button data-eftira="${e.id}" title="Tirar">✕</button></span>` : ''}</div>`).join('')}</div>` : '<p class="nt">Nenhum efeito contínuo ativo.</p>'}
         ${pode ? `<input class="busca" data-efb placeholder="Buscar magia, habilidade ou talento" value="">
-        <div class="efl">${doPers(f).length ? `<h4>Do personagem (ficha do app)</h4><div class="mgs">${doPers(f).map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc(chave(e, e.c))}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>` : ''}${['Magia', 'Assassino', 'Berserker', 'Caçador', 'Discípulo de Gaia', 'Elementar', 'Escudeiro', 'Monge', 'Guerreiro', 'Paladino', 'Samurai', 'Talento'].map(c => `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${BIBLIOTECA.filter(e => e.c === c).map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc(chave(e, c))}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>`).join('')}</div>
+        <div class="efl">${aprendidas.length ? `<h4>Do personagem (ficha do app)</h4><div class="mgs">${aprendidas.map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc(chave(e, e.c))}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>` : ''}${['Magia', 'Assassino', 'Berserker', 'Caçador', 'Discípulo de Gaia', 'Elementar', 'Escudeiro', 'Monge', 'Guerreiro', 'Paladino', 'Samurai', 'Talento'].map(c => `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${BIBLIOTECA.filter(e => e.c === c && conhecida(f,e.n)).map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc(chave(e, c))}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>`).join('')}</div>
         <h4>Genéricos (cor da mana)</h4><div class="mgs">${TIPOS.map(t => `<button data-eft="${t.id}" style="--c:${coresEfx('', f.mana)[0]}"><i></i><b>${esc(t.n)}</b><small>${esc(t.d)}</small></button>`).join('')}</div>
         <p class="nt">Instantâneos tocam uma vez para toda a mesa. Contínuos se acumulam nos alvos ou áreas e contam na Próxima rodada se tiverem rodadas. Rodadas dos contínuos (vazio usa a duração da habilidade): <input type="number" min="0" data-efrod value="${esc(f.efxR ?? '')}" placeholder="—" style="width:56px">. Só visual: as regras são as do livro.</p>` : ''}`, (f.efx || []).length ? ` <small>${f.efx.length}</small>` : '')}
       ${sec('surto', 'Surto Elemental', `
@@ -368,9 +396,14 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const k = b.dataset.rs, n = (SV_NOMES.find(s => s[0] === k) || [, k])[1], x = teste(f0.app.tot.sv && f0.app.tot.sv[k]);
       return anuncia(`${n}: ${x.total}${x.nat === 20 ? '!' : ''}`, `Salvaguarda de ${n}: ${x.txt} = ${x.total}${x.nat === 20 ? ' (natural 20)' : x.nat === 1 ? ' (natural 1)' : ''}`, '#f4d77a');
     }
+    if (b.dataset.hu && escolhasDe(f0,b.dataset.hu)) {
+      if(!podeEditar(item,f0,papel,eu))return;
+      return OBR.modal.open({id:MODAL,url:pagina('painel.html?av='+encodeURIComponent(tokId)+'&sec=hab&grupo='+b.dataset.hu),width:420,height:620});
+    }
     if (b.dataset.hu) { const h = habDe(b.dataset.hu), br = (f0.rec || []).find(r => r.hab === b.dataset.hu); return usaHab(b.dataset.hu, h && h.id === 'resil' ? Math.max(1, Math.min(passoResil(f0), num(br && br.v))) : 1); }
     if (b.dataset.hres) { const p = passoResil(f0); return salva(f => ({ rec: f.rec.map(r => r.hab === 'resil' ? { ...r, v: Math.min(num(r.m), num(r.v) + p) } : r) }), `Resiliência +${p} (atingido)`); }
     if (b.dataset.desc) return salva(f => ({ rec: descansa(f) }), 'Descanso: usos de volta');
+    if ((b.dataset.hon||b.dataset.hoff)&&gaiaDaFicha(f0))return;
     if (b.dataset.hon) { const id = b.dataset.hon; abertos.hab = true; return salva(f => { const g = { ...f, habOn: [...new Set([...(f.habOn || []), id])] }; return { habOn: g.habOn, rec: sincHab(g) || g.rec }; }, 'Habilidade: ' + (habDe(id) || {}).n); }
     if (b.dataset.hoff) { const id = b.dataset.hoff; return salva(f => { const g = { ...f, habOn: (f.habOn || []).filter(x => x !== id) }; return { habOn: g.habOn, rec: sincHab(g) || g.rec }; }, 'Tirou habilidade: ' + (habDe(id) || {}).n); }
     if (a === 'desfaz') return salva(f => { if(!permiteDesfazer(f))return; const h = desfaz(f); if (h) OBR.notification.show('Desfeito: ' + h.txt); }, '');
@@ -387,10 +420,17 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const e = b.dataset.efn ? efeitoDe(b.dataset.efn) : { n: '', k: b.dataset.eft, el: '', cont: false };
       if (!e) return;
       if(b.dataset.efn) {
+        if(!conhecida(f0,e.n)||!podeEditar(item,f0,papel,eu))return;
+        const grupo=grupoDe(e.n);
+        if(grupo && f0.app && !f0.app.monstro){
+          if(!disponiveis(f0).some(h=>h.id===grupo))return;
+          if(!f0.rec.some(r=>r.hab===grupo&&r.v>=custoEscolha(e.n)))return OBR.notification.show('Usos insuficientes.','WARNING');
+          return pedir(e.n,tokId,grupo,av?MODAL:'');
+        }
         if(e.k.startsWith('dv-')&&divDe(f0)[1]===e.n&&disponiveis(f0).some(h=>h.id==='pal-divina'))return usaHab('pal-divina');
-        const foco=e.c==='Caçador'&&!['Presa Jurada','Guardião do Refúgio','Flechas Rúnicas','Foco de Caça'].includes(e.n);
-        const h=disponiveis(f0).find(h=>foco?h.id==='foco-caca':!h.tog&&(h.n===e.n||h.id==='dobras'&&e.n.startsWith('Dobra ')));
-        if(h && !foco && !['presa','flechas-runicas','dobras','grito','estrategista','kiai','gaia-espinho'].includes(h.id))return usaHab(h.id);
+
+        const h=disponiveis(f0).find(h=>!h.tog&&h.n===e.n);
+        if(h && !['presa','flechas-runicas','dobras','grito','estrategista','kiai','gaia-espinho'].includes(h.id))return usaHab(h.id);
         return pedir(e.n,tokId,h?.id||'',av?MODAL:'');
       }
       return OBR.broadcast.sendMessage(EFX, { tok: tokId, k: e.k, el: e.el, n: e.n || tipoDe(e.k).n, mana: f0.mana }, { destination: 'ALL' });
@@ -414,7 +454,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   el.addEventListener('input', e => {
     const t = e.target; if (t.dataset.efb == null) return;
     const q = semAcento(t.value.trim());
-    el.querySelectorAll('[data-efn]').forEach(b => { b.hidden = !!q && !q.split(/\s+/).every(w => b.dataset.busca.includes(w)); });
+    el.querySelectorAll('.efl [data-efn]').forEach(b => { b.hidden = !!q && !q.split(/\s+/).every(w => b.dataset.busca.includes(w)); });
     el.querySelectorAll('.efl h4').forEach(h => { const g = h.nextElementSibling; h.hidden = g && ![...g.children].some(b => !b.hidden); });
   });
   el.addEventListener('change', e => {

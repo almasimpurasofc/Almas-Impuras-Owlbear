@@ -3,6 +3,7 @@
    - instantâneo: toca uma vez em todos os aparelhos (broadcast EFX) e some;
    - contínuo: fica na ficha (f.efx = [{id, n, k, el, r rodadas, d duração do livro}]) até tirar ou acabar as rodadas.
    As magias de área (cones, explosões, emanações) ficam com a ferramenta Áreas de magia. */
+import { FOCOS, DOBRAS } from './escolhas.js';
 import { ID } from './comum.js';
 import { AURA_EL, hexRGB } from './aura.js';
 import { TIPOS_DV } from './divina.js';
@@ -86,8 +87,8 @@ export const BIBLIOTECA = [
   L('Guardião do Refúgio','escudo','Terra',0,'Caçador'),
   L('Flechas Rúnicas','impacto','',0,'Caçador'),
   L('Dobrador de Essência','invoca','',0,'Elementar'),
-  ...['Acelerada','Estendida','Certeira','Eficiente','Mirada'].map(n=>L('Dobra '+n,'invoca','',0,'Elementar')),
-  ...['Tensionar','Disparo Preciso','Disparo Desarmante','Disparo Rasteiro','Disparo Arrastado','Reconhecimento','Vigília','Preparo','Rastrear','Recuar'].map(n=>L(n,'impacto','Ar',0,'Caçador')),
+  ...DOBRAS.map(n=>L(n,'invoca','',0,'Elementar')),
+  ...FOCOS.map(n=>L(n,'impacto','Ar',0,'Caçador')),
   L('Segredo Espinhoso','impacto','Terra',0,'Discípulo de Gaia'),
   L('Segredo Perfumado','fraco','Terra',0,'Discípulo de Gaia'),
   L('Segredo Frutífero','cura','Terra',0,'Discípulo de Gaia'),

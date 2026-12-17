@@ -1,0 +1,41 @@
+// Cap. 3. Só o nível da classe concede escolhas, nunca o máximo editável de usos.
+export const FOCOS = ['Tensionar','Disparo Preciso','Disparo Desarmante','Disparo Rasteiro','Disparo Arrastado','Reconhecimento','Vigília','Preparo','Rastrear','Recuar'];
+export const DOBRAS = ['Acelerada','Estendida','Certeira','Eficiente','Mirada'].map(n=>'Dobra '+n);
+const PERFUME = 'Segredo Perfumado';
+const SEGREDOS = ['Segredo Espinhoso', PERFUME, 'Segredo Frutífero','Segredo Viçoso','Segredo Frondoso'];
+const MARCIAIS = ['Agarrar Aprimorado','Arremessador','Ataque Poderoso','Combatente Bélico','Disparo Preciso','Disparo à Queima-Roupa','Disparo Rápido','Duelismo','Empunhadura Dupla','Égide','Golpe Desarmado Aprimorado','Golpe Pesado','Iniciativa Aprimorada','Investida Aprimorada','Mobilidade','Proficiência com Armaduras Leve','Proficiente com Armas Exóticas','Rapidez de Recarga','Saque Rápido'];
+const norm = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+function ativas(lista, catalogo, classe, niveis, x) {
+  const nv=(x.cls||[]).reduce((v,c)=>v+(norm(c?.n)===norm(classe)?Math.max(0,Math.floor(+c.l)||0):0),0);
+  const limite=niveis.filter(n=>nv>=n).length, result=[];
+  for (const n of Array.isArray(lista)?lista:[]) {
+    if(result.length>=limite)break;
+    if(typeof n!=='string')continue;
+    const nome=catalogo.find(o=>norm(o)===norm(n)||(catalogo===DOBRAS&&norm(o)===norm('Dobra '+n)));
+    if(nome && (nome===PERFUME||!result.includes(nome)))result.push(nome);
+  }
+  return result;
+}
+export function escolhasDaFicha(x) {
+  return {
+    focosCaca:ativas(x.focosCaca,FOCOS,'Caçador',[1,1,4,7,10],x),
+    dobras:ativas(x.dobras,DOBRAS,'Elementar',[4,4,7,10],x),
+    // null preserva os segredos configurados no token antes de a Ficha ter esse campo.
+    segredosGaia:Array.isArray(x.segredosGaia)?ativas(x.segredosGaia,SEGREDOS,'Discípulo de Gaia',[1,4,7,10],x):null,
+    marciais:ativas(x.marciais,MARCIAIS,'Guerreiro',[1,4,7,10],x)
+  };
+}
+export const grupoDe = n => FOCOS.includes(n)?'foco-caca':DOBRAS.includes(n)?'dobras':null;
+export const custoEscolha = n => n==='Preparo'?2:1;
+export const escolhasDe = (f,id) => id==='dobras'?(f.app?.dobras||[]).map(n=>n.startsWith('Dobra ')?n:'Dobra '+n)
+  :id==='foco-caca'?(f.app?.focosCaca||[]):null;
+export const gaiaDaFicha = f => Array.isArray(f.app?.segredosGaia);
+export const vezesPerfume = f => gaiaDaFicha(f)?f.app.segredosGaia.filter(n=>n===PERFUME).length:Math.max(1,Math.floor(Number(f.habCfg?.perf)||1));
+export function conhecida(f,n) {
+  if(!f.app||f.app.monstro)return true;
+  const grupo=grupoDe(n);
+  if(grupo)return escolhasDe(f,grupo).includes(n);
+  if(n==='Dobrador de Essência')return false;
+  if(SEGREDOS.includes(n)&&gaiaDaFicha(f))return f.app.segredosGaia.includes(n);
+  return true;
+}

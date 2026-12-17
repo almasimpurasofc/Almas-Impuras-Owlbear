@@ -28,6 +28,14 @@ São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 - **Passo Nebuloso Básico** move o conjurador para uma casa livre. Escolha um local visível a até 6 m. **Troca de Portais** inverte a posição de duas criaturas voluntárias a até 6 m do conjurador. Confirme o consentimento na mesa. Se faltar acesso a algum token, peça ao mestre para executar a troca.
 - Em **Mestre → O que os jogadores veem → Testes contra a morte dos NPCs e inimigos**, escolha **Só GM** para ocultar os resultados na interface. A indicação de Morrendo continua. Os metadados da cena são compartilhados pelo Owlbear.
 
+## Habilidades aprendidas
+
+1. Na Ficha 0.10.4 ou mais recente, abra **Ficha → Habilidades e recursos**. Escolha os Focos de Caça, Dobras, Segredos da Natureza ou talentos marciais adicionais de acordo com o nível de cada classe.
+2. No Owlbear, abra **Ficha do app** no token e use **Sincronizar agora** para atualizar o vínculo. Se importou sem conta, importe novamente o arquivo ou código atualizado.
+3. Toque em **Foco** ou **Dobras** no painel do token para ver as opções aprendidas. Abrir a lista e cancelar a mira preservam o saldo. Confirmar Preparo gasta dois pontos de Foco, outras habilidades de Foco gastam um ponto e cada Dobra gasta um dado.
+
+Fichas antigas de Discípulo de Gaia conservam os segredos configurados no token até a primeira escolha na Ficha. Os talentos marciais adicionais aparecem junto aos talentos do personagem. Confira os pré-requisitos na mesa.
+
 ## O que faz
 - **Iniciativa** — toque no número para editar ou no retrato para retirar o personagem da ordem. O token continua no mapa. O mestre pode remover qualquer participante e os jogadores podem remover apenas os que controlam.
 - **Barras curvas** presas à moldura do token: vida à esquerda, mana à direita, vida temporária e recursos de classe em arcos finos por fora. Acompanham o token, animam ao mudar (o pedaço perdido some aos poucos), PV e PM abaixo da metade pulsam suavemente. Só Morrendo altera o retrato. Tokens estáticos e animados.
