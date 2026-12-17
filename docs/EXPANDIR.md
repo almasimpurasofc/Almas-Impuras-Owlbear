@@ -8,7 +8,7 @@ Nomes e regras vêm do livro *Almas Impuras 2e*: não invente mecânica nova.
 |---|---|
 | `src/comum.js` | chaves de metadata, ficha padrão (`FICHA_PADRAO`), elementos (`ELEMENTOS`), ajustes do aparelho (`CFG_PADRAO`), visibilidade (`visao`), permissão (`podeEditar`), histórico |
 | `src/fundo.js` | página de fundo: desenha tudo no mapa como itens **locais** (cada pessoa desenha o seu), menus do token, animações |
-| `src/ajuste.js` | entrada de valores absolutos e relativos, confirmação e atalhos de toque |
+| `src/ajuste.js` | entrada de valores absolutos e relativos, confirmação pelo teclado ou ao sair do campo |
 | `src/regua.js` | medição, movimento e olho da régua. Canal temporário `br.almasimpuras/regua/linha`, um desenho local por conexão |
 | `src/painel.js` | painel do personagem (menu do token, popover e janela ⚙) |
 | `src/principal.js` | popover do botão da extensão (abas Personagem, Magias, Ajustes, Mestre, Sobre) |

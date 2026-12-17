@@ -4,6 +4,11 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.12.1 — Teclado padrão nas barras · Codex · main · 2026-12-17
+
+- Por pedido do autor, src/ajuste.js e src/estilo.css deixam de exibir os três botões flutuantes ao editar no celular. src/painel.js usa campos de texto sem forçar teclado numérico nos ajustes com sinal. Enter ou saída confirmam. Vazio, sinal isolado e Esc cancelam. Preservado o seletor de quantidade para dano, cura e PM. Sem mudança de dados ou sincronização.
+- Atualizados README, docs/EXPANDIR, versões e teste/e2e.cjs. Passaram npm run build, npm run docs, testes de usos e animações e 123 verificações de npm run e2e, incluindo toque sem sobreposição. Conferido em Chromium com toque simulado, sem aparelho físico.
+
 ## 0.12.0 — Ajustes com sinal, olho da régua e desempenho no celular · Codex · main · 2026-12-17
 
 - src/ajuste.js, painel.js e estilo.css. Nos campos de barras, máximos, CA, contadores e usos, o saldo vira referência ao focar. Enter, saída do campo ou ✓ confirmam. Vazio, sinal isolado, texto inválido e Esc cancelam. Valor sem sinal substitui, + ou − opera sobre o valor lido na gravação. PV direto edita a barra escolhida. Dano continua absorvendo primeiro os PV temporários. Mantidos histórico, permissões e sincronização da Ficha.

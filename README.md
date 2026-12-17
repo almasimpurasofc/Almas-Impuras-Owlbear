@@ -18,7 +18,7 @@ São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 
 Toque no valor atual de PV, PM ou de uma barra de recurso. O valor anterior fica como referência enquanto você digita. Com 18 PV, digite `-5` para ficar com 13, `+2` para recuperar dois até o máximo ou `10` para definir 10 PV. Zero é um valor válido. Para descontar primeiro dos PV temporários, use **Dano**.
 
-Confirme com Enter, ao sair do campo ou com **✓** no celular. No teclado de toque, use os botões **−** e **+** se faltarem os sinais. Deixe em branco ou pressione Esc para cancelar. Os ajustes com sinal usam o saldo da mesa no momento da confirmação. Também funcionam nos máximos, na CA, em PV temporários, nos contadores e nos usos.
+Use o teclado padrão do aparelho. Confirme com Enter ou ao sair do campo. Deixe em branco ou pressione Esc para cancelar. Os ajustes com sinal usam o saldo da mesa no momento da confirmação. Também funcionam nos máximos, na CA, em PV temporários, nos contadores e nos usos.
 
 ## Régua e voo
 

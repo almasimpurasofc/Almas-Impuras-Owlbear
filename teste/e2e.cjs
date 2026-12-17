@@ -42,9 +42,12 @@ servidor.listen(0, async () => {
     await edicao(hp,'+8','Tab');
     confere('sair confirma uma vez e limita ao máximo',(await ficha(p,'t1')).pv===17);
     await painelToque.locator(mana).tap();
-    await painelToque.locator('[data-sinal="-"]').tap({timeout:2400});
-    await p.keyboard.type('4');
-    await painelToque.locator('.sinais button:last-child').tap({timeout:2400});
+    confere('campos de ajuste usam o teclado padrão sem botões flutuantes',
+      await painelToque.locator('.ajustavel').evaluateAll(campos => campos.length > 0 &&
+        campos.every(t => t.type === 'text' && !t.inputMode)) &&
+      await painelToque.locator('.sinais,[data-sinal]').count() === 0);
+    await p.keyboard.type('-4');
+    await p.keyboard.press('Enter');
     await espera(150);
     confere('teclado de toque, sinal e confirmação',(await ficha(p,'t1')).pm===9);
     await edicao(mana,'0');
