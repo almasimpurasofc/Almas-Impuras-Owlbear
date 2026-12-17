@@ -205,7 +205,7 @@ async function reconcilia() {
       const tokens = todos.filter(ativo);
       blocosRegua = todos.filter(t => (t.visible || papel === 'GM') && (t.layer !== 'PROP' || ativo(t))).map(t => {
         const f=fichaDe(t);
-        return { ...blocoToken(t,dpi), id:t.id, z:f && visao(t,f,papel,sala)!=='nada' ? altura(f) : 0 };
+        return { ...blocoToken(t,dpi), token:t, id:t.id, z:f && visao(t,f,papel,sala)!=='nada' ? altura(f) : 0 };
       });
       areaItens = await OBR.scene.items.getItems(i => !!(i.metadata && i.metadata[AREA]));
       flutua(tokens); Sinc.olha(tokens);
@@ -400,7 +400,7 @@ OBR.onReady(async () => {
     const agora = Date.now(), fim = areaItens.filter(i => { const m = i.metadata[AREA]; return m.ate && m.ate < agora && (m.por === OBR.player.id || papel === 'GM'); });
     if (fim.length) OBR.scene.items.deleteItems(fim.map(i => i.id)).catch(() => { });
   }, 5000);
-  regua({dpi:()=>dpi,blocos:()=>blocosRegua});
+  regua({dpi:()=>dpi,blocos:()=>blocosRegua, podeMover:t=>podeEditar(t,fichaDe(t),papel,OBR.player.id)});
   ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala });
   OBR.scene.onReadyChange(pronta);
   OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });

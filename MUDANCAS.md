@@ -4,6 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.10.2 — Mover e medir · Codex
+
+- src/regua.js, src/fundo.js e public/acao/caminhar.svg. Segundo modo da régua para arrastar o token com prévia do SDK. Calcula o deslocamento em casas inteiras a partir do ponto de toque, com diagonais alternadas, sem alterar a altura. A régua simples continua padrão.
+- Somente tokens visíveis, livres e editáveis. Ao soltar, confere permissões e origem novamente e altera apenas position. Cancelar, Esc ou trocar de modo encerra a prévia. Sem mudança de ficha.
+- Build, teste/usos.mjs e 62 verificações em teste/e2e.cjs com teste/obr-falso.js. Validar ainda em sala real. Reverter o commit para retirar o modo, sem desfazer deslocamentos já feitos.
+
 ## 2026-12-17 · Codex · main · 0.10.1 — Régua acompanha o ponteiro
 
 - Em src/regua.js, a origem fica no ponto pressionado e a ponta acompanha cada movimento, inclusive dentro da mesma casa. A etiqueta segue a linha. O cálculo usa a grade como antes, incluindo blocos de criaturas, diagonais alternadas e altitude.

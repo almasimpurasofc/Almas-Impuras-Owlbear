@@ -89,6 +89,21 @@ servidor.listen(0, async () => {
       return a[1]===17 && a[2]===29 && b[1]===99 && b[2]===62;
     }));
     await soltar('onToolUp');
+    const passo=evento=>p.evaluate(evento=>{
+      const E=window.__obr,t=E.itens[0],modo=E.modos['br.almasimpuras/regua/mover'];
+      const ev=(d=0)=>({target:t,pointerPosition:{x:t.position.x+10+d,y:t.position.y+d}});
+      if(typeof evento==='number'){
+        modo.onToolDown({},ev()); modo.onToolDragMove({},ev(evento));
+      }else return modo[evento]({},{});
+    },evento);
+    await passo(290);await espera(80);
+    confere('prévia segue o dedo e conta duas diagonais',await valor()==='4,5 m' && await p.evaluate(()=>window.__obr.previa[0].position.x===460));
+    await passo('onToolDragCancel');
+    confere('cancelar preserva origem',await p.evaluate(()=>!window.__obr.previa && window.__obr.itens[0].position.x===170));
+    await passo(290);await passo('onToolDragEnd');await espera(180);
+    confere('soltar move na grade e apaga a medida',!await valor() && await p.evaluate(()=>window.__obr.itens[0].position.x===470));
+    await passo(-300);await passo('onToolUp');await espera(180);
+    confere('volta com toque',await p.evaluate(()=>window.__obr.itens[0].position.x===170));
     const m = p.frameLocator('#menu');
     await m.locator('[data-a=dano]').click(); await espera(400);
     confere('dano tira 1 do PV temporário primeiro', (await ficha(p, 't1')).pvt === 9);

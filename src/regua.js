@@ -70,15 +70,62 @@ export async function regua(ctx) {
     const t=blocos.find(b=>b.id===ev.target?.id && (!origem || cobre(b))) || blocos.find(cobre);
     return t || {x,y,n:1,z:0};
   }
-  function cancelar(){
+  let arraste;
+  const livre=t=>t && !t.locked && !t.attachedTo && t.visible && ctx.podeMover(t);
+  function iniciarPasso(c,e){
+    if(origem || !e?.pointerPosition)return;
+    const token=ponto(e).token;
+    if(!livre(token) || e.target && (e.target.id!==token.id || e.target.locked))return;
+    inicio={...e.pointerPosition};
+    origem={x:0,y:0,n:1,z:0};
+    const a=arraste={token,dx:0,dy:0};
+    // A interação é temporária. Mesmo se o SDK responder após soltar, sempre encerrá-la.
+    a.pronta=OBR.interaction.startItemInteraction([token]).then(([atualiza,para])=>{
+      a.para=para;
+      a.previa=()=>atualiza(([t])=>{t.position={x:token.position.x+a.dx,y:token.position.y+a.dy};});
+      if(arraste===a)a.previa();
+      return true;
+    }).catch(()=>{if(arraste===a)cancelar();return false;});
+    mover(c,e);
+  }
+  async function finalizar(confirmar){
+    const a=arraste;
+    arraste=null;
     origem=inicio=ultima=null;
-    return mostra(null);
+    const limpa=mostra(null);
+    if(!a || !await a.pronta)return limpa;
+    try{
+      if(confirmar && (a.x || a.y)){
+        const p=a.token.position;
+        await OBR.scene.items.updateItems([a.token.id],([t])=>{
+          if(livre(t) && t.position.x===p.x && t.position.y===p.y)
+            t.position={x:p.x+a.x*a.dpi,y:p.y+a.y*a.dpi};
+        });
+      }
+    }catch{OBR.notification.show('Não foi possível mover a criatura.','WARNING');}
+    finally{a.para?.();}
+    return limpa;
+  }
+  function soltar(c,e){
+    if(arraste && e?.pointerPosition)mover(c,e);
+    return finalizar(true);
+  }
+  function cancelar(){
+    return finalizar(false);
   }
   function mover(c,e){
     if(!origem || !e?.pointerPosition)return;
     const {x,y}=e.pointerPosition;
     if(ultima?.x===x && ultima.y===y)return;
     ultima={x,y};
+    if(arraste){
+      const a=arraste,D=a.dpi=ctx.dpi();
+      a.dx=x-inicio.x; a.dy=y-inicio.y;
+      const casas=d=>Math.sign(d)*Math.round(Math.abs(d)/D);
+      a.x=casas(a.dx); a.y=casas(a.dy);
+      a.previa?.();
+      return mostra(desenho(medir(origem,{x:a.x,y:a.y,n:1,z:0}),D,inicio,ultima));
+    }
     // A linha segue o ponteiro livremente. Só a distância usa as casas da grade.
     mostra(desenho(medir(origem,ponto(e)),ctx.dpi(),inicio,ultima));
   }
@@ -93,6 +140,11 @@ export async function regua(ctx) {
   await OBR.tool.createMode({id:modo,icons:[{icon,label:'Arraste para medir · diagonais alternadas',filter:{activeTools:[ferramenta]}}],
     cursors:[{cursor:'crosshair'}],onToolDown:iniciar,onToolDragStart:iniciar,onToolMove:mover,onToolDragMove:mover,
     onToolDragEnd:cancelar,onToolUp:cancelar,onToolDragCancel:cancelar,onDeactivate:cancelar,
+    onKeyDown(c,e){if(e.key==='Escape')cancelar();}});
+  await OBR.tool.createMode({id:ferramenta+'/mover',
+    icons:[{icon:new URL('acao/caminhar.svg',location.href).href,label:'Mover e medir',filter:{activeTools:[ferramenta]}}],
+    cursors:[{cursor:'grab'}],onToolDown:iniciarPasso,onToolDragStart:iniciarPasso,onToolMove:mover,onToolDragMove:mover,
+    onToolDragEnd:soltar,onToolUp:soltar,onToolDragCancel:cancelar,onDeactivate:cancelar,
     onKeyDown(c,e){if(e.key==='Escape')cancelar();}});
   OBR.scene.onReadyChange(cancelar);
 }
