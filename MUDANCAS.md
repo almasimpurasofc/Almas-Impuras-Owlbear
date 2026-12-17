@@ -4,6 +4,15 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.11.0 — Alta Qualidade e conjuração na cena · Codex · 2026-12-17
+
+- Livro de 112 páginas e APP 0.10.0 Alpha. Catálogo de 54 magias, 15 com área. Entram Fissura, Passos Leves e Sede Carmesim. Sai Lâmina de Sangue. Chão Escorregadio e Estouro Gélido passam a 4,5 m. Em efeitos.js, r é o prazo máximo em rodadas de 6 s. Concentração e condições de encerramento antecipado ficam com a mesa.
+- app-pagina.js e app-ficha.js classificam por modelo do Bestiário antes da flag npc. As abas filtram conta, link e arquivo. Os números de PV e PM encolhem conforme o comprimento dentro da largura do token. Mantidas as permissões de visibilidade.
+- habilidades.js e painel.js reconhecem Presa Jurada, Flechas Rúnicas, Guardião do Refúgio e Dobras. O APP envia x.dobras e ss.fimPresa. A marca é única por caçador, acompanha o alvo mesmo sem ficha e sai em Mais → Efeitos, em Habilidades com usos ou na sincronização de um novo pedido de retirada. Não se encerra ao chegar a zero PV, por pedido do autor.
+- principal.js e painel.js solicitam a mira pelo BroadcastChannel local de mira.js. fundo.js instala o modo de ferramenta de conjurar.js. O popover conjurar.html + confirmar.js só envia comandos com o id da sessão. Revalidar conjurador e alvos antes do débito. O campo ajuste evita repetir o efeito de gasto. A mensagem EFX apenas desenha. Nenhuma rolagem ou cobrança automática de PM.
+- animacoes.js desenha caminhos temporários locais, sem salvar quadros na cena. Famílias visuais por tipo e elemento, com sequências específicas como lanças, palma, absorção e tufão. Efeitos persistentes em f.efx no conjurador, com alvos por id, pontos ou área. Sem corte em três. A iniciativa conta no turno do conjurador. A área livre tradicional continua disponível.
+- npm run build, npm run docs, node teste/usos.mjs, node teste/animacoes.mjs (109 entradas), npm run e2e (70 verificações em Chromium com SDK simulado). Ainda validar na sala real com dois aparelhos e WebGL. Para reverter a extensão, reverter o commit e republicar os dois manifestos. A versão anterior não interpreta alvos nos efeitos salvos.
+
 ## 0.10.2 — Mover e medir · Codex
 
 - src/regua.js, src/fundo.js e public/acao/caminhar.svg. Segundo modo da régua para arrastar o token com prévia do SDK. Calcula o deslocamento em casas inteiras a partir do ponto de toque, com diagonais alternadas, sem alterar a altura. A régua simples continua padrão.

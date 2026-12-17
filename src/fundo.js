@@ -1,3 +1,5 @@
+import { instalarMira } from './conjurar.js';
+import { continuos, animar } from './animacoes.js';
 import { ASAS, planejaVoo } from './voo.js';
 import { regua, altura } from './regua.js';
 let blocosRegua=[];
@@ -14,7 +16,7 @@ import { blocoToken, planejaAreas, AREA, precisaAjuste, ajustaArea } from './are
 import { ferramentaAreas } from './ferramenta-areas.js';
 import { planejaAura, AURA_SKSL } from './aura.js';
 import { planejaFerida, planejaMana, planejaMorte, FERIDA_SKSL, MANA_SKSL } from './ferida.js';
-import { planejaEfx, EFX_SKSL, EFX, uniformesEfx, coresEfx, shaderDe, DUR_INST } from './efeitos.js';
+import { EFX_SKSL, EFX, uniformesEfx, coresEfx, shaderDe, DUR_INST } from './efeitos.js';
 import { DIVINA_SKSL } from './divina.js';
 import * as Sinc from './sinc.js';
 import { disponiveis, habDe, visual, nomeEfx } from './habilidades.js';
@@ -30,6 +32,7 @@ const ativo = it => (it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.laye
 /* ---------- monta a lista do que deve existir ---------- */
 function planeja(tokens, todos) {
   const out = [], eu = OBR.player.id;
+  const visiveis = new Map(todos.filter(t=>t.visible||papel==='GM').map(t=>[t.id,t])), indices=new Map();
   for (const t of tokens) {
     const f = fichaDe(t), v = visao(t, f, papel, sala);
     if (v === 'nada') continue;
@@ -42,9 +45,11 @@ function planeja(tokens, todos) {
       out.push({ ...base, id: `${t.id}:${k}:t`, tipo: 'trilho', cmd: anel(ra - borda, rb + borda, ...trecho(lado, arco, 1)), cor: C.cores.trilho, opac: C.opac * 0.8, borda: est === 'vazio' && k === 'pm' ? '#7a7f8c' : C.cores.borda, bw: borda, z: 1 });
       out.push({ ...base, id: `${t.id}:${k}:f`, tipo: 'barra', lado, arco, ra, rb, fr, cor, opac: C.opac, est, z: 2 });
       if (rotulo && numeros !== 'barras') {
-        const [ex, ey] = ponto(rb + r * 0.06, lado === 'esq' ? 180 - arco / 2 : arco / 2);
-        const fs = r * 0.2 * C.texto, txt = numeros === 'pct' ? Math.round(fr * 100) + '%' : rotulo;
-        out.push({ ...base, id: `${t.id}:${k}:n`, tipo: 'texto', txt, fs, lado, px: ex, py: ey, cor: tinta(cor, 0.45), z: 4 });   // número na cor da barra (clara)
+        // Reservar duas colunas dentro da largura do token, inclusive com três dígitos.
+        const txt = numeros === 'pct' ? Math.round(fr * 100) + '%' : rotulo;
+        const w = r*.74, fs = Math.min(r*.20*C.texto, w/(.72*txt.length+.2));
+        out.push({ ...base, id: `${t.id}:${k}:n`, tipo:'texto', txt, fs, w, lado:'c',
+          px: (lado==='esq' ? -1 : 1)*r*.60, py: rb+r*.08, cor:tinta(cor,.45), z:6 });
       }
     };
     if (!f.semPv) barra('pv', 'esq', f.pv, f.pvm, C.cores.pv, r1, r2, `${f.pv}/${f.pvm}${f.pvt > 0 ? ' +' + f.pvt : ''}`);   // semPv: a vida já está na imagem (token do app)
@@ -82,7 +87,7 @@ function planeja(tokens, todos) {
     planejaMorte(out, t, f, g, C);
     planejaAura(out, t, f, g, C, anel);
     planejaVoo(out,t,f,g,C,anel);
-    planejaEfx(out, t, f, g, C);
+    continuos(out,t,f,visiveis,dpi,C,indices);
     planejaCond(out, t, f, g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, papel === 'GM' || podeEditar(t, f, papel, eu));
   }
   if (C.areas && areaItens.length) planejaAreas(out, { itens: areaItens, tokens: todos, dpi, papel, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])), enfeite: C.qual !== 'desempenho' });
@@ -118,6 +123,7 @@ function gastos(t, f, antes, agora) {
   for (const [id, x] of Object.entries(agora)) {
     const a = antes[id]; if (!a || a.ajuste !== x.ajuste || !(x.v < a.v)) continue;
     const vi = visual(f, x.h);
+    animar(t,{...vi,n:nomeEfx(f,x.h)},new Map(),dpi,C).catch(console.warn);
     tocaEfx(t, { k: vi.k, el: vi.el, mana: f.mana, n: `${/^pal-/.test(x.h.id) ? nomeEfx(f, x.h) : x.h.b || x.h.n}${x.mx != null && v === 'tudo' ? ` ${x.v}/${x.mx}` : ''}` });
   }
 }
@@ -393,6 +399,13 @@ OBR.onReady(async () => {
     const t = (await OBR.scene.items.getItems([data.tok]))[0]; if (!t) return;
     const f = fichaDe(t); if (f && visao(t, f, papel, sala) === 'nada') return;
     if (!t.visible && papel !== 'GM') return;
+    if(data.mira){
+      const ids=Array.isArray(data.alvos)?data.alvos.filter(x=>typeof x==='string').slice(0,64):[];
+      const ts=ids.length?await OBR.scene.items.getItems([...new Set(ids)]):[];
+      const mapa=new Map(ts.filter(x=>x.visible||papel==='GM').map(x=>[x.id,x]));
+      return animar(t,{...data,alvos:ids},mapa,dpi,C).catch(console.warn);
+    }
+    animar(t,data,new Map(),dpi,C).catch(console.warn);
     tocaEfx(t, data);
   });
   /* áreas temporárias: quem pôs (ou o mestre) tira da cena quando o tempo acaba */
@@ -401,7 +414,7 @@ OBR.onReady(async () => {
     if (fim.length) OBR.scene.items.deleteItems(fim.map(i => i.id)).catch(() => { });
   }, 5000);
   regua({dpi:()=>dpi,blocos:()=>blocosRegua, podeMover:t=>podeEditar(t,fichaDe(t),papel,OBR.player.id)});
-  ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala });
+  ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala }).then(()=>instalarMira({papel:()=>papel,dpi:()=>dpi}));
   OBR.scene.onReadyChange(pronta);
   OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });
   OBR.scene.items.onChange(its => { corrigeAreas(its); reconcilia(); ajustaMenu(); });

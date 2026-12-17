@@ -61,3 +61,5 @@ Ao terminar qualquer mudança, acrescente uma entrada em `MUDANCAS.md` (data, br
 - 0.10.0 — regua.js mede em metros entre blocos da grade, voo.js desenha a placa e asas locais. No token alturaQ é em casas, asasR em rodadas e vooEstilo é o efeito manual. A habilidade asas-demoniacas é racial e só a mesa guarda seu uso. Ver MUDANCAS.md antes de alterar a sincronização.
 - 0.10.1 — src/regua.js usa coordenadas contínuas para o desenho e casas para calcular os metros. Remover ao soltar, sem temporizador.
 - 0.10.2 — O segundo modo da régua usa interação temporária do SDK e grava só a posição ao soltar. Ver MUDANCAS.md.
+
+- 0.11.0 — Antes de alterar o fluxo de conjuração, ler MUDANCAS.md. A fonte é o PDF Alta Qualidade e o contrato da Ficha 0.10.0. Regerar a biblioteca e executar os três testes documentados.

@@ -30,7 +30,9 @@ São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 - **Números flutuantes**: −15 PV, +8 PM, CRÍTICO!, RESISTIU!, IMUNE!, ESQUIVOU!.
 - **Áreas de magia** nos quadrados da grade (regra de distância do 3.5): reta, cone, emanação, círculo, quadrado, retângulo, explosão e personalizada; magias do livro já com forma e tamanho; temporárias ou persistentes, fixas ou presas ao conjurador; nome, quem está na área (aliado/inimigo/conjurador) e enfeite do elemento.
 - **Surto Elemental**: aura animada por mana (8 elementos, dois combinados), runas, entrada e saída animadas, ajustes de intensidade, velocidade, alcance e opacidade.
-- **Efeitos** de 65 magias, habilidades de classe e talentos (9 tipos visuais), instantâneos (toda a mesa vê) ou contínuos com rodadas.
+- **Conjuração** de 54 magias do livro Alta Qualidade. Em Magias, toque no nome, no conjurador e depois nos alvos ou no chão. Voltar corrige a seleção. Confirmar transmite a animação. O dano continua por conta da mesa.
+- **Efeitos** de magias, habilidades e talentos. Os contínuos se acumulam. A duração conta na iniciativa do conjurador. Para retirar antes, use Mais → Efeitos no conjurador. A Presa Jurada também pode ser retirada em Usos na Ficha vinculada.
+- **Vínculo de ficha** com abas Personagens, NPCs e Monstros. A classificação vem dos dados da Ficha e do Bestiário.
 - **Iniciativa** (extensão própria): d20 + bônus, ordem, vez, rodadas que contam as durações, retratos (animados também), janela que fica aberta, "Sua vez!" sobre o token.
 - **Ficha do app**: trazer o personagem do app pelo código/link de compartilhar ou pelo .json; com a conta do app, PV, PM, condições e contadores sincronizam nos dois sentidos. Exportar o token em .json.
   O GM e quem vinculou podem usar **Sincronizar agora**. A pessoa que vinculou precisa estar conectada na sala. Para ativar o tempo real numa sessão antiga, saia e entre novamente na extensão.

@@ -29,12 +29,15 @@ export const divDe = f => { const v = f.habCfg && f.habCfg.dv, l = divPossiveis(
 export const magDiv = f => (f.app && f.app.dv && f.app.dv.g) || '';
 const kataDe = f => KATAS[num(f.habCfg && f.habCfg.kata, 0)] || KATAS[0];
 
-/* O sistema não tem Descanso Longo: o Descanso (8 horas) devolve todos os usos ("por dia" também).
+/* O Descanso (8 horas) devolve todos os usos ("por dia" também).
    rec: 'meio' = o Descanso devolve até a metade (Resiliência, pelo texto da habilidade); 'combate' = 1 por combate.
    cu = nome curto no botão do menu; tog = liga/desliga sem usos; opc = escolha do jogador (segredos), ligada em Habilidades › ＋.
    dur = rodadas do efeito contínuo ao usar (0 = instantâneo). */
 const H = o => ({ min: 1, rec: 'longo', el: 'Neutro', dur: () => 0, ...o });
 export const HABS = [
+  H({id:'presa',n:'Presa Jurada',b:'Presa',c:'Caçador',max:n=>1+(n>=4)+(n>=7)+(n>=10),k:'fraco',el:'Terra',cor:'#ecb359',d:'Marque uma criatura. Retire em Efeitos ou na ficha do caçador. Cada nova presa substitui a anterior.'}),
+  H({id:'flechas-runicas',n:'Flechas Rúnicas',b:'Flechas',c:'Caçador',min:3,max:(n,m)=>pos(m.sab+Math.floor(n/2)),k:'impacto',el:'',cor:'#95e2bc',d:'Flechas de mana primordial. Sabedoria (mod.) + metade do nível por Descanso.'}),
+  H({id:'dobras',n:'Dobrador de Essência',b:'Dobras',c:'Elementar',min:4,max:n=>2+(n>=6)+(n>=8)+(n>=10),k:'invoca',el:'',cor:'#ab94ed',d:'Um dado por dobra. D4 para magia comum, um passo acima a cada categoria.'}),
   H({ id: 'asas-demoniacas', n: 'Asas Demoníacas', b: 'Asas Demoníacas', c: 'Raça', max: () => 1, dur: () => 10, rec: 'curto', k: 'transf', el: 'Trevas', cor: '#ac88ed', d: 'Ação Bônus. Voo de 9 m por 1 minuto (10 rodadas), uma vez por Descanso. A raça recebe +2 em Voo. Ajuste a altura em Voo e altitude.' }),
   H({ id: 'foco-caca', n: 'Foco de Caça', b: 'Foco', c: 'Caçador', max: nv => [2, 2, 2, 3, 3, 3, 4, 4, 4, 5][Math.min(10, nv) - 1], k: 'forca', cor: '#8fcf6a', d: '1 ponto por habilidade de foco (Preparo gasta 2).' }),
   H({ id: 'gaia-invoca', n: 'Invocação grátis', b: 'Invocar', c: 'Discípulo de Gaia', max: () => 1, rec: 'curto', k: 'invoca', el: '', cor: '#6fd08c', d: 'Ligação Primordial: Invocar Espírito da Natureza na maior categoria sem PM, 1 vez por Descanso (rodada completa).' }),

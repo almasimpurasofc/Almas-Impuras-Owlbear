@@ -59,16 +59,20 @@ const OBR = {
   },
   contextMenu: { async create(m) { E.menus = E.menus.filter(x => x.id !== m.id); E.menus.push(m); }, async remove(id) { E.menus = E.menus.filter(x => x.id !== id); } },
   notification: { async show(m, t) { E.avisos.push([m, t || 'DEFAULT']); } },
-  popover: { async open() { }, async close() { } },
+  popover: { async open(o) {
+    if(!o.id.endsWith('/conjurar'))return;
+    const tela=T.document.createElement('iframe');tela.id='miraTeste';tela.src=o.url;
+    T.document.body.append(tela);
+  }, async close(id) { if(id.endsWith('/conjurar')) T.document.querySelector('#miraTeste')?.remove(); } },
   modal: { async open(m) { E.modal = m; emite('modal', m); }, async close() { E.modal = null; emite('modal', null); } },
-  _ouve: ouve, action: { async setBadgeText() { }, async open() { }, async close() { } },
+  _ouve: ouve, action: { async setBadgeText() { }, async open() { }, async close() { E.fechou=true; } },
   broadcast: { async sendMessage(c, data, o) { E.msgs.push([c, data]); emite('msg:' + c, { data, connectionId: 'x' }); }, onMessage: (c, f) => ouve('msg:' + c, f) },
   interaction: { async startItemInteraction(itens){
     const previa=E.previa=copia(itens);
     return [fn=>fn(previa),()=>{if(E.previa===previa)E.previa=null;}];
   }},
   tool: { async create(t) { (E.ferramentas ||= {})[t.id] = t; E.ferr = t; }, async createMode(m) { E.modos[m.id] = m; }, async createAction(a) { E.acoesF[a.id] = a; },
-    onToolChange: f => ouve('ferr', f), async activateTool(id) { E.ferrAtiva = id; emite('ferr', id); }, async activateMode(t, m) { E.modoAtivo = m; }, async getActiveTool() { return 'x'; } },
+    onToolChange: f => ouve('ferr', f), async activateTool(id) { E.ferrAtiva = id; emite('ferr', id); }, async activateMode(t, m) { E.modoAtivo = m; }, async getActiveToolMode(){return undefined;}, async getActiveTool() { return 'x'; } },
   theme: { async getTheme() { return { mode: 'DARK' }; }, onChange: () => () => { } }
 };
 T.__obrEmite = emite;

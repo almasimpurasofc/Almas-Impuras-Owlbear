@@ -1,3 +1,5 @@
+import { pedir } from './mira.js';
+import { BIBLIOTECA } from './efeitos.js';
 /* Popover do botão da extensão: abas Personagem, Ajustes (deste aparelho), Mestre e Sobre. */
 import OBR from '@owlbear-rodeo/sdk';
 import { META, SALA, VINC, AREAS, VERSAO, fichaDe, FICHA_PADRAO, salaDe, cfg, salvaCfg, CFG_PADRAO, visao, podeEditar } from './comum.js';
@@ -123,16 +125,18 @@ async function magias() {
   const nomes = new Map([[eu, 'você'], ...(await OBR.party.getPlayers()).map(p => [p.id, p.name])]);
   const sel = pronta ? await OBR.scene.items.getItems((await OBR.player.getSelection()) || []) : [];
   const fp = sel.map(fichaDe).find(f => f && f.app && (f.app.mag || []).length), nrm = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const doPers = fp ? MAGIAS.filter(m => fp.app.mag.some(n => nrm(n) === nrm(m.n))) : [];
-  const botao = m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${rotuloForma(m.f, m.t)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`;
-  const grupo = f => MAGIAS.filter(m => m.f === f.id).map(m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${rotuloForma(m.f, m.t)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`).join('');
-  box.innerHTML = `<p class="nt">Escolha a magia: a ferramenta <b>Áreas de magia</b> abre na forma certa, com o tamanho do livro.</p>
-    ${doPers.length ? `<h3>De ${esc(fp.app.n)}</h3><p class="nt dica">Magias com área que o personagem conhece (ficha do app).</p><div class="mgs">${doPers.map(botao).join('')}</div>` : ''}
+  const catalogo=BIBLIOTECA.filter(e=>e.c==='Magia').map(e=>MAGIAS.find(a=>a.n===e.n)||e);
+  const doPers = fp ? catalogo.filter(m => fp.app.mag.some(n => nrm(n) === nrm(m.n))) : [];
+  const botao = m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${m.f?rotuloForma(m.f,m.t):esc(m.d)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`;
+  const grupo = f => MAGIAS.filter(m => m.f === f.id).map(m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${m.f?rotuloForma(m.f,m.t):esc(m.d)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`).join('');
+  box.innerHTML = `<p class="nt">Escolha a magia, toque no conjurador e indique os alvos ou a área. Confirme para animar.</p>
+    ${doPers.length ? `<h3>De ${esc(fp.app.n)}</h3><p class="nt dica">Magias que o personagem conhece (ficha do app).</p><div class="mgs">${doPers.map(botao).join('')}</div>` : ''}
     ${FORMAS.map(f => MAGIAS.some(m => m.f === f.id) ? `<h3>${f.n}</h3><p class="nt dica">${f.d}</p><div class="mgs">${grupo(f)}</div>` : '').join('')}
-    <h3>Opções da próxima área</h3>${(() => { const o = opcoes(), sg = (k, l) => `<div class="seg">${l.map(([v, n]) => `<button data-op="${k}:${v}" class="${String(o[k]) === v ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+    <h3>Magias pessoais e de alvo</h3><div class="mgs">${catalogo.filter(m=>!m.f).map(botao).join('')}</div>
+    <h3>Opções de área livre</h3>${(() => { const o = opcoes(), sg = (k, l) => `<div class="seg">${l.map(([v, n]) => `<button data-op="${k}:${v}" class="${String(o[k]) === v ? 'on' : ''}">${n}</button>`).join('')}</div>`;
       return sg('dur', [['pers', 'Persistente'], ['temp', 'Temporária']]) + sg('pres', [['fixa', 'Fixa no cenário'], ['presa', 'Presa ao conjurador']]) + sg('man', [['false', 'Medidas do livro'], ['true', 'Medidas à mão']])
         + (o.man ? `<div class="opm">${[['t', 'Tamanho (m)'], ['l', 'Largura (m)'], ['ab', 'Abertura do cone (°)'], ['al', 'Alcance (m)']].map(([k, n]) => `<label>${n}<input type="number" min="0" step="${k === 'ab' ? 15 : 1.5}" data-opn="${k}" value="${o[k] || ''}" placeholder="${k === 'ab' ? 'livro' : k === 'al' ? '—' : ''}"></label>`).join('')}</div>` : '')
-        + '<p class="nt">Temporária some em 2 minutos ou na próxima rodada. Presa ao conjurador anda junto com ele. Medidas à mão valem também para as magias da lista.</p>'; })()}
+        + '<p class="nt">Temporária some em 2 minutos ou na próxima rodada. Presa ao conjurador anda junto com ele.</p>'; })()}
     <h3>Área livre</h3><div class="seg">${FORMAS.map(f => `<button data-livre="${f.id}" class="${e && e.n === '' && e.f === f.id ? 'on' : ''}">${f.n}</button>`).join('')}</div>
     <p class="nt">Sem magia escolhida, o tamanho sai do arraste, de 1,5 em 1,5 m.</p>
     <h3>Na cena</h3>${areas.length ? `<div class="lista">${areas.map(a => `<div class="li vl"><span><i class="pt" style="--c:${corEl(a.el)}"></i>${esc(nomeArea(a))}${a.ate ? ' · temporária' : ''}${a.pres === 'presa' ? ' · presa' : ''} <small>(${esc(nomes.get(a.por) || 'outro jogador')})</small></span>${a.por === eu || papel === 'GM' ? `<span class="ac">${['reta', 'cone', 'retangulo'].includes(a.f) ? `<button data-gira="${a.id}:-15" title="Girar −15°">⟲</button><button data-gira="${a.id}:15" title="Girar +15°">⟳</button>` : ''}${a.f !== 'livre' ? `<button data-tam="${a.id}:-1.5" title="Menor">−</button><button data-tam="${a.id}:1.5" title="Maior">＋</button>` : ''}<button data-atira="${a.id}" title="Apagar">✕</button></span>` : ''}</div>`).join('')}</div>
@@ -149,7 +153,7 @@ async function usaArea(f, n) {
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.aba) { aba = b.dataset.aba; abas(); return; }
-  if (b.dataset.mg) { const m = MAGIAS.find(x => x.n === b.dataset.mg); if (m) await usaArea(m.f, m.n); return; }
+  if (b.dataset.mg) return pedir(b.dataset.mg);
   if (b.dataset.livre) { await usaArea(b.dataset.livre, ''); return; }
   if (b.dataset.op) { const [k, v] = b.dataset.op.split(':'), o = opcoes(); o[k] = k === 'man' ? v === 'true' : v; localStorage.setItem(OPCOES, JSON.stringify(o)); magias(); return; }
   if (b.dataset.gira || b.dataset.tam) {

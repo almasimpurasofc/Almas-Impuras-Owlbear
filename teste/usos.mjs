@@ -46,7 +46,7 @@ const multi = {
 };
 const combinado = { habOn: ['gaia-espinho','gaia-perfume','gaia-fruto'], habCfg: { perf: 2 } };
 Object.assign(combinado, paraToken(multi, combinado));
-const limites = { 'foco-caca':4,'gaia-invoca':1,'gaia-espinho':6,'gaia-perfume':4,'gaia-fruto':1,surto:1,resil:16,mente:4,'pal-divina':1,'pal-magia':1,kiai:3,sento:2,furia:2,estrategista:1,grito:2 };
+const limites = { presa:3,'flechas-runicas':6,dobras:3,'foco-caca':4,'gaia-invoca':1,'gaia-espinho':6,'gaia-perfume':4,'gaia-fruto':1,surto:1,resil:16,mente:4,'pal-divina':1,'pal-magia':1,kiai:3,sento:2,furia:2,estrategista:1,grito:2 };
 for (const [id, m] of Object.entries(limites)) {
   const r = combinado.rec.find(x => x.hab === id);
   assert.equal(r.m, m, id);
@@ -82,3 +82,11 @@ alado.rec[0].v=0;
 assert.equal(paraToken(dem,alado).rec[0].v,0);
 assert.equal(doToken(dem,alado).ss.cont.length,0);
 assert.equal(paraToken({...dem,f:{raca:'Humano'}},alado).rec.length,0);
+const cacador={id:'origem',cls:[{n:'Caçador',l:4}],ss:{}};
+const marcado={...paraToken(cacador),efx:[{n:'Presa Jurada'},{n:'Armadura de Terra'}]};
+assert.equal(paraToken(cacador,marcado).efx,undefined);
+cacador.ss.fimPresa=100;
+assert.deepEqual(paraToken(cacador,marcado).efx,[{n:'Armadura de Terra'}]);
+marcado.app.fimPresa=100;
+assert.equal(paraToken(cacador,marcado).efx,undefined);
+console.log('OK: apenas a nova ordem de retirada limpa a presa.');

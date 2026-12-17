@@ -41,9 +41,10 @@ Gerado de `src/` por `npm run docs`: não edite à mão. Os nomes e regras são 
 | ![](../public/acao/explosao.svg) | explosao | Explosão | Raio a partir de um ponto: toque no centro (área livre: arraste para escolher o raio). |
 | ![](../public/acao/livre.svg) | livre | Personalizada | Toque para marcar cada canto; duplo toque (ou Enter) fecha a área; Esc cancela. Valem os quadrados de dentro. |
 
-## Magias com área (14)
+## Magias com área (15)
 | Magia | Área | Elemento | Alcance |
 |---|---|---|---|
+| Fissura | Reta 6 m | Terra |  |
 | Taqat Thenebris I | Reta 6 m | Trevas |  |
 | Taqat Thenebris II | Reta 6 m | Trevas |  |
 | Explosão Ígnea | Cone 1,5 m | Fogo |  |
@@ -55,8 +56,8 @@ Gerado de `src/` por `npm run docs`: não edite à mão. Os nomes e regras são 
 | Fado | Emanação 9 m | Luz |  |
 | Nuvem de Neblina | Círculo r 3 m | Água | 9 m |
 | Equinócio | Círculo r 6 m | Luz + Trevas | 9 m |
-| Chão Escorregadio | Quadrado 3 m | Água | 9 m |
-| Estouro Gélido | Quadrado 3 m | Água | 9 m |
+| Chão Escorregadio | Quadrado 4,5 m | Água | 9 m |
+| Estouro Gélido | Quadrado 4,5 m | Água | 9 m |
 | Palma de Thenebris | Quadrado 3 m | Trevas | 12 m |
 
 ## Tipos de efeito visual (9)
@@ -74,13 +75,13 @@ Shader `EFX_SKSL` em `src/efeitos.js` (uniforme `k`).
 | 7 | impacto | Impacto / ataque mágico | Onda de choque e faíscas. |
 | 8 | arma | Arma encantada | Arco de energia girando em volta. |
 
-## Efeitos de magias, habilidades e talentos (71)
-Contínuo = fica no token (até 3, com rodadas); senão toca uma vez para toda a mesa.
+## Efeitos de magias, habilidades e talentos (109)
+Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada; senão toca uma vez para toda a mesa.
 
 | Nome | Origem | Tipo | Elemento | Contínuo |
 |---|---|---|---|---|
 | Absorção Sanguínea | Magia | Cura | Água |  |
-| Ajudante de Terra | Magia | Invocação | Terra |  |
+| Ajudante de Terra | Magia | Invocação | Terra | sim |
 | Aprimorar Carisma | Magia | Fortalecimento | Trevas | sim |
 | Aprimorar Constituição | Magia | Fortalecimento | Trevas | sim |
 | Aprimorar Destreza | Magia | Fortalecimento | Trevas | sim |
@@ -93,29 +94,39 @@ Contínuo = fica no token (até 3, com rodadas); senão toca uma vez para toda a
 | Bênção de Aqua | Magia | Cura | Água |  |
 | Cacos de Gelo | Magia | Impacto / ataque mágico | Água |  |
 | Casca Rochosa | Magia | Escudo / barreira | Terra | sim |
+| Chão Escorregadio | Magia | Enfraquecimento | Água | sim |
 | Confundir Mente | Magia | Enfraquecimento | Trevas | sim |
 | Dança das Lâminas | Magia | Arma encantada | Terra | sim |
 | Deteriorar Ferimento | Magia | Enfraquecimento | Água | sim |
 | Espírito da Sorte | Magia | Fortalecimento | Luz | sim |
-| Escudo Pétreo | Magia | Escudo / barreira | Terra |  |
+| Equinócio | Magia | Invocação | Luz | sim |
+| Escudo Pétreo | Magia | Escudo / barreira | Terra | sim |
 | Espelho Negro | Magia | Teletransporte / portal | Trevas |  |
 | Estouro Flamejante | Magia | Impacto / ataque mágico | Fogo |  |
+| Estouro Gélido | Magia | Impacto / ataque mágico | Água | sim |
+| Explosão Distorcida | Magia | Impacto / ataque mágico | Trevas | sim |
+| Explosão Ígnea | Magia | Impacto / ataque mágico | Fogo |  |
 | Fado | Magia | Fortalecimento | Luz | sim |
+| Fissura | Magia | Impacto / ataque mágico | Terra | sim |
 | Flecha de Sangue | Magia | Impacto / ataque mágico | Água |  |
 | Flecha Gélida | Magia | Impacto / ataque mágico | Água |  |
 | Fissura no Ar | Magia | Impacto / ataque mágico | Ar |  |
 | Golpe Elétrico | Magia | Impacto / ataque mágico | Eletricidade |  |
 | Golpe Veloz | Magia | Arma encantada | Eletricidade | sim |
-| Invocar Espírito da Natureza I | Magia | Invocação | mana do personagem |  |
+| Invocar Espírito da Natureza I | Magia | Invocação | mana do personagem | sim |
 | Lanças de Terra | Magia | Impacto / ataque mágico | Terra |  |
 | Lâmina de Fogo | Magia | Arma encantada | Fogo | sim |
-| Lâmina de Sangue | Magia | Arma encantada | Água | sim |
+| Mãos Flamejantes | Magia | Impacto / ataque mágico | Fogo |  |
+| Névoa Congelante | Magia | Impacto / ataque mágico | Água |  |
+| Nuvem de Neblina | Magia | Invocação | Água | sim |
 | Palma de Thenebris | Magia | Impacto / ataque mágico | Trevas |  |
 | Passo Nebuloso Básico | Magia | Teletransporte / portal | Trevas |  |
-| Portal | Magia | Teletransporte / portal | Trevas |  |
+| Passos Leves | Magia | Fortalecimento | Ar | sim |
+| Portal | Magia | Teletransporte / portal | Trevas | sim |
 | Portal do Destino | Magia | Teletransporte / portal | Trevas |  |
 | Redirecionar Ataque | Magia | Teletransporte / portal | Trevas |  |
 | Retorno | Magia | Impacto / ataque mágico | Ar |  |
+| Sede Carmesim | Magia | Cura | Água |  |
 | Taqat Thenebris I | Magia | Impacto / ataque mágico | Trevas |  |
 | Taqat Thenebris II | Magia | Impacto / ataque mágico | Trevas |  |
 | Thenebris Hudur | Magia | Impacto / ataque mágico | Trevas |  |
@@ -123,14 +134,42 @@ Contínuo = fica no token (até 3, com rodadas); senão toca uma vez para toda a
 | Transmutação Bestial II | Magia | Transformação | Trevas | sim |
 | Troca de Portais | Magia | Teletransporte / portal | Trevas |  |
 | Volí Tyfónas | Magia | Impacto / ataque mágico | Ar |  |
+| Presa Jurada | Caçador | Enfraquecimento | Terra | sim |
+| Guardião do Refúgio | Caçador | Escudo / barreira | Terra |  |
+| Flechas Rúnicas | Caçador | Impacto / ataque mágico | mana do personagem |  |
+| Dobrador de Essência | Elementar | Invocação | mana do personagem |  |
+| Dobra Acelerada | Elementar | Invocação | mana do personagem |  |
+| Dobra Estendida | Elementar | Invocação | mana do personagem |  |
+| Dobra Certeira | Elementar | Invocação | mana do personagem |  |
+| Dobra Eficiente | Elementar | Invocação | mana do personagem |  |
+| Dobra Mirada | Elementar | Invocação | mana do personagem |  |
+| Tensionar | Caçador | Impacto / ataque mágico | Ar |  |
+| Disparo Preciso | Caçador | Impacto / ataque mágico | Ar |  |
+| Disparo Desarmante | Caçador | Impacto / ataque mágico | Ar |  |
+| Disparo Rasteiro | Caçador | Impacto / ataque mágico | Ar |  |
+| Disparo Arrastado | Caçador | Impacto / ataque mágico | Ar |  |
+| Reconhecimento | Caçador | Impacto / ataque mágico | Ar |  |
+| Vigília | Caçador | Impacto / ataque mágico | Ar |  |
+| Preparo | Caçador | Impacto / ataque mágico | Ar |  |
+| Rastrear | Caçador | Impacto / ataque mágico | Ar |  |
+| Recuar | Caçador | Impacto / ataque mágico | Ar |  |
+| Segredo Espinhoso | Discípulo de Gaia | Impacto / ataque mágico | Terra |  |
+| Segredo Perfumado | Discípulo de Gaia | Enfraquecimento | Terra |  |
+| Segredo Frutífero | Discípulo de Gaia | Cura | Terra |  |
+| Estrategista | Guerreiro | Teletransporte / portal | Ar |  |
+| Resposta Tática | Guerreiro | Arma encantada | Neutro |  |
+| Surto Elemental | Elementar | Fortalecimento | mana do personagem | sim |
+| Mente Paciente | Monge | Fortalecimento | Luz |  |
+| Resiliência | Escudeiro | Escudo / barreira | Terra |  |
+| Foco Expandido | Talento | Arma encantada | mana do personagem |  |
 | Ataque Furtivo | Assassino | Impacto / ataque mágico | Neutro |  |
 | Aparar | Assassino | Escudo / barreira | Neutro |  |
 | Estudar Alvo | Assassino | Enfraquecimento | Neutro | sim |
 | Fúria Incontrolável | Berserker | Transformação | Fúria | sim |
-| Foco de Caça | Caçador | Enfraquecimento | Neutro | sim |
+| Foco de Caça | Caçador | Enfraquecimento | Neutro |  |
 | Ataque com Escudo | Escudeiro | Impacto / ataque mágico | Neutro |  |
 | Postura Defensiva | Escudeiro | Escudo / barreira | Neutro | sim |
-| Grito de Guerra | Guerreiro | Fortalecimento | Neutro |  |
+| Grito de Guerra | Guerreiro | Fortalecimento | Neutro | sim |
 | Guarda Fechada | Guerreiro | Escudo / barreira | Neutro | sim |
 | Impulso Decisivo | Guerreiro | Fortalecimento | Neutro |  |
 | Arma Abençoada | Paladino | Arma encantada | Luz | sim |

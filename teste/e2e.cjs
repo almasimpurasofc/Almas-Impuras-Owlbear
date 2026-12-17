@@ -104,6 +104,61 @@ servidor.listen(0, async () => {
     confere('soltar move na grade e apaga a medida',!await valor() && await p.evaluate(()=>window.__obr.itens[0].position.x===470));
     await passo(-300);await passo('onToolUp');await espera(180);
     confere('volta com toque',await p.evaluate(()=>window.__obr.itens[0].position.x===170));
+    const tocar=async i=>{
+      await p.evaluate(i=>{
+        const E=window.__obr,t=E.itens[i];
+        E.modos['br.almasimpuras/conjurar'].onToolClick({}, {target:t,pointerPosition:t.position});
+      },i); await espera(80);
+    };
+    const iniciar=async (n,hab)=>{
+      await p.evaluate(([n,hab])=>{
+        const c=new BroadcastChannel('br.almasimpuras/conjurar/sala/eu');
+        c.postMessage({acao:'iniciar',n,hab});c.close();
+      },[n,hab]);
+      await p.waitForSelector('#miraTeste',{state:'attached',timeout:3500});
+      await espera(250);await tocar(0);await tocar(1);
+    };
+    const fimMira=async botao=>{
+      await p.frameLocator('#miraTeste').locator('#'+botao).evaluate(b=>b.click());
+      await p.waitForSelector('#miraTeste',{state:'detached',timeout:2500});await espera(190);
+    };
+    const disparos=()=>p.evaluate(()=>window.__obr.msgs.map(x=>x[1]).filter(x=>x.mira));
+    const abaMagias=p.frameLocator('#pop');
+    await abaMagias.locator('[data-aba=magias]').click();
+    await abaMagias.locator('[data-mg="Lanças de Terra"]').first().click({timeout:4000});
+    await p.waitForSelector('#miraTeste',{state:'attached',timeout:3500});
+    confere('54 magias e painel fechado para seleção',await p.evaluate(()=>window.__obr.fechou) &&
+      new Set(await abaMagias.locator('[data-mg]').evaluateAll(bs=>bs.map(b=>b.dataset.mg))).size===54);
+    await tocar(0);await tocar(1);await fimMira('sair');
+    await abaMagias.locator('[data-aba=pers]').click();
+    confere('cancelamento sem disparo',!(await disparos()).length);
+    await iniciar('Lanças de Terra');await tocar(1);await tocar(1);await fimMira('ok');
+    confere('lanças no alvo confirmado',(await disparos())[0]?.alvos.join()==='t2,t2,t2' && await p.evaluate(()=>window.__obr.locais.some(x=>x.name==='Lanças de Terra')));
+    await iniciar('Palma de Thenebris');await fimMira('ok');
+    confere('palma sobre o quadrado confirmado',(await disparos())[1]?.area?.f==='quadrado' && await p.evaluate(()=>window.__obr.locais.some(x=>x.name==='Palma de Thenebris')));
+    const orig=await ficha(p,'t1');
+    await p.evaluate(()=>{
+      const E=window.__obr, f=E.itens[0].metadata['br.almasimpuras/ficha'];
+      f.app={cls:'Caçador 3'};f.rec.push({id:'p',hab:'presa',v:1,m:1,n:'Presa'});
+    });
+    await iniciar('Presa Jurada','presa');await fimMira('sair');
+    confere('cancelamento preserva o uso',(await ficha(p,'t1')).rec.find(r=>r.hab==='presa').v===1);
+    await iniciar('Presa Jurada','presa');await fimMira('ok');
+    for(const n of ['Confundir Mente','Armadura de Terra','Lâmina de Fogo']){
+      await iniciar(n);await fimMira('ok');
+    }
+    const ac=await ficha(p,'t1');
+    confere('quatro efeitos no alvo, saldos e durações independentes', ac.rec.find(r=>r.hab==='presa').v===0 && ac.efx.map(e=>e.r).join()==='0,3,600,5' &&
+      await p.evaluate(()=>window.__obr.locais.filter(i=>i.id.includes(':conj:')&&i.attachedTo==='t2').length===5));
+    confere('rótulos cabem na própria casa',await p.evaluate(()=>{
+      const E=window.__obr;
+      return ['t2:pv:n','t2:pm:n'].every(id=>{
+        const it=E.locais.find(i=>i.id===id),x=it.position.x-E.itens[1].position.x;
+        return x>=-75&&x+it.text.width<=75;
+      });
+    }));
+    await p.evaluate(f=>window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f,orig);
+    await emite(p,'itens');await espera(500);
     const m = p.frameLocator('#menu');
     await m.locator('[data-a=dano]').click(); await espera(400);
     confere('dano tira 1 do PV temporário primeiro', (await ficha(p, 't1')).pvt === 9);
@@ -234,10 +289,14 @@ servidor.listen(0, async () => {
     const fi = await ficha(p, 't2');
     confere('importar pelo link do app', fi.pv === 12 && fi.pvm === 20 && fi.ca === 16 && fi.inib === 2 && fi.mana[0] === 'Trevas' && fi.cond[0].id === 'envenenado' && fi.app.cls === 'Assassino 3');
     const mon = { id: 'm1', npc: true, mestre: { modelo: 'dragao' }, f: { nome: 'Draco', pv: '42', pvm: '42' } };
-    const misto = JSON.stringify({ fichas: { m1: mon, heroi: { f } } });
+    const misto = JSON.stringify({ fichas: { m1: mon, heroi: { f }, guia:{npc:true,f:{nome:'Guia'}} } });
     await mo.locator('#cod').fill(misto);
     await mo.locator('[data-a=cola]').click();
     confere('Personagens filtra monstros', await mo.locator('[data-esc] b').innerText() === 'Kael' && await mo.locator('[data-esc]').count() === 1);
+    await mo.locator('[data-tipo="2"]').click();
+    await mo.locator('#cod').fill(misto);
+    await mo.locator('[data-a=cola]').click();
+    confere('NPCs sem personagens ou monstros',await mo.locator('[data-esc] b').innerText()==='Guia');
     await mo.locator('[data-tipo="1"]').click();
     await mo.locator('#arq').setInputFiles({ name: 'grupo.json', mimeType: 'application/json', buffer: Buffer.from(misto) });
     await mo.locator('[data-esc]').first().waitFor();

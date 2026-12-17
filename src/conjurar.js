@@ -1,0 +1,184 @@
+import OBR, { buildPath, Command } from '@owlbear-rodeo/sdk';
+import { META, novoId, fichaDe, podeEditar, pagina, aplica } from './comum.js';
+import { celulas, contornoCmd, blocoToken, saida, magiaDe } from './areas.js';
+import { geoToken } from './geometria.js';
+import { efeitoDe, EFX } from './efeitos.js';
+import { disponiveis, rodadasEfeito, durDe, visual, nomeEfx } from './habilidades.js';
+import { MIRA, canalMira } from './mira.js';
+import { FERR_AREA, modoArea } from './ferramenta-areas.js';
+
+const locais=['Ajudante de Terra','Invocar Espírito da Natureza I','Passo Nebuloso Básico','Portal'];
+const proprio=['Casca Rochosa','Dança das Lâminas','Escudo Pétreo','Golpe Veloz','Passos Leves','Transmutação Bestial I','Transmutação Bestial II'];
+const coletivos=['Lanças de Terra','Troca de Portais','Guardião do Refúgio','Estrategista','Grito de Guerra','Segredo Perfumado'];
+const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Flechas Rúnicas|Ataque com Escudo|Inferioridade|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Golpe Pesado|Impacto Elemental|Canalização Divina|Égide|KIAI/;
+function destino(e){
+  if(magiaDe(e.n))return magiaDe(e.n).f==='emanacao'?'eu':'area';
+  if(locais.includes(e.n))return 'ponto';
+  if(e.n==='Ataque Guiado')return 'guia';
+  if(coletivos.includes(e.n))return 'grupo';
+  if(e.c==='Magia')return proprio.includes(e.n)?'eu':'alvo';
+  return ataque.test(e.n)?'alvo':'eu';
+}
+export function areaDe(n,origem,p,D){
+  const m=magiaDe(n); if(!m)return;
+  const blk=blocoToken(origem,D),R=Math.round(m.t/1.5);
+  const area={f:m.f,R};
+  if(m.f==='emanacao')area.blk=blk;
+  else if(!p)return;
+  else if(m.f==='quadrado')area.box=[Math.round(p.x/D-R/2),Math.round(p.y/D-R/2),R,R];
+  else if(m.f==='circulo')area.o=[Math.round(p.x/D),Math.round(p.y/D)];
+  else{
+    area.ang=45*Math.round(Math.atan2(p.y/D-blk.y-blk.n/2,p.x/D-blk.x-blk.n/2)*4/Math.PI);
+    area.o=saida(blk,area.ang);
+  }
+  return area;
+}
+export function instalarMira(ctx){
+  const canal=canalMira(), D=ctx.dpi;
+  let s=null,fila=Promise.resolve();
+  const agendar=fn=>fila=fila.then(fn).catch(e=>{console.warn(e);if(s)estado('Não foi possível concluir. Confira as permissões.');});
+  const visivel=t=>t && (t.visible || ctx.papel()==='GM') && ['CHARACTER','MOUNT','PROP'].includes(t.layer);
+  const autorizado=t=>visivel(t)&&fichaDe(t)&&podeEditar(t,fichaDe(t),ctx.papel(),OBR.player.id);
+  const ler=async id=>(await OBR.scene.items.getItems([id]))[0];
+  function pronto(){
+    if(!s.de)return false;
+    if(s.tipo==='eu')return true;
+    if(s.tipo==='guia')return !!s.pontos.length&&!!s.alvos.length;
+    if(['ponto','area'].includes(s.tipo))return s.pontos.length===(s.n==='Portal'?2:1);
+    return s.alvos.length>=(s.n==='Troca de Portais'?2:1);
+  }
+  function estado(aviso){
+    const texto=!s.de?'Toque no conjurador que você controla.':
+      s.tipo==='eu'?'Confirme o efeito no próprio conjurador.':
+      s.tipo==='area'?'Toque na área ou direção e confirme.':
+      s.tipo==='ponto'?s.n==='Portal'?'Escolha a entrada e a saída.':'Toque na casa de destino.':
+      s.tipo==='guia'&&!s.pontos.length?'Escolha uma casa e depois uma criatura.':
+      s.n==='Lanças de Terra'?'Distribua até 3 lanças. Pode repetir o alvo.':
+      s.tipo==='grupo'?'Toque nos alvos. Repita para desmarcar.':'Toque no alvo e confirme.';
+    const nomes=s.alvos.map(t=>t.name||'Alvo').join(', ');
+    canal.postMessage({acao:'estado',id:s.id,n:s.n,pronto:pronto(),msg:aviso||[s.de?.name,texto,nomes].filter(Boolean).join(' · ')});
+  }
+  const limpar=async()=>{if(s?.previa){await OBR.scene.local.deleteItems([s.id]);s.previa=false;}};
+  async function mostrar(aviso){
+    await limpar();
+    if(s.de){
+      const d=D(),a=areaDe(s.n,s.de,s.pontos[0],d);
+      const cmd=a?contornoCmd(celulas(a),d):[];
+      const marcar=(x,y,r)=>{
+        for(let i=0;i<32;i++)cmd.push([i?Command.LINE:Command.MOVE,x+r*Math.cos(i*Math.PI/16),y+r*Math.sin(i*Math.PI/16)]);
+        cmd.push([Command.CLOSE]);
+      };
+      for(const t of [s.de,...new Set(s.alvos)]){const g=geoToken(t,d);marcar(g.cx,g.cy,g.r*1.04);}
+      if(!a)for(const p of s.pontos)marcar(p.x,p.y,d*.4);
+      await OBR.scene.local.addItems([buildPath().id(s.id).name('Prévia · '+s.n).layer('TEXT').locked(true).disableHit(true)
+        .commands(cmd).strokeColor('#ffdf87').strokeWidth(d*.035).fillColor('#f7be4a').fillOpacity(.15).build()]);
+      s.previa=true;
+    }
+    estado(aviso);
+  }
+  async function fechar(restaurar=true){
+    if(!s)return;
+    const {antes,modo}=s;
+    await limpar();s=null;await OBR.popover.close(MIRA);
+    if(restaurar&&antes){
+      if(antes!==FERR_AREA)await OBR.tool.activateTool(antes);
+      if(modo&&modo!==MIRA)await OBR.tool.activateMode(antes,modo);
+      else if(antes===FERR_AREA)await OBR.tool.activateMode(antes,modoArea('cone'));
+    }
+  }
+  async function iniciar(d){
+    if(!efeitoDe(d.n)&&!d.hab)return;
+    if(s)await fechar();
+    const hab=d.hab||'';
+    const t=d.origem?await ler(d.origem):null;
+    if(d.origem&&!autorizado(t))return OBR.notification.show('Escolha uma ficha que você controla.','WARNING');
+    const e=efeitoDe(d.n)||{n:d.n,c:'Classe'};
+    s={id:novoId(),n:e.n,hab,tipo:destino(e),de:t,alvos:[],pontos:[],antes:await OBR.tool.getActiveTool(),modo:await OBR.tool.getActiveToolMode()};
+    await OBR.tool.activateTool(FERR_AREA);
+    await OBR.tool.activateMode(FERR_AREA,MIRA);
+    await OBR.popover.open({id:MIRA,url:pagina('conjurar.html?id='+s.id),width:295,height:146,anchorReference:'POSITION',
+      anchorPosition:{left:14,top:66},transformOrigin:{horizontal:'LEFT',vertical:'TOP'},disableClickAway:true,hidePaper:true});
+    await mostrar();
+  }
+  async function toque(ev){
+    if(!s)return;
+    const id=visivel(ev.target)?ev.target.id:ev.target?.attachedTo||ev.target?.id, t=id?await ler(id):null;
+    if(!s.de){
+      if(!autorizado(t))return estado('Toque num token com ficha que você possa editar.');
+      s.de=t;
+    }else if(['ponto','area'].includes(s.tipo)||s.tipo==='guia'&&!s.pontos.length){
+      const p=ev.pointerPosition;
+      if(s.n!=='Portal'||s.pontos.length===2)s.pontos=[];
+      s.pontos.push(s.tipo==='area'?p:{x:(Math.floor(p.x/D())+.5)*D(),y:(Math.floor(p.y/D())+.5)*D()});
+    }else if(s.tipo!=='eu'){
+      if(!visivel(t))return estado('Toque em uma criatura visível.');
+      if(t.id===s.de.id && s.n==='Presa Jurada')return estado('Escolha outra criatura.');
+      if(s.n==='Lanças de Terra'){
+        if(s.alvos.length===3)return estado('As três lanças já têm alvo. Use Voltar para trocar.');
+        s.alvos.push(t);
+      }else if(s.tipo==='grupo'){
+        if(s.alvos.some(x=>x.id===id))s.alvos=s.alvos.filter(x=>x.id!==id);
+        else if(s.alvos.length<(s.n==='Troca de Portais'?2:64))s.alvos.push(t);
+      }else s.alvos=[t];
+    }
+    await mostrar();
+  }
+  async function confirmar(){
+    if(!pronto())return estado();
+    const de=await ler(s.de.id);
+    if(!autorizado(de))return fechar();
+    const alvos=s.alvos.map(t=>t.id);
+    if(alvos.length){
+      const atuais=await OBR.scene.items.getItems([...new Set(alvos)]);
+      if(alvos.some(id=>!atuais.some(t=>t.id===id&&visivel(t))))return estado('Alvo indisponível. Volte e selecione novamente.');
+    }
+    const f=fichaDe(de), h=s.hab&&disponiveis(f).find(x=>x.id===s.hab);
+    if(s.hab&&!h)return estado('Esta habilidade não está mais disponível.');
+    const e=efeitoDe(s.n)||{n:s.n,...visual(f,h)};
+    const pontos=s.pontos, area=areaDe(s.n,de,pontos[0],D());
+    const r=e.n==='Presa Jurada'?0:(h&&durDe(f,h))||(e.cont?(rodadasEfeito(f,e)||e.r||0):0);
+    const efeito={id:novoId(),n:e.n,k:e.k,el:e.el,r,alvos,pontos,area,hab:s.hab};
+    const permanente=e.cont||r>0;
+    if(permanente||h){
+      let ok=false;
+      await OBR.scene.items.updateItems([de.id],([t])=>{
+        if(!autorizado(t))return;
+        const atual=fichaDe(t),mudancas={};
+        if(h){
+          const recurso=atual.rec?.find(b=>b.hab===h.id);
+          const gasto=e.n==='Preparo'?2:1;
+          if(!recurso||recurso.v<gasto)return;
+          mudancas.rec=atual.rec.map(b=>b===recurso?{...b,v:b.v-gasto,ajuste:(b.ajuste||0)+1}:b);
+        }
+        if(permanente){
+          const lista=(atual.efx||[]).filter(x=>e.n!=='Presa Jurada'||x.n!==e.n);
+          mudancas.efx=[...lista,efeito];
+        }
+        aplica(atual,mudancas,e.n,OBR.player.id);t.metadata[META]=atual;ok=true;
+      });
+      if(!ok)return estado('Sem usos disponíveis ou sem permissão. Cancele a seleção.');
+    }
+    // Uma falha na entrega do visual nunca deve oferecer um segundo débito.
+    try { await OBR.broadcast.sendMessage(EFX,{...efeito,tok:de.id,mira:true},{destination:'ALL'}); }
+    catch { await OBR.notification.show('Falha ao transmitir a animação. Confira os usos antes de repetir.','WARNING'); }
+    finally { await fechar(); }
+  }
+  canal.onmessage=({data:d})=>agendar(async()=>{
+    if(d.acao==='iniciar')return iniciar(d);
+    if(!s||s.id!==d.id)return;
+    if(d.acao==='sair')return fechar();
+    if(d.acao==='ok')return confirmar();
+    if(d.acao==='voltar'){
+      if(s.alvos.length)s.alvos.pop();
+      else if(s.pontos.length)s.pontos.pop();
+      else if(!s.hab)s.de=null;
+      await mostrar();
+    }else estado();
+  });
+  OBR.scene.onReadyChange(()=>agendar(()=>fechar(false)));
+  return OBR.tool.createMode({id:MIRA,icons:[{icon:pagina('acao/area.svg'),label:'Confirmar conjuração',filter:{activeTools:[FERR_AREA],activeModes:[MIRA]}}],cursors:[{cursor:'crosshair'}],
+    onToolClick(c,e){agendar(()=>toque(e));return false;},
+    onDeactivate(){const atual=s;agendar(()=>s===atual&&fechar(false));},
+    onKeyDown(c,e){if(e.key==='Escape')agendar(()=>fechar());if(e.key==='Enter')agendar(()=>s&&confirmar());}
+  });
+}

@@ -19,6 +19,7 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       input: {
         index: resolve(dir, 'index.html'),
+        conjurar: resolve(dir, 'conjurar.html'),
         painel: resolve(dir, 'painel.html'),
         fundo: resolve(dir, 'fundo.html'),
         iniciativa: resolve(dir, 'iniciativa.html'),

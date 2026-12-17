@@ -37,8 +37,9 @@ export async function leTexto(txt) {
   if (o && o.f) return [o];
   throw new Error('O arquivo não tem uma ficha de Almas Impuras.');
 }
-// NPCs criados na Ficha continuam na aba Personagens. O Mestre identifica seus modelos.
+// Modelos do Bestiário também têm npc=true, portanto têm prioridade.
 export const monstro = x => Boolean(x?.mestre?.modelo || x?.token?.app?.monstro);
+export const tipoFicha = x => monstro(x) ? 1 : x?.npc || x?.token?.app?.npc ? 2 : 0;
 export const nomeFicha = x => (x && x.f && String(x.f.nome || '').trim()) || 'Personagem sem nome';
 export const classes = x => (x.cls || []).filter(c => c && c.n).map(c => `${c.n} ${c.l || 1}`).join(' / ');
 
@@ -68,11 +69,13 @@ export function paraToken(x, f0 = {}) {
   const vem = new Set((ss.cont || []).filter(c => c && c.n).map(chave));
   const rec = (f0.rec || []).filter(k => !k.ap || !x.ss || vem.has(chave(k))), cont = (f0.cont || []).filter(k => !k.ap || !x.ss || vem.has(chave(k)));
   r.app = {
-    ...(f0.app || {}), monstro: monstro(x), fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '',
+    ...(f0.app || {}), monstro: monstro(x), npc: tipoFicha(x)===2, fimPresa: ss.fimPresa || 0, dobras: Array.isArray(x.dobras)?x.dobras.filter(n=>typeof n==='string'):[], fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '',
     // A duração da Fúria não inclui aumentos temporários de Constituição.
     conBase: nn(f.con) == null ? null : Math.floor((nn(f.con) - 10) / 2),
     tot: totaisFicha(x, x.id && f0.app?.fid === x.id ? f0.app?.tot : null), dv: x.dv || null, mag: [...new Set([...(x.known || []), ...(x.foco || [])])], tal: ((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), at: x.atualizado || Date.now()
   };
+  if (f0.app?.fid !== x.id || (ss.fimPresa || 0) > (f0.app?.fimPresa || 0))
+    r.efx = (f0.efx || []).filter(e => e.n !== 'Presa Jurada');
   const ficha = { ...f0, ...r };
   // O app remove contadores raciais desconhecidos. A mesa mantém esse uso por token.
   if (!demonio(ficha) || (x.id && f0.app?.fid !== x.id)) {
@@ -85,7 +88,7 @@ export function paraToken(x, f0 = {}) {
     const h = c.hab && habilidades.find(h => h.id === c.hab);
     const informado = nn(c.max);
     const fixo = !!c.mf && informado != null;
-    const atributo = { resil: 'con', kiai: 'sab', 'gaia-espinho': 'sab' }[c.hab];
+    const atributo = { resil: 'con', kiai: 'sab', 'gaia-espinho': 'sab','flechas-runicas':'sab' }[c.hab];
     const semMod = atributo && r.app.tot?.md?.[atributo] == null && informado != null;
     const mx = c.hab ? Math.max(0, informado ?? (h ? maxDe(ficha, h) : 0)) : informado;
     const v = c.hab ? Math.max(0, Math.min(mx, nn(c.v) ?? mx)) : nn(c.v) || 0;

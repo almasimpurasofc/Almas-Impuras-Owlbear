@@ -27,32 +27,81 @@ export const shaderDe = id => tipoDe(id).sk || 'efx';
 /* [nome do livro, tipo, elemento ('' = cor da mana do personagem; 'Neutro' = dourado), contínuo?, onde] */
 const L = (n, k, el, cont, c) => ({ n, k, el, cont: !!cont, c });
 export const BIBLIOTECA = [
-  /* magias (cap. 7) */
-  L('Absorção Sanguínea', 'cura', 'Água', 0, 'Magia'), L('Ajudante de Terra', 'invoca', 'Terra', 0, 'Magia'),
-  ...['Carisma', 'Constituição', 'Destreza', 'Força', 'Inteligência', 'Sabedoria'].map(a => L('Aprimorar ' + a, 'forca', 'Trevas', 1, 'Magia')),
-  L('Armadura de Terra', 'escudo', 'Terra', 1, 'Magia'), L('Arremessar Rocha', 'impacto', 'Terra', 0, 'Magia'),
-  L('Ataque Guiado', 'forca', 'Trevas', 1, 'Magia'), L('Bênção de Aqua', 'cura', 'Água', 0, 'Magia'),
-  L('Cacos de Gelo', 'impacto', 'Água', 0, 'Magia'), L('Casca Rochosa', 'escudo', 'Terra', 1, 'Magia'),
-  L('Confundir Mente', 'fraco', 'Trevas', 1, 'Magia'), L('Dança das Lâminas', 'arma', 'Terra', 1, 'Magia'),
-  L('Deteriorar Ferimento', 'fraco', 'Água', 1, 'Magia'), L('Espírito da Sorte', 'forca', 'Luz', 1, 'Magia'),
-  L('Escudo Pétreo', 'escudo', 'Terra', 0, 'Magia'), L('Espelho Negro', 'tele', 'Trevas', 0, 'Magia'),
-  L('Estouro Flamejante', 'impacto', 'Fogo', 0, 'Magia'), L('Fado', 'forca', 'Luz', 1, 'Magia'),
-  L('Flecha de Sangue', 'impacto', 'Água', 0, 'Magia'), L('Flecha Gélida', 'impacto', 'Água', 0, 'Magia'),
-  L('Fissura no Ar', 'impacto', 'Ar', 0, 'Magia'), L('Golpe Elétrico', 'impacto', 'Eletricidade', 0, 'Magia'),
-  L('Golpe Veloz', 'arma', 'Eletricidade', 1, 'Magia'), L('Invocar Espírito da Natureza I', 'invoca', '', 0, 'Magia'),
-  L('Lanças de Terra', 'impacto', 'Terra', 0, 'Magia'), L('Lâmina de Fogo', 'arma', 'Fogo', 1, 'Magia'),
-  L('Lâmina de Sangue', 'arma', 'Água', 1, 'Magia'), L('Palma de Thenebris', 'impacto', 'Trevas', 0, 'Magia'),
-  L('Passo Nebuloso Básico', 'tele', 'Trevas', 0, 'Magia'), L('Portal', 'tele', 'Trevas', 0, 'Magia'),
-  L('Portal do Destino', 'tele', 'Trevas', 0, 'Magia'), L('Redirecionar Ataque', 'tele', 'Trevas', 0, 'Magia'),
-  L('Retorno', 'impacto', 'Ar', 0, 'Magia'), L('Taqat Thenebris I', 'impacto', 'Trevas', 0, 'Magia'),
-  L('Taqat Thenebris II', 'impacto', 'Trevas', 0, 'Magia'), L('Thenebris Hudur', 'impacto', 'Trevas', 0, 'Magia'),
-  L('Transmutação Bestial I', 'transf', 'Trevas', 1, 'Magia'), L('Transmutação Bestial II', 'transf', 'Trevas', 1, 'Magia'),
-  L('Troca de Portais', 'tele', 'Trevas', 0, 'Magia'), L('Volí Tyfónas', 'impacto', 'Ar', 0, 'Magia'),
+  /* Livro atualizado, capítulo 7. O turno de 6 s dá 10 rodadas por minuto. */
+  { ...L('Absorção Sanguínea', 'cura', 'Água', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Ajudante de Terra', 'invoca', 'Terra', 1, 'Magia'), r:100, d:'10 minutos' },
+  { ...L('Aprimorar Carisma', 'forca', 'Trevas', 1, 'Magia'), r:600, d:'1 hora' },
+  { ...L('Aprimorar Constituição', 'forca', 'Trevas', 1, 'Magia'), r:600, d:'1 hora' },
+  { ...L('Aprimorar Destreza', 'forca', 'Trevas', 1, 'Magia'), r:600, d:'1 hora' },
+  { ...L('Aprimorar Força', 'forca', 'Trevas', 1, 'Magia'), r:600, d:'1 hora' },
+  { ...L('Aprimorar Inteligência', 'forca', 'Trevas', 1, 'Magia'), r:600, d:'1 hora' },
+  { ...L('Aprimorar Sabedoria', 'forca', 'Trevas', 1, 'Magia'), r:600, d:'1 hora' },
+  { ...L('Armadura de Terra', 'escudo', 'Terra', 1, 'Magia'), r:600, d:'1 hora' },
+  { ...L('Arremessar Rocha', 'impacto', 'Terra', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Ataque Guiado', 'forca', 'Trevas', 1, 'Magia'), r:1, d:'1 rodada' },
+  { ...L('Bênção de Aqua', 'cura', 'Água', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Cacos de Gelo', 'impacto', 'Água', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Casca Rochosa', 'escudo', 'Terra', 1, 'Magia'), r:600, d:'1 hora' },
+  { ...L('Chão Escorregadio', 'fraco', 'Água', 1, 'Magia'), r:10, d:'Concentração, 1 minuto' },
+  { ...L('Confundir Mente', 'fraco', 'Trevas', 1, 'Magia'), r:3, d:'Concentração, 3 rodadas' },
+  { ...L('Dança das Lâminas', 'arma', 'Terra', 1, 'Magia'), r:10, d:'Concentração, até 1 minuto' },
+  { ...L('Deteriorar Ferimento', 'fraco', 'Água', 1, 'Magia'), r:1, d:'1 rodada' },
+  { ...L('Espírito da Sorte', 'forca', 'Luz', 1, 'Magia'), r:10, d:'Concentração, 1 minuto' },
+  { ...L('Equinócio', 'invoca', 'Luz', 1, 'Magia'), r:10, d:'Concentração, 1 minuto' },
+  { ...L('Escudo Pétreo', 'escudo', 'Terra', 1, 'Magia'), r:1, d:'1 rodada' },
+  { ...L('Espelho Negro', 'tele', 'Trevas', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Estouro Flamejante', 'impacto', 'Fogo', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Estouro Gélido', 'impacto', 'Água', 1, 'Magia'), r:10, d:'Concentração, 1 minuto' },
+  { ...L('Explosão Distorcida', 'impacto', 'Trevas', 1, 'Magia'), r:10, d:'Concentração, 1 minuto' },
+  { ...L('Explosão Ígnea', 'impacto', 'Fogo', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Fado', 'forca', 'Luz', 1, 'Magia'), r:10, d:'1 minuto' },
+  { ...L('Fissura', 'impacto', 'Terra', 1, 'Magia'), r:1, d:'1 rodada' },
+  { ...L('Flecha de Sangue', 'impacto', 'Água', 0, 'Magia'), r:0, d:'instantânea' },
+  { ...L('Flecha Gélida', 'impacto', 'Água', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Fissura no Ar', 'impacto', 'Ar', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Golpe Elétrico', 'impacto', 'Eletricidade', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Golpe Veloz', 'arma', 'Eletricidade', 1, 'Magia'), r:3, d:'3 rodadas ou até atingir uma criatura com um ataque bem-sucedido' },
+  { ...L('Invocar Espírito da Natureza I', 'invoca', '', 1, 'Magia'), r:600, d:'Concentração, até 1 hora' },
+  { ...L('Lanças de Terra', 'impacto', 'Terra', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Lâmina de Fogo', 'arma', 'Fogo', 1, 'Magia'), r:5, d:'5 rodadas' },
+  { ...L('Mãos Flamejantes', 'impacto', 'Fogo', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Névoa Congelante', 'impacto', 'Água', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Nuvem de Neblina', 'invoca', 'Água', 1, 'Magia'), r:10, d:'Concentração, até 1 minuto' },
+  { ...L('Palma de Thenebris', 'impacto', 'Trevas', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Passo Nebuloso Básico', 'tele', 'Trevas', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Passos Leves', 'forca', 'Ar', 1, 'Magia'), r:600, d:'1 hora' },
+  { ...L('Portal', 'tele', 'Trevas', 1, 'Magia'), r:1, d:'1 rodada' },
+  { ...L('Portal do Destino', 'tele', 'Trevas', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Redirecionar Ataque', 'tele', 'Trevas', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Retorno', 'impacto', 'Ar', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Sede Carmesim', 'cura', 'Água', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Taqat Thenebris I', 'impacto', 'Trevas', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Taqat Thenebris II', 'impacto', 'Trevas', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Thenebris Hudur', 'impacto', 'Trevas', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Transmutação Bestial I', 'transf', 'Trevas', 1, 'Magia'), r:10, d:'1 minuto' },
+  { ...L('Transmutação Bestial II', 'transf', 'Trevas', 1, 'Magia'), r:100, d:'10 minutos' },
+  { ...L('Troca de Portais', 'tele', 'Trevas', 0, 'Magia'), r:0, d:'Instantânea' },
+  { ...L('Volí Tyfónas', 'impacto', 'Ar', 0, 'Magia'), r:0, d:'Instantânea' },
+  L('Presa Jurada','fraco','Terra',1,'Caçador'),
+  L('Guardião do Refúgio','escudo','Terra',0,'Caçador'),
+  L('Flechas Rúnicas','impacto','',0,'Caçador'),
+  L('Dobrador de Essência','invoca','',0,'Elementar'),
+  ...['Acelerada','Estendida','Certeira','Eficiente','Mirada'].map(n=>L('Dobra '+n,'invoca','',0,'Elementar')),
+  ...['Tensionar','Disparo Preciso','Disparo Desarmante','Disparo Rasteiro','Disparo Arrastado','Reconhecimento','Vigília','Preparo','Rastrear','Recuar'].map(n=>L(n,'impacto','Ar',0,'Caçador')),
+  L('Segredo Espinhoso','impacto','Terra',0,'Discípulo de Gaia'),
+  L('Segredo Perfumado','fraco','Terra',0,'Discípulo de Gaia'),
+  L('Segredo Frutífero','cura','Terra',0,'Discípulo de Gaia'),
+  L('Estrategista','tele','Ar',0,'Guerreiro'),
+  L('Resposta Tática','arma','Neutro',0,'Guerreiro'),
+  L('Surto Elemental','forca','',1,'Elementar'),
+  L('Mente Paciente','forca','Luz',0,'Monge'),
+  L('Resiliência','escudo','Terra',0,'Escudeiro'),
+  L('Foco Expandido','arma','',0,'Talento'),
   /* habilidades de classe (cap. 3) */
   L('Ataque Furtivo', 'impacto', 'Neutro', 0, 'Assassino'), L('Aparar', 'escudo', 'Neutro', 0, 'Assassino'), L('Estudar Alvo', 'fraco', 'Neutro', 1, 'Assassino'),
-  L('Fúria Incontrolável', 'transf', 'Fúria', 1, 'Berserker'), L('Foco de Caça', 'fraco', 'Neutro', 1, 'Caçador'),
+  L('Fúria Incontrolável', 'transf', 'Fúria', 1, 'Berserker'), L('Foco de Caça', 'fraco', 'Neutro', 0, 'Caçador'),
   L('Ataque com Escudo', 'impacto', 'Neutro', 0, 'Escudeiro'), L('Postura Defensiva', 'escudo', 'Neutro', 1, 'Escudeiro'),
-  L('Grito de Guerra', 'forca', 'Neutro', 0, 'Guerreiro'), L('Guarda Fechada', 'escudo', 'Neutro', 1, 'Guerreiro'), L('Impulso Decisivo', 'forca', 'Neutro', 0, 'Guerreiro'),
+  {...L('Grito de Guerra', 'forca', 'Neutro', 1, 'Guerreiro'),r:1}, L('Guarda Fechada', 'escudo', 'Neutro', 1, 'Guerreiro'), L('Impulso Decisivo', 'forca', 'Neutro', 0, 'Guerreiro'),
   L('Arma Abençoada', 'arma', 'Luz', 1, 'Paladino'),
   /* habilidades divinas (Servir Divindade): 1 por Descanso, 3 + mod. de Carisma rodadas */
   L('Cura Acelerada', 'dv-aqua', 'Água', 1, 'Paladino'), L('Arma Flamejante', 'dv-ignis', 'Fogo', 1, 'Paladino'),
@@ -149,6 +198,9 @@ half4 main(float2 coord) {
     float rastro = smoothstep(0.2, 0.0, abs(u - 0.18)) * 0.25;
     A = arco + rastro; m = arco;
   }
+  float rune = abs(fract(s * 12.0 + t * 0.32) - 0.5);
+  float signo = smoothstep(0.043,0.0,abs(abs(u-0.32)+rune*0.48-0.105));
+  A += signo*0.45; m += signo*0.65;
   A = clamp(A * env * opac * step(rin * 0.88, r) * smoothstep(1.0, 0.85, r), 0.0, 1.0);
   vec3 col = mix(ca, cb, clamp(m, 0.0, 1.0));
   return half4(col * A, A);
@@ -156,11 +208,11 @@ half4 main(float2 coord) {
 `;
 
 /* plano dos efeitos contínuos de um token */
-export function planejaEfx(out, t, f, g, C) {
+export function planejaEfx(out, t, f, g, C, offset=0, uid='') {
   if (C.efxv === false || !(f.efx && f.efx.length)) return;
-  const R = g.r * 1.55;
-  f.efx.slice(0, 3).forEach((e, i) => {
-    out.push({ tok: t.id, x: g.cx - R, y: g.cy - R, id: `${t.id}:fx:${e.id}`, tipo: 'aura', w: 2 * R, z: 0.5 + i * 0.1,
-      sksl: shaderDe(e.k), uni: uniformesEfx(e.k, coresEfx(e.el, f.mana), C.qual === 'desempenho' ? 0.5 : -1, g.r / R, 0.9) });
+  f.efx.forEach((e, i) => {
+    const R = g.r * (1.46 + .12 * ((i+offset)%5));
+    out.push({ tok: t.id, x: g.cx - R, y: g.cy - R, id: uid || `${t.id}:fx:${e.id}`, tipo: 'aura', w: 2 * R, z: 0.5 + i * 0.1,
+      sksl: shaderDe(e.k), uni: uniformesEfx(e.k, coresEfx(e.el, f.mana), C.qual === 'desempenho' ? 0.5 : -1, g.r / R, Math.max(.42,.88/Math.sqrt(f.efx.length+offset))) });
   });
 }

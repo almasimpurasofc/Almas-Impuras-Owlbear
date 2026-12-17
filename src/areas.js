@@ -34,6 +34,7 @@ export const formaDe = id => FORMAS.find(f => f.id === id) || FORMAS[0];
 
 /* magias do livro com área (nome, forma, tamanho em metros, alcance em metros quando a área é posta longe) */
 export const MAGIAS = [
+  { n:'Fissura',f:'reta',t:6,el:'Terra' },
   { n: 'Taqat Thenebris I', f: 'reta', t: 6, el: 'Trevas' },
   { n: 'Taqat Thenebris II', f: 'reta', t: 6, el: 'Trevas' },
   { n: 'Explosão Ígnea', f: 'cone', t: 1.5, el: 'Fogo' },
@@ -45,8 +46,8 @@ export const MAGIAS = [
   { n: 'Fado', f: 'emanacao', t: 9, el: 'Luz' },
   { n: 'Nuvem de Neblina', f: 'circulo', t: 3, al: 9, el: 'Água' },
   { n: 'Equinócio', f: 'circulo', t: 6, al: 9, el: 'Luz', el2: 'Trevas' },
-  { n: 'Chão Escorregadio', f: 'quadrado', t: 3, al: 9, el: 'Água' },
-  { n: 'Estouro Gélido', f: 'quadrado', t: 3, al: 9, el: 'Água' },
+  { n: 'Chão Escorregadio', f: 'quadrado', t: 4.5, al: 9, el: 'Água' },
+  { n: 'Estouro Gélido', f: 'quadrado', t: 4.5, al: 9, el: 'Água' },
   { n: 'Palma de Thenebris', f: 'quadrado', t: 3, al: 12, el: 'Trevas' }
 ];
 export const magiaDe = n => MAGIAS.find(m => m.n === n) || null;
