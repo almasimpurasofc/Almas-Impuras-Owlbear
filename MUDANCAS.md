@@ -4,6 +4,15 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.21.3 — Botão das asas no menu também desativa · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
+
+- **Pedido do autor (aprovou a sugestão da 0.21.2):** com as Asas Demoníacas ativas, o botão delas no menu do token deixa de ficar desligado. Ele mostra "Desativar asas · N rod." e, ao ser tocado, desativa as asas como o botão de Voo e altitude: `asasR` e altitude a 0, sem devolver o uso. Fica marcado com `data-asas-on`.
+- **`src/painel.js`:** `habLinha` (rótulo e estado) e o clique em `data-hu` antes de `usaHab`.
+- **Testes:** `teste/e2e.cjs`. "Asas Demoníacas automáticas" agora espera o botão ligado com "Desativar asas"; novo "botão do menu desativa as asas"; passaram `npm run build`, os `teste/*.mjs` e o e2e (236 verificações).
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 0.21.2 — Desativar as Asas Demoníacas · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
 
 - **Pedido do autor:** no voo do demônio, poder desativar também. Antes, com as asas ativas, Voo e altitude só permitia pousar (as asas ficavam até o fim do minuto).

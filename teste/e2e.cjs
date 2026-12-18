@@ -738,7 +738,7 @@ servidor.listen(0, async () => {
     await emite(p,'itens');await espera(650);
     await asas.click({timeout:3000});await espera(350);
     const negras=()=>p.evaluate(()=>window.__obr.locais.some(i=>i.id==='t1:voo:asas'&&i.uniforms[0].value===0));
-    confere('Asas Demoníacas automáticas, sem decolagem forçada',await negras() && (await ficha(p,'t1')).asasR===10 && !(await ficha(p,'t1')).alturaQ && await asas.isDisabled());
+    confere('Asas Demoníacas automáticas, sem decolagem forçada',await negras() && (await ficha(p,'t1')).asasR===10 && !(await ficha(p,'t1')).alturaQ && await asas.isEnabled() && (await asas.innerText()).includes('Desativar asas'));
     await p.evaluate(()=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].alturaQ=2);
     await emite(p,'itens');await espera(300);
     await m.locator('[data-a=avancado]').click();
@@ -749,6 +749,11 @@ servidor.listen(0, async () => {
     // 0.21.2: dá para desativar as asas antes do fim do minuto, sem devolver o uso
     await vooD.locator('[data-a=desativarasas]').click({timeout:3000});await espera(400);
     confere('desativar as Asas Demoníacas',!await negras() && !(await ficha(p,'t1')).asasR && await asas.isDisabled());
+    await p.evaluate(()=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].asasR=10);
+    await emite(p,'itens');await espera(400);
+    // 0.21.3: o botão das asas no menu do token também desativa
+    await asas.click({timeout:3000});await espera(400);
+    confere('botão do menu desativa as asas',!await negras() && !(await ficha(p,'t1')).asasR && await asas.isDisabled());
     await p.evaluate(()=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].asasR=10);
     await emite(p,'itens');await espera(400);
     await vooD.locator('[data-a=fechar]').click();

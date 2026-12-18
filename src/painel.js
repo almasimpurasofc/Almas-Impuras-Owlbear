@@ -192,7 +192,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       if (h.tog) { const on = (f.efx || []).some(e => e.hab === h.id); return `<button class="hb tg${on ? ' on' : ''}" data-hu="${h.id}" title="${esc(h.d)}${on ? ' (toque para desfazer)' : ''}">${on ? '◉' : '○'} ${esc(h.cu || h.n)}</button>`; }
       const b = (f.rec || []).find(r => r.hab === h.id); if (!b) return '';
       const rs = h.id === 'resil' ? `<button class="hb mais" data-hres="1" title="Atingido por um ataque: recupera ${passoResil(f)}">＋${passoResil(f)}</button>` : '';
-      return `<span class="hbw"><button class="hb" data-hu="${h.id}" style="--c:${esc(b.cor || h.cor || '#d8b25a')}" ${num(b.v) > 0 && !(h.id==='asas-demoniacas'&&f.asasR>0) ? '' : 'data-vazio="1" disabled'} title="${esc(h.d)}"><span>${esc(h.cu || h.b || h.n)}${h.id==='asas-demoniacas' && f.asasR>0?' · '+num(f.asasR)+' rod.':''}</span><b>${Math.max(0, num(b.m) - num(b.v))}/${num(b.m)} usados</b></button>${rs}</span>`;
+      return `<span class="hbw"><button class="hb" data-hu="${h.id}" style="--c:${esc(b.cor || h.cor || '#d8b25a')}" ${h.id==='asas-demoniacas'&&f.asasR>0 ? 'data-asas-on="1"' : num(b.v) > 0 ? '' : 'data-vazio="1" disabled'} title="${h.id==='asas-demoniacas'&&f.asasR>0 ? 'Asas ativas: toque para desativar (o uso não volta)' : esc(h.d)}"><span>${h.id==='asas-demoniacas' && f.asasR>0?'Desativar asas · '+num(f.asasR)+' rod.':esc(h.cu || h.b || h.n)}</span><b>${Math.max(0, num(b.m) - num(b.v))}/${num(b.m)} usados</b></button>${rs}</span>`;
     }).join('')}</div>`;
   }
 
@@ -789,6 +789,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const k = b.dataset.rs, n = (SV_NOMES.find(s => s[0] === k) || [, k])[1], x = teste(totais(f0).sv[k]);
       return anuncia(`${n}: ${x.total}${x.nat === 20 ? '!' : ''}`, `Salvaguarda de ${n}: ${x.txt} = ${x.total}${x.nat === 20 ? ' (natural 20)' : x.nat === 1 ? ' (natural 1)' : ''}`, '#f4d77a');
     }
+    // 0.21.3: com as asas ativas, o botão do menu desativa (como o botão de Voo e altitude)
+    if (b.dataset.hu === 'asas-demoniacas' && f0 && f0.asasR > 0) return voo(f => f.asasR > 0 ? { asasR: 0, alturaQ: 0, vooAtivo: false } : null, 'Desativou as Asas Demoníacas');
     if (b.dataset.hu && escolhasDe(f0,b.dataset.hu)) {
       if(!podeEditar(item,f0,papel,eu))return;
       return janela({id:MODAL,url:pagina('painel.html?av='+encodeURIComponent(tokId)+'&sec=hab&grupo='+b.dataset.hu),width:420,height:620});
