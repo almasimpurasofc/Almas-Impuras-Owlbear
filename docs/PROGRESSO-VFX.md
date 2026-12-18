@@ -4,6 +4,19 @@
 
 **Modificadores temporários em 0.17.0** — [Animações, elementos e indicadores](MODIFICADORES.md) usam o estado do token e o relógio local do renderizador. Esta entrega mantém a sequência das magias no ponto indicado acima.
 
+## Revisão de Água em 0.17.1
+
+![Prévia animada das magias de Água de 05 a 15](agua-05-15.webp)
+
+A prévia usa os desenhos e trajetórias da extensão em Skia, com tokens de exemplo. As magias rápidas se repetem para facilitar a comparação. Os campos persistentes são encerrados depois de três segundos na prévia. A duração na mesa segue cada magia.
+
+- 07 e 12 mostram a opção **Acertou**. Para comparar, lance de novo com **Só disparo**.
+- 09 começa com a gota. A perda de PV ou de PV temporários dispara os espinhos uma vez.
+- 11 usa duas vítimas vizinhas. Na mesa, experimente também escolher a mesma vítima nas duas etapas.
+- 08, 10 e 14 mostram a abertura e a dissipação. Confira também como ficam em conjunto na mesa.
+
+A revisão em Skia preservou as animações existentes. Falta o retorno do autor sobre Água na mesa antes de avançar para Terra.
+
 ## Histórico de decisões
 
 - O autor aprovou as direções da Etapa 1 com os ajustes individuais registrados por número em [DIRECAO-VFX.md](DIRECAO-VFX.md). Consultar também cada descrição integral no capítulo 7 do PDF Almas Impuras 2e - Alta Qualidade. Perguntar diante de lacunas. As regras de acerto, dano e salvaguardas ficam com a mesa, que usa dados físicos.

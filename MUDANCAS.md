@@ -4,6 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.17.1 — Ordem do painel do token e revisão de Água · Codex · main · 2026-12-18
+
+- Em src/painel.js, apenas reposicionados os blocos de avancado(). Barras e contadores, Efeitos, Modificadores, Habilidades, Condições, Surto, Voo, Mana, Ficha, Mestre e Histórico. A seção condicional Vínculos continua logo após Condições. Títulos, conteúdo, permissões, estilo e atalhos preservados.
+- teste/e2e.cjs agora confere a ordem dos 11 identificadores. Compilação, npm run docs, nove scripts .mjs e 209 verificações de ponta a ponta passaram. Por toque simulado em 355 px, mestre e jogador abriram e fecharam todas as seções disponíveis, respectivamente 11 e 10.
+- Água 05–15 já implementada na 0.14.0. Compilados em Skia 11 desenhos de lançamento e sete contínuos. A prévia em docs/PROGRESSO-VFX.md mostra as 11 magias com alvos de exemplo. Código de animação preservado. Pendente testar em sala real e celular físico e receber a avaliação de Água pelo autor antes de Terra.
+
 ## 0.17.0 — Modificadores elementais e custo de mana editável · Codex · main · 2026-12-18
 
 - Painel ± em src/painel-modificadores.js e painel.js. Escolha opcional de elemento na criação e no efeito ativo. Atalhos negativos para CA, PV máximos, PM máximos e PV temporários. Valores personalizados com sinal. Bônus e penalidade sem nome têm fontes distintas. Repetir um nome renova a fonte.

@@ -697,6 +697,10 @@ servidor.listen(0, async () => {
     confere('expiração tira asas e altura, sem devolver o uso',!await negras() && !(await ficha(p,'t1')).alturaQ && await asas.isDisabled());
     await m.locator('[data-a=avancado]').click();
     const janela=p.frameLocator('#modal');
+    const secoes=janela.locator('details[data-sec]');
+    await secoes.first().waitFor({timeout:3000});
+    const ordem=await secoes.evaluateAll(ds=>ds.map(d=>d.dataset.sec));
+    confere('ordem do painel avançado do token',ordem.join() === 'rec,efx,mods,hab,cond,surto,voo,mana,app,perm,hist',ordem.join(' '));
     await janela.locator('[data-sec=hab] summary').click({timeout:3000});
     await janela.locator('[data-desc]').click();await espera(350);
     confere('Descanso recupera Asas Demoníacas',await asas.isEnabled());
