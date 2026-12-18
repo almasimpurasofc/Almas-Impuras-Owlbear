@@ -25,7 +25,7 @@ for(const e of BIBLIOTECA){
   E.ouv.locais=[itens=>{
     if(!itens.length)return;
     quadros++;
-    if(['Ar','Água','Terra'].includes(e.el)&&e.c==='Magia'){
+    if(['Ar','Água','Terra','Fogo'].includes(e.el)&&e.c==='Magia'){
       if(e.n==='Lanças de Terra')assert.ok(itens.length<=3);
       else assert.equal(itens.length,1);
       const [fx]=itens;

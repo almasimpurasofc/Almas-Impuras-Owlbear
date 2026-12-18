@@ -62,6 +62,16 @@ servidor.listen(0, async () => {
       confere('saldo compartilhado atualiza a órbita', (await terraAtiva(jogador)).includes('dan:terra/t2/2')&&await terraAtiva(mestre)===await terraAtiva(jogador));
       await pop.locator('[data-a=rodada]').click();await espera(420);await replicar();
       confere('uma rodada encerra escudo e dança nos dois clientes',!await terraAtiva(mestre)&&!await terraAtiva(jogador)&&!await mestre.frameLocator('#menu').locator('[data-lamina]').count());
+      const laminaAtiva=p=>p.evaluate(()=>window.__obr.locais.filter(i=>i.id==='t2:conj:lf:fogo'&&i.attachedTo==='t1').length);
+      await mestre.evaluate(()=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].efx=[
+        {n:'Lâmina de Fogo',id:'lf',k:'arma',el:'Fogo',r:1,alvos:['t1']}
+      ]);
+      await emite(mestre,'itens');await replicar();await espera(1190);
+      confere('Lâmina de Fogo acompanha o portador uma vez em cada cliente',await laminaAtiva(mestre)===1&&await laminaAtiva(jogador)===1);
+      await pop.locator('[data-a=rodada]').click();await espera(420);await replicar();
+      confere('o fim da rodada apaga a lâmina em ambos os clientes',!await laminaAtiva(mestre)&&!await laminaAtiva(jogador));
+      await espera(750);
+      confere('a dissipação da lâmina não deixa resíduos',await jogador.evaluate(()=>!window.__obr.locais.some(i=>i.name==='Lâmina de Fogo')));
       const marcaAj=p=>p.evaluate(()=>window.__obr.locais.filter(i=>i.id==='t2:conj:aj:terra'&&i.attachedTo==='t1').length);
       await mestre.evaluate(()=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].efx=[
         {n:'Ajudante de Terra',id:'aj',k:'invoca',r:100,alvos:['t1']}
@@ -748,7 +758,7 @@ servidor.listen(0, async () => {
     for(const n of ['Confundir Mente','Armadura de Terra','Lâmina de Fogo']){
       await iniciar(n);await fimMira('ok');
     }
-    await espera(950); // A formação da Armadura dá lugar às placas persistentes.
+    await espera(1130); // A Armadura e a Lâmina dão lugar aos efeitos sustentados.
     const ac=await ficha(p,'t1');
     confere('magias contínuas descontam PM com o efeito no histórico',ac.pm===0 && ['efx','pm'].every(k=>ac.hist[0].m.some(m=>m[0]===k)));
     await dadosPM({pm:orig.pm,pmm:orig.pmm});

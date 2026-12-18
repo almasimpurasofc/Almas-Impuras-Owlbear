@@ -4,6 +4,17 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.22.0 — As quatro magias de Fogo · Codex · main · 2026-12-18
+
+- **Livro e escopo.** Fogo 24–27 conforme os verbetes de Almas Impuras 2e, Alta Qualidade, páginas impressas 90, 91, 94 e 95. Custos, regras de alcance, durações, condições e dano continuam como estavam.
+- **Áreas.** Em `src/vfx-fogo.js` e `src/animacoes.js`, Estouro Flamejante acende o contorno e expele um anel de brasas. Explosão Ígnea forma um leque curto. Mãos Flamejantes acumula calor e solta duas frentes de fogo sobrepostas. Os cones respeitam a direção e a origem que a mira confirmou. Cada área usa uma superfície local com recorte pela grade.
+- **Lâmina de Fogo.** A representação da arma acende ao lado do token do portador e apaga da ponta ao cabo. `vigiarSustentados` em `src/fundo.js` acompanha a mesma lista compartilhada que Terra e evita repetir a conjuração ao receber o evento. A fase ativa usa o relógio local. A mesa escolhe o portador e controla a arma metálica.
+- **Trevas.** O autor pediu diferença clara de movimento e potência entre os graus I e II. Direção registrada em `docs/DIRECAO-VFX.md` para Palma de Thenebris, Redirecionar Ataque e Taqat Thenebris. Os dois PDFs disponíveis no Drive em 18/12 traziam apenas Taqat nos dois graus. O catálogo já inclui os três pares. Consultar a 0.19.0 e conferir a edição atualizada ao chegar a Trevas. Aguardar avaliação de Fogo antes de Eletricidade.
+- **Testes.** Passaram `npm run build`, `npm run docs`, os 12 arquivos de teste em `teste/*.mjs`, incluindo `teste/fogo.mjs`, as 249 verificações de `npm run e2e` e os 9 testes de integração do Mestre. O Skia compilou os cinco desenhos e respeitou a mira em 672 quadros de teste com oito direções, dois tamanhos de token e ambas as qualidades. Prévia e roteiro em `docs/PROGRESSO-VFX.md`. Falta conferir numa sala real e em celular físico.
+- **Reversão.** Usar `git revert` neste commit.
+
+---
+
 ## 0.21.3 — Ajudante vinculado ao token e desempenho das Lanças de Terra · Codex · main · 2026-12-18
 
 - **Ajudante de Terra** agora exige escolher no mapa ou na lista um token diferente do conjurador com barra ativa e PV positivos. O alcance padrão continua em 7,5 m. Se o alvo ficar indisponível durante o pagamento, a mira volta à seleção sem debitar PM.

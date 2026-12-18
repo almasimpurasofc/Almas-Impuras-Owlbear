@@ -1,3 +1,4 @@
+import {LAMINA,continuosFogo} from './vfx-fogo.js';
 import { planejaMod, shadersMod } from './vfx-modificadores.js';
 import {limparVfx} from './vfx.js';
 import {observarAgua} from './agua-cena.js';
@@ -289,7 +290,7 @@ function constroi(it, fr) {
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
   if (it.tipo === 'aura') {
-    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl(shadersMod[it.sksl] || continuosTerra[it.sksl] || continuosAgua[it.sksl] || { tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl(shadersMod[it.sksl] || continuosFogo[it.sksl] || continuosTerra[it.sksl] || continuosAgua[it.sksl] || { tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;
@@ -328,15 +329,15 @@ function invalidarLocais() {
 // na cena desenhamos o estado atual sem repetir a conjuração para o recém-chegado.
 const encerrarAjudante=observarAjudante(OBR,()=>papel);
 const formando=new Map();
-let anterioresTerra;
-const sustentado=n=>n===AJUDANTE||n==='Fissura'||Object.hasOwn(continuosTerra,n);
-function vigiarTerra(itens){
+let anterioresSustentados;
+const sustentado=n=>n===LAMINA||n===AJUDANTE||n==='Fissura'||Object.hasOwn(continuosTerra,n);
+function vigiarSustentados(itens){
   const atuais=new Map();
   let visiveis,porId;
   function tocar(t,e,sinal,fim=false){
     if(C.efxv===false||!t?.metadata?.[META]||(!t.visible&&papel!=='GM')||visao(t,fichaDe(t),papel,sala)==='nada')return;
     visiveis??=new Map(itens.filter(i=>i.visible||papel==='GM').map(i=>[i.id,i]));
-    return animar(t,{...e,encerrarTerra:fim},visiveis,dpi,C,sinal);
+    return animar(t,e.n===LAMINA?{...e,encerrarFogo:fim}:{...e,encerrarTerra:fim},visiveis,dpi,C,sinal);
   }
   for(const t of itens)for(const e of t.metadata?.[META]?.efx||[]){
     if(!sustentado(e.n))continue;
@@ -350,8 +351,8 @@ function vigiarTerra(itens){
       }
     }
     atuais.set(id,{tok:t.id,e});
-    if(!anterioresTerra||anterioresTerra.has(id)){
-      if(formando.has(id)&&e.n===DANCA&&anterioresTerra?.get(id)?.e.laminas!==e.laminas){
+    if(!anterioresSustentados||anterioresSustentados.has(id)){
+      if(formando.has(id)&&e.n===DANCA&&anterioresSustentados?.get(id)?.e.laminas!==e.laminas){
         formando.get(id).abort();
         formando.delete(id);
       }
@@ -368,13 +369,13 @@ function vigiarTerra(itens){
       if(e.n!=='Fissura')reconcilia();
     });
   }
-  if(anterioresTerra)for(const [id,{tok,e}] of anterioresTerra){
+  if(anterioresSustentados)for(const [id,{tok,e}] of anterioresSustentados){
     if(atuais.has(id))continue;
     formando.get(id)?.abort();
     formando.delete(id);
     if(e.n!==DANCA&&e.n!=='Fissura')tocar(itens.find(t=>t.id===tok),e,undefined,true)?.catch(console.warn);
   }
-  anterioresTerra=atuais;
+  anterioresSustentados=atuais;
 }
 const lerAgua=observarAgua();
 let consumoAgua=Promise.resolve();
@@ -422,7 +423,7 @@ async function reconcilia(itens) {
       cenaPendente = null;
       const personagem = it => it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP';
       const todos = atuais ? atuais.filter(personagem) : await OBR.scene.items.getItems(personagem);
-      if(!atuais){vigiarAgua(todos);vigiarTerra(todos);}
+      if(!atuais){vigiarAgua(todos);vigiarSustentados(todos);}
       const tokens = todos.filter(ativo);
       const recebidos=sincronizarDestinos(OBR,tokens,papel);
       if(recebidos)await recebidos;
@@ -675,7 +676,7 @@ OBR.onReady(async () => {
   OBR.player.onChange(async p => { if (p.role !== papel) { papel = p.role; reconcilia(); } ajustaMenu(p.selection); });
   const lerEscala = async () => { try { const e = await OBR.scene.grid.getScale(); escala = { m: e.parsed.multiplier, u: e.parsed.unit, d: e.parsed.digits }; } catch (e) { } };
   const pronta = async ok => {
-    if(!ok){anterioresTerra=undefined;formando.clear();lerAgua([]);limparVfx();selecaoMenu=undefined;}
+    if(!ok){anterioresSustentados=undefined;formando.clear();lerAgua([]);limparVfx();selecaoMenu=undefined;}
     if (ok) {
       dpi = await OBR.scene.grid.getDpi(); await lerEscala(); cena = await OBR.scene.getMetadata(); reconcilia();
       if (papel === 'GM' && cena[AREAS]) OBR.scene.setMetadata({ [AREAS]: undefined }).catch(() => { });   // áreas da 0.3 (metadata) saem
@@ -719,7 +720,7 @@ OBR.onReady(async () => {
   OBR.scene.onReadyChange(pronta);
   OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });
   OBR.scene.items.onChange(its => {
-    vigiarAgua(its);vigiarTerra(its);
+    vigiarAgua(its);vigiarSustentados(its);
     Sinc.olha(its.filter(ativo));
     corrigeAreas(its);
     ajustaMenu(undefined,its);

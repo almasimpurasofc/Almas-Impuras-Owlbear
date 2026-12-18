@@ -1,8 +1,24 @@
 # Retomada dos VFX de Almas Impuras
 
-**Ponto de parada em 0.21.3** — Terra 16–23 implementada. Aguardar avaliação da mesa antes de começar Fogo 24, Estouro Flamejante. Atualizar este arquivo, CLAUDE.md e MUDANCAS.md a cada entrega.
+**Ponto de parada em 0.22.0** — Fogo 24–27 implementado. Aguardar avaliação da mesa antes de começar Eletricidade 28, Golpe Elétrico. Atualizar este arquivo, CLAUDE.md e MUDANCAS.md a cada entrega.
 
 **Modificadores temporários em 0.17.0** — [Animações, elementos e indicadores](MODIFICADORES.md) usam o estado do token e o relógio local do renderizador. Esta entrega mantém a sequência das magias no ponto indicado acima.
+
+## Fogo em 0.22.0
+
+![Prévia das quatro animações de Fogo em Skia](fogo-24-27.webp)
+
+A prévia usa os desenhos da extensão. Repete a Explosão Ígnea e encurta a duração da Lâmina para mostrar a dissipação. As quatro cenas têm escalas diferentes.
+
+| Magia | Como testar na mesa |
+| --- | --- |
+| 24 · Estouro Flamejante | Confirme no conjurador. Observe a borda do token acender e a onda de 1,5 m se romper em brasas. |
+| 25 · Explosão Ígnea | Mire na horizontal e depois na diagonal. O leque de 1,5 m deve partir da borda escolhida e respeitar a prévia. |
+| 26 · Lâmina de Fogo | Escolha o portador da arma. Mova o token, reabra a cena e confira a lâmina junto ao portador. Avance cinco rodadas ou encerre antes para ver o fogo apagar da ponta ao cabo. |
+| 27 · Mãos Flamejantes | Oriente o cone de 4,5 m. Compare a carga na palma e as frentes em curva com o estalo da Explosão. Repita com o tamanho ajustado. |
+
+- `src/vfx-fogo.js` contém os desenhos. Os cones em `src/animacoes.js` usam a saída e a direção confirmadas. A Lâmina e as magias sustentadas de Terra compartilham `vigiarSustentados` em `src/fundo.js`. A Lâmina acesa usa o relógio local, sem mensagens por quadro. Conferir com `node teste/fogo.mjs`, `node teste/animacoes.mjs` e `npm run e2e`.
+- **Trevas depois de Eletricidade.** Ler as seções 40, 44, 45 e 46 de [Direção dos efeitos](DIRECAO-VFX.md). Palma de Thenebris II, Redirecionar Ataque II e Taqat Thenebris II precisam mostrar superioridade por movimento e silhueta. Verificar os pares em ambos os modos de qualidade. Os PDFs do Drive consultados em 18/12 ainda traziam Palma e Redirecionar sem graus. Usar o registro da 0.19.0 e conferir a edição nova antes de animar Trevas.
 
 ## Terra em 0.18.0
 

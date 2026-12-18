@@ -1,4 +1,5 @@
 // Quadros vetoriais no cliente. Nenhuma trajetória é gravada como item da cena.
+import {fogo,LAMINA,janelasFogo,persistirFogo} from './vfx-fogo.js';
 import { AJUDANTE } from './terra.js';
 import { acabouAjudante } from './ajudante.js';
 import {terra,janelasTerra,persistirTerra} from './vfx-terra.js';
@@ -38,10 +39,11 @@ function marca(x,y,r){
 function dados(t,e,visiveis,d){
   const de=pos(t,d), pontos=Array.isArray(e.pontos)?e.pontos.slice(0,2).filter(ponto):[];
   const alvos=Array.isArray(e.alvos)?e.alvos.map(id=>visiveis.get(id)).filter(Boolean).map(t=>pos(t,d)):[];
-  const cone=e.n==='Névoa Congelante'&&e.area?.f==='cone'&&e.area.o?.length===2&&
+  const a=magiaDe(e.n);
+  const cone=(e.n==='Névoa Congelante'||(a?.f==='cone'&&Object.hasOwn(fogo,e.n)))&&e.area?.f==='cone'&&e.area.o?.length===2&&
     Array.isArray(e.area.o)&&e.area.o.every(Number.isFinite)&&Number.isFinite(e.area.ang)&&
-    {f:'cone',o:e.area.o,ang:e.area.ang,R:Math.max(1,Math.round((e.tamanho>0&&e.tamanho<=60?e.tamanho:4.5)/1.5))};
-  const a=magiaDe(e.n), area=areaFissura(e) || cone || a && (a.f==='reta' && e.area && e.area.f===a.f && Number.isFinite(e.area.ang) && Array.isArray(e.area.o) && e.area.o.length===2 && e.area.o.every(Number.isFinite)
+    {f:'cone',o:e.area.o,ang:e.area.ang,R:Math.max(1,Math.round((e.tamanho>0&&e.tamanho<=60?e.tamanho:a.t)/1.5))};
+  const area=areaFissura(e) || cone || a && (a.f==='reta' && e.area && e.area.f===a.f && Number.isFinite(e.area.ang) && Array.isArray(e.area.o) && e.area.o.length===2 && e.area.o.every(Number.isFinite)
     ? {f:a.f,R:Math.max(1,Math.round((e.tamanho>0&&e.tamanho<=60?e.tamanho:a.t)/1.5)),ang:e.area.ang,o:e.area.o} : areaConfigurada(e.n,t,pontos[0],d,e.tamanho));
   let cel=[],centro;
   if(area){
@@ -91,6 +93,10 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
       const ang=(area?.ang||0)*Math.PI/180;
       for(const [k,[i,j]] of cel.entries())out.push({fissura:id,atraso:terra.Fissura[0]*(k+.52)/cel.length,id:id+':poeira:'+i+','+j,x:i*d,y:j*d,w:d,tipo:'aura',sksl:'poeira',
         uni:[{name:'aberta',value:1},{name:'fase',value:i*1.7+j*2.3},{name:'direcao',value:{x:Math.cos(ang),y:Math.sin(ang)}}],z:.2,camada:'DRAWING'});
+      continue;
+    }
+    if(e.n===LAMINA){
+      if(!formando?.has(id))persistirFogo(out,id,destinos[0],d);
       continue;
     }
     if(Object.hasOwn(terra,e.n)){
@@ -265,8 +271,9 @@ export async function animar(t,e,tokens,d,C,sinal){
   if(nomeAtual(e.n)!==e.n)e={...e,n:nomeAtual(e.n)};
   const {de,destinos,cel,area}=dados(t,e,tokens,d);
   if(!destinos.length)return;
-  if(Object.hasOwn(terra,e.n)){
-    const itens=janelasTerra(e,de,destinos,d,cel,area);
+  const deFogo=Object.hasOwn(fogo,e.n);
+  if(deFogo||Object.hasOwn(terra,e.n)){
+    const itens=deFogo?janelasFogo(e,destinos[0],d,cel,area):janelasTerra(e,de,destinos,d,cel,area);
     if(!itens.length)return;
     const partes=itens.map(j=>{
       const b=buildEffect().id(novoId()).name(e.n).effectType('STANDALONE').blendMode('SRC_OVER')

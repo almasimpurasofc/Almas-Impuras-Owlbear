@@ -2,7 +2,7 @@
 
 As decisões específicas abaixo prevalecem sobre as propostas originais. Consultar o texto completo da edição Alta Qualidade antes de implementar. As páginas são as impressas. A mesa resolve acertos, dano, salvaguardas e jogadas com dados físicos. Mostrar chegada e dissipação sem simular o resultado. Quando a origem não estiver disponível, usar apenas o ponto confirmado.
 
-A versão 0.13.0 entrega os recursos comuns, ajustes por conjuração, coleta das opções 03, 53 e 54 e os quatro efeitos de Ar. Ar aprovado em 0.13.1. Água implementada em 0.14.0. Terra implementada em 0.18.0 a pedido do autor. Aguardar teste de Terra antes de Fogo. Implementar um elemento por vez e aguardar novo teste após cada etapa. Criação fica reservada. Revés, Sopro de Ventus e outras menções sem verbete ficam fora desta versão.
+A versão 0.13.0 entrega os recursos comuns, ajustes por conjuração, coleta das opções 03, 53 e 54 e os quatro efeitos de Ar. Ar aprovado em 0.13.1. Água implementada em 0.14.0. Terra implementada em 0.18.0 a pedido do autor. Fogo implementado em 0.22.0. Aguardar avaliação de Fogo antes de Eletricidade. Implementar um elemento por vez e aguardar novo teste após cada etapa. Criação fica reservada. Revés, Sopro de Ventus e outras menções sem verbete ficam fora desta versão.
 
 ## 01 · Fissura no Ar · Ar · p. 92
 
@@ -178,6 +178,10 @@ Pessoal · arma metálica empunhada. 3 rodadas ou até atingir uma criatura com 
 
 Dois pulsos rápidos envolvem a arma e deixam imagens residuais curtas. A carga vibra em intervalos cada vez menores e se extingue ao terminar.
 
+### Direção para os graus de Trevas · pedido do autor em 0.22.0
+
+Comparar I e II lado a lado no mesmo zoom e com o mesmo alvo. A evolução deve ser reconhecível pela silhueta, pelo movimento e pelo ritmo até em tons de cinza e no modo de desempenho. Preservar a identidade de cada par, a mira e um único lançamento. Nenhuma onda, rastro ou faísca representa dano ou acerto adicional. Conferir o livro atualizado antes de implementar. O catálogo da 0.19.0 já traz Palma e Redirecionar nos dois graus.
+
 ## 30 · Aprimorar Carisma · Trevas · p. 87
 
 Toque · criatura. 1 hora.
@@ -240,9 +244,10 @@ O espaço junto ao conjurador se contrai e salta para fora em planos desalinhado
 
 ## 40 · Palma de Thenebris I e II · Trevas · p. 95
 
-I: círculo de 1,5 m de raio a até 12 m. II: círculo de 3 m de raio, mesma animação no dobro do tamanho com anel dourado, runas em órbita e duas ondas (0.19.0). Instantânea.
+Alcance de 12 m. Instantânea. A direção abaixo atualiza o desenho provisório da 0.19.0.
 
-O braço escurece e um portal se abre acima do cubo. A mão gigante despenca, achata a sombra no piso e encolhe ao recuar. A fenda fecha.
+- **I · raio de 1,5 m.** Um portal simples se abre acima do círculo. A palma escura despenca de uma vez, comprime a sombra e recua.
+- **II · raio de 3 m.** Dois aros com runas douradas se encaixam em sentidos opostos. Primeiro os dedos atravessam a fenda e se abrem em leque. A mão inteira acelera para um único impacto. Fendas irradiam sob os dedos, duas ondas correm pelo chão e o portal recolhe a sombra em espiral.
 
 ## 41 · Passo Nebuloso Básico · Trevas · p. 95
 
@@ -266,7 +271,8 @@ Selecionar a criatura que errou o ataque. Iniciar a animação nela, sem presumi
 
 Reação pessoal → criatura visível a até 6 m. Instantânea.
 
-A borda se dobra diante do conjurador atingido, acolhe o golpe e o devolve na direção escolhida. A abertura se contrai sem afirmar acerto. Na II, arcos dourados em contrarrotação, núcleo luminoso e setas de desvio (0.19.0).
+- **I.** Uma abertura se dobra diante do conjurador, acolhe o golpe e o devolve na direção escolhida com um rastro breve.
+- **II.** Arcos dourados em contrarrotação travam o golpe por um instante no núcleo. Uma segunda fenda se desdobra apontada ao destino. O golpe deixa uma dobra angular e um rastro afilado, seguido pelo fechamento em sequência das duas aberturas. Terminar antes de afirmar acerto.
 
 ## 45 · Taqat Thenebris I · Trevas · p. 96
 
@@ -278,7 +284,7 @@ Traços do ambiente se curvam para um eixo fino. O raio necrótico corta a reta 
 
 Do conjurador · mesma reta de 6 m. Instantânea.
 
-Duas faixas se comprimem num só feixe de núcleo negro. O disparo único sustenta a pressão por um instante e implode ao longo do mesmo eixo.
+Duas correntes helicoidais arrastam fragmentos para o eixo e se comprimem num feixe de núcleo negro e bordas pulsantes. O disparo único sustenta a pressão por um instante. A implosão volta da ponta à origem, em contraste com o corte fino e imediato do grau I. Manter o alcance e a largura da reta.
 
 ## 47 · Thenebris Hudur · Trevas · p. 97
 
