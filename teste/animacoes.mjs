@@ -5,12 +5,12 @@ import { resolve } from 'node:path';
 const r=await build({
   stdin:{contents:`export {animar,continuos} from './src/animacoes.js';
     export {BIBLIOTECA} from './src/efeitos.js';
-    export {limite,perto} from './src/limites.js'; export {magiaDe} from './src/areas.js';`,resolveDir:process.cwd()},
+    export {limite,perto} from './src/limites.js'; export {magiaDe,celulas} from './src/areas.js';export {areaConfigurada} from './src/conjurar.js';`,resolveDir:process.cwd()},
   alias:{'@owlbear-rodeo/sdk':resolve('teste/obr-falso.js')},
   bundle:true,platform:'node',format:'esm',write:false
 });
 globalThis.window={top:{}};
-const {animar,continuos,BIBLIOTECA,magiaDe,limite,perto}=await import('data:text/javascript;base64,'+Buffer.from(r.outputFiles[0].text).toString('base64'));
+const {animar,continuos,BIBLIOTECA,magiaDe,limite,perto,areaConfigurada,celulas}=await import('data:text/javascript;base64,'+Buffer.from(r.outputFiles[0].text).toString('base64'));
 const E=window.top.__obr;
 let hora=0,quadros=0;
 globalThis.performance={now:()=>hora};
@@ -25,7 +25,8 @@ for(const e of BIBLIOTECA){
   E.ouv.locais=[itens=>{
     if(!itens.length)return;
     quadros++;
-    if(['Ar','Água','Terra','Fogo'].includes(e.el)&&e.c==='Magia'){
+    const propria=['Ar','Água','Terra','Fogo','Eletricidade'].includes(e.el)||e.n.startsWith('Envolver Elemento');
+    if(propria&&e.n!=='Lufada de Vento'&&e.c==='Magia'){
       if(e.n==='Lanças de Terra')assert.ok(itens.length<=3);
       else assert.equal(itens.length,1);
       const [fx]=itens;
@@ -131,3 +132,50 @@ for(const n of ['Lanças de Terra','Estouro Flamejante','Explosão Ígnea','Lâm
 }
 delete globalThis.matchMedia;
 console.log('OK · toque mantém a animação e a qualidade configurada em Terra e Fogo');
+
+// A mesma direção e largura para a prévia, as rajadas e a concentração.
+for(let ang=0;ang<360;ang+=45){
+  const u=ang*Math.PI/180,n='Lufada de Vento';
+  const area=areaConfigurada(n,t,{x:150+500*Math.cos(u),y:350+500*Math.sin(u)},100);
+  assert.equal(area.W,2);
+  const casas=celulas(area),plano=[];
+  const ev={n,id:'ar',area,el:'Ar',r:10};
+  continuos(plano,t,{efx:[ev]},mapa,100,{},new Map());
+  const correntes=plano.filter(x=>x.sksl===n);
+  assert.deepEqual(correntes.map(x=>[x.x/100,x.y/100]),casas);
+  assert.equal(new Set(correntes.map(x=>x.id)).size,casas.length);
+  const fora=[];
+  E.ouv.locais=[itens=>{
+    for(const i of itens.slice(1,10))for(const [,x,y] of i.commands){
+      if(!casas.some(([a,b])=>x/100>=a-1e-6&&x/100<=a+1.000001&&y/100>=b-1e-6&&y/100<=b+1.000001))fora.push([x,y]);
+    }
+  }];
+  await animar(t,ev,mapa,100,{});
+  assert.equal(fora.length,0,'rajada fora da mira em '+ang+'°');
+  const cone={f:'cone',ang,o:area.o,R:3},poeira=[];
+  continuos(poeira,t,{efx:[{id:'ft',n:'Fissura II',area:cone}]},mapa,100,{},new Map());
+  assert.equal(poeira.length,celulas(cone).length);
+  assert.ok(poeira.every(i=>i.uni.find(v=>v.name==='ramos').value===1));
+  const dist=poeira.map(i=>Math.hypot(i.x/100+.5-cone.o[0],i.y/100+.5-cone.o[1]));
+  assert.deepEqual(dist,[...dist].sort((a,b)=>a-b));
+}
+const {armas,janelaArma,VELOZ}=await import('../src/vfx-armas.js');
+assert.equal(new Set(Object.values(armas).map(v=>v[1])).size,4);
+const de={id:'a',x:150,y:350,r:50},alvo={...de,id:'b',x:250};
+const janela=(n,encerrarVeloz=false)=>janelaArma({n,encerrarVeloz},de,alvo,100,['Água'],['#2f9bff','#bff0ff']);
+for(const n of ['Envolver Elemento I','Envolver Elemento II']){
+  assert.equal(janela(n).uni.elemento,1);
+  assert.equal(janela(n).tok,alvo.id);
+}
+assert.deepEqual(janela('Golpe Elétrico').uni.eixo,{x:1,y:0});
+assert.equal(janela('Golpe Elétrico').tok,de.id);
+const f={efx:[{n:VELOZ,id:'v',r:3,alvos:[]}]};
+for(const [formando,visivel,quantidade] of [[true,true,0],[false,true,1],[false,false,0]]){
+  const out=[];
+  continuos(out,t,f,mapa,100,{efxv:visivel},new Map(),new Set(formando?['a:conj:v']:[]));
+  assert.equal(out.length,quantidade);
+  if(quantidade)assert.equal(out[0].tok,t.id);
+}
+assert.equal(janela(VELOZ,true).uni.fim,1);
+assert.equal(janela(VELOZ).uni.fim,0);
+console.log('OK · Lufada e Fissura II em oito direções, encantamentos, eletricidade e limpeza');

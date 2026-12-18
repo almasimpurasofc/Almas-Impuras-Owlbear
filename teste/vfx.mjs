@@ -69,6 +69,14 @@ const lento=reproduzir({...local,updateItems:()=>new Promise(r=>{liberar=r;})},i
 await proxima();
 await avancar();
 assert.equal(pendentes.size+timers.size,0);
+// Se o prazo venceu durante o envio, o próximo quadro sai ao liberar
+// o lote. Um único envio, mesmo com dois intervalos perdidos.
+hora+=38;
+const primeiro=liberar;
+liberar();
+await proxima();
+assert.notEqual(liberar,primeiro);
+assert.equal(pendentes.size+timers.size,0);
 hora+=1300;
 liberar();
 await proxima();
@@ -150,6 +158,9 @@ assert.equal(inclusoes[0].dados.items.length,3);
 assert.equal(remocoes.length,1);
 assert.deepEqual(remocoes[0].dados.ids,['l0','l1','l2']);
 assert.ok(enviosTrio.length>=100);
+const ocultas=enviosTrio.flatMap(m=>m.dados.updates).filter(u=>u.visible===false);
+assert.deepEqual(ocultas.map(u=>u.id),['l0','l1']);
+assert.ok(ocultas.every(u=>u.uniforms[0].value===1));
 assert.ok(enviosTrio.reduce((s,m)=>s+m.dados.updates.length,0)<enviosTrio.length*2.4);
 assert.ok(!mensagens.some(m=>m.tipo.includes('GET')));
 assert.equal(new Set(enviosTrio[0].dados.updates.map(u=>u.uniforms[0].value)).size,1);

@@ -50,6 +50,9 @@ const passo=1000/60;
 function agendar(fila){
   if(fila.ocupada||fila.timer!=null||!fila.itens.size)return;
   const espera=Math.min(...Array.from(fila.itens,v=>v.proximo))-performance.now();
+  // Se o SDK devolveu o lote depois do prazo, já podemos enviar a fase
+  // atual. Esperar outro rAF aqui ampliaria a pausa no quadro mais caro.
+  if(espera<=0)return void quadro(fila);
   const raf=typeof requestAnimationFrame==='function'&&espera<=passo+1;
   const tocar=()=>quadro(fila);
   if(raf)fila.raf=requestAnimationFrame(tocar);

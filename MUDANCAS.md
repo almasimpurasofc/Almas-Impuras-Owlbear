@@ -4,6 +4,20 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.24.0 — Fluidez de Lanças e Fogo, magias novas e Eletricidade · Codex · main · 2026-12-18
+
+- O autor relatou uma pausa no mesmo ponto a cada lançamento. Em `src/vfx.js`, se o SDK responder depois do prazo do próximo quadro, a fila envia a fase atual assim que a resposta chega. Continua com um único envio em andamento, sem repetir quadros atrasados. Frequência, duração e qualidade permanecem as mesmas.
+- Lanças encerra o desenho de cada projétil já transparente e limita os cálculos das lascas à região que cada uma alcança. Estouro, Explosão e Mãos descartam trabalho fora das máscaras e da faixa das brasas. O desenho da Lâmina foi mantido intacto. Em Skia, 405 quadros em alta a 150 px por casa foram idênticos à referência restaurada em 0.22.2. Outros 672 quadros de áreas foram conferidos nas oito direções, nos dois orçamentos de partículas.
+- Medição local em Skia CPU, três passagens intercaladas, mediana por quadro. O percentil 95 de Lanças passou de 40,54 para 33,97 ms e o de Estouro de 64,02 para 55,13 ms. Nos cones, caíram as medianas de Explosão e Mãos, com variação nos picos entre execuções. A mesa simulada permite atrasar a resposta do SDK, mas não reproduz a GPU do jogador. A pausa específica ainda precisa de conferência em sala real.
+- Fonte para as magias novas e Eletricidade em [Almas Impuras 2e — Alta Qualidade](https://drive.google.com/file/d/1B0Os9NKKc2I6K70ZXoMEUNIXubPu_LLf/view), capítulo 7, edição de 18/12. A integração partiu da 0.23.2. Preservados o catálogo, o pagamento de mana e os eventos compartilhados.
+- Lufada de Vento conserva as nove rajadas, alinhadas à mira de duas casas de largura. Correntes permanecem na área confirmada durante a concentração. Fissura II abre placas ramificadas, com progressão a partir da origem inclusive para eventos em cone. Fissura e Fissura I continuam com o desenho anterior.
+- `src/vfx-armas.js` anima Envolver Elemento I e II com o elemento do evento ou a mana do conjurador. O grau II acrescenta uma contraespiral e um selo. Só há custos na tabela para esses dois nomes. Mantidos o alvo e a duração do catálogo, sem criar regras de combate.
+- Golpe Elétrico concentra a descarga no arco do ataque. Golpe Veloz acompanha o conjurador e se dissipa quando o efeito sai de `efx`. A mesa retira o efeito em caso de acerto antes das três rodadas. O observador que entra durante a magia vê apenas o estado sustentado.
+- Passaram a compilação, a geração da biblioteca, 12 arquivos de testes da extensão e 9 verificações de compatibilidade do Mestre. A suíte de ponta a ponta passou com 250 verificações. Após os ajustes de Lufada e dos novos desenhos, o bloco com mestre e jogador passou separadamente com 15 verificações, incluindo duas novas. Chromium com toque simulado e CPU limitada verificou execução e limpeza em 11 magias. A advertência do Vite sobre fontes.css é anterior e o arquivo consta em dist.
+- [Prévia, roteiro de teste e pendências](docs/PROGRESSO-VFX.md). Aguardar avaliação antes de Trevas. Reverter com `git revert` deste commit.
+
+---
+
 ## 0.23.2 — Passo Nebuloso · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
 
 - **Pedido do autor (PDF corrigido):** Passo Nebuloso Básico passa a se chamar **Passo Nebuloso**.

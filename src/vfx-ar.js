@@ -171,3 +171,33 @@ export function janelaAr(nome,a,b,d){
   }
   return {position,uni,lado:2*margem,mover:viagem?mover:undefined};
 }
+
+// Lufada mantém as nove rajadas da conjuração. Durante a concentração,
+// cada casa lê o mesmo campo de vento, na direção confirmada pela mira.
+export const LUFADA='Lufada de Vento';
+export const vento=`
+uniform float time;
+uniform float2 size;
+uniform float2 eixo;
+uniform float2 deslocamento;
+half4 main(float2 coord){
+  float2 p=coord/size+deslocamento;
+  float x=dot(p,eixo),y=dot(p,float2(-eixo.y,eixo.x));
+  float u=x-time*1.82;
+  float faixa=3.*y+.32*sin(3.2*u+y)+.16*sin(7.*u+1.7*y);
+  float k=floor(faixa);
+  float cauda=fract(.47*u+.317*k);
+  float d=abs(fract(faixa)-.5);
+  float fio=(1.-smoothstep(.012,.065,d))*smoothstep(.23,.93,cauda)*(1.-smoothstep(.94,1.,cauda));
+  float pena=1.-smoothstep(.11,.28,d+8.*abs(cauda-.94));
+  float a=.48*fio+.36*pena;
+  return half4(half3(float3(.68,.96,1.)*a),half(a));
+}`;
+export function persistirVento(out,id,cel,d,area){
+  const rad=area.ang*Math.PI/180,eixo={x:Math.cos(rad),y:Math.sin(rad)};
+  const [x,y]=area.o;
+  for(const [i,j] of cel){
+    out.push({id:id+':vento:'+i+','+j,tipo:'aura',sksl:LUFADA,x:i*d,y:j*d,w:d,camada:'DRAWING',z:.25,
+      uni:[{name:'eixo',value:eixo},{name:'deslocamento',value:{x:i-x,y:j-y}}]});
+  }
+}

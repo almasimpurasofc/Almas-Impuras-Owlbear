@@ -39,6 +39,7 @@ export function areaConfigurada(n,origem,p,D,tamanho){
   const m=magiaDe(n); if(!m)return;
   const blk=blocoToken(origem,D),R=Math.max(1,Math.round((tamanho>0&&tamanho<=60?tamanho:m.t)/1.5));
   const area={f:m.f,R};
+  if(m.f==='reta'&&m.l)area.W=Math.max(1,Math.round(m.l/1.5));
   if(m.f==='emanacao')area.blk=blk;
   else if(!p)return;
   else if(m.f==='quadrado')area.box=[Math.round(p.x/D-R/2),Math.round(p.y/D-R/2),R,R];

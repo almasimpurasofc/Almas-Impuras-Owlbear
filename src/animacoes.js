@@ -1,10 +1,11 @@
 // Quadros vetoriais no cliente. Nenhuma trajetória é gravada como item da cena.
+import {armas,janelaArma,VELOZ,persistirVeloz} from './vfx-armas.js';
 import {fogo,LAMINA,janelasFogo,persistirFogo} from './vfx-fogo.js';
 import { AJUDANTE } from './terra.js';
 import { acabouAjudante } from './ajudante.js';
 import {terra,janelasTerra,persistirTerra} from './vfx-terra.js';
 import {agua,janelaAgua,persistirAgua,uniformes} from './vfx-agua.js';
-import {ar,janelaAr} from './vfx-ar.js';
+import {ar,janelaAr,LUFADA,persistirVento} from './vfx-ar.js';
 import {reproduzir,reproduzirLote} from './vfx.js';
 import OBR,{buildPath,buildEffect,Command} from '@owlbear-rodeo/sdk';
 import {novoId,fichaDe,nomeAtual} from './comum.js';
@@ -47,7 +48,15 @@ function dados(t,e,visiveis,d){
     ? {f:a.f,R:Math.max(1,Math.round((e.tamanho>0&&e.tamanho<=60?e.tamanho:a.t)/1.5)),ang:e.area.ang,o:e.area.o} : areaConfigurada(e.n,t,pontos[0],d,e.tamanho));
   let cel=[],centro;
   if(area){
+    if(area.f==='reta'&&a?.l)area.W=Math.max(1,Math.round(a.l/1.5));
     cel=celulas(area);
+    // O cone é enumerado por coluna na grade. Abrir a fratura a partir
+    // da origem, na mesma sequência usada para liberar a poeira.
+    if(e.n==='Fissura II'&&area.f==='cone'){
+      const [x,y]=area.o;
+      const dist=([i,j])=>(i+.5-x)**2+(j+.5-y)**2;
+      cel.sort((a,b)=>dist(a)-dist(b));
+    }
     if(cel.length)centro={x:d*(.5+cel.reduce((s,v)=>s+v[0],0)/cel.length),y:d*(.5+cel.reduce((s,v)=>s+v[1],0)/cel.length)};
   }
   const destinos=centro?[centro]:e.alvos?.length?alvos:pontosOuOrigem(pontos,de);
@@ -62,6 +71,7 @@ uniform vec2 size;
 uniform float fase;
 uniform float2 direcao;
 uniform float aberta;
+uniform float ramos;
 half4 main(float2 coord){
   if(aberta<.5)return half4(0.);
   vec2 p=coord/size;
@@ -75,6 +85,11 @@ half4 main(float2 coord){
   float y=dot(q,vec2(-direcao.y,direcao.x))+.107*sin(9.*x)+.055*sin(17.*x);
   float veio=1.-smoothstep(.035,.15,abs(y));
   float degrau=1.-smoothstep(.0,.24,abs(y-.15));
+  if(ramos>.5){
+    float ramo=abs(abs(y)-max(0.,.49+.53*x+.084*sin(12.*x)));
+    veio=max(veio,1.-smoothstep(.012,.11,ramo));
+    degrau=max(degrau,.78*(1.-smoothstep(0.,.12,abs(ramo-.13))));
+  }
   cor=mix(cor,vec3(.19,.087,.043),.91*veio)+vec3(.38,.27,.14)*degrau;
   a=min(.94,a+.56*veio+.26*degrau);
   return half4(half3(min(cor,vec3(1.))*a),half(a));
@@ -82,7 +97,7 @@ half4 main(float2 coord){
 export function continuos(out,origem,f,visiveis,d,C,indices,formando){
   if(!f.efx?.length||C.efxv===false)return;
   for(const e of f.efx){
-    const {cel,destinos,area}=dados(origem,e,visiveis,d);
+    const {de,cel,destinos,area}=dados(origem,e,visiveis,d);
     const [cor,luz]=coresEfx(e.el,f.mana);
     const id=origem.id+':conj:'+e.id;
     if(Object.hasOwn(agua,e.n)){
@@ -92,7 +107,11 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
     if(/^Fissura( I{1,2})?$/.test(e.n)){
       const ang=(area?.ang||0)*Math.PI/180;
       for(const [k,[i,j]] of cel.entries())out.push({fissura:id,atraso:terra.Fissura[0]*(k+.52)/cel.length,id:id+':poeira:'+i+','+j,x:i*d,y:j*d,w:d,tipo:'aura',sksl:'poeira',
-        uni:[{name:'aberta',value:1},{name:'fase',value:i*1.7+j*2.3},{name:'direcao',value:{x:Math.cos(ang),y:Math.sin(ang)}}],z:.2,camada:'DRAWING'});
+        uni:[{name:'aberta',value:1},{name:'ramos',value:Number(e.n==='Fissura II')},{name:'fase',value:i*1.7+j*2.3},{name:'direcao',value:{x:Math.cos(ang),y:Math.sin(ang)}}],z:.2,camada:'DRAWING'});
+      continue;
+    }
+    if(e.n===VELOZ){
+      if(!formando?.has(id))persistirVeloz(out,id,de,d);
       continue;
     }
     if(e.n===LAMINA){
@@ -105,6 +124,10 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
       continue;
     }
     if(cel.length)out.push({id:id+':chao',x:0,y:0,tipo:'forma',cmd:contornoCmd(cel,d),cor,borda:luz,bw:.016*d,opac:.16,z:.2,camada:'DRAWING'});
+    if(e.n===LUFADA){
+      if(cel.length)persistirVento(out,id,cel,d,area);
+      continue;
+    }
     // O contorno continua no chão. Só os beneficiários na área recebem a aura.
     let ativos=destinos;
     if(seletiva(e.n)&&e.alvos?.length){
@@ -129,7 +152,7 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
   }
 }
 
-function quadro(n,k,de,p,d,t,cel,cores){
+function quadro(n,k,de,p,d,t,cel,cores,area){
   const [base,luz]=cores,angulo=Math.atan2(p.y-de.y,p.x-de.x);
   const partes=[], add=(cmd,cor,preenchimento,borda,esp=.019,op=1)=>partes.push({cmd,cor,preenchimento,borda,esp:esp*d,op});
   const fim=1-limite((t-.74)/.26), impacto=limite((t-.54)/.38);
@@ -218,18 +241,26 @@ function quadro(n,k,de,p,d,t,cel,cores){
     });
     add(pol(pontos,false),base,0,base,.115,fim);
     add(pol(pontos,false),base,0,luz,.036,fim);
-  }else if(n==='Lufada de Vento'&&cel.length){
-    // Rajadas correm do conjurador ao fim da linha (6 m × 3 m), em faixas paralelas, e se desfazem no fim.
-    const cx=cel.reduce((v,[i])=>v+(i+.5)*d,0)/cel.length,cy=cel.reduce((v,[,j])=>v+(j+.5)*d,0)/cel.length;
-    const ang=Math.atan2(cy-de.y,cx-de.x),ux=Math.cos(ang),uy=Math.sin(ang);
-    const comp=Math.max(d,...cel.map(([i,j])=>((i+.5)*d-de.x)*ux+((j+.5)*d-de.y)*uy))+d*.5;
+  }else if(n===LUFADA&&cel.length>=2){
+    // A largura par desloca o centro em meia casa. Partir do primeiro
+    // par da mira, mesmo que o conjurador tenha se movido após confirmar.
+    const ang=area.ang*Math.PI/180,ux=Math.cos(ang),uy=Math.sin(ang);
+    const passo=d/Math.max(Math.abs(ux),Math.abs(uy));
+    const x=(cel[0][0]+cel[1][0]+1)*d/2-ux*passo/2;
+    const y=(cel[0][1]+cel[1][1]+1)*d/2-uy*passo/2;
+    const comp=cel.length/2*passo;
     for(let j=0;j<9;j++){
-      const faixa=((j%3)-1)*d*.62+Math.sin(j*2.1)*d*.12,q=(t*1.35+j*.137)%1,cab=q*comp,cauda=Math.max(0,cab-d*(1.1+.5*(j%2)));
-      const pts=Array.from({length:12},(_,k)=>{const u=cauda+(cab-cauda)*k/11,o=faixa+Math.sin(u/d*2.6+j)*d*.09*(1-k/11);
-        return [de.x+ux*u-uy*o,de.y+uy*u+ux*o];});
+      const faixa=((j%3)-1)*.62+Math.sin(j*2.1)*.12,q=(t*1.35+j*.137)%1,cab=q*comp,cauda=Math.max(0,cab-d*(1.1+.5*(j%2)));
+      const pts=Array.from({length:12},(_,k)=>{
+        const u=cauda+(cab-cauda)*k/11,o=d*(faixa+Math.sin(u/d*2.6+j)*.09*(1-k/11));
+        // Na diagonal, inclinar as faixas acompanhando o degrau da grade.
+        if(Math.abs(ux*uy)>.49){
+          return [x+ux*u,y+uy*u+o*.52];
+        }
+        return [x+ux*u-uy*o,y+uy*u+ux*o];
+      });
       add(pol(pts,false),base,0,j%3===1?luz:'#e8fbff',.04+.02*(j%2),fim*Math.sin(Math.PI*Math.min(1,q*1.15)));
     }
-    add(pol([[de.x-uy*d*.95,de.y+ux*d*.95],[de.x+ux*comp-uy*d*.95,de.y+uy*comp+ux*d*.95],[de.x+ux*comp+uy*d*.95,de.y+uy*comp-ux*d*.95],[de.x+uy*d*.95,de.y-ux*d*.95]]),base,.06,luz,.01,fim*.6);
   }else if(cel.length){
     // Frentes de onda passam pelas casas na ordem da distância ao centro ou ao lançador.
     const centro=/cone|reta/.test(magiaDe(n)?.f)?de:p;
@@ -284,8 +315,11 @@ export async function animar(t,e,tokens,d,C,sinal){
   const {de,destinos,cel,area}=dados(t,e,tokens,d);
   if(!destinos.length)return;
   const deFogo=Object.hasOwn(fogo,e.n);
-  if(deFogo||Object.hasOwn(terra,e.n)){
-    const itens=deFogo?janelasFogo(e,destinos[0],d,cel,area):janelasTerra(e,de,destinos,d,cel,area);
+  const deArma=Object.hasOwn(armas,e.n);
+  if(deFogo||deArma||Object.hasOwn(terra,e.n)){
+    const mana=deArma?fichaDe(t)?.mana:null;
+    const itens=deArma?[janelaArma(e,de,destinos[0],d,mana,coresEfx(e.el,mana))]:
+      deFogo?janelasFogo(e,destinos[0],d,cel,area):janelasTerra(e,de,destinos,d,cel,area);
     if(!itens.length)return;
     const partes=itens.map(j=>{
       const b=buildEffect().id(novoId()).name(e.n).effectType('STANDALONE').blendMode('SRC_OVER')
@@ -320,7 +354,7 @@ export async function animar(t,e,tokens,d,C,sinal){
     return reproduzir(OBR.scene.local,item,ms,C.qual==='desempenho',mover);
   }
   const cores=coresEfx(e.el,fichaDe(t)?.mana);
-  const quadros=u=>destinos.flatMap(p=>quadro(e.n,e.k,de,p,d,u,cel,cores));
+  const quadros=u=>destinos.flatMap(p=>quadro(e.n,e.k,de,p,d,u,cel,cores,area));
   const id=novoId(),cmd=part=>part.cmd.length?part.cmd:[[Command.MOVE,0,0],[Command.LINE,0,0]];
   const lista=quadros(.01).map((v,i)=>buildPath().id(id+':'+i).name(e.n).locked(true).disableHit(true).layer('ATTACHMENT')
     .commands(cmd(v)).strokeColor(v.borda).strokeWidth(v.esp).strokeOpacity(v.op).fillColor(v.cor).fillOpacity(v.preenchimento*v.op).build());
