@@ -1,7 +1,7 @@
 import { vidaAjudante } from './ajudante.js';
 import { AJUDANTE, DANCA, gastarLamina, laminas } from './terra.js';
 import { dirigidos, emFuria } from './automaticos.js';
-import { alcances, exigeOpcao, validaOpcao } from './opcoes-magia.js';
+import { alcances, exigeOpcao, validaOpcao, envolve, ELEM_ENVOLVER } from './opcoes-magia.js';
 import { limite, perto, seletiva, alcance, alcance9 } from './limites.js';
 import OBR, { buildPath, buildText, Command } from '@owlbear-rodeo/sdk';
 import { conhecida, grupoDe, custoEscolha } from './escolhas.js';
@@ -35,10 +35,12 @@ function destino(e){
 export function areaDe(n,origem,p,D){
   return areaConfigurada(n,origem,p,D);
 }
-export function areaConfigurada(n,origem,p,D,tamanho){
-  const m=magiaDe(n); if(!m)return;
+export function areaConfigurada(n,origem,p,D,tamanho,op){
+  let m=magiaDe(n); if(!m)return;
+  if(m.alt&&op?.forma===m.alt.f)m={...m,...m.alt};   // Fissura II em cone
   const blk=blocoToken(origem,D),R=Math.max(1,Math.round((tamanho>0&&tamanho<=60?tamanho:m.t)/1.5));
   const area={f:m.f,R};
+  if(m.f==='reta'&&m.l)area.W=Math.max(1,Math.round(m.l/1.5));   // Lufada de Vento: 3 m de largura
   if(m.f==='emanacao')area.blk=blk;
   else if(!p)return;
   else if(m.f==='quadrado')area.box=[Math.round(p.x/D-R/2),Math.round(p.y/D-R/2),R,R];
@@ -46,6 +48,12 @@ export function areaConfigurada(n,origem,p,D,tamanho){
   else{
     area.ang=45*Math.round(Math.atan2(p.y/D-blk.y-blk.n/2,p.x/D-blk.x-blk.n/2)*4/Math.PI);
     area.o=saida(blk,area.ang);
+    if(area.W>1){   // lado da largura extra: o lado da linha em que o jogador tocou
+      // mesmo eixo de celulas(): linha mais horizontal → lado em y; mais vertical → lado em x
+      const r=area.ang*Math.PI/180,cx=blk.x+blk.n/2,cy=blk.y+blk.n/2,dx=p.x/D-cx,dy=p.y/D-cy,mx=Math.abs(Math.cos(r))>=Math.abs(Math.sin(r))-1e-9;
+      const lat=mx?dy-dx*Math.tan(r):dx-dy/Math.tan(r);
+      area.lado=lat<0?-1:1;
+    }
   }
   return area;
 }
@@ -56,19 +64,30 @@ export function instalarMira(ctx){
   const visivel=t=>t && (t.visible || ctx.papel()==='GM') && ['CHARACTER','MOUNT','PROP'].includes(t.layer);
   const autorizado=t=>visivel(t)&&fichaDe(t)&&podeEditar(t,fichaDe(t),ctx.papel(),OBR.player.id);
   const ler=async id=>(await OBR.scene.items.getItems([id]))[0];
-  const faltaOpcao=()=>exigeOpcao(s.n)&&!s.op;
+  /* Envolver Elemento sai com o elemento primordial do conjurador; só pergunta se ele não tiver um */
+  const faltaOpcao=()=>{
+    if(envolve(s.n)){
+      const m=s.de&&fichaDe(s.de)?.mana?.[0];
+      if(s.opAuto&&s.op?.mana!==m){s.op=null;s.opAuto=false;}   // trocou de conjurador
+      if(!s.op){
+        if(!s.de)return false;
+        if(ELEM_ENVOLVER.includes(m)){s.op={mana:m};s.opAuto=true;}
+      }
+    }
+    return exigeOpcao(s.n)&&!s.op;
+  };
   const tamanho=()=>{const a=magiaDe(s.n);return !!a&&!a.al;};
   const sangue=()=>s.n==='Flecha de Sangue';
   const metrosMira=()=>s.lamina?9:!tamanho()&&s.m || alcance(s.n) ||
     (sangue()?1.5:s.n===AJUDANTE?7.5:['Arremessar Rocha','Cacos de Gelo'].includes(s.n)?15:['Absorção Sanguínea','Bênção de Aqua','Deteriorar Ferimento','Estouro Gélido','Chão Escorregadio','Nuvem de Neblina'].includes(s.n)?9:0) || (s.n==='Fissura no Ar'?15:
     s.n==='Invocar Espírito da Natureza I'?6:s.n==='Retorno'&&s.op?.mesmaOrigem?9:0);
-  const areaAtual=()=>areaConfigurada(s.n,s.de,s.pontos[0],D(),tamanho()?s.m:null);
+  const areaAtual=()=>areaConfigurada(s.n,s.de,s.pontos[0],D(),tamanho()?s.m:null,s.op);
   function config(){
     if(s.lamina)return null;
     const e=efeitoDe(s.n);
     if(e?.c!=='Magia')return null;
     const baseR=s.de&&e.cont?rodadasEfeito(fichaDe(s.de),e)||e.r:e.r;
-    const baseM=tamanho()?magiaDe(s.n).t+' m':sangue()?'1,5 m da vítima':['Flecha Gélida','Volí Tyfónas'].includes(s.n)?'Arma':s.n==='Passo Nebuloso'?'6 m':alcances[s.n];
+    const baseM=tamanho()?(s.op?.forma==='cone'&&magiaDe(s.n).alt?'Cone '+magiaDe(s.n).alt.t:magiaDe(s.n).t)+' m':sangue()?'1,5 m da vítima':['Flecha Gélida','Volí Tyfónas'].includes(s.n)?'Arma':s.n==='Passo Nebuloso'?'6 m':alcances[s.n];
     return {r:s.r,m:s.m,baseR,baseM,tamanho:tamanho()};
   }
   const pontoPendente=()=>s.n==='Equinócio'&&!s.pontos.length;

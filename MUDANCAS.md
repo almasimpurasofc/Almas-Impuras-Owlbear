@@ -4,6 +4,25 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.23.3 — Correções de Envolver Elemento, busca, Fissura II e Lufada de Vento · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
+
+- **Relato do autor (vídeos no celular):** Envolver Elemento não conjurava, a busca de Efeitos e Magias não filtrava, a Fissura II não oferecia linha ou cone e a Lufada de Vento só funcionava para um lado.
+- **Envolver Elemento:**
+  - **causa:** sem elemento fixo, o custo ficava `null` e o Confirmar não liberava;
+  - **correção:** `conjurar.js` (`faltaOpcao`) usa a mana primordial do conjurador (`s.opAuto`, refeito se o conjurador mudar). Só pergunta o elemento (`confirmar.js`, `ELEM_ENVOLVER` em `opcoes-magia.js`) quando a criatura não tem mana primordial, como o autor pediu. O elemento colore o efeito.
+- **Busca:**
+  - **causa:** um comentário que coloquei na 0.23.0 em `filtraBib` (`painel.js`) desligava o `ws.every(...)` da busca;
+  - **correção:** comentário tirado da linha da condição.
+- **Fissura II:** antes de mirar, a mira pergunta "Linha de 9 m" ou "Cone de 4,5 m" (`exigeOpcao`/`validaOpcao`, `confirmar.js`). `areaConfigurada(..., op)` usa o `alt` do cone; a animação recebe a forma pelo efeito.
+- **Lufada de Vento:**
+  - a mira não passava a largura de 3 m: `areaConfigurada` agora põe `W` (2 casas) e `lado`;
+  - com largura par, a casa a mais vai para o lado em que o jogador tocou (`areas.js`, `celulas`), nas quatro direções;
+  - a animação usa `W` e `lado` da área guardada.
+- **Testes:** no `teste/e2e.cjs`, Envolver sem pergunta e com 5 PM, Fissura II em cone (R 3, 9 PM), Lufada para a direita e para a esquerda com `W` 2 e a busca "Fissura" com três resultados. Os efeitos criados no teste são restaurados depois. Passaram `npm run build`, os `teste/*.mjs` e o e2e (255 verificações).
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 0.23.2 — Passo Nebuloso · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
 
 - **Pedido do autor (PDF corrigido):** Passo Nebuloso Básico passa a se chamar **Passo Nebuloso**.

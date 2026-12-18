@@ -1,7 +1,7 @@
 import OBR from '@owlbear-rodeo/sdk';
 import { ajustes, calcular } from "./custo.js";
 import { canalMira, MIRA } from './mira.js';
-import { bestas, geloComAtaque } from './opcoes-magia.js';
+import { bestas, geloComAtaque, envolve, ELEM_ENVOLVER } from './opcoes-magia.js';
 OBR.onReady(()=>{
   const canal=canalMira(),id=new URLSearchParams(location.search).get('id');
   const enviar=(acao,extras={})=>canal.postMessage({acao,id,...extras});
@@ -22,6 +22,8 @@ OBR.onReady(()=>{
   function preparar(n){
     const usar=op=>enviar('opcao',{op});
     if(geloComAtaque(n))passo('A mesa confirmou o acerto do ataque?',[['Só disparo',()=>usar({acerto:false})],['Acertou',()=>usar({acerto:true})]]);
+    if(n==='Fissura II')passo('Qual forma a Fissura II toma?',[['Linha de 9 m',()=>usar({forma:'reta'})],['Cone de 4,5 m',()=>usar({forma:'cone'})]]);
+    if(envolve(n))passo('Qual elemento envolve a arma?',ELEM_ENVOLVER.map(mana=>[mana,()=>usar({mana})]));
     if(n==='Equinócio')passo('Qual aspecto rege a magia?',['Dia','Noite'].map(fase=>[fase,()=>usar({fase})]));
     if(n==='Retorno')passo('Ainda está no ponto do arremesso?',[
       ['Sim · retorno',()=>usar({mesmaOrigem:true})],['Não · só na arma',()=>usar({mesmaOrigem:false})]]);

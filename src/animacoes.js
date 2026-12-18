@@ -44,7 +44,7 @@ function dados(t,e,visiveis,d){
     Array.isArray(e.area.o)&&e.area.o.every(Number.isFinite)&&Number.isFinite(e.area.ang)&&
     {f:'cone',o:e.area.o,ang:e.area.ang,R:Math.max(1,Math.round((e.tamanho>0&&e.tamanho<=60?e.tamanho:a.t)/1.5))};
   const area=areaFissura(e) || cone || a && (a.f==='reta' && e.area && e.area.f===a.f && Number.isFinite(e.area.ang) && Array.isArray(e.area.o) && e.area.o.length===2 && e.area.o.every(Number.isFinite)
-    ? {f:a.f,R:Math.max(1,Math.round((e.tamanho>0&&e.tamanho<=60?e.tamanho:a.t)/1.5)),ang:e.area.ang,o:e.area.o} : areaConfigurada(e.n,t,pontos[0],d,e.tamanho));
+    ? {f:a.f,R:Math.max(1,Math.round((e.tamanho>0&&e.tamanho<=60?e.tamanho:a.t)/1.5)),ang:e.area.ang,o:e.area.o,W:e.area.W,lado:e.area.lado} : areaConfigurada(e.n,t,pontos[0],d,e.tamanho,e));
   let cel=[],centro;
   if(area){
     cel=celulas(area);

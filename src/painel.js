@@ -436,7 +436,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     let n = 0;
     for (const c of box.querySelectorAll('.efc')) {
       const ok = (bib.aba !== 'fav' || fv.includes(c.dataset.k)) && (!bib.tipo || c.dataset.g === bib.tipo) && (!bib.classe || c.dataset.cl === bib.classe)
-        && (!bib.mana || (bib.mana === '-' ? !c.dataset.el : c.dataset.el === bib.mana || !!c.dataset.v))   // Vários Elementos: em todos && ws.every(w => c.dataset.busca.includes(w));
+        // Vários Elementos (data-v) aparece em todos os filtros de mana
+        && (!bib.mana || (bib.mana === '-' ? !c.dataset.el : c.dataset.el === bib.mana || !!c.dataset.v)) && ws.every(w => c.dataset.busca.includes(w));
       c.hidden = !ok; if (ok) n++;
     }
     const v = box.querySelector('.bib-vazio');

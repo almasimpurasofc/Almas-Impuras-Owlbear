@@ -412,6 +412,7 @@ servidor.listen(0, async () => {
       if(n==='Flecha Gélida')await opcao('Acertou');
       if(n==='Retorno')await opcao('Sim · retorno');
       if(n==='Equinócio')await opcao('Noite');
+      if(n==='Fissura II')await opcao('Cone de 4,5 m');
       if(n==='Invocar Espírito da Natureza I'){await opcao('Céus');await opcao('Ar');}
       await espera(250);await tocar(0);await tocar(1);
     };
@@ -562,6 +563,26 @@ servidor.listen(0, async () => {
     await p.evaluate(v=>window.__obr.itens[1].position=v,onde);await emite(p,'itens');await espera(380);
     await fimMira('ok');
     confere('palma sobre o círculo confirmado',(await disparos())[1]?.area?.f==='circulo' && (await disparos())[1]?.area?.R===1 && await p.evaluate(()=>window.__obr.locais.some(x=>x.name==='Palma de Thenebris I')));
+    // 0.23.3: Envolver Elemento com a mana primordial (Terra) sem perguntar; Fissura II em cone; Lufada de Vento para os dois lados
+    const efxAntes=await p.evaluate(()=>JSON.stringify(window.__obr.itens.map(i=>i.metadata['br.almasimpuras/ficha']?.efx||null)));
+    await dadosPM({pm:40,pmm:40});
+    await iniciar('Envolver Elemento I');
+    confere('Envolver Elemento não pergunta o elemento de quem tem mana primordial',!await p.frameLocator('#miraTeste').locator('#antes').isVisible());
+    await fimMira('ok');
+    confere('Envolver Elemento conjura e desconta 5 PM',await saldo()===35);
+    await iniciar('Fissura II');await fimMira('ok');
+    confere('Fissura II em cone de 4,5 m com 9 PM',(await disparos()).at(-1)?.area?.f==='cone'&&(await disparos()).at(-1)?.area?.R===3&&await saldo()===26);
+    await iniciar('Lufada de Vento');await fimMira('ok');
+    const direita=(await disparos()).at(-1)?.area;
+    await p.evaluate(()=>{const c=new BroadcastChannel('br.almasimpuras/conjurar/sala/eu');c.postMessage({acao:'iniciar',n:'Lufada de Vento'});c.close();});
+    await p.waitForSelector('#miraTeste',{state:'attached',timeout:3500});await espera(250);await tocar(0);
+    await p.evaluate(()=>{const E=window.__obr;E.modos[E.modoAtivo].onToolClick({}, {pointerPosition:{x:-260,y:150}});});await espera(120);
+    await fimMira('ok');
+    const esquerda=(await disparos()).at(-1)?.area;
+    confere('Lufada de Vento para a direita e para a esquerda, com 3 m de largura',direita?.W===2&&esquerda?.W===2&&Math.abs(direita.ang)<90&&Math.abs(esquerda.ang)>90&&await saldo()===10,JSON.stringify([direita,esquerda]));
+    // os efeitos contínuos destas três ficam fora dos testes seguintes (poeira da Fissura, contagem de efeitos)
+    await p.evaluate(a=>{JSON.parse(a).forEach((e,i)=>{const f=window.__obr.itens[i].metadata['br.almasimpuras/ficha'];if(f)f.efx=e||[];});},efxAntes);
+    await emite(p,'itens');await espera(300);
     const pos=()=>p.evaluate(()=>window.__obr.itens.slice(0,2).map(i=>i.position));
     const antes=await pos();
     await iniciar('Passo Nebuloso');await abrirGasto();
@@ -838,8 +859,12 @@ servidor.listen(0, async () => {
     await janela.locator('[data-bab=todos]').click();
     await janela.locator('[data-fav="n:Palma de Thenebris II"]').click();
     await janela.locator('[data-bab=fav]').click();await espera(150);
+    const buscaBib=janela.locator('.efl.bib').locator('xpath=..').locator('[data-efb]');
     const visiveis=()=>janela.locator('.efl.bib .efc:not([hidden])').evaluateAll(l=>l.map(x=>x.dataset.k));
     confere('aba Favoritos mostra só a estrela marcada',(await visiveis()).join()==='n:Palma de Thenebris II');
+    await janela.locator('[data-bab=todos]').click();await buscaBib.pressSequentially('Fissura',{delay:20});await espera(150);
+    confere('busca filtra a lista de Efeitos e Magias',(await visiveis()).join()==='n:Fissura I,n:Fissura II,n:Fissura no Ar');
+    await buscaBib.fill('');await janela.locator('[data-bab=fav]').click();await espera(100);
     await janela.locator('[data-bab=todos]').click();await janela.locator('[data-bf=mana]').selectOption('Trevas');await espera(150);
     const trevas=await visiveis();
     confere('filtro de mana',trevas.length>5&&trevas.includes('n:Redirecionar Ataque II')&&!trevas.includes('n:Fissura I')&&trevas.includes('n:Envolver Elemento I')&&trevas.includes('n:Invocar Espírito da Natureza I'));

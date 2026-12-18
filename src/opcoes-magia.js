@@ -63,10 +63,15 @@ export const alcances={
 };
 export const bestas={'Céus':['Ar','Eletricidade'],'Planícies':['Fogo','Terra'],'Mares':['Água']};
 export const geloComAtaque=n=>n==='Cacos de Gelo'||n==='Flecha Gélida';
-export const exigeOpcao=n=>geloComAtaque(n)||['Retorno','Equinócio','Invocar Espírito da Natureza I'].includes(n);
+/* 18/12: Fissura II escolhe linha de 9 m ou cone de 4,5 m; Envolver Elemento (Vários Elementos) escolhe o elemento */
+export const envolve=n=>n==='Envolver Elemento I'||n==='Envolver Elemento II';
+export const ELEM_ENVOLVER=['Água','Ar','Fogo','Terra','Eletricidade','Luz','Trevas'];
+export const exigeOpcao=n=>geloComAtaque(n)||envolve(n)||['Retorno','Equinócio','Invocar Espírito da Natureza I','Fissura II'].includes(n);
 export function validaOpcao(n,op){
   if(geloComAtaque(n)&&typeof op?.acerto==='boolean')return {acerto:op.acerto};
   if(n==='Retorno'&&typeof op?.mesmaOrigem==='boolean')return {mesmaOrigem:op.mesmaOrigem};
   if(n==='Equinócio'&&['Dia','Noite'].includes(op?.fase))return {fase:op.fase};
+  if(n==='Fissura II'&&['reta','cone'].includes(op?.forma))return {forma:op.forma};
+  if(envolve(n)&&ELEM_ENVOLVER.includes(op?.mana))return {mana:op.mana};
   if(n==='Invocar Espírito da Natureza I'&&Object.hasOwn(bestas,op?.besta)&&bestas[op.besta].includes(op.mana))return {besta:op.besta,mana:op.mana};
 }

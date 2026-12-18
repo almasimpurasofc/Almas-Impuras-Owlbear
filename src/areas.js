@@ -135,7 +135,9 @@ export function celulas(m) {
       const ca = a0 + sa * (k + 0.5), jb = Math.floor(b0 + (k + 0.5) * r + EPS);
       if (dist35(kk(ca - a0), kk(jb + 0.5 - b0)) > R) break;
       const ia = Math.floor(ca);
-      for (let w = -Math.floor((W - 1) / 2); w <= Math.ceil((W - 1) / 2); w++) mx ? add(ia, jb + w) : add(jb + w, ia);
+      // largura par (Lufada de Vento, 3 m = 2 casas): a casa a mais vai para o lado indicado (lado −1 ou +1)
+      const w0 = m.lado < 0 ? -Math.ceil((W - 1) / 2) : -Math.floor((W - 1) / 2);
+      for (let w = w0; w < w0 + W; w++) mx ? add(ia, jb + w) : add(jb + w, ia);
     }
   } else if (m.f === 'livre' && m.pts && m.pts.length > 2) {
     const xs = m.pts.map(p => p[0]), ys = m.pts.map(p => p[1]);
