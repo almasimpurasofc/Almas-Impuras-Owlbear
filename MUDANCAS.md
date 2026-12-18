@@ -4,6 +4,16 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.21.2 — Desativar as Asas Demoníacas · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
+
+- **Pedido do autor:** no voo do demônio, poder desativar também. Antes, com as asas ativas, Voo e altitude só permitia pousar (as asas ficavam até o fim do minuto).
+- **`src/painel.js`, seção Voo e altitude:** botão "Desativar Asas Demoníacas" (`data-a="desativarasas"`). Faz o mesmo que o fim do minuto em `iniciativa.js` (`asasR` 0 e altitude 0, `vooAtivo` falso) e não devolve o uso. Entra no histórico ("Desativou as Asas Demoníacas") e pode ser desfeito.
+- **Mantido:** Pousar continua mantendo as asas, e o botão das asas no menu do token segue desligado enquanto elas estão ativas.
+- **Testes:** `teste/e2e.cjs`, "desativar as Asas Demoníacas" (asas somem e o uso não volta); passaram `npm run build`, os `teste/*.mjs` e o e2e (235 verificações).
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 0.21.1 — Atalhos da janela Mais no PC · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
 
 - **Pedido do autor (vídeo no PC):** a barra de atalhos do alto não se movia. A barra de rolagem é escondida e a roda do mouse só rola na vertical.

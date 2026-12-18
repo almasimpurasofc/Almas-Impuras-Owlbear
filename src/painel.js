@@ -491,7 +491,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         <button class="btn main" data-voo="1" ${dis}>Subir 1,5 m</button></div>
         <p class="nt">Cada 1,5 m de subida custa 3 m de movimento. A altitude é arredondada para o quadrado mais próximo.</p>
         ${altura(f)?`<button class="btn o lg" data-voo="0" ${dis}>Pousar</button>`:''}
-        ${f.asasR>0?'<small>Pousar mantém as asas até o fim do minuto obrigatório.</small>':altura(f)||f.vooAtivo?`<button class="btn lg" data-a="desativarvoo" ${dis}>Desativar voo</button>`:''}
+        ${f.asasR>0?`<small>Pousar mantém as asas até o fim do minuto. Desativar encerra as asas agora, sem devolver o uso.</small><button class="btn lg" data-a="desativarasas" ${dis}>Desativar Asas Demoníacas</button>`:altura(f)||f.vooAtivo?`<button class="btn lg" data-a="desativarvoo" ${dis}>Desativar voo</button>`:''}
       `, ' · '+(altura(f)?metrosVoo(altura(f)):'No chão'))}
       ${sec('mana', 'Mana primordial e afinidades', `<div class="chips">${ELEMENTOS.map(([n, c]) => `<button data-mana="${esc(n)}" class="${f.mana.includes(n) ? 'on' : ''}" style="--c:${c}" ${dis}><i></i>${esc(n)}${f.mana[0] === n ? ' ★' : ''}</button>`).join('')}</div><p class="nt">A primeira marcada (★) é a mana primordial.</p>`)}
       ${sec('app', 'Ficha do app', `${f.app ? `<p class="nt"><b>${esc(f.app.n)}</b>${f.app.cls ? ' · ' + esc(f.app.cls) : ''}${f.app.raca ? ' · ' + esc(f.app.raca) : ''}<br>${f.app.uid ? 'Vinculado à conta do app: PV, PM, condições e contadores vão e voltam.' : 'Importado do app (sem sincronizar).'}</p>` : '<p class="nt">Traga o personagem da ficha de Almas Impuras: pelo código de compartilhar, pelo .json ou pela conta do app (sincroniza).</p>'}
@@ -755,6 +755,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       } catch(e){return OBR.notification.show(e.message,'WARNING');}
     }
     if(a==='desativarvoo')return voo(f=>f.asasR>0?null:{alturaQ:0,vooAtivo:false},'Desativou voo');
+    // como no fim do minuto: tira as asas e a altitude, sem devolver o uso
+    if(a==='desativarasas')return voo(f=>f.asasR>0?{asasR:0,alturaQ:0,vooAtivo:false}:null,'Desativou as Asas Demoníacas');
     if (b.dataset.voo!=null) {
       const delta=Number(b.dataset.voo);
       return voo(f=>({alturaQ:delta?Math.max(0,altura(f)+delta):0,vooAtivo:!(f.asasR>0)&&(delta>0||!!altura(f)||!!f.vooAtivo)}),delta>0?'Subiu 1,5 m':delta<0?'Desceu 1,5 m':'Pousou');

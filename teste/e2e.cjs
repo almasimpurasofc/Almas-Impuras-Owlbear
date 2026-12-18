@@ -746,6 +746,11 @@ servidor.listen(0, async () => {
     await vooD.locator('[data-sec=voo] summary').click({timeout:3000});
     await vooD.locator('[data-voo="0"]').click({timeout:3000});await espera(320);
     confere('pousar preserva o minuto obrigatório',await negras() && (await ficha(p,'t1')).asasR===10 && !(await ficha(p,'t1')).alturaQ && !(await vooD.locator('[data-a=desativarvoo]').count()));
+    // 0.21.2: dá para desativar as asas antes do fim do minuto, sem devolver o uso
+    await vooD.locator('[data-a=desativarasas]').click({timeout:3000});await espera(400);
+    confere('desativar as Asas Demoníacas',!await negras() && !(await ficha(p,'t1')).asasR && await asas.isDisabled());
+    await p.evaluate(()=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].asasR=10);
+    await emite(p,'itens');await espera(400);
     await vooD.locator('[data-a=fechar]').click();
     for(let i=0;i<9;i++){await pop.locator('[data-a=rodada]').click();await espera(120);}
     confere('asas ainda presentes na décima rodada',await negras() && (await ficha(p,'t1')).asasR===1);
