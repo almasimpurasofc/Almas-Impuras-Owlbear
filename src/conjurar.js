@@ -1,3 +1,4 @@
+import { vidaAjudante } from './ajudante.js';
 import { AJUDANTE, DANCA, gastarLamina, laminas } from './terra.js';
 import { dirigidos, emFuria } from './automaticos.js';
 import { alcances, exigeOpcao, validaOpcao } from './opcoes-magia.js';
@@ -15,7 +16,7 @@ const FERR_MIRA=MIRA+'/mapa';
 
 const opcionais={'Olhar do Campeão':{k:'fraco',el:'Neutro'},'Segredo Viçoso':{k:'cura',el:'Criação'}};
 const podeUsar=(f,n)=>n==='Olhar do Campeão'?f.app?.orig==='Campeão':n!=='Segredo Viçoso'||f.app?.segredosGaia?.includes(n);
-const locais=['Ajudante de Terra','Invocar Espírito da Natureza I','Passo Nebuloso Básico','Portal'];
+const locais=['Invocar Espírito da Natureza I','Passo Nebuloso Básico','Portal'];
 const proprio=['Casca Rochosa','Dança das Lâminas','Escudo Pétreo','Golpe Veloz','Passos Leves','Transmutação Bestial I','Transmutação Bestial II'];
 const coletivos=['Lanças de Terra','Troca de Portais','Guardião do Refúgio','Estrategista','Grito de Guerra','Fado','Equinócio'];
 const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Flechas Rúnicas|Ataque com Escudo|Inferioridade|Cura Acelerada|Passos do Vento|Precisão Elétrica|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Golpe Pesado|Impacto Elemental|Canalização Divina|Égide|KIAI/;
@@ -94,6 +95,12 @@ export function instalarMira(ctx){
   const maximo=()=>limite(s.n,fichaDe(s.de));
   function invalido(t,origem=s.alvos[0]) {
     if(!visivel(t)||t.layer==='PROP'&&!fichaDe(t))return 'Escolha uma criatura visível.';
+    if(s.n===AJUDANTE){
+      if(t.id===s.de.id)return 'Escolha o token do ajudante, diferente do conjurador.';
+      const pv=vidaAjudante(t);
+      if(pv===null)return 'Ative a barra de PV do ajudante antes de escolhê-lo.';
+      if(pv<=0)return 'O ajudante precisa ter PV acima de zero.';
+    }
     if(s.lamina&&t.id===s.de.id)return 'Escolha outra criatura.';
     if(t.id===s.de.id && ['Guardião do Refúgio','Resposta Tática','Grito de Guerra'].includes(s.n))return 'Escolha outra criatura.';
     const metros=metrosMira();
@@ -104,7 +111,7 @@ export function instalarMira(ctx){
   }
   function instrucao(){
     if(s.lamina)return 'Lâmina · corte a 1,5 m ou arremesso até 9 m.';
-    if(s.n===AJUDANTE)return 'Escolha uma casa livre e visível a até '+metrosMira()+' m.';
+    if(s.n===AJUDANTE)return 'Escolha o token do ajudante com PV acima de zero a até '+metrosMira().toLocaleString('pt-BR')+' m.';
     if(s.n==='Armadura de Terra')return 'Toque · escolha uma criatura sem armadura.';
     if(sangue())return !s.alvos.length?'1/2 · Escolha a vítima do ataque.':s.alvos.length===1?'2/2 · A mesma vítima ou alvo a até '+metrosMira()+' m dela.':'Ataque → magia';
     if(s.n==='Segredo Viçoso')return 'Escolha 2 ou mais aliados afetados pela magia.';
@@ -121,6 +128,7 @@ export function instalarMira(ctx){
   function pronto(){
     if(!s.de||faltaOpcao()||s.editando)return false;
     if(pontoPendente()||s.alvos.length>maximo())return false;
+    if(s.n===AJUDANTE)return s.alvos.length===1;
     if(sangue())return s.alvos.length===2;
     if(s.n==='Segredo Viçoso')return s.alvos.length>=2;
     if(s.tipo==='eu')return true;
@@ -147,7 +155,7 @@ export function instalarMira(ctx){
     };
     const lista=s.tokens.filter(disponivel).map(t=>[t.id,(selecionados.has(t.id)?'✓ ':'')+(t.name||'Sem nome')]);
     const ponto=pontoPendente()||['area','ponto'].includes(s.tipo)||s.tipo==='guia'&&!s.pontos.length;
-    const etapa=!s.de?'Conjurador':sangue()?(s.alvos.length?'Alvo da magia':'Vítima do ataque'):ponto?'Área centrada ou orientada pelo token':'Alvo';
+    const etapa=!s.de?'Conjurador':s.n===AJUDANTE?'Token do ajudante':sangue()?(s.alvos.length?'Alvo da magia':'Vítima do ataque'):ponto?'Área centrada ou orientada pelo token':'Alvo';
     const msg=aviso||[s.de?.name,dinamica()?texto:s.resumo||texto,nomes].filter(Boolean).join(' · ');
     const extra=[s.op?.acerto===true?'Acertou':s.op?.acerto===false?'Só disparo':'',s.op?.fase,s.op?.besta,s.op?.mana].filter(Boolean).join(' · ');
     const ajuste=[s.r!=null?(s.r?s.r+' rod.':'Instantânea'):'',s.m!=null?s.m+' m':''].filter(Boolean).join(' · ');
@@ -325,6 +333,10 @@ export function instalarMira(ctx){
     const alvos=s.alvos.map(t=>t.id);
     if(alvos.length){
       const atuais=await OBR.scene.items.getItems([...new Set(alvos)]);
+      if(s.n===AJUDANTE&&invalido(atuais[0])){
+        s.alvos=[];s.custo=null;
+        return mostrar('O ajudante ficou indisponível. Escolha outro token.');
+      }
       if(alvos.some(id=>!atuais.some(t=>t.id===id&&visivel(t)))){
         s.custo=null;
         return estado('Alvo indisponível. Volte e selecione novamente.');
@@ -367,7 +379,7 @@ export function instalarMira(ctx){
     if(magia||permanente||h||passo||troca){
       let ok=false,erro='',validandoDestino=false;
       const d=D(),ids=troca?[...new Set([de.id,...alvos])]:[de.id];
-      const ocupantes=passo||troca||e.n===AJUDANTE?await OBR.scene.items.getItems(i=>['CHARACTER','MOUNT'].includes(i.layer)||!!fichaDe(i)):[];
+      const ocupantes=passo||troca?await OBR.scene.items.getItems(i=>['CHARACTER','MOUNT'].includes(i.layer)||!!fichaDe(i)):[];
       await OBR.scene.items.updateItems(ids,itens=>{
         const t=itens.find(i=>i.id===de.id);
         if(!autorizado(t))return;
@@ -390,15 +402,6 @@ export function instalarMira(ctx){
           const gasto=custoEscolha(e.n);
           if(!recurso||recurso.v<gasto)return;
           mudancas.rec=atual.rec.map(b=>b===recurso?{...b,v:b.v-gasto,ajuste:(b.ajuste||0)+1}:b);
-        }
-        if(e.n===AJUDANTE){
-          const x=Math.floor(pontos[0].x/d),y=Math.floor(pontos[0].y/d);
-          if(ocupantes.some(i=>{
-            const b=blocoToken(i,d);
-            return x>=b.x&&x<b.x+b.n&&y>=b.y&&y<b.y+b.n;
-          })){
-            validandoDestino=true;erro='Destino ocupado. Escolha outra casa.';return;
-          }
         }
         if(permanente){
           const lista=(atual.efx||[]).filter(x=>x.n!==e.n||(!efeito.dirigido&&!['Presa Jurada',DANCA,AJUDANTE].includes(e.n)));
@@ -493,6 +496,15 @@ export function instalarMira(ctx){
     if(s?.custo){
       const de=itens.find(i=>i.id===s.de.id);
       if(!autorizado(de))return agendar(()=>fechar());
+      if(s.n===AJUDANTE){
+        s.de=de;
+        const alvo=itens.find(i=>i.id===s.alvos[0]?.id);
+        if(invalido(alvo)){
+          const atual=s;
+          s.custo=null;s.alvos=[];
+          return agendar(()=>s===atual&&mostrar('O ajudante ficou indisponível. Escolha outro token.'));
+        }
+      }
       const f=fichaDe(de),saldo=Number(f.pm),custo=dadosCusto(efeitoDe(s.n),f,s.op);
       const mudou=JSON.stringify(custo)!==JSON.stringify(s.custo);
       if(mudou||s.saldo!==saldo){

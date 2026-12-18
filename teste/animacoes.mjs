@@ -25,7 +25,7 @@ for(const e of BIBLIOTECA){
   E.ouv.locais=[itens=>{
     if(!itens.length)return;
     quadros++;
-    if(['Ar','Água','Terra'].includes(e.el)&&e.c==='Magia'){
+    if(['Ar','Água','Terra','Fogo'].includes(e.el)&&e.c==='Magia'){
       if(e.n==='Lanças de Terra')assert.ok(itens.length<=3);
       else assert.equal(itens.length,1);
       const [fx]=itens;
@@ -49,7 +49,8 @@ for(const e of BIBLIOTECA){
     const plano=[];
     continuos(plano,t,{efx:[ev]},mapa,100,{},new Map());
     if(e.n==='Ajudante de Terra'){
-      assert.equal(plano.length,0,'o constructo da mesa fica livre para se mover');
+      assert.equal(plano.length,1);
+      assert.equal(plano[0].tok,'b');
       continue;
     }
     if(e.n==='Fissura')assert.ok(plano.length>0&&plano.every(i=>i.sksl==='poeira'&&i.w===100&&i.x%100===0&&i.y%100===0));
@@ -94,3 +95,27 @@ assert.ok(!perto({...a,n:2},{x:8,y:0,n:1}));
 const ant=paraToken({known:['Palma de Thenebris','Redirecionar Ataque','Palma de Thenebris I'],foco:['Palma de Thenebris'],dv:{m:['Redirecionar Ataque']}});
 assert.deepEqual([ant.app.mag,ant.app.foco,ant.app.dv.m],[['Palma de Thenebris I','Redirecionar Ataque I'],['Palma de Thenebris I'],['Redirecionar Ataque I']]);
 console.log('OK · 30 valores de Sabedoria, diagonal alternada e blocos grandes');
+
+// A tela de toque não pode forçar qualidade econômica, reduzir partículas
+// ou trocar a animação escolhida. Comparar inclusive o tempo de cada quadro.
+for(const n of ['Lanças de Terra','Estouro Flamejante','Explosão Ígnea','Lâmina de Fogo','Mãos Flamejantes']){
+  const ev={n,id:'visual',alvos:magiaDe(n)?[]:['b'],pontos:[{x:650,y:350}]};
+  for(const qual of ['alta','equilibrado','desempenho']){
+    const gravar=async toque=>{
+      hora=0;
+      globalThis.matchMedia=()=>({matches:toque});
+      const quadros=[];
+      E.ouv.locais=[itens=>{
+        quadros.push([hora,itens.map(({type,sksl,width,height,position,uniforms})=>
+          [type,sksl,width,height,position,uniforms])]);
+      }];
+      await animar(t,ev,mapa,150,{qual});
+      assert.equal(E.locais.length,0);
+      assert.ok(quadros.length>2);
+      return quadros;
+    };
+    assert.deepEqual(await gravar(true),await gravar(false),n+' · '+qual);
+  }
+}
+delete globalThis.matchMedia;
+console.log('OK · toque mantém a animação e a qualidade configurada em Terra e Fogo');

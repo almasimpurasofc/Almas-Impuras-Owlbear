@@ -142,7 +142,27 @@ const danca=`
   }
 `;
 const sustentados={'Armadura de Terra':placas,'Casca Rochosa':crosta,[DANCA]:danca,'Escudo Pétreo':guarda};
-export const continuosTerra={};
+// Cinco fragmentos no anel externo. Sem partículas no retrato, nem
+// atualizações por quadro do SDK enquanto o token mantém o vínculo.
+export const continuosTerra={
+  [AJUDANTE]:`
+    uniform float time;
+    uniform float2 size;
+    half4 main(float2 coord){
+      float2 p=coord/size*2.-1.;
+      float r=length(p);
+      if(r<.745||r>.985)return half4(0.);
+      float a=atan(p.y,p.x)*.7957747+time*.118;
+      float j=floor(a+.5);
+      float ciclo=time*1.58+j*2.513274;
+      float x=fract(a+.5)-.5;
+      float y=r-.863-.031*sin(ciclo);
+      float d=max(abs(y)*13.8,abs(x)*8.4+abs(y)*5.8);
+      float alpha=(1.-smoothstep(.78,1.,d))*(.68+.16*sin(ciclo));
+      float3 tom=mix(float3(.49,.24,.09),float3(.99,.79,.43),smoothstep(-.057,.052,-y-.34*x));
+      return half4(half3(tom*alpha),half(alpha));
+    }`
+};
 export const terra={
   [AJUDANTE]:[1850,ajudante],
   'Arremessar Rocha':[1580,flash(`
@@ -157,15 +177,35 @@ export const terra={
   'Lanças de Terra':[1740,flash(`
     float atraso=.144*ordem;
     float u=fase(t,.21+atraso,.48+atraso),v=fase(t,.47+atraso,.71+atraso);
-    float forma=smoothstep(.02,.21,t)*(1.-smoothstep(.48+atraso,.54+atraso,t));
-    float2 q=z/float2(.88,.09);
-    cor=poeira(.6*brilho(z.y,.12)*rastro(z.x,0.,1.65)*sino(u));
-    cor=cobre(cor,mineral(q,max(abs(q.x),abs(q.y)),.04)*forma);
-    float2 ponta=(z-float2(.58,0.))/float2(.63,.236);
-    float d=max(-ponta.x,abs(ponta.y)+.61*ponta.x+.4);
-    cor=cobre(cor,mineral(ponta,d,.26)*forma);
-    cor=cobre(cor,ouro(.84*fio(z.y,.028)*fio(z.x-.32,.86)*forma));
-    cor=cobre(cor,lascas(p,v,.8,budget));
+    if(t<.02||t>=.71+atraso)return half4(0.);
+    // Só sombrear as faces da haste e da ponta dentro da faixa de voo.
+    if(t<.54+atraso&&abs(z.y)<.4){
+      float forma=smoothstep(.02,.21,t)*(1.-smoothstep(.48+atraso,.54+atraso,t));
+      float2 q=z/float2(.88,.09);
+      cor=poeira(.6*brilho(z.y,.12)*rastro(z.x,0.,1.65)*sino(u));
+      if(abs(z.y)<.093&&abs(z.x)<.9)cor=cobre(cor,mineral(q,max(abs(q.x),abs(q.y)),.04)*forma);
+      float2 ponta=(z-float2(.58,0.))/float2(.63,.236);
+      float d=max(-ponta.x,abs(ponta.y)+.61*ponta.x+.4);
+      if(d<1.02)cor=cobre(cor,mineral(ponta,d,.26)*forma);
+      cor=cobre(cor,ouro(.84*fio(z.y,.028)*fio(z.x-.32,.86)*forma));
+    }
+    if(v>0.&&v<1.){
+      // Descartar toda a região fora do leque. Calcular giro e facetas
+      // somente quando o pixel está dentro do raio da lasca.
+      float2 b=p/.8-float2(0.,3.28*v*v);
+      if(abs(b.x)<1.65*v+.3&&b.y<.3-.65*v&&b.y>-.3-3.35*v){
+        float queda=smoothstep(0.,.065,v)*(1.-smoothstep(.68,1.,v));
+        for(int i=0;i<10;i++){
+          float j=float(i);
+          if(j<budget){
+            float h=grao(j+8.);
+            float2 q=b-float2((h-.5)*3.3,-.65-grao(j+5.)*2.7)*v;
+            float r=.145*(1.-v*.84)*(.48+h);
+            if(dot(q,q)<1.55*r*r)cor=cobre(cor,rocha(gira(q,h*6.+v*(3.+j))/r)*queda);
+          }
+        }
+      }
+    }
   `)],
   'Fissura':[1280,flash(`
     // Apenas a célula em que a frente se encontra.
@@ -244,7 +284,10 @@ export function janelasTerra(e,de,destinos,d,cel=[],area){
     const a=area.ang*Math.PI/180;
     return [criar(pos,d/2,d,{x:Math.cos(a),y:Math.sin(a)},cel.length,true)];
   }
-  if(n===AJUDANTE)return [criar(()=>p,d*.47,d*1.66,vertical)];
+  if(n===AJUDANTE){
+    const r=p.r||d*.47;
+    return [criar(()=>p,r,3.52*r,vertical,0,false,p.id)];
+  }
   const r=de.r||d*.5;
   if(n==='Arremessar Rocha'){
     const dx=p.x-de.x,dy=p.y-de.y,eixo=unidades(dx,dy);
@@ -264,7 +307,12 @@ export function janelasTerra(e,de,destinos,d,cel=[],area){
         const offset=r*1.13*(i-1)*(1-u);
         return {x:de.x+(alvo.x-de.x)*u-eixo.y*offset,y:de.y+(alvo.y-de.y)*u+eixo.x*offset};
       };
-      return criar(pos,.78*r,3.56*r,eixo,i,true);
+      const j=criar(pos,.78*r,2.72*r,eixo,i,true);
+      // As três se formam juntas. Durante a espera e depois do impacto
+      // não há mudança de posição nem de desenho.
+      const atraso=.144*i;
+      j.fase=t=>t<.21?t:t<.21+atraso?.21:t<.71+atraso?t:1;
+      return j;
     });
   }
   if(n===DANCA&&e.lamina){
@@ -282,7 +330,8 @@ export function janelasTerra(e,de,destinos,d,cel=[],area){
 
 export function persistirTerra(out,id,e,p,d){
   if(!p||!Object.hasOwn(continuosTerra,e.n))return;
-  const w=(p.r||d/2)*(e.n===DANCA?4.3:3.32);
+  if(e.n===AJUDANTE&&!p.id)return;
+  const w=(p.r||d/2)*(e.n===AJUDANTE?2.58:e.n===DANCA?4.3:3.32);
   out.push({id:id+':terra',tok:p.id,x:p.x-w/2,y:p.y-w/2,w,tipo:'aura',sksl:e.n,
-    z:.7,uni:[{name:'saldo',value:laminas(e)}]});
+    z:.7,uni:e.n===AJUDANTE?[]:[{name:'saldo',value:laminas(e)}]});
 }

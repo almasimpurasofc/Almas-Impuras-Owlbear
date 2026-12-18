@@ -1,8 +1,11 @@
 // Quadros vetoriais no cliente. Nenhuma trajetória é gravada como item da cena.
+import {fogo,LAMINA,janelasFogo,persistirFogo} from './vfx-fogo.js';
+import { AJUDANTE } from './terra.js';
+import { acabouAjudante } from './ajudante.js';
 import {terra,janelasTerra,persistirTerra} from './vfx-terra.js';
 import {agua,janelaAgua,persistirAgua,uniformes} from './vfx-agua.js';
 import {ar,janelaAr} from './vfx-ar.js';
-import {reproduzir} from './vfx.js';
+import {reproduzir,reproduzirLote} from './vfx.js';
 import OBR,{buildPath,buildEffect,Command} from '@owlbear-rodeo/sdk';
 import {novoId,fichaDe,nomeAtual} from './comum.js';
 import {geoToken} from './geometria.js';
@@ -36,10 +39,11 @@ function marca(x,y,r){
 function dados(t,e,visiveis,d){
   const de=pos(t,d), pontos=Array.isArray(e.pontos)?e.pontos.slice(0,2).filter(ponto):[];
   const alvos=Array.isArray(e.alvos)?e.alvos.map(id=>visiveis.get(id)).filter(Boolean).map(t=>pos(t,d)):[];
-  const cone=e.n==='Névoa Congelante'&&e.area?.f==='cone'&&e.area.o?.length===2&&
+  const a=magiaDe(e.n);
+  const cone=(e.n==='Névoa Congelante'||(a?.f==='cone'&&Object.hasOwn(fogo,e.n)))&&e.area?.f==='cone'&&e.area.o?.length===2&&
     Array.isArray(e.area.o)&&e.area.o.every(Number.isFinite)&&Number.isFinite(e.area.ang)&&
-    {f:'cone',o:e.area.o,ang:e.area.ang,R:Math.max(1,Math.round((e.tamanho>0&&e.tamanho<=60?e.tamanho:4.5)/1.5))};
-  const a=magiaDe(e.n), area=areaFissura(e) || cone || a && (a.f==='reta' && e.area && e.area.f===a.f && Number.isFinite(e.area.ang) && Array.isArray(e.area.o) && e.area.o.length===2 && e.area.o.every(Number.isFinite)
+    {f:'cone',o:e.area.o,ang:e.area.ang,R:Math.max(1,Math.round((e.tamanho>0&&e.tamanho<=60?e.tamanho:a.t)/1.5))};
+  const area=areaFissura(e) || cone || a && (a.f==='reta' && e.area && e.area.f===a.f && Number.isFinite(e.area.ang) && Array.isArray(e.area.o) && e.area.o.length===2 && e.area.o.every(Number.isFinite)
     ? {f:a.f,R:Math.max(1,Math.round((e.tamanho>0&&e.tamanho<=60?e.tamanho:a.t)/1.5)),ang:e.area.ang,o:e.area.o} : areaConfigurada(e.n,t,pontos[0],d,e.tamanho));
   let cel=[],centro;
   if(area){
@@ -91,7 +95,12 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
         uni:[{name:'aberta',value:1},{name:'fase',value:i*1.7+j*2.3},{name:'direcao',value:{x:Math.cos(ang),y:Math.sin(ang)}}],z:.2,camada:'DRAWING'});
       continue;
     }
+    if(e.n===LAMINA){
+      if(!formando?.has(id))persistirFogo(out,id,destinos[0],d);
+      continue;
+    }
     if(Object.hasOwn(terra,e.n)){
+      if(e.n===AJUDANTE&&(!e.alvos?.[0]||acabouAjudante(visiveis.get(e.alvos[0]))))continue;
       if(!formando?.has(id))persistirTerra(out,id,e,destinos[0],d);
       continue;
     }
@@ -262,15 +271,18 @@ export async function animar(t,e,tokens,d,C,sinal){
   if(nomeAtual(e.n)!==e.n)e={...e,n:nomeAtual(e.n)};
   const {de,destinos,cel,area}=dados(t,e,tokens,d);
   if(!destinos.length)return;
-  if(Object.hasOwn(terra,e.n)){
-    const itens=janelasTerra(e,de,destinos,d,cel,area);
-    return Promise.all(itens.map(j=>{
+  const deFogo=Object.hasOwn(fogo,e.n);
+  if(deFogo||Object.hasOwn(terra,e.n)){
+    const itens=deFogo?janelasFogo(e,destinos[0],d,cel,area):janelasTerra(e,de,destinos,d,cel,area);
+    if(!itens.length)return;
+    const partes=itens.map(j=>{
       const b=buildEffect().id(novoId()).name(e.n).effectType('STANDALONE').blendMode('SRC_OVER')
         .width(j.lado).height(j.lado).position(j.position).layer(area?'DRAWING':'ATTACHMENT')
         .locked(true).disableHit(true).sksl(j.shader).uniforms(uniformes({prog:0,budget:10,...j.uni}));
       if(j.tok)b.attachedTo(j.tok).disableAttachmentBehavior(['SCALE','ROTATION','COPY','LOCKED']);
-      return reproduzir(OBR.scene.local,b.build(),j.ms,C.qual==='desempenho',j.mover,sinal);
-    }));
+      return {item:b.build(),mover:j.mover,fase:j.fase};
+    });
+    return reproduzirLote(OBR.scene.local,partes,itens[0].ms,C.qual==='desempenho',sinal);
   }
   if(Object.hasOwn(agua,e.n)){
     // Durante a espera há uma só gota, desenhada por continuos().

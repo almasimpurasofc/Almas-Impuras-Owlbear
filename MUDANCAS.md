@@ -4,12 +4,58 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.21.3 — Botão das asas no menu também desativa · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
+## 0.22.3 — Botão das asas no menu também desativa · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
 
+- **Numeração:** feito como 0.21.3 em paralelo ao Codex, que publicou 0.21.3 a 0.22.2 (Ajudante, Fogo). Juntado por merge sem mudar o trabalho do Codex e renumerado para 0.22.3.
 - **Pedido do autor (aprovou a sugestão da 0.21.2):** com as Asas Demoníacas ativas, o botão delas no menu do token deixa de ficar desligado. Ele mostra "Desativar asas · N rod." e, ao ser tocado, desativa as asas como o botão de Voo e altitude: `asasR` e altitude a 0, sem devolver o uso. Fica marcado com `data-asas-on`.
 - **`src/painel.js`:** `habLinha` (rótulo e estado) e o clique em `data-hu` antes de `usaHab`.
-- **Testes:** `teste/e2e.cjs`. "Asas Demoníacas automáticas" agora espera o botão ligado com "Desativar asas"; novo "botão do menu desativa as asas"; passaram `npm run build`, os `teste/*.mjs` e o e2e (236 verificações).
+- **Testes:** `teste/e2e.cjs`. "Asas Demoníacas automáticas" agora espera o botão ligado com "Desativar asas"; novo "botão do menu desativa as asas"; passaram `npm run build`, os `teste/*.mjs` e o e2e (236 verificações antes do merge; 250 depois de juntar com a 0.22.2 do Codex).
 - **Reverter:** `git revert` deste commit.
+
+---
+
+## 0.22.2 — Restauração de Lanças de Terra e Fogo · Codex · main · 2026-12-18
+
+- **Orientação do autor.** O pedido de desempenho não autorizava o redesenho da 0.22.1. Preservar a aparência original e consultar o autor antes de mudar desenho, brilho, partículas, ritmo ou qualidade.
+- **Restauração.** `src/vfx-terra.js`, `src/vfx-fogo.js`, `src/animacoes.js`, `src/fundo.js` e as prévias de Terra e Fogo são idênticos aos do commit `3751f0b` (0.22.0). Retirados os caminhos vetoriais da 0.22.1 e a redução automática de partículas e de cadência pelo tipo de ponteiro. A qualidade selecionada pela pessoa volta a reger a animação.
+- **Processamento.** Em `src/vfx.js` a lista de parâmetros é preparada de uma vez por item, evitando editar objetos aninhados no Immer. As atualizações emitidas pelo SDK em teste foram iguais às da 0.22.0, descontados os identificadores aleatórios. A pequena economia observada na preparação de dados não reduz o custo de renderização. A fluidez em sala real e no celular permanece pendente.
+- **Comparação.** Nos três níveis de qualidade, com e sem toque, os dados de 2.028 quadros foram iguais aos da 0.22.0. A comparação em Skia de 405 quadros em qualidade alta a 150 px por casa coincidiu pixel por pixel, incluindo transparência. `teste/animacoes.mjs` compara a reprodução com e sem toque nas cinco magias.
+- **Verificação.** Passaram a compilação, a geração da biblioteca, os 12 arquivos de teste .mjs, as 249 verificações de ponta a ponta e os 9 testes de integração com o Mestre.
+- **Reversão.** A 0.22.1 contém o visual rejeitado. Usar `3751f0b` como referência para restaurar estes efeitos.
+
+---
+
+## 0.22.1 — Desempenho de Lanças de Terra e Fogo · Codex · main · 2026-12-18
+
+- **Relato.** A mesa ainda observou travamentos durante as três lanças e as quatro magias de Fogo.
+- **Desenho.** `src/vfx-vetores.js` agrupa as lanças, os fragmentos e as áreas de Fogo em três caminhos por magia, um por cor. `src/vfx-terra.js` preserva as trajetórias, os alvos e os intervalos de lançamento. Em `src/vfx-fogo.js` e `src/fundo.js`, a Lâmina de Fogo usa uma superfície estreita com cálculo mais simples. Os contornos ficam mais definidos e o brilho mais discreto. As prévias em `docs/PROGRESSO-VFX.md` refletem o novo desenho.
+- **Execução.** `src/animacoes.js` e `src/vfx.js` reutilizam a fila, com um lote local por quadro e sem sobrepor envios. Em dispositivos com `pointer: coarse`, as cinco magias usam a cadência econômica de até 30 atualizações por segundo e menos partículas. Cada atualização vetorial transporta mais coordenadas. As regras, os tempos, o gasto e os eventos compartilhados continuam iguais.
+- **Medição.** Medianas aproximadas do desenho em Skia na CPU com grade de 150 px, nas mesmas cenas, do lançamento ao fim. Em ms por quadro, Lanças de Terra passou de 22,2 para 0,4, Estouro Flamejante de 50,2 para 1,6, Explosão Ígnea de 5,9 para 0,3, Lâmina de Fogo de 4,1 para 2,5 e Mãos Flamejantes de 62,0 para 0,3. Em teste separado do SDK com cópia das mensagens em memória, o custo mediano de montar e copiar cada atualização no modo de toque ficou abaixo de 0,3 ms. Essas medições locais não estimam o FPS do Owlbear.
+- **Verificação.** Compilação, biblioteca, 12 arquivos de teste .mjs, 249 verificações de ponta a ponta e 9 testes do Mestre passaram. O simulador SVG passou a interpretar curvas quadráticas. Conferidos 672 quadros das áreas padrão e 1.344 com variação de tamanho no Skia. Na verificação final em Chromium com toque simulado e CPU limitada em 4×, todas as cinco animações terminaram sem resíduos. Repetidas as 13 verificações com dois clientes simulados. Falta validar em aparelho físico e sala real.
+- **Reversão.** Usar `git revert` neste commit.
+
+---
+
+## 0.22.0 — As quatro magias de Fogo · Codex · main · 2026-12-18
+
+- **Livro e escopo.** Fogo 24–27 conforme os verbetes de Almas Impuras 2e, Alta Qualidade, páginas impressas 90, 91, 94 e 95. Custos, regras de alcance, durações, condições e dano continuam como estavam.
+- **Áreas.** Em `src/vfx-fogo.js` e `src/animacoes.js`, Estouro Flamejante acende o contorno e expele um anel de brasas. Explosão Ígnea forma um leque curto. Mãos Flamejantes acumula calor e solta duas frentes de fogo sobrepostas. Os cones respeitam a direção e a origem que a mira confirmou. Cada área usa uma superfície local com recorte pela grade.
+- **Lâmina de Fogo.** A representação da arma acende ao lado do token do portador e apaga da ponta ao cabo. `vigiarSustentados` em `src/fundo.js` acompanha a mesma lista compartilhada que Terra e evita repetir a conjuração ao receber o evento. A fase ativa usa o relógio local. A mesa escolhe o portador e controla a arma metálica.
+- **Trevas.** O autor pediu diferença clara de movimento e potência entre os graus I e II. Direção registrada em `docs/DIRECAO-VFX.md` para Palma de Thenebris, Redirecionar Ataque e Taqat Thenebris. Os dois PDFs disponíveis no Drive em 18/12 traziam apenas Taqat nos dois graus. O catálogo já inclui os três pares. Consultar a 0.19.0 e conferir a edição atualizada ao chegar a Trevas. Aguardar avaliação de Fogo antes de Eletricidade.
+- **Testes.** Passaram `npm run build`, `npm run docs`, os 12 arquivos de teste em `teste/*.mjs`, incluindo `teste/fogo.mjs`, as 249 verificações de `npm run e2e` e os 9 testes de integração do Mestre. O Skia compilou os cinco desenhos e respeitou a mira em 672 quadros de teste com oito direções, dois tamanhos de token e ambas as qualidades. Prévia e roteiro em `docs/PROGRESSO-VFX.md`. Falta conferir numa sala real e em celular físico.
+- **Reversão.** Usar `git revert` neste commit.
+
+---
+
+## 0.21.3 — Ajudante vinculado ao token e desempenho das Lanças de Terra · Codex · main · 2026-12-18
+
+- **Ajudante de Terra** agora exige escolher no mapa ou na lista um token diferente do conjurador com barra ativa e PV positivos. O alcance padrão continua em 7,5 m. Se o alvo ficar indisponível durante o pagamento, a mira volta à seleção sem debitar PM.
+- **Vínculo e término.** `src/conjurar.js` guarda o ID em `efx[].alvos[0]` no conjurador. `src/fundo.js` e `src/ajudante.js` encerram apenas essa conjuração quando o token chega a 0 PV ou é excluído, mesmo com os desenhos desligados. Um cliente com permissão de edição do conjurador grava a mudança. Ao carregar a cena, ele também confere vínculos pendentes. Ocultar mantém a magia. Conjurações antigas com apenas coordenadas seguem até expirar, ser encerradas ou substituídas.
+- **Animações.** Em `src/vfx-terra.js`, cinco fragmentos orbitam o ajudante usando o relógio local do renderizador. As Lanças limitam o cálculo das facetas e dos estilhaços à região visível. Em `src/animacoes.js` e `src/vfx.js`, as três entram e saem em lote com o mesmo relógio e preservam os disparos escalonados. O SDK só recebe os projéteis que mudaram.
+- **Desempenho.** No Skia local em CPU, a mediana para desenhar as três lanças passou de cerca de 116 ms para 18 ms por quadro em ensaios de 104 quadros com raio de token de 75 px. O simulador registrou uma inclusão e uma remoção por trio em ambas as qualidades. A fluidez em aparelho físico e numa sala real ainda precisa de verificação.
+- **Verificação.** Passaram `npm run build`, os 11 arquivos `teste/*.mjs`, as 246 verificações de `npm run e2e` e os 9 testes do Mestre. `npm run docs` não alterou a biblioteca. A mesa simulada cobriu dois clientes, ocultação, alvo inválido antes do débito, 1 e 0 PV, cura após o fim e exclusão durante a formação.
+- **Retomada.** Ver a prévia e o roteiro de teste em `docs/PROGRESSO-VFX.md`. Aguardar avaliação da mesa antes de começar Fogo.
+- **Reversão.** Usar `git revert` neste commit.
 
 ---
 

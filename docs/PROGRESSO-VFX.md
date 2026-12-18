@@ -1,18 +1,38 @@
 # Retomada dos VFX de Almas Impuras
 
-**Ponto de parada em 0.18.0** — Terra 16–23 implementada. Aguardar avaliação da mesa antes de começar Fogo 24, Estouro Flamejante. Atualizar este arquivo, CLAUDE.md e MUDANCAS.md a cada entrega.
+**Ponto de parada em 0.22.2** — Fogo 24–27 implementado. Aguardar avaliação da mesa antes de começar Eletricidade 28, Golpe Elétrico. Atualizar este arquivo, CLAUDE.md e MUDANCAS.md a cada entrega.
 
 **Modificadores temporários em 0.17.0** — [Animações, elementos e indicadores](MODIFICADORES.md) usam o estado do token e o relógio local do renderizador. Esta entrega mantém a sequência das magias no ponto indicado acima.
+
+## Restauração em 0.22.2
+
+O visual de referência para Lanças de Terra e Fogo é o do commit `3751f0b` (0.22.0). O autor rejeitou o redesenho da 0.22.1. Os desenhos, os tempos e as prévias originais foram restaurados. Para otimizar desempenho, preservar brilho, contornos, trajetória, quantidade de partículas e cadência de cada qualidade. Consultar o autor antes de alterar o visual. Testar com `node teste/animacoes.mjs` e `node teste/vfx.mjs` e comparar quadros com a referência. A redução do trabalho no SDK não resolve por si só o custo de desenhar em cada aparelho. Falta conferir a fluidez na mesa real.
+
+## Fogo em 0.22.0
+
+![Prévia das quatro animações de Fogo em Skia](fogo-24-27.webp)
+
+A prévia usa os desenhos da extensão. Repete a Explosão Ígnea e encurta a duração da Lâmina para mostrar a dissipação. As quatro cenas têm escalas diferentes.
+
+| Magia | Como testar na mesa |
+| --- | --- |
+| 24 · Estouro Flamejante | Confirme no conjurador. Observe a borda do token acender e a onda de 1,5 m se romper em brasas. |
+| 25 · Explosão Ígnea | Mire na horizontal e depois na diagonal. O leque de 1,5 m deve partir da borda escolhida e respeitar a prévia. |
+| 26 · Lâmina de Fogo | Escolha o portador da arma. Mova o token, reabra a cena e confira a lâmina junto ao portador. Avance cinco rodadas ou encerre antes para ver o fogo apagar da ponta ao cabo. |
+| 27 · Mãos Flamejantes | Oriente o cone de 4,5 m. Compare a carga na palma e as frentes em curva com o estalo da Explosão. Repita com o tamanho ajustado. |
+
+- `src/vfx-fogo.js` contém os desenhos. Os cones em `src/animacoes.js` usam a saída e a direção confirmadas. A Lâmina e as magias sustentadas de Terra compartilham `vigiarSustentados` em `src/fundo.js`. A Lâmina acesa usa o relógio local, sem mensagens por quadro. Conferir com `node teste/fogo.mjs`, `node teste/animacoes.mjs` e `npm run e2e`.
+- **Trevas depois de Eletricidade.** Ler as seções 40, 44, 45 e 46 de [Direção dos efeitos](DIRECAO-VFX.md). Palma de Thenebris II, Redirecionar Ataque II e Taqat Thenebris II precisam mostrar superioridade por movimento e silhueta. Verificar os pares em ambos os modos de qualidade. Os PDFs do Drive consultados em 18/12 ainda traziam Palma e Redirecionar sem graus. Usar o registro da 0.19.0 e conferir a edição nova antes de animar Trevas.
 
 ## Terra em 0.18.0
 
 ![Prévia animada das oito magias de Terra com os desenhos da extensão](terra-16-23.webp)
 
-As rotinas de desenho e as trajetórias são as da extensão, renderizadas em Skia em tokens de exemplo. A prévia encurta as durações e repete os projéteis. As rodadas da mesa continuam contando pela iniciativa ou por **Próxima rodada**.
+A prévia mostra os efeitos da versão 0.21.3 renderizados em Skia em tokens de exemplo. A prévia encurta as durações e repete os projéteis. As rodadas da mesa continuam contando pela iniciativa ou por **Próxima rodada**.
 
 | Magia | Como testar na mesa |
 | --- | --- |
-| 16 · Ajudante de Terra | Escolha uma casa livre visível a até 7,5 m. O constructo se forma ali. A mesa coloca e move o token. Ao encerrar, o cascalho cai na casa de origem. |
+| 16 · Ajudante de Terra | Escolha o token do ajudante com PV ativos a até 7,5 m. Mova e oculte o token, revele e reduza os PV a zero. Conjure de novo com outro token e apague esse token. Confira o fim da magia em ambos os casos. |
 | 17 · Armadura de Terra | Escolha uma criatura sem armadura ao alcance de toque. Mova o alvo e confira se as placas o acompanham. Encerre para ver o desmoronamento. |
 | 18 · Arremessar Rocha | Escolha uma criatura a até 15 m. Observe o recuo, o arco da rocha e as lascas no destino. |
 | 19 · Casca Rochosa | Observe o contorno irregular crescendo sobre o personagem. Encerre e confira a descamação. |
@@ -42,6 +62,11 @@ A revisão em Skia preservou as animações existentes.
 - Ar 01–04 aprovado em 0.13.1. Manter a janela pequena de desenho, a fila por cliente e o limite de partículas. As opções comuns e a engrenagem por conjuração foram entregues em 0.13.0.
 - As barras do celular foram corrigidas e publicadas em 0.13.2, commit 34eb782, antes de continuar Água. O manifesto público foi conferido. Aguardar avaliação do desempenho em aparelho real.
 - Água 05–15 implementada na 0.14.0 após leitura dos verbetes das páginas 86 a 96. A etapa de Terra foi solicitada em seguida. Criação reservada. Revés, Sopro de Ventus e demais menções sem verbete ficam fora.
+
+## Ajustes de Terra em 0.21.3
+
+- **Ajudante** usa o ID do token em `efx[].alvos[0]` no conjurador. A formação fica presa ao token e dá lugar a um anel local animado pelo renderizador. A extensão acompanha os PV também com os efeitos visuais desligados. Ao receber a cena, quem pode editar a origem encerra vínculos com ajudantes apagados ou sem vida. Magias antigas só com coordenadas continuam até o fim da duração ou até a próxima conjuração.
+- **Lanças** entram e saem juntas da fila de efeitos locais. As três usam o mesmo relógio. A cada atualização, só os projéteis que mudaram precisam de envio ao SDK. Conferir alvos únicos e repetidos com zoom alto em aparelho real.
 
 ## Onde continuar
 
