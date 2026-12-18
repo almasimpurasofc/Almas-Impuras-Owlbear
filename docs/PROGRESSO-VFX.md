@@ -1,8 +1,25 @@
 # Retomada dos VFX de Almas Impuras
 
-**Ponto de parada em 0.22.2** — Fogo 24–27 implementado. Aguardar avaliação da mesa antes de começar Eletricidade 28, Golpe Elétrico. Atualizar este arquivo, CLAUDE.md e MUDANCAS.md a cada entrega.
+**Ponto de parada em 0.24.0** — Eletricidade 28–29 implementada. Aguardar avaliação da mesa antes de começar Trevas 30, Aprimorar Carisma. Atualizar este arquivo, CLAUDE.md e MUDANCAS.md a cada entrega.
 
 **Modificadores temporários em 0.17.0** — [Animações, elementos e indicadores](MODIFICADORES.md) usam o estado do token e o relógio local do renderizador. Esta entrega mantém a sequência das magias no ponto indicado acima.
+
+## Novas magias e Eletricidade em 0.24.0
+
+![Prévia de Lufada de Vento, Fissura II, Envolver Elemento I e II, Golpe Elétrico e Golpe Veloz](magias-024.webp)
+
+A prévia em Skia usa tokens de exemplo. Envolver Elemento alterna entre Fogo e Água em lançamentos distintos. O Golpe Elétrico se repete. O tempo dos efeitos sustentados foi encurtado apenas na prévia.
+
+| Magia | Como testar na mesa |
+| --- | --- |
+| Lufada de Vento | Confirme uma reta de 6 m × 3 m na horizontal e outra na diagonal. Confira nove rajadas na direção escolhida, seguidas por correntes nas casas da mira durante a concentração. Mover o conjurador deve manter a área confirmada. |
+| Fissura II | Compare a fratura de 9 m com Fissura I. As placas se abrem em ramos dourados e a poeira deixa ver os veios laterais. Para uma área em cone, a abertura segue a distância à origem. A mira de conjuração continua em linha. A ferramenta de Áreas mantém a escolha de forma. |
+| Envolver Elemento I e II | Selecione um portador. A mana percorre a lâmina. No grau II, uma segunda espiral cruza a primeira e aparece um selo na ponta. A Tabela 7–1 traz os dois custos, mas o PDF ainda não tem os verbetes. Mantidos a mira, a duração e os custos do catálogo. |
+| 28 · Golpe Elétrico | Escolha o alvo corpo a corpo. A carga acompanha o arco da arma e se ramifica só no contato. O desenho é local ao atacante. A mesa resolve o acerto. |
+| 29 · Golpe Veloz | Confirme no conjurador. Observe dois pulsos seguidos de imagens residuais. Mova o token e reabra a cena. Avance três rodadas ou encerre o efeito ao acertar. A mesa comunica o acerto retirando o efeito no painel. |
+
+- **Desempenho**. Repetir Lanças de Terra e as quatro magias de Fogo nas mesmas posições e no mesmo zoom. Observar o impacto e as brasas, primeiro em alta e depois em desempenho. Os desenhos aprovados permanecem a referência. A comparação de 405 quadros em Skia foi idêntica. O relógio local envia a fase atual ao receber uma resposta atrasada. Falta confirmar a pausa no celular do autor.
+- **Próxima etapa**. Comparar os graus de Palma de Thenebris, Redirecionar Ataque e Taqat Thenebris pelos movimentos indicados em [Direção dos efeitos](DIRECAO-VFX.md). Os verbetes do PDF Alta Qualidade de 18/12 já distinguem os graus de Palma, Redirecionar e Taqat. A tabela ainda traz uma linha única de Redirecionar. Conferir a edição vigente antes de criar os efeitos de Trevas.
 
 ## Restauração em 0.22.2
 

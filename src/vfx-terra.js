@@ -193,13 +193,16 @@ export const terra={
       // Descartar toda a região fora do leque. Calcular giro e facetas
       // somente quando o pixel está dentro do raio da lasca.
       float2 b=p/.8-float2(0.,3.28*v*v);
-      if(abs(b.x)<1.65*v+.3&&b.y<.3-.65*v&&b.y>-.3-3.35*v){
+      // Raio máximo da lasca: sqrt(1.55) * .145 * 1.48 < .27.
+      float margem=.27*(1.-v*.84);
+      if(abs(b.x)<1.65*v+margem&&b.y<margem-.65*v&&b.y>-margem-3.35*v){
         float queda=smoothstep(0.,.065,v)*(1.-smoothstep(.68,1.,v));
         for(int i=0;i<10;i++){
           float j=float(i);
-          if(j<budget){
+          float centroY=(-.65-grao(j+5.)*2.7)*v;
+          if(j<budget&&abs(b.y-centroY)<margem){
             float h=grao(j+8.);
-            float2 q=b-float2((h-.5)*3.3,-.65-grao(j+5.)*2.7)*v;
+            float2 q=b-float2((h-.5)*3.3*v,centroY);
             float r=.145*(1.-v*.84)*(.48+h);
             if(dot(q,q)<1.55*r*r)cor=cobre(cor,rocha(gira(q,h*6.+v*(3.+j))/r)*queda);
           }
@@ -220,8 +223,23 @@ export const terra={
     cor=cobre(cor,lascas(p-float2(0.,.05),u,.61,budget)*.84)*op;
   `)]
 };
-/* Fissura I e II (livro de 18/12) usam a animação da Fissura; o nome antigo continua para efeitos já na cena */
-terra['Fissura I']=terra['Fissura II']=terra.Fissura;
+// O nome antigo continua válido para efeitos já na cena.
+terra['Fissura I']=terra.Fissura;
+terra['Fissura II']=[terra.Fissura[0],flash(`
+    // O veio principal rompe duas placas. As fendas laterais se abrem
+    // atrás da frente, antes da cortina de poeira de cada casa.
+    float u=fract(t*ordem),frente=2.8*u-1.4;
+    float y=z.y+.107*sin(9.*z.x)+.055*sin(17.*z.x);
+    float avanco=smoothstep(-.24,.05,frente-z.x);
+    float ramo=abs(abs(y)-max(0.,.49+.53*z.x+.084*sin(12.*z.x)));
+    float fenda=min(abs(y),ramo+.032);
+    float crista=brilho(fenda-.15,.055)*avanco;
+    cor=poeira(.62*onda(z-float2(frente,0.),.48,.21));
+    cor=cobre(cor,float4(.11,.041,.018,1.)*avanco*(1.-smoothstep(.045,.17,fenda)));
+    cor=cobre(cor,ouro(crista*(.51+.48*brilho(frente-z.x,.46))));
+    cor=cobre(cor,lascas(p,u,.84,budget));
+    cor*=smoothstep(0.,.12,u)*(1.-smoothstep(.79,1.,u));
+  `)];
 export const disparo=flash(`
   float v=fase(t,.52,1.);
   float u=fase(t,0.,.59);
@@ -313,6 +331,11 @@ export function janelasTerra(e,de,destinos,d,cel=[],area){
       // As três se formam juntas. Durante a espera e depois do impacto
       // não há mudança de posição nem de desenho.
       const atraso=.144*i;
+      const mover=j.mover;
+      j.mover=(item,t)=>{
+        mover(item,t);
+        if(t===1)item.visible=false;
+      };
       j.fase=t=>t<.21?t:t<.21+atraso?.21:t<.71+atraso?t:1;
       return j;
     });

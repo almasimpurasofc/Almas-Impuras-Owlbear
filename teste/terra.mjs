@@ -18,7 +18,9 @@ function centro(j,t){
   j.mover?.(item,t);
   return [item.position.x+j.lado/2,item.position.y+j.lado/2];
 }
-assert.equal(new Set(Object.values(terra).map(v=>v[1])).size,8);
+assert.equal(new Set(Object.values(terra).map(v=>v[1])).size,9);
+assert.equal(terra.Fissura,terra['Fissura I']);
+assert.notEqual(terra['Fissura II'][1],terra.Fissura[1]);
 assert.equal(Object.keys(continuosTerra).length,5);
 for(const alvos of [[a],[a,b],[a,b,a],[b,b,a]]){
   const j=janelasTerra(lanca,de,alvos,150);

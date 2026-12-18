@@ -72,6 +72,19 @@ servidor.listen(0, async () => {
       confere('o fim da rodada apaga a lâmina em ambos os clientes',!await laminaAtiva(mestre)&&!await laminaAtiva(jogador));
       await espera(750);
       confere('a dissipação da lâmina não deixa resíduos',await jogador.evaluate(()=>!window.__obr.locais.some(i=>i.name==='Lâmina de Fogo')));
+      const novos=p=>p.evaluate(()=>{
+        const itens=window.__obr.locais;
+        return [itens.filter(i=>i.id==='t2:conj:gv:veloz'&&i.attachedTo==='t2').length,
+          itens.filter(i=>i.id.startsWith('t2:conj:lv:vento:')&&i.layer==='DRAWING').length].join('/');
+      });
+      await mestre.evaluate(()=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].efx=[
+        {n:'Golpe Veloz',id:'gv',k:'arma',el:'Eletricidade',r:1,alvos:[]},
+        {n:'Lufada de Vento',id:'lv',k:'impacto',el:'Ar',r:1,area:{f:'reta',o:[1,.5],ang:0,R:4,W:2}}
+      ]);
+      await emite(mestre,'itens');await replicar();await espera(1050);
+      confere('um Golpe Veloz e oito casas da Lufada em ambos os clientes',await novos(mestre)==='1/8'&&await novos(jogador)==='1/8');
+      await pop.locator('[data-a=rodada]').click();await espera(420);await replicar();await espera(550);
+      confere('o fim de Golpe Veloz e Lufada retira os efeitos nos dois clientes',await novos(mestre)==='0/0'&&await novos(jogador)==='0/0');
       const marcaAj=p=>p.evaluate(()=>window.__obr.locais.filter(i=>i.id==='t2:conj:aj:terra'&&i.attachedTo==='t1').length);
       await mestre.evaluate(()=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].efx=[
         {n:'Ajudante de Terra',id:'aj',k:'invoca',r:100,alvos:['t1']}

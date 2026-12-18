@@ -22,6 +22,9 @@ uniform float2 origem;
 uniform float2 eixo;
 // Estilhaços de brasa em faixas. Custo constante mesmo nas áreas maiores.
 float brasas(float a,float r,float u,float n){
+  // O centro varia entre .51 e .906 e a borda mede 1.6/22.
+  // Fora dessa faixa a contribuição já seria zero.
+  if(u<=0.||r<.43||r>.99)return 0.;
   float k=floor(a*n),h=semente(k);
   float v=fase(u,.17*h,.76+.24*h);
   float x=fract(a*n)-.5+.25*sin(6.*v+7.*h);
@@ -39,22 +42,28 @@ const estouro=area+`
   k=max(abs(casa)-corpo+.5,float2(0.));
   if(max(k.x,k.y)+floor(min(k.x,k.y)*.5)>alcance)return half4(0.);
   float r=length(p);
-  if(r<corpo*.68)return half4(0.);
-  float a=atan(p.y,p.x+.00001);
-  float u=sai(fase(t,.16,.64));
-  float v=fase(t,.41,1.);
   float f=(r-corpo)/alcance;
-  float fogo=sin(12.*a+2.*sin(5.*a-9.*t)+f*4.-13.*t);
-  float gume=u*(.79+.128*fogo+.063*cos(23.*a-12.*t));
-  float anel=brilho((r-corpo)/corpo,.065)*sino(fase(t,0.,.32));
-  float pulso=brilho(f-gume,.076)*sino(fase(t,.14,.75));
-  float labareda=smoothstep(-.09,.12,f-v*.89)*(1.-smoothstep(gume-.15,gume+.02,f));
-  float h=anel*1.47+pulso*.92+labareda*(.78+.17*fogo+.28*cos(f*11.-t*17.))*sino(fase(t,.14,.84));
-  if(t>.39){
-    float2 q=p+float2(0.,v*v*alcance*.28);
-    h+=1.42*brasas(atan(q.y,q.x+.00001)/6.2831853+.5,(length(q)-corpo)/alcance,v,budget>4.?42.:20.);
+  float op=smoothstep(.68,.97,r/corpo)*(1.-smoothstep(.9,1.,f));
+  half4 resultado=half4(0.);
+  if(op>0.){
+    float a=atan(p.y,p.x+.00001);
+    float u=sai(fase(t,.16,.64));
+    float v=fase(t,.41,1.);
+    float fogo=sin(12.*a+2.*sin(5.*a-9.*t)+f*4.-13.*t);
+    float gume=u*(.79+.128*fogo+.063*cos(23.*a-12.*t));
+    float anel=brilho((r-corpo)/corpo,.065)*sino(fase(t,0.,.32));
+    float pulso=brilho(f-gume,.076)*sino(fase(t,.14,.75));
+    float labareda=smoothstep(-.09,.12,f-v*.89)*(1.-smoothstep(gume-.15,gume+.02,f));
+    float h=anel*1.47+pulso*.92+labareda*(.78+.17*fogo+.28*cos(f*11.-t*17.))*sino(fase(t,.14,.84));
+    if(t>.41){
+      float2 q=p+float2(0.,v*v*alcance*.28);
+      float dist=(length(q)-corpo)/alcance;
+      if(dist>=.43&&dist<=.99)
+        h+=1.42*brasas(atan(q.y,q.x+.00001)/6.2831853+.5,dist,v,budget>4.?42.:20.);
+    }
+    resultado=forja(h,op);
   }
-  return forja(h,smoothstep(.68,.97,r/corpo)*(1.-smoothstep(.9,1.,f)));
+  return resultado;
 }`;
 const cone=area+`
   if(dot(casa,eixo)<.707106*length(casa)||max(k.x,k.y)+floor(min(k.x,k.y)*.5)>alcance)return half4(0.);
@@ -67,40 +76,49 @@ const cone=area+`
     z.y*=abertura;
   }
   float r=length(z);
-  if(z.x<0.||r>1.15)return half4(0.);
+  // borda já vale zero a partir de r=1 ou |a|=1.
+  if(z.x<0.||r>=1.||abs(z.y)>z.x+.001)return half4(0.);
   float a=atan(z.y,z.x+.00001)*1.27323954;
   float borda=(1.-smoothstep(.86,1.,abs(a)))*(1.-smoothstep(.88,1.,r));
 `;
 // Um estalo, dentes divergentes e uma coroa que se parte na borda.
 const explosao=cone+`
-  float u=sai(fase(t,.14,.46));
-  float v=fase(t,.32,1.);
-  float carga=sino(fase(t,0.,.29));
-  float h=carga*(brilho(r,.14)*1.9+.67*fio(z.y,.024)*fio(z.x,.48));
-  float raioFogo=.84+.081*sin(17.*a+4.*r)+.046*cos(31.*a-9.*t);
-  float d=r-u*raioFogo;
-  float f=1.-smoothstep(-.13,.01,d);
-  float leque=f*smoothstep(-.13,.03,r-v*1.54)*sino(fase(t,.14,.71));
-  h+=leque*(1.02-.53*r+.28*sin(22.*a+3.*r-6.*t))+.94*brilho(d,.048)*sino(fase(t,.14,.62));
-  h+=1.55*brasas(.5*a+.5,r,v,budget>4.?19.:10.);
-  return forja(h,borda);
+  half4 resultado=half4(0.);
+  if(borda>0.){
+    float u=sai(fase(t,.14,.46));
+    float v=fase(t,.32,1.);
+    float carga=sino(fase(t,0.,.29));
+    float h=carga*(brilho(r,.14)*1.9+.67*fio(z.y,.024)*fio(z.x,.48));
+    float raioFogo=.84+.081*sin(17.*a+4.*r)+.046*cos(31.*a-9.*t);
+    float d=r-u*raioFogo;
+    float f=1.-smoothstep(-.13,.01,d);
+    float leque=f*smoothstep(-.13,.03,r-v*1.54)*sino(fase(t,.14,.71));
+    h+=leque*(1.02-.53*r+.28*sin(22.*a+3.*r-6.*t))+.94*brilho(d,.048)*sino(fase(t,.14,.62));
+    h+=1.55*brasas(.5*a+.5,r,v,budget>4.?19.:10.);
+    resultado=forja(h,borda);
+  }
+  return resultado;
 }`;
 // A chama longa tem duas frentes defasadas e línguas que se curvam
 // quando o fluxo desacelera. O núcleo avança da palma para as pontas.
 const maos=cone+`
-  float u=sai(fase(t,.21,.84)),v=fase(t,.48,1.);
-  float carga=sino(fase(t,0.,.42));
-  float h=brilho(r,.107)*2.*carga+brilho(r-.19*carga,.017)*carga;
-  float curva=a+.106*sin(10.*r-14.*t+a*3.)+.088*sin(16.*r-16.*t-a*5.)*r;
-  float pulso=cos(14.*curva+1.7*sin(5.*curva-8.*t));
-  float ponta=u*(.81+.135*pulso+.066*cos(28.*curva+6.*t));
-  float fluxo=smoothstep(-.22,.12,r-v*1.29)*sino(fase(t,.21,.91));
-  float faixa=(1.-smoothstep(ponta-.13,ponta+.015,r));
-  float interno=sai(fase(t,.29,.79))*(.68+.18*sin(18.*curva+5.*r-13.*t));
-  h+=fluxo*(faixa*(.76+.22*pulso-.36*r)+.71*(1.-smoothstep(interno-.19,interno,r)));
-  h+=.71*brilho(ponta-r,.024)*sino(fase(t,.21,.77));
-  h+=1.36*brasas(.5*a+.5,r,v,budget>4.?29.:13.);
-  return forja(h,borda);
+  half4 resultado=half4(0.);
+  if(borda>0.){
+    float u=sai(fase(t,.21,.84)),v=fase(t,.48,1.);
+    float carga=sino(fase(t,0.,.42));
+    float h=brilho(r,.107)*2.*carga+brilho(r-.19*carga,.017)*carga;
+    float curva=a+.106*sin(10.*r-14.*t+a*3.)+.088*sin(16.*r-16.*t-a*5.)*r;
+    float pulso=cos(14.*curva+1.7*sin(5.*curva-8.*t));
+    float ponta=u*(.81+.135*pulso+.066*cos(28.*curva+6.*t));
+    float fluxo=smoothstep(-.22,.12,r-v*1.29)*sino(fase(t,.21,.91));
+    float faixa=(1.-smoothstep(ponta-.13,ponta+.015,r));
+    float interno=sai(fase(t,.29,.79))*(.68+.18*sin(18.*curva+5.*r-13.*t));
+    h+=fluxo*(faixa*(.76+.22*pulso-.36*r)+.71*(1.-smoothstep(interno-.19,interno,r)));
+    h+=.71*brilho(ponta-r,.024)*sino(fase(t,.21,.77));
+    h+=1.36*brasas(.5*a+.5,r,v,budget>4.?29.:13.);
+    resultado=forja(h,borda);
+  }
+  return resultado;
 }`;
 
 // Lâmina inclinada ao lado do portador. A animação sustentada só lê
