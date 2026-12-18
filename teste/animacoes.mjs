@@ -49,7 +49,8 @@ for(const e of BIBLIOTECA){
     const plano=[];
     continuos(plano,t,{efx:[ev]},mapa,100,{},new Map());
     if(e.n==='Ajudante de Terra'){
-      assert.equal(plano.length,0,'o constructo da mesa fica livre para se mover');
+      assert.equal(plano.length,1);
+      assert.equal(plano[0].tok,'b');
       continue;
     }
     if(e.n==='Fissura')assert.ok(plano.length>0&&plano.every(i=>i.sksl==='poeira'&&i.w===100&&i.x%100===0&&i.y%100===0));

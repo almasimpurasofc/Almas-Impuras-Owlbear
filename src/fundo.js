@@ -2,6 +2,7 @@ import { planejaMod, shadersMod } from './vfx-modificadores.js';
 import {limparVfx} from './vfx.js';
 import {observarAgua} from './agua-cena.js';
 import {continuosTerra} from './vfx-terra.js';
+import {acabouAjudante,observarAjudante} from './ajudante.js';
 import {AJUDANTE,DANCA} from './terra.js';
 import {continuosAgua} from './vfx-agua.js';
 import {tornozelos} from './vfx-ar.js';
@@ -325,20 +326,29 @@ function invalidarLocais() {
 }
 // Efeitos sustentados começam e terminam pela ficha compartilhada. Ao entrar
 // na cena desenhamos o estado atual sem repetir a conjuração para o recém-chegado.
+const encerrarAjudante=observarAjudante(OBR,()=>papel);
 const formando=new Map();
 let anterioresTerra;
 const sustentado=n=>n===AJUDANTE||n==='Fissura'||Object.hasOwn(continuosTerra,n);
 function vigiarTerra(itens){
   const atuais=new Map();
-  let visiveis;
+  let visiveis,porId;
   function tocar(t,e,sinal,fim=false){
-    if(C.efxv===false||!t||(!t.visible&&papel!=='GM')||visao(t,fichaDe(t),papel,sala)==='nada')return;
+    if(C.efxv===false||!t?.metadata?.[META]||(!t.visible&&papel!=='GM')||visao(t,fichaDe(t),papel,sala)==='nada')return;
     visiveis??=new Map(itens.filter(i=>i.visible||papel==='GM').map(i=>[i.id,i]));
     return animar(t,{...e,encerrarTerra:fim},visiveis,dpi,C,sinal);
   }
   for(const t of itens)for(const e of t.metadata?.[META]?.efx||[]){
     if(!sustentado(e.n))continue;
     const id=t.id+':conj:'+e.id;
+    if(e.n===AJUDANTE&&e.alvos?.[0]){
+      porId??=new Map(itens.map(i=>[i.id,i]));
+      const alvo=porId.get(e.alvos[0]);
+      if(acabouAjudante(alvo)){
+        encerrarAjudante(t,e,!alvo).catch(console.warn);
+        continue;
+      }
+    }
     atuais.set(id,{tok:t.id,e});
     if(!anterioresTerra||anterioresTerra.has(id)){
       if(formando.has(id)&&e.n===DANCA&&anterioresTerra?.get(id)?.e.laminas!==e.laminas){
@@ -355,7 +365,7 @@ function vigiarTerra(itens){
     inicio.catch(console.warn).finally(()=>{
       if(formando.get(id)!==controle)return;
       formando.delete(id);
-      if(e.n!==AJUDANTE&&e.n!=='Fissura')reconcilia();
+      if(e.n!=='Fissura')reconcilia();
     });
   }
   if(anterioresTerra)for(const [id,{tok,e}] of anterioresTerra){

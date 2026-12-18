@@ -62,6 +62,21 @@ servidor.listen(0, async () => {
       confere('saldo compartilhado atualiza a órbita', (await terraAtiva(jogador)).includes('dan:terra/t2/2')&&await terraAtiva(mestre)===await terraAtiva(jogador));
       await pop.locator('[data-a=rodada]').click();await espera(420);await replicar();
       confere('uma rodada encerra escudo e dança nos dois clientes',!await terraAtiva(mestre)&&!await terraAtiva(jogador)&&!await mestre.frameLocator('#menu').locator('[data-lamina]').count());
+      const marcaAj=p=>p.evaluate(()=>window.__obr.locais.filter(i=>i.id==='t2:conj:aj:terra'&&i.attachedTo==='t1').length);
+      await mestre.evaluate(()=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].efx=[
+        {n:'Ajudante de Terra',id:'aj',k:'invoca',r:100,alvos:['t1']}
+      ]);
+      await emite(mestre,'itens');await replicar();await espera(1910);
+      confere('o mesmo token do ajudante recebe um único anel em cada cliente',await marcaAj(mestre)===1&&await marcaAj(jogador)===1);
+      await jogador.evaluate(()=>window.__obr.itens[0].visible=false);
+      await emite(jogador,'itens');await espera(360);
+      confere('jogador não vê o anel do token oculto',!await marcaAj(jogador)&&(await ficha(jogador,'t2')).efx.length===1);
+      await jogador.evaluate(()=>window.__obr.itens[0].visible=true);
+      await emite(jogador,'itens');await espera(320);
+      confere('revelar restaura o anel',await marcaAj(jogador)===1);
+      await mestre.evaluate(()=>window.__obr.itens[0].metadata['br.almasimpuras/ficha'].pv=0);
+      await emite(mestre,'itens');await espera(450);await replicar();
+      confere('o fim pelo PV chega ao observador',!await marcaAj(mestre)&&!await marcaAj(jogador)&&!(await ficha(jogador,'t2')).efx.length);
       await mestre.close();await jogador.close();
     }
     {
@@ -486,11 +501,41 @@ servidor.listen(0, async () => {
       await acao();await tocar(1);const total=(await disparos()).length;
       await dadosPM({efx:[]});await emite(p,'itens');await espera(220);await fimMira('ok');
       confere('encerrar durante a mira impede o lançamento',(await disparos()).length===total&&!await botao.count()&&await saldo()===16);
-      await iniciar('Ajudante de Terra');await abrirGasto();await custoUI.locator('#pagar').evaluate(b=>b.click());await espera(240);
-      confere('Ajudante não gasta em casa ocupada',await saldo()===16&&(await custoUI.locator('#mira p').innerText()).includes('ocupado'));
-      await p.evaluate(()=>{const E=window.__obr;E.modos[E.modoAtivo].onToolClick({}, {pointerPosition:{x:680,y:230}});});await espera(200);
-      await fimMira('ok');
-      confere('Ajudante nasce na casa livre',await p.evaluate(()=>window.__obr.locais.some(i=>i.name==='Ajudante de Terra'))&&await saldo()===11&&(await disparos()).at(-1).pontos[0].x===675);
+      const ajuda=async()=>(await ficha(p,'t1')).efx?.find(e=>e.n==='Ajudante de Terra');
+      const anel=()=>p.evaluate(()=>window.__obr.locais.find(i=>i.id.startsWith('t1:conj:')&&i.id.endsWith(':terra')&&i.attachedTo==='t2'));
+      const antesAj=await p.evaluate(()=>window.__obr.itens[1]);
+      const pvAj=async pv=>{
+        await p.evaluate(pv=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].pv=pv,pv);
+        await emite(p,'itens');await espera(380);
+      };
+      await pvAj(0);
+      await iniciar('Ajudante de Terra');await tocar(0);await tocar(2);
+      confere('Ajudante recusa conjurador, zero PV e token sem barra',await custoUI.locator('#ok').isDisabled()&&!(await custoUI.locator('option[value=t2]').count()));
+      await pvAj(3);
+      await custoUI.locator('select').selectOption('t2');await espera(160);
+      await abrirGasto();await pvAj(0);
+      confere('zero PV na tela de gasto volta à mira sem débito',await custoUI.locator('#ok').isVisible()&&await custoUI.locator('#ok').isDisabled()&&await saldo()===16);
+      await pvAj(3);await tocar(1);await fimMira('ok');
+      confere('formação do Ajudante presa ao token',await p.evaluate(()=>window.__obr.locais.some(i=>i.name==='Ajudante de Terra'&&i.attachedTo==='t2'))&&await saldo()===11&&(await ajuda()).alvos.join()==='t2');
+      await espera(2040);
+      const xAj=(await anel())?.position.x;
+      await moverTerra({x:alvoTerra.x+1200,y:alvoTerra.y});
+      confere('Ajudante acompanha o token mesmo após sair do alcance',Math.abs((await anel())?.position.x-xAj-1200)<.01);
+      await p.evaluate(()=>window.__obr.itens[1].visible=false);
+      await emite(p,'itens');await espera(250);
+      confere('ocultar o ajudante não encerra a magia',!!await ajuda());
+      await p.evaluate(()=>window.__obr.itens[1].visible=true);
+      await pvAj(1);
+      confere('Ajudante continua com 1 PV',!!await ajuda()&&!!await anel());
+      await pvAj(0);
+      confere('zero PV encerra Ajudante sem apagar token ou devolver mana',!await ajuda()&&!await anel()&&await saldo()===11&&(await ficha(p,'t2')).pv===0);
+      await pvAj(3);await moverTerra(alvoTerra);
+      confere('curar não reativa Ajudante',!await ajuda());
+      await iniciar('Ajudante de Terra');await fimMira('ok');
+      await p.evaluate(()=>window.__obr.itens.splice(1,1));
+      await emite(p,'itens');await espera(450);
+      confere('apagar durante a formação encerra e limpa o efeito',!await ajuda()&&!await anel()&&await saldo()===6&&!await p.evaluate(()=>window.__obr.locais.some(i=>i.name==='Ajudante de Terra')));
+      await p.evaluate(t=>window.__obr.itens.splice(1,0,t),antesAj);
       await p.evaluate(f=>{window.__obr.msgs=[];window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f;},original);
       await emite(p,'itens');await espera(400);
     }

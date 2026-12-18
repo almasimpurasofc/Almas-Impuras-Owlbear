@@ -19,7 +19,7 @@ function centro(j,t){
   return [item.position.x+j.lado/2,item.position.y+j.lado/2];
 }
 assert.equal(new Set(Object.values(terra).map(v=>v[1])).size,8);
-assert.equal(Object.keys(continuosTerra).length,4);
+assert.equal(Object.keys(continuosTerra).length,5);
 for(const alvos of [[a],[a,b],[a,b,a],[b,b,a]]){
   const j=janelasTerra(lanca,de,alvos,150);
   assert.equal(j.length,3);
@@ -48,12 +48,13 @@ for(const n of Object.keys(continuosTerra)){
   assert.equal(out.length,1);
   assert.equal(out[0].tok,b.id);
   assert.equal(ini.tok,b.id);
+  if(n===AJUDANTE){assert.ok(out[0].w<ini.lado);continue;}
   assert.equal(ini.lado,out[0].w);
   assert.equal(out[0].uni[0].value,n===DANCA?2:0);
 }
 const [ajudante]=janelasTerra({n:AJUDANTE},de,[a],150);
 assert.deepEqual(centro(ajudante,.5),[a.x,a.y]);
-assert.equal(ajudante.tok,undefined);
+assert.equal(ajudante.tok,a.id);
 assert.equal(janelasTerra({n:AJUDANTE,encerrarTerra:true},de,[a],150)[0].uni.fim,1);
 const f={efx:[{id:'outro',n:'Escudo Pétreo'},{id:'atual',n:DANCA,r:7}]};
 assert.equal(laminas(f.efx[1]),3);
@@ -75,3 +76,40 @@ for(const corte of [true,false]){
   assert.deepEqual(centro(j,.68),[b.x,b.y]);
 }
 console.log('OK · oito magias de Terra, saldos, órbitas, lançamentos, células e dissipação');
+
+// Nem uma leitura incompleta da cena nem o fim da conjuração anterior
+// podem remover um vínculo novo.
+import {observarAjudante,vidaAjudante,acabouAjudante} from '../src/ajudante.js';
+import {META} from '../src/comum.js';
+const alvo={id:'aj',visible:false,metadata:{[META]:{pv:3}}};
+assert.equal(vidaAjudante({metadata:{[META]:{}}}),null);
+assert.equal(vidaAjudante({metadata:{[META]:{semPv:true,pv:5}}}),null);
+assert.ok(acabouAjudante(undefined));
+assert.ok(acabouAjudante({metadata:{[META]:{pv:0,pvt:4}}}));
+assert.ok(!acabouAjudante(alvo));
+const antigo={id:'anterior',n:AJUDANTE,alvos:['aj']};
+const outro={id:'outro',n:'Armadura de Terra',alvos:['aj']};
+const novo={id:'novo',n:AJUDANTE,alvos:['aj2']};
+const ficha={efx:[outro,antigo],pm:4,jog:['j1']};
+const origem={id:'dono',metadata:{[META]:ficha}};
+let existe=true,gravacoes=0;
+const obr={player:{id:'j1'},scene:{items:{
+  getItems:async()=>existe?[alvo]:[],
+  updateItems:async(ids,fn)=>{assert.deepEqual(ids,['dono']);gravacoes++;fn([origem]);}
+}}};
+const encerrar=observarAjudante(obr,()=>'PLAYER');
+await encerrar(origem,antigo,true);
+assert.equal(gravacoes,0);
+existe=false;
+const atraso=encerrar(origem,antigo,true);
+ficha.efx=[outro,novo];await atraso;
+assert.deepEqual(ficha.efx,[outro,novo]);
+obr.player.id='visitante';
+await encerrar(origem,novo,true);
+assert.deepEqual(ficha.efx,[outro,novo]);
+obr.player.id='j1';
+await Promise.all([encerrar(origem,novo,true),encerrar(origem,novo,true)]);
+assert.equal(gravacoes,2);
+assert.deepEqual(ficha.efx,[outro]);
+assert.equal(ficha.pm,4);
+console.log('OK · ajudante, leitura parcial, permissão, reconjuração e fim único');

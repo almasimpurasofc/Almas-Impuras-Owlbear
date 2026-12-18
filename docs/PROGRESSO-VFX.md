@@ -1,6 +1,6 @@
 # Retomada dos VFX de Almas Impuras
 
-**Ponto de parada em 0.18.0** — Terra 16–23 implementada. Aguardar avaliação da mesa antes de começar Fogo 24, Estouro Flamejante. Atualizar este arquivo, CLAUDE.md e MUDANCAS.md a cada entrega.
+**Ponto de parada em 0.21.3** — Terra 16–23 implementada. Aguardar avaliação da mesa antes de começar Fogo 24, Estouro Flamejante. Atualizar este arquivo, CLAUDE.md e MUDANCAS.md a cada entrega.
 
 **Modificadores temporários em 0.17.0** — [Animações, elementos e indicadores](MODIFICADORES.md) usam o estado do token e o relógio local do renderizador. Esta entrega mantém a sequência das magias no ponto indicado acima.
 
@@ -8,11 +8,11 @@
 
 ![Prévia animada das oito magias de Terra com os desenhos da extensão](terra-16-23.webp)
 
-As rotinas de desenho e as trajetórias são as da extensão, renderizadas em Skia em tokens de exemplo. A prévia encurta as durações e repete os projéteis. As rodadas da mesa continuam contando pela iniciativa ou por **Próxima rodada**.
+A prévia mostra os efeitos da versão 0.21.3 renderizados em Skia em tokens de exemplo. A prévia encurta as durações e repete os projéteis. As rodadas da mesa continuam contando pela iniciativa ou por **Próxima rodada**.
 
 | Magia | Como testar na mesa |
 | --- | --- |
-| 16 · Ajudante de Terra | Escolha uma casa livre visível a até 7,5 m. O constructo se forma ali. A mesa coloca e move o token. Ao encerrar, o cascalho cai na casa de origem. |
+| 16 · Ajudante de Terra | Escolha o token do ajudante com PV ativos a até 7,5 m. Mova e oculte o token, revele e reduza os PV a zero. Conjure de novo com outro token e apague esse token. Confira o fim da magia em ambos os casos. |
 | 17 · Armadura de Terra | Escolha uma criatura sem armadura ao alcance de toque. Mova o alvo e confira se as placas o acompanham. Encerre para ver o desmoronamento. |
 | 18 · Arremessar Rocha | Escolha uma criatura a até 15 m. Observe o recuo, o arco da rocha e as lascas no destino. |
 | 19 · Casca Rochosa | Observe o contorno irregular crescendo sobre o personagem. Encerre e confira a descamação. |
@@ -42,6 +42,11 @@ A revisão em Skia preservou as animações existentes.
 - Ar 01–04 aprovado em 0.13.1. Manter a janela pequena de desenho, a fila por cliente e o limite de partículas. As opções comuns e a engrenagem por conjuração foram entregues em 0.13.0.
 - As barras do celular foram corrigidas e publicadas em 0.13.2, commit 34eb782, antes de continuar Água. O manifesto público foi conferido. Aguardar avaliação do desempenho em aparelho real.
 - Água 05–15 implementada na 0.14.0 após leitura dos verbetes das páginas 86 a 96. A etapa de Terra foi solicitada em seguida. Criação reservada. Revés, Sopro de Ventus e demais menções sem verbete ficam fora.
+
+## Ajustes de Terra em 0.21.3
+
+- **Ajudante** usa o ID do token em `efx[].alvos[0]` no conjurador. A formação fica presa ao token e dá lugar a um anel local animado pelo renderizador. A extensão acompanha os PV também com os efeitos visuais desligados. Ao receber a cena, quem pode editar a origem encerra vínculos com ajudantes apagados ou sem vida. Magias antigas só com coordenadas continuam até o fim da duração ou até a próxima conjuração.
+- **Lanças** entram e saem juntas da fila de efeitos locais. As três usam o mesmo relógio. A cada atualização, só os projéteis que mudaram precisam de envio ao SDK. Conferir alvos únicos e repetidos com zoom alto em aparelho real.
 
 ## Onde continuar
 

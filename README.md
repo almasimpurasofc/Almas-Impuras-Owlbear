@@ -63,7 +63,9 @@ Em **Retorno**, confirme se continua no ponto de arremesso. Se mudou de posiçã
 
 Em **Dança das Lâminas**, confirme a conjuração uma vez. No painel do personagem, toque em **Usar lâmina** e escolha uma criatura pelo mapa ou pela lista. Até 1,5 m, a animação mostra um corte. Além disso, até 9 m, mostra o arremesso. Cada confirmação gasta uma lâmina e mantém os PM. Cancelar preserva o saldo. O botão desaparece com a última lâmina ou ao encerrar a magia. A mesa controla a ação bônus por turno.
 
-Em **Ajudante de Terra**, escolha uma casa livre a até 7,5 m. A animação mostra a formação na casa escolhida. A criação, o movimento e os PV do token do ajudante ficam com a mesa. Em **Armadura de Terra**, confira o alcance de toque e a ausência de armadura antes de confirmar.
+Em **Ajudante de Terra**, coloque o token do ajudante na cena e ative a barra de PV na extensão. Na conjuração, selecione o token pelo mapa ou pela lista a até 7,5 m. Ele precisa ter pelo menos 1 PV. Cinco fragmentos de terra acompanham o token enquanto a magia estiver ativa. A magia termina quando ele chega a 0 PV, é apagado, a duração acaba ou você encerra ou conjura a magia de novo. A ficha do ajudante mantém seus próprios valores.
+
+Em **Armadura de Terra**, confira o alcance de toque e a ausência de armadura antes de confirmar.
 
 ## Escolha de alvos
 

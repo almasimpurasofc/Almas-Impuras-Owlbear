@@ -98,7 +98,7 @@ A ferida pulsa no contato. Uma meia-lua carmesim se fecha ali e uma segunda puls
 
 Espaço livre visível a até 7,5 m · Pequeno. 10 minutos.
 
-Grãos saltam do chão escolhido e se empilham dos pés à cabeça. O pequeno constructo firma o peso, solta cascalho e se dissolve ao fim. Limitar a figura à formação no ponto escolhido. O movimento fica com o token da mesa.
+Revisão do autor na 0.21.3. A mesa coloca o token do ajudante no espaço escolhido e o seleciona na conjuração. Grãos sobem dos pés à cabeça e o pequeno constructo solta cascalho. Cinco fragmentos de terra orbitam o token durante a magia. Encerrar quando o token chega a 0 PV ou é apagado.
 
 ## 17 · Armadura de Terra · Terra · p. 88
 

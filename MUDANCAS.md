@@ -4,6 +4,18 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.21.3 — Ajudante vinculado ao token e desempenho das Lanças de Terra · Codex · main · 2026-12-18
+
+- **Ajudante de Terra** agora exige escolher no mapa ou na lista um token diferente do conjurador com barra ativa e PV positivos. O alcance padrão continua em 7,5 m. Se o alvo ficar indisponível durante o pagamento, a mira volta à seleção sem debitar PM.
+- **Vínculo e término.** `src/conjurar.js` guarda o ID em `efx[].alvos[0]` no conjurador. `src/fundo.js` e `src/ajudante.js` encerram apenas essa conjuração quando o token chega a 0 PV ou é excluído, mesmo com os desenhos desligados. Um cliente com permissão de edição do conjurador grava a mudança. Ao carregar a cena, ele também confere vínculos pendentes. Ocultar mantém a magia. Conjurações antigas com apenas coordenadas seguem até expirar, ser encerradas ou substituídas.
+- **Animações.** Em `src/vfx-terra.js`, cinco fragmentos orbitam o ajudante usando o relógio local do renderizador. As Lanças limitam o cálculo das facetas e dos estilhaços à região visível. Em `src/animacoes.js` e `src/vfx.js`, as três entram e saem em lote com o mesmo relógio e preservam os disparos escalonados. O SDK só recebe os projéteis que mudaram.
+- **Desempenho.** No Skia local em CPU, a mediana para desenhar as três lanças passou de cerca de 116 ms para 18 ms por quadro em ensaios de 104 quadros com raio de token de 75 px. O simulador registrou uma inclusão e uma remoção por trio em ambas as qualidades. A fluidez em aparelho físico e numa sala real ainda precisa de verificação.
+- **Verificação.** Passaram `npm run build`, os 11 arquivos `teste/*.mjs`, as 246 verificações de `npm run e2e` e os 9 testes do Mestre. `npm run docs` não alterou a biblioteca. A mesa simulada cobriu dois clientes, ocultação, alvo inválido antes do débito, 1 e 0 PV, cura após o fim e exclusão durante a formação.
+- **Retomada.** Ver a prévia e o roteiro de teste em `docs/PROGRESSO-VFX.md`. Aguardar avaliação da mesa antes de começar Fogo.
+- **Reversão.** Usar `git revert` neste commit.
+
+---
+
 ## 0.21.2 — Desativar as Asas Demoníacas · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
 
 - **Pedido do autor:** no voo do demônio, poder desativar também. Antes, com as asas ativas, Voo e altitude só permitia pousar (as asas ficavam até o fim do minuto).

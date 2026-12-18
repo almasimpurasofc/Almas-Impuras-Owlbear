@@ -66,12 +66,15 @@ async function quadro(fila){
   fila.ocupada=true;
   const agora=performance.now(), lote=new Map();
   for(const v of fila.itens){
-    v.u=(agora-v.inicio)/v.ms;
-    if(v.u>=1){v.encerrar();continue;}
+    const tempo=(agora-v.inicio)/v.ms;
+    if(tempo>=1){v.encerrar();continue;}
     if(agora+1<v.proximo)continue;
     // Preserva a cadência em telas de 60/90/120 Hz sem repor quadros perdidos.
     v.proximo+=v.passo;
     if(v.proximo<=agora)v.proximo=agora+v.passo;
+    const u=v.fase?v.fase(tempo):tempo;
+    if(u===v.u)continue;
+    v.u=u;
     lote.set(v.item.id,v);
   }
   try{
@@ -99,33 +102,50 @@ async function quadro(fila){
 export function limparVfx(){
   for(const v of vivos)v.encerrar();
 }
-export async function reproduzir(local,item,ms,leve,mover,sinal){
-  if(vivos.size>=12)vivos.values().next().value.encerrar();
-  let concluir;
+export function reproduzir(local,item,ms,leve,mover,sinal){
+  return reproduzirLote(local,[{item,mover}],ms,leve,sinal);
+}
+
+// Um disparo com vários projéteis entra e sai em lote. Todos partem do
+// mesmo instante, inclusive quando o SDK demora para criar os desenhos.
+export async function reproduzirLote(local,partes,ms,leve,sinal){
+  if(!partes.length||sinal?.aborted)return;
+  if(partes.length>12)throw Error('Limite de 12 desenhos simultâneos.');
+  while(vivos.size+partes.length>12)vivos.values().next().value.encerrar();
+  let concluir,encerrou=false;
   const fim=new Promise(resolve=>{concluir=resolve;});
-  const v={item,ms,leve,mover,passo:leve?1000/30:passo,encerrar(erro){
-    if(!vivos.delete(v))return;
+  const grupo=partes.map(({item,mover,fase})=>({item,mover,fase,ms,leve,passo:leve?1000/30:passo,encerrar}));
+  function encerrar(erro){
+    if(encerrou)return;
+    encerrou=true;
     const fila=filas.get(local);
-    if(fila?.itens.delete(v)&&!fila.itens.size){
+    for(const v of grupo){
+      vivos.delete(v);
+      fila?.itens.delete(v);
+    }
+    if(fila&&!fila.itens.size){
       desarmar(fila);
       filas.delete(local);
     }
     concluir(erro);
-  }};
-  vivos.add(v);
-  const cancelar=()=>v.encerrar();
+  }
+  for(const v of grupo)vivos.add(v);
+  const cancelar=()=>encerrar();
   sinal?.addEventListener('abort',cancelar,{once:true});
   try{
-    await local.addItems([item]);
-    if(!vivos.has(v))return;
+    await local.addItems(grupo.map(v=>v.item));
+    if(encerrou)return;
     let fila=filas.get(local);
     if(!fila){
       fila={local,itens:new Set()};
       filas.set(local,fila);
     }
-    v.inicio=performance.now();
-    v.proximo=v.inicio+v.passo;
-    fila.itens.add(v);
+    const inicio=performance.now();
+    for(const v of grupo){
+      v.inicio=inicio;
+      v.proximo=inicio+v.passo;
+      fila.itens.add(v);
+    }
     // Uma magia rápida pode chegar durante a espera do modo econômico.
     if(fila.raf==null&&fila.timer!=null&&!leve)desarmar(fila);
     agendar(fila);
@@ -133,7 +153,7 @@ export async function reproduzir(local,item,ms,leve,mover,sinal){
     if(erro)throw erro;
   }finally{
     sinal?.removeEventListener('abort',cancelar);
-    v.encerrar();
-    await local.deleteItems([item.id]).catch(()=>{});
+    encerrar();
+    await local.deleteItems(grupo.map(v=>v.item.id)).catch(()=>{});
   }
 }

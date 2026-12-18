@@ -1,8 +1,10 @@
 // Quadros vetoriais no cliente. Nenhuma trajetória é gravada como item da cena.
+import { AJUDANTE } from './terra.js';
+import { acabouAjudante } from './ajudante.js';
 import {terra,janelasTerra,persistirTerra} from './vfx-terra.js';
 import {agua,janelaAgua,persistirAgua,uniformes} from './vfx-agua.js';
 import {ar,janelaAr} from './vfx-ar.js';
-import {reproduzir} from './vfx.js';
+import {reproduzir,reproduzirLote} from './vfx.js';
 import OBR,{buildPath,buildEffect,Command} from '@owlbear-rodeo/sdk';
 import {novoId,fichaDe,nomeAtual} from './comum.js';
 import {geoToken} from './geometria.js';
@@ -92,6 +94,7 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
       continue;
     }
     if(Object.hasOwn(terra,e.n)){
+      if(e.n===AJUDANTE&&(!e.alvos?.[0]||acabouAjudante(visiveis.get(e.alvos[0]))))continue;
       if(!formando?.has(id))persistirTerra(out,id,e,destinos[0],d);
       continue;
     }
@@ -264,13 +267,15 @@ export async function animar(t,e,tokens,d,C,sinal){
   if(!destinos.length)return;
   if(Object.hasOwn(terra,e.n)){
     const itens=janelasTerra(e,de,destinos,d,cel,area);
-    return Promise.all(itens.map(j=>{
+    if(!itens.length)return;
+    const partes=itens.map(j=>{
       const b=buildEffect().id(novoId()).name(e.n).effectType('STANDALONE').blendMode('SRC_OVER')
         .width(j.lado).height(j.lado).position(j.position).layer(area?'DRAWING':'ATTACHMENT')
         .locked(true).disableHit(true).sksl(j.shader).uniforms(uniformes({prog:0,budget:10,...j.uni}));
       if(j.tok)b.attachedTo(j.tok).disableAttachmentBehavior(['SCALE','ROTATION','COPY','LOCKED']);
-      return reproduzir(OBR.scene.local,b.build(),j.ms,C.qual==='desempenho',j.mover,sinal);
-    }));
+      return {item:b.build(),mover:j.mover,fase:j.fase};
+    });
+    return reproduzirLote(OBR.scene.local,partes,itens[0].ms,C.qual==='desempenho',sinal);
   }
   if(Object.hasOwn(agua,e.n)){
     // Durante a espera há uma só gota, desenhada por continuos().
