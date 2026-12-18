@@ -16,7 +16,7 @@ const FERR_MIRA=MIRA+'/mapa';
 
 const opcionais={'Olhar do Campeão':{k:'fraco',el:'Neutro'},'Segredo Viçoso':{k:'cura',el:'Criação'}};
 const podeUsar=(f,n)=>n==='Olhar do Campeão'?f.app?.orig==='Campeão':n!=='Segredo Viçoso'||f.app?.segredosGaia?.includes(n);
-const locais=['Invocar Espírito da Natureza I','Passo Nebuloso Básico','Portal'];
+const locais=['Invocar Espírito da Natureza I','Passo Nebuloso','Portal'];
 const proprio=['Casca Rochosa','Dança das Lâminas','Escudo Pétreo','Golpe Veloz','Passos Leves','Transmutação Bestial I','Transmutação Bestial II'];
 const coletivos=['Lanças de Terra','Troca de Portais','Guardião do Refúgio','Estrategista','Grito de Guerra','Fado','Equinócio'];
 const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Munições Rúnicas|Flechas Rúnicas|Indulgência e Julgamento|Ataque com Escudo|Inferioridade|Cura Acelerada|Passos do Vento|Precisão Elétrica|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Golpe Pesado|Impacto Elemental|Canalização Divina|Égide|KIAI/;
@@ -68,7 +68,7 @@ export function instalarMira(ctx){
     const e=efeitoDe(s.n);
     if(e?.c!=='Magia')return null;
     const baseR=s.de&&e.cont?rodadasEfeito(fichaDe(s.de),e)||e.r:e.r;
-    const baseM=tamanho()?magiaDe(s.n).t+' m':sangue()?'1,5 m da vítima':['Flecha Gélida','Volí Tyfónas'].includes(s.n)?'Arma':s.n==='Passo Nebuloso Básico'?'6 m':alcances[s.n];
+    const baseM=tamanho()?magiaDe(s.n).t+' m':sangue()?'1,5 m da vítima':['Flecha Gélida','Volí Tyfónas'].includes(s.n)?'Arma':s.n==='Passo Nebuloso'?'6 m':alcances[s.n];
     return {r:s.r,m:s.m,baseR,baseM,tamanho:tamanho()};
   }
   const pontoPendente=()=>s.n==='Equinócio'&&!s.pontos.length;
@@ -139,7 +139,7 @@ export function instalarMira(ctx){
   function estado(aviso){
     const texto=!s.de?'Toque no conjurador que você controla.':
       instrucao()||(
-      s.n==='Passo Nebuloso Básico'?'Escolha uma casa livre e visível a até '+(s.m??6)+' m.':
+      s.n==='Passo Nebuloso'?'Escolha uma casa livre e visível a até '+(s.m??6)+' m.':
       s.tipo==='eu'?'Confirme o efeito no próprio conjurador.':
       s.tipo==='area'?'Toque na área ou direção e confirme.':
       s.tipo==='ponto'?s.n==='Portal'?'Escolha a entrada e a saída.':'Toque na casa de destino.':
@@ -366,7 +366,7 @@ export function instalarMira(ctx){
     }
     if(s.m!=null)efeito[tamanho()?'tamanho':'alcance']=s.m;
     const permanente=s.r!=null?r>0:e.cont||r>0;
-    const passo=e.n==='Passo Nebuloso Básico',troca=e.n==='Troca de Portais';
+    const passo=e.n==='Passo Nebuloso',troca=e.n==='Troca de Portais';
     const magia=e.c==='Magia';
     if(magia){
       s.saldo=Number(f.pm);

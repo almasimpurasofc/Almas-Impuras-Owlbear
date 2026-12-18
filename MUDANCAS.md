@@ -4,6 +4,17 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.23.2 — Passo Nebuloso · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
+
+- **Pedido do autor (PDF corrigido):** Passo Nebuloso Básico passa a se chamar **Passo Nebuloso**.
+  - Alterados `efeitos.js`, `opcoes-magia.js` e `conjurar.js` (mira para uma casa livre a até 6 m, teletransporte) e o `e2e.cjs`.
+  - O nome antigo vai para `NOMES_ANTIGOS` (`comum.js`).
+- **Pendência no livro:** o verbete diz "Trevas, Incomum", mas a Tabela 7–1 diz Comum, 5 PM. O custo continua 5 PM.
+- **Testes:** passaram `npm run build`, `npm run docs`, os `teste/*.mjs` e o e2e (250 verificações).
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 0.23.1 — Fissura II Incomum, 9 PM · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
 
 - **Pedido do autor:** novo PDF "Alta Qualidade", com Fissura II Incomum e 9 PM na Tabela 7–1 e no verbete. O custo foi trocado em `src/efeitos.js`; a categoria não é usada pela extensão.

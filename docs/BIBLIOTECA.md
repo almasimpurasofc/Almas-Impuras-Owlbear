@@ -128,7 +128,7 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Nuvem de Neblina | Magia | Invocação | Água | sim |
 | Palma de Thenebris I | Magia | Impacto / ataque mágico | Trevas |  |
 | Palma de Thenebris II | Magia | Impacto / ataque mágico | Trevas |  |
-| Passo Nebuloso Básico | Magia | Teletransporte / portal | Trevas |  |
+| Passo Nebuloso | Magia | Teletransporte / portal | Trevas |  |
 | Passos Leves | Magia | Fortalecimento | Ar | sim |
 | Portal | Magia | Teletransporte / portal | Trevas | sim |
 | Portal do Destino | Magia | Teletransporte / portal | Trevas |  |

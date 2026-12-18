@@ -11,9 +11,9 @@ export const VINC = ID + '/vinc';     // metadata da cena: [{id, tipo, de, para,
 export const AREAS = ID + '/areas';  // metadata da cena: áreas de magia (ver areas.js)
 export const AVISO = ID + '/aviso';   // canal de mensagens: {tok, txt, cor}
 export const TAG = ID + '/barra';
-export const VERSAO = '0.23.1';
+export const VERSAO = '0.23.2';
 /* Magias renomeadas no livro (0.19.0). Fichas, efeitos e eventos de versões antigas ainda trazem o nome antigo. */
-export const NOMES_ANTIGOS = { 'Palma de Thenebris': 'Palma de Thenebris I', 'Redirecionar Ataque': 'Redirecionar Ataque I', 'Fissura': 'Fissura I', 'Flechas Rúnicas': 'Munições Rúnicas' };
+export const NOMES_ANTIGOS = { 'Palma de Thenebris': 'Palma de Thenebris I', 'Redirecionar Ataque': 'Redirecionar Ataque I', 'Fissura': 'Fissura I', 'Flechas Rúnicas': 'Munições Rúnicas', 'Passo Nebuloso Básico': 'Passo Nebuloso' };
 /* Fissura I e II (livro de 18/12) usam a mesma poeira e o mesmo terreno difícil; 'Fissura' é o nome de efeitos antigos */
 export const ehFissura = n => /^Fissura( I{1,2})?$/.test(n || '');
 export const nomeAtual = n => Object.hasOwn(NOMES_ANTIGOS, n) ? NOMES_ANTIGOS[n] : n;

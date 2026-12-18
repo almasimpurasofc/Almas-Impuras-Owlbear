@@ -75,7 +75,7 @@ export const BIBLIOTECA = [
   { ...L('Nuvem de Neblina', 'invoca', 'Água', 1, 'Magia'), pm:8, r:10, d:'Concentração, até 1 minuto' },
   { ...L('Palma de Thenebris I', 'impacto', 'Trevas', 0, 'Magia'), pm:8, r:0, d:'Instantânea' },
   { ...L('Palma de Thenebris II', 'impacto', 'Trevas', 0, 'Magia'), pm:12, r:0, d:'Instantânea' },
-  { ...L('Passo Nebuloso Básico', 'tele', 'Trevas', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },
+  { ...L('Passo Nebuloso', 'tele', 'Trevas', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },
   { ...L('Passos Leves', 'forca', 'Ar', 1, 'Magia'), pm:5, r:600, d:'1 hora' },
   { ...L('Portal', 'tele', 'Trevas', 1, 'Magia'), pm:8, r:1, d:'1 rodada' },
   { ...L('Portal do Destino', 'tele', 'Trevas', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },

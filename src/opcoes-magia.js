@@ -45,7 +45,7 @@ export const alcances={
   "Nuvem de Neblina": "9 metros",
   "Palma de Thenebris I": "12 metros",
   "Palma de Thenebris II": "12 metros",
-  "Passo Nebuloso Básico": "Pessoal",
+  "Passo Nebuloso": "Pessoal",
   "Passos Leves": "Pessoal",
   "Portal": "Especial (Veja abaixo)",
   "Portal do Destino": "9 metros",

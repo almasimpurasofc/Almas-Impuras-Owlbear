@@ -564,7 +564,7 @@ servidor.listen(0, async () => {
     confere('palma sobre o círculo confirmado',(await disparos())[1]?.area?.f==='circulo' && (await disparos())[1]?.area?.R===1 && await p.evaluate(()=>window.__obr.locais.some(x=>x.name==='Palma de Thenebris I')));
     const pos=()=>p.evaluate(()=>window.__obr.itens.slice(0,2).map(i=>i.position));
     const antes=await pos();
-    await iniciar('Passo Nebuloso Básico');await abrirGasto();
+    await iniciar('Passo Nebuloso');await abrirGasto();
     await custoUI.locator('#pagar').evaluate(b=>b.click());await espera(250);
     confere('Passo não entra em casa ocupada',await saldo()===10&&JSON.stringify(antes)===JSON.stringify(await pos())&&await p.locator('#miraTeste').count());
     await p.evaluate(()=>{const E=window.__obr;E.modos[E.modoAtivo].onToolClick({}, {pointerPosition:{x:675,y:75}});});
