@@ -21,7 +21,7 @@ let blocosRegua=[], mapaTerreno;
 import OBR, { buildPath, buildText, buildImage, buildEffect, Command } from '@owlbear-rodeo/sdk';
 import { visuais } from './modificadores.js';
 import { sincronizarDestinos } from './beneficiarios.js';
-import { META, TAG, ID, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, veMorte, vePm, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
+import { ehFissura, META, TAG, ID, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, veMorte, vePm, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
 import { arcoBarra, anel, trecho, ponto, geoToken, estado } from './geometria.js';
 import { planejaCond, planejaVinculos } from './combate.js';
 import { blocoToken, planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
@@ -330,7 +330,7 @@ function invalidarLocais() {
 const encerrarAjudante=observarAjudante(OBR,()=>papel);
 const formando=new Map();
 let anterioresSustentados;
-const sustentado=n=>n===LAMINA||n===AJUDANTE||n==='Fissura'||Object.hasOwn(continuosTerra,n);
+const sustentado=n=>n===LAMINA||n===AJUDANTE||ehFissura(n)||Object.hasOwn(continuosTerra,n);
 function vigiarSustentados(itens){
   const atuais=new Map();
   let visiveis,porId;
@@ -362,18 +362,18 @@ function vigiarSustentados(itens){
     const inicio=tocar(t,e,controle.signal);
     if(!inicio)continue;
     formando.set(id,controle);
-    if(e.n==='Fissura')controle.inicio=performance.now();
+    if(ehFissura(e.n))controle.inicio=performance.now();
     inicio.catch(console.warn).finally(()=>{
       if(formando.get(id)!==controle)return;
       formando.delete(id);
-      if(e.n!=='Fissura')reconcilia();
+      if(!ehFissura(e.n))reconcilia();
     });
   }
   if(anterioresSustentados)for(const [id,{tok,e}] of anterioresSustentados){
     if(atuais.has(id))continue;
     formando.get(id)?.abort();
     formando.delete(id);
-    if(e.n!==DANCA&&e.n!=='Fissura')tocar(itens.find(t=>t.id===tok),e,undefined,true)?.catch(console.warn);
+    if(e.n!==DANCA&&!ehFissura(e.n))tocar(itens.find(t=>t.id===tok),e,undefined,true)?.catch(console.warn);
   }
   anterioresSustentados=atuais;
 }

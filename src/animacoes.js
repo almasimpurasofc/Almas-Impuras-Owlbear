@@ -89,7 +89,7 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
       persistirAgua(out,id,e,destinos[0],d,cel,area);
       continue;
     }
-    if(e.n==='Fissura'){
+    if(/^Fissura( I{1,2})?$/.test(e.n)){
       const ang=(area?.ang||0)*Math.PI/180;
       for(const [k,[i,j]] of cel.entries())out.push({fissura:id,atraso:terra.Fissura[0]*(k+.52)/cel.length,id:id+':poeira:'+i+','+j,x:i*d,y:j*d,w:d,tipo:'aura',sksl:'poeira',
         uni:[{name:'aberta',value:1},{name:'fase',value:i*1.7+j*2.3},{name:'direcao',value:{x:Math.cos(ang),y:Math.sin(ang)}}],z:.2,camada:'DRAWING'});
@@ -218,6 +218,18 @@ function quadro(n,k,de,p,d,t,cel,cores){
     });
     add(pol(pontos,false),base,0,base,.115,fim);
     add(pol(pontos,false),base,0,luz,.036,fim);
+  }else if(n==='Lufada de Vento'&&cel.length){
+    // Rajadas correm do conjurador ao fim da linha (6 m × 3 m), em faixas paralelas, e se desfazem no fim.
+    const cx=cel.reduce((v,[i])=>v+(i+.5)*d,0)/cel.length,cy=cel.reduce((v,[,j])=>v+(j+.5)*d,0)/cel.length;
+    const ang=Math.atan2(cy-de.y,cx-de.x),ux=Math.cos(ang),uy=Math.sin(ang);
+    const comp=Math.max(d,...cel.map(([i,j])=>((i+.5)*d-de.x)*ux+((j+.5)*d-de.y)*uy))+d*.5;
+    for(let j=0;j<9;j++){
+      const faixa=((j%3)-1)*d*.62+Math.sin(j*2.1)*d*.12,q=(t*1.35+j*.137)%1,cab=q*comp,cauda=Math.max(0,cab-d*(1.1+.5*(j%2)));
+      const pts=Array.from({length:12},(_,k)=>{const u=cauda+(cab-cauda)*k/11,o=faixa+Math.sin(u/d*2.6+j)*d*.09*(1-k/11);
+        return [de.x+ux*u-uy*o,de.y+uy*u+ux*o];});
+      add(pol(pts,false),base,0,j%3===1?luz:'#e8fbff',.04+.02*(j%2),fim*Math.sin(Math.PI*Math.min(1,q*1.15)));
+    }
+    add(pol([[de.x-uy*d*.95,de.y+ux*d*.95],[de.x+ux*comp-uy*d*.95,de.y+uy*comp+ux*d*.95],[de.x+ux*comp+uy*d*.95,de.y+uy*comp-ux*d*.95],[de.x+uy*d*.95,de.y-ux*d*.95]]),base,.06,luz,.01,fim*.6);
   }else if(cel.length){
     // Frentes de onda passam pelas casas na ordem da distância ao centro ou ao lançador.
     const centro=/cone|reta/.test(magiaDe(n)?.f)?de:p;

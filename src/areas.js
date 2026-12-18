@@ -34,7 +34,9 @@ export const formaDe = id => FORMAS.find(f => f.id === id) || FORMAS[0];
 
 /* magias do livro com área (nome, forma, tamanho em metros, alcance em metros quando a área é posta longe) */
 export const MAGIAS = [
-  { n:'Fissura',f:'reta',t:6,el:'Terra' },
+  { n:'Fissura I',f:'reta',t:6,el:'Terra' },
+  { n:'Fissura II',f:'reta',t:9,el:'Terra',alt:{f:'cone',t:4.5} },   // linha de 9 m ou cone de 4,5 m, à escolha (troque a forma na ferramenta)
+  { n:'Lufada de Vento',f:'reta',t:6,l:3,el:'Ar' },
   { n: 'Taqat Thenebris I', f: 'reta', t: 6, el: 'Trevas' },
   { n: 'Taqat Thenebris II', f: 'reta', t: 6, el: 'Trevas' },
   { n: 'Explosão Ígnea', f: 'cone', t: 1.5, el: 'Fogo' },

@@ -1,12 +1,13 @@
 // Estado derivado da cena. Não grava cegueira temporária na ficha permanente.
-import { META } from './comum.js';
+import { META, ehFissura } from './comum.js';
 import { AREA, blocoToken, celulas, celulasCena, tokenNaArea } from './areas.js';
 import { niveis } from './habilidades.js';
 
 export function areaFissura(e) {
   const a=e.area;
-  if(e.n==='Fissura' && a?.f==='reta' && Array.isArray(a.o) && a.o.length===2 &&
-      a.o.every(Number.isFinite) && Number.isFinite(a.ang))return {f:'reta',R:e.tamanho>0&&e.tamanho<=60?Math.max(1,Math.round(e.tamanho/1.5)):4,o:a.o,ang:a.ang};
+  // Fissura I: linha de 6 m. Fissura II: linha de 9 m ou cone de 4,5 m (livro de 18/12).
+  if(ehFissura(e.n) && (a?.f==='reta'||a?.f==='cone') && Array.isArray(a.o) && a.o.length===2 &&
+      a.o.every(Number.isFinite) && Number.isFinite(a.ang))return {f:a.f,R:e.tamanho>0&&e.tamanho<=60?Math.max(1,Math.round(e.tamanho/1.5)):a.f==='cone'?3:e.n==='Fissura II'?6:4,o:a.o,ang:a.ang};
 }
 
 export function terreno(itens,dpi,gm=false) {
@@ -16,7 +17,7 @@ export function terreno(itens,dpi,gm=false) {
     if(t.visible===false&&!gm)continue;
     const m=t.metadata?.[AREA];
     if(m && (!m.ate||m.ate>Date.now())){
-      if(m.n==='Fissura')somar(poeira,celulasCena(t,dpi));
+      if(ehFissura(m.n))somar(poeira,celulasCena(t,dpi));
       else if(m.terreno==='natural')somar(natural,celulasCena(t,dpi));
       else if(m.terreno==='dificil')somar(dificil,celulasCena(t,dpi));
     }
@@ -41,7 +42,9 @@ export function comPoeira(f,ativa,segredos){
 // O trajeto é a reta percorrida na grade, incluindo o destino, sem cobrar a origem.
 export function extraTerreno(m,a,b,mapa,tamanho=1){
   if(!mapa||(!mapa.dificil.size&&!mapa.natural.size)||mapa.vento.has(a.id)||a.z||b.z)return 0;
-  const ignoraNatural=mapa.natural.size && niveis(a.token?.metadata?.[META]||{}).cacador>=2;
+  // Exímio Explorador (Caçador 4º): só no terreno predileto marcado no painel. O Guardião do Refúgio não ignora mais terreno difícil.
+  const fa=a.token?.metadata?.[META]||{};
+  const ignoraNatural=mapa.natural.size && niveis(fa).cacador>=4 && !!fa.predileto;
   const dx=m.u-m.x,dy=m.v-m.y,passos=Math.max(Math.abs(dx),Math.abs(dy));
   let x=m.x,y=m.y,extra=0,diag=0;
   for(let i=1;i<=passos;i++){

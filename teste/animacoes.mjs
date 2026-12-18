@@ -17,7 +17,7 @@ globalThis.performance={now:()=>hora};
 globalThis.setTimeout=(f,m)=>{hora+=m;f();};
 const t={id:'a',position:{x:150,y:350},visible:true,metadata:{}};
 const mapa=new Map([['b',{...t,id:'b',position:{x:650,y:350}}]]);
-assert.equal(BIBLIOTECA.filter(e=>e.c==='Magia').length,56);
+assert.equal(BIBLIOTECA.filter(e=>e.c==='Magia').length,60);
 assert.equal(new Set(BIBLIOTECA.map(e=>e.n)).size,BIBLIOTECA.length);
 for(const e of BIBLIOTECA){
   quadros=0;
@@ -53,7 +53,7 @@ for(const e of BIBLIOTECA){
       assert.equal(plano[0].tok,'b');
       continue;
     }
-    if(e.n==='Fissura')assert.ok(plano.length>0&&plano.every(i=>i.sksl==='poeira'&&i.w===100&&i.x%100===0&&i.y%100===0));
+    if(/^Fissura I/.test(e.n))assert.ok(plano.length>0&&plano.every(i=>i.sksl==='poeira'&&i.w===100&&i.x%100===0&&i.y%100===0));
     assert.ok(plano.some(i=>i.tipo==='aura' && Number.isFinite(i.x) && Number.isFinite(i.y)),e.n);
   }
 }
@@ -92,6 +92,18 @@ assert.ok(perto(a,{x:4,y:4,n:1}));
 assert.ok(!perto(a,{x:5,y:5,n:1}));
 assert.ok(perto({...a,n:2},{x:7,y:0,n:1}));
 assert.ok(!perto({...a,n:2},{x:8,y:0,n:1}));
+// Livro de 18/12: Fissura I/II, Lufada de Vento, Envolver Elemento, Munições Rúnicas, armadilhas e Julgamento
+assert.deepEqual(['Fissura I','Fissura II','Lufada de Vento'].map(n=>[magiaDe(n).f,magiaDe(n).t]),[['reta',6],['reta',9],['reta',6]]);
+assert.deepEqual(magiaDe('Fissura II').alt,{f:'cone',t:4.5});
+assert.equal(magiaDe('Lufada de Vento').l,3);
+assert.equal(magiaDe('Fissura').n,'Fissura I');
+for(const n of ['Envolver Elemento I','Envolver Elemento II','Munições Rúnicas','Armadilha de Caça','Isca Elemental','Armadilha de Graxa Alquímica','Armadilha de Explosão de Vento','Indulgência e Julgamento'])assert.ok(BIBLIOTECA.some(e=>e.n===n),n);
+assert.ok(!BIBLIOTECA.some(e=>e.n==='Fissura'||e.n==='Flechas Rúnicas'));
+{
+  let max=0;E.ouv.locais=[it=>{if(it.length)max=Math.max(max,it.length);}];
+  await animar(t,{n:'Lufada de Vento',k:'impacto',el:'Ar',id:'lf',alvos:[],pontos:[{x:600,y:300}]},mapa,100,{});
+  assert.ok(max>=10,'lufada '+max);
+}
 const ant=paraToken({known:['Palma de Thenebris','Redirecionar Ataque','Palma de Thenebris I'],foco:['Palma de Thenebris'],dv:{m:['Redirecionar Ataque']}});
 assert.deepEqual([ant.app.mag,ant.app.foco,ant.app.dv.m],[['Palma de Thenebris I','Redirecionar Ataque I'],['Palma de Thenebris I'],['Redirecionar Ataque I']]);
 console.log('OK · 30 valores de Sabedoria, diagonal alternada e blocos grandes');

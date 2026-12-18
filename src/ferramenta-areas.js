@@ -60,7 +60,8 @@ export async function ferramentaAreas(ctx) {
   const ultimo = { reta: 4.5, cone: 4.5, emanacao: 1.5, circulo: 3, quadrado: 3, retangulo: 6, explosao: 3 };
   const podeOrigem = it => ctx.papel() === 'GM' || podeEditar(it, fichaDe(it), ctx.papel(), OBR.player.id);
   const alvoDe = async ev => { const t = ev.target; if (!t) return null; const it = t.attachedTo ? (await OBR.scene.items.getItems([t.attachedTo]))[0] : t; return tokenOk(it) ? it : null; };
-  const magia = f => { const e = escolha(), m = e && magiaDe(e.n); return m && m.f === f ? m : null; };
+  // uma magia pode ter outra forma à escolha (Fissura II: linha de 9 m ou cone de 4,5 m)
+  const magia = f => { const e = escolha(), m = e && magiaDe(e.n); return !m ? null : m.f === f ? m : m.alt && m.alt.f === f ? { ...m, ...m.alt } : null; };
   /* conjurador (token selecionado) e tokens da cena: guardados, para o mover do ponteiro não esperar o Owlbear */
   let cjCache = null, tokCache = [], lidoEm = 0;
   const atualiza = async () => {
@@ -99,6 +100,7 @@ export async function ferramentaAreas(ctx) {
       Object.assign(e, { o, ang, R, t: R * M });
       if (st.blk) e.blk = st.blk;
       if (man && op.l) e.W = celulasDe(op.l, M);
+      else if (mg && mg.l) e.W = celulasDe(mg.l, M);   // largura do livro (Lufada de Vento: 3 m)
       return e;
     }
     if (f === 'retangulo') {

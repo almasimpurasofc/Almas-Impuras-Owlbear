@@ -220,6 +220,8 @@ export const terra={
     cor=cobre(cor,lascas(p-float2(0.,.05),u,.61,budget)*.84)*op;
   `)]
 };
+/* Fissura I e II (livro de 18/12) usam a animação da Fissura; o nome antigo continua para efeitos já na cena */
+terra['Fissura I']=terra['Fissura II']=terra.Fissura;
 export const disparo=flash(`
   float v=fase(t,.52,1.);
   float u=fase(t,0.,.59);
@@ -275,7 +277,7 @@ export function janelasTerra(e,de,destinos,d,cel=[],area){
       mover:move?(item,t)=>{item.position=position(t);}:undefined};
   };
   const p=destinos[0],vertical={x:1,y:0};
-  if(n==='Fissura'){
+  if(/^Fissura( I{1,2})?$/.test(n)){
     if(!cel.length)return [];
     const pos=t=>{
       const [x,y]=cel[Math.min(cel.length-1,Math.floor(t*cel.length))];

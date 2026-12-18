@@ -41,10 +41,12 @@ Gerado de `src/` por `npm run docs`: não edite à mão. Os nomes e regras são 
 | ![](../public/acao/explosao.svg) | explosao | Explosão | Raio a partir de um ponto: toque no centro (área livre: arraste para escolher o raio). |
 | ![](../public/acao/livre.svg) | livre | Personalizada | Toque para marcar cada canto; duplo toque (ou Enter) fecha a área; Esc cancela. Valem os quadrados de dentro. |
 
-## Magias com área (16)
+## Magias com área (18)
 | Magia | Área | Elemento | Alcance |
 |---|---|---|---|
-| Fissura | Reta 6 m | Terra |  |
+| Fissura I | Reta 6 m | Terra |  |
+| Fissura II | Reta 9 m | Terra |  |
+| Lufada de Vento | Reta 6 × 3 m | Ar |  |
 | Taqat Thenebris I | Reta 6 m | Trevas |  |
 | Taqat Thenebris II | Reta 6 m | Trevas |  |
 | Explosão Ígnea | Cone 1,5 m | Fogo |  |
@@ -76,7 +78,7 @@ Shader `EFX_SKSL` em `src/efeitos.js` (uniforme `k`).
 | 7 | impacto | Impacto / ataque mágico | Onda de choque e faíscas. |
 | 8 | arma | Arma encantada | Arco de energia girando em volta. |
 
-## Efeitos de magias, habilidades e talentos (111)
+## Efeitos de magias, habilidades e talentos (120)
 Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada; senão toca uma vez para toda a mesa.
 
 | Nome | Origem | Tipo | Elemento | Contínuo |
@@ -100,6 +102,8 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Dança das Lâminas | Magia | Arma encantada | Terra | sim |
 | Deteriorar Ferimento | Magia | Enfraquecimento | Água | sim |
 | Espírito da Sorte | Magia | Fortalecimento | Luz | sim |
+| Envolver Elemento I | Magia | Arma encantada | mana do personagem |  |
+| Envolver Elemento II | Magia | Arma encantada | mana do personagem |  |
 | Equinócio | Magia | Invocação | Luz | sim |
 | Escudo Pétreo | Magia | Escudo / barreira | Terra | sim |
 | Espelho Negro | Magia | Teletransporte / portal | Trevas |  |
@@ -108,7 +112,8 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Explosão Distorcida | Magia | Impacto / ataque mágico | Trevas | sim |
 | Explosão Ígnea | Magia | Impacto / ataque mágico | Fogo |  |
 | Fado | Magia | Fortalecimento | Luz | sim |
-| Fissura | Magia | Impacto / ataque mágico | Terra | sim |
+| Fissura I | Magia | Impacto / ataque mágico | Terra | sim |
+| Fissura II | Magia | Impacto / ataque mágico | Terra | sim |
 | Flecha de Sangue | Magia | Impacto / ataque mágico | Água |  |
 | Flecha Gélida | Magia | Impacto / ataque mágico | Água |  |
 | Fissura no Ar | Magia | Impacto / ataque mágico | Ar |  |
@@ -116,6 +121,7 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Golpe Veloz | Magia | Arma encantada | Eletricidade | sim |
 | Invocar Espírito da Natureza I | Magia | Invocação | mana do personagem | sim |
 | Lanças de Terra | Magia | Impacto / ataque mágico | Terra |  |
+| Lufada de Vento | Magia | Impacto / ataque mágico | Ar | sim |
 | Lâmina de Fogo | Magia | Arma encantada | Fogo | sim |
 | Mãos Flamejantes | Magia | Impacto / ataque mágico | Fogo |  |
 | Névoa Congelante | Magia | Impacto / ataque mágico | Água |  |
@@ -139,7 +145,11 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Volí Tyfónas | Magia | Impacto / ataque mágico | Ar |  |
 | Presa Jurada | Caçador | Enfraquecimento | Terra | sim |
 | Guardião do Refúgio | Caçador | Escudo / barreira | Terra |  |
-| Flechas Rúnicas | Caçador | Impacto / ataque mágico | mana do personagem |  |
+| Munições Rúnicas | Caçador | Impacto / ataque mágico | mana do personagem |  |
+| Armadilha de Caça | Caçador | Enfraquecimento | Terra |  |
+| Isca Elemental | Caçador | Impacto / ataque mágico | mana do personagem |  |
+| Armadilha de Graxa Alquímica | Caçador | Enfraquecimento | mana do personagem |  |
+| Armadilha de Explosão de Vento | Caçador | Impacto / ataque mágico | Ar |  |
 | Dobrador de Essência | Elementar | Invocação | mana do personagem |  |
 | Dobra Acelerada | Elementar | Invocação | mana do personagem |  |
 | Dobra Estendida | Elementar | Invocação | mana do personagem |  |
@@ -176,6 +186,7 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Guarda Fechada | Guerreiro | Escudo / barreira | Neutro | sim |
 | Impulso Decisivo | Guerreiro | Fortalecimento | Neutro |  |
 | Arma Abençoada | Paladino | Arma encantada | Luz | sim |
+| Indulgência e Julgamento | Paladino | Impacto / ataque mágico | mana do personagem |  |
 | Cura Acelerada | Paladino | dv-aqua | Água | sim |
 | Arma Flamejante | Paladino | dv-ignis | Fogo | sim |
 | Escudo Rochoso | Paladino | dv-tharion | Terra | sim |

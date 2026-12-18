@@ -4,6 +4,41 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.23.0 — Livro de 18/12: magias e habilidades novas · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
+
+- **Fonte:** "Almas Impuras 2e - Alta Qualidade.pdf" enviado pelo autor em 18/12, comparado com o de 17/12. O APP foi feito antes, na Ficha 0.14.0.
+- **Nomes (`comum.js`, `NOMES_ANTIGOS`):** Fissura → Fissura I; Flechas Rúnicas → Munições Rúnicas. O nome antigo continua valendo em fichas, efeitos e eventos. `ehFissura()` reconhece "Fissura", "Fissura I" e "Fissura II" em `fundo.js`, `terreno.js`, `animacoes.js` e `vfx-terra.js`. `terra['Fissura I']` e `terra['Fissura II']` apontam para a animação da Fissura do Codex, sem mudar o desenho dela.
+- **Magias:**
+  - `efeitos.js`, `areas.js` e `opcoes-magia.js` têm Fissura I (linha de 6 m), **Fissura II** (linha de 9 m e, com `alt`, cone de 4,5 m; a forma é trocada na ferramenta de áreas), **Lufada de Vento** (Ar, 8 PM, linha de 6 m com 3 m de largura, `l` agora respeitado em `ferramenta-areas.js`; concentração 1 minuto) e **Envolver Elemento I e II** (5 e 8 PM, visual de arma envolvida). Envolver Elemento não tem verbete no livro: área e duração ficam pendentes.
+  - `areaFissura` aceita cone: a poeira e o Cego valem para o cone da Fissura II.
+- **Animação nova:** Lufada de Vento, em `animacoes.js` (`quadro`), com nove rajadas em três faixas correndo do conjurador ao fim da linha e o contorno da faixa. Conferida desenhando os quadros. A Fissura II usa o shader da Fissura.
+- **Habilidades (`habilidades.js`):**
+  - `flechas-runicas` passa a se chamar Munições Rúnicas (contador "Munições"; o "Flechas" antigo é renomeado e mantém o saldo);
+  - `armadilhas` (Caçador, 2 por dia, +1 no 4º, 7º e 10º);
+  - `julgamento` (Indulgência e Julgamento, Paladino 4º, 1 por descanso).
+- **Efeitos (`efeitos.js`):**
+  - quatro armadilhas: Armadilha de Caça, Isca Elemental, Graxa Alquímica e Explosão de Vento;
+  - Munições Rúnicas;
+  - Indulgência e Julgamento (o mínimo de nível fica em `NV_MIN`, `painel.js`).
+- **Terreno:** o Guardião do Refúgio não ignora mais terreno difícil natural. Na seção do Caçador, o **Exímio Explorador** (4º) mostra os terrenos escolhidos no app (`app.terrenos`, de `S.terrenos`) e o botão "Estou num terreno predileto" (`f.predileto`); só com ele ligado a régua ignora o terreno difícil natural (`terreno.js`).
+- **Efeitos e Magias:** magias de Vários Elementos (sem elemento fixo: Envolver Elemento, Invocar Espírito da Natureza) aparecem em todos os filtros de mana (`data-v`).
+- **Testes:**
+  - `animacoes.mjs`: 60 magias, áreas novas, `alt` e largura, nomes antigos e Lufada desenhada;
+  - `terreno.mjs`: Guardião sem terreno, Exímio só no predileto;
+  - `usos.mjs`: `armadilhas` e `julgamento`;
+  - `custo.mjs`: 60 magias;
+  - `e2e.cjs`: 60 magias, Fissura I e filtro de mana com Vários Elementos;
+  - `npm run docs` regenerou `docs/BIBLIOTECA.md`;
+  - passaram `npm run build`, os `teste/*.mjs` e o e2e (250 verificações).
+- **Pendências:**
+  - verbete de Envolver Elemento;
+  - categoria e custo da Fissura II, Palma II e Redirecionar II no livro (Comum) contra o pedido anterior (Incomum, 12 PM);
+  - animações próprias das armadilhas e de Envolver Elemento, que hoje usam os visuais genéricos por tipo (aguardam a ordem de efeitos do Codex e a avaliação do autor).
+- **Não verificado:** sala real.
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 0.22.3 — Botão das asas no menu também desativa · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
 
 - **Numeração:** feito como 0.21.3 em paralelo ao Codex, que publicou 0.21.3 a 0.22.2 (Ajudante, Fogo). Juntado por merge sem mudar o trabalho do Codex e renumerado para 0.22.3.

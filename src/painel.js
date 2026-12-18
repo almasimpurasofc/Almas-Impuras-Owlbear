@@ -33,7 +33,7 @@ const elSurto = f => (f.surto && f.surto.el && f.surto.el.length ? f.surto.el : 
 const nrm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 /* efeitos que o personagem tem pela ficha do app: magias conhecidas, talentos e habilidades das classes */
 /* nível mínimo das habilidades de classe da biblioteca (livro, cap. 3) */
-const NV_MIN = { 'Guardião do Refúgio':2,'Flechas Rúnicas':3,'Dobrador de Essência':4, 'Aparar': 3, 'Estudar Alvo': 5, 'Postura Defensiva': 2, 'Guarda Fechada': 4, 'Grito de Guerra': 7, 'Impulso Decisivo': 10, 'Sentō no Kata': 2 };
+const NV_MIN = { 'Guardião do Refúgio':2,'Munições Rúnicas':3,'Indulgência e Julgamento':4,'Dobrador de Essência':4, 'Aparar': 3, 'Estudar Alvo': 5, 'Postura Defensiva': 2, 'Guarda Fechada': 4, 'Grito de Guerra': 7, 'Impulso Decisivo': 10, 'Sentō no Kata': 2 };
 function doPers(f) {
   if (!f.app) return [];
   const nomes = new Set([...(f.app.mag || []), ...(f.app.tal || [])].map(n => nrm(nomeAtual(n))));
@@ -292,6 +292,12 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   const mostraSurto = f => ehElementar(f) || !!f.surto;
   // Habilidades com usos guarda o que não é de classe (raça, talentos) e o uso do Surto
   const habGerais = f => disponiveis(f).filter(h => h.id === 'surto' || (!CLASSES.some(c => c[0] === h.c) && h.c !== 'Elementar'));
+  /* Exímio Explorador (Caçador 4º, livro de 18/12): terrenos escolhidos no app; no predileto ignora terreno difícil natural */
+  function eximio(f, pode) {
+    const t = f.app?.terrenos || [];
+    return `<div class="cl-extra"><h4>Exímio Explorador</h4><p class="nt">${t.length ? 'Terrenos prediletos: <b>' + esc(t.join(', ')) + '</b>.' : 'Escolha os terrenos prediletos no app da Ficha (Habilidades e recursos) e sincronize o token.'} Neles: ignora terreno difícil natural e +2 em iniciativa, Furtividade, Percepção e Sobrevivência para você e os aliados que veem e ouvem você.</p>
+      ${pode ? `<button class="btn ${f.predileto ? 'main' : 'o'} lg" data-a="predileto" aria-pressed="${!!f.predileto}">${f.predileto ? '✓ Em terreno predileto' : 'Estou num terreno predileto'}</button>` : f.predileto ? '<p class="nt"><b>Em terreno predileto</b></p>' : ''}</div>`;
+  }
   function secoesClasse(f, pode) {
     if (!f.app) return '';
     const nv = niveis(f), todas = disponiveis(f), op = pode ? opcionais(f) : [];
@@ -299,7 +305,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       if (!(nv[nrm(c)] > 0)) return '';
       const l = todas.filter(h => h.c === c);
       if (!l.length && !(c === 'Discípulo de Gaia' && op.length)) return '';
-      return sec('cl-' + id, tit, habSec(f, pode, l, false), l.length ? ` <small>${l.length}</small>` : '');
+      return sec('cl-' + id, tit, habSec(f, pode, l, false) + (c === 'Caçador' && nv[nrm(c)] >= 4 ? eximio(f, pode) : ''), l.length ? ` <small>${l.length}</small>` : '');
     }).join('');
   }
   function habSec(f, pode, l = habGerais(f), geral = true) {
@@ -390,7 +396,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   const guardaFiltro = () => grava(FIL, { aba: bib.aba, tipo: bib.tipo, classe: bib.classe, mana: bib.mana });
   function cartaoEf(f, x) {
     const on = favs().includes(x.k);
-    return `<div class="efc" data-k="${esc(x.k)}" data-g="${x.g || ''}" data-cl="${esc(x.c || '')}" data-el="${esc(x.el ?? '')}" data-busca="${esc(x.busca || semAcento(x.n))}">
+    return `<div class="efc" data-k="${esc(x.k)}" data-g="${x.g || ''}" data-cl="${esc(x.c || '')}" data-el="${esc(x.el ?? '')}"${x.v ? ' data-v="1"' : ''} data-busca="${esc(x.busca || semAcento(x.n))}">
       <button ${x.attrs} style="--c:${x.cor}"><i></i><b>${esc(x.n)}</b><small>${esc(x.sub)}</small></button>
       <button class="fav${on ? ' on' : ''}" data-fav="${esc(x.k)}" aria-pressed="${on}" aria-label="${on ? 'Tirar dos favoritos' : 'Favoritar'} ${esc(x.n)}">★</button>${x.extra || ''}</div>`;
   }
@@ -398,7 +404,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const fv = favs(), pr = presets(), cor = el => coresEfx(el, f.mana)[0];
     const itens = [
       ...BIBLIOTECA.filter(e => conhecida(f, e.n)).map(e => ({ k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: cor(e.el), n: e.n, sub: (e.c === 'Magia' || e.c === 'Talento' ? '' : e.c + ' · ') + tipoDe(e.k).n + (e.cont ? ' · contínuo' : ''),
-        g: e.c === 'Magia' ? 'magia' : e.c === 'Talento' ? 'talento' : 'classe', c: e.c, el: e.el || '', busca: chave(e, e.c) })),
+        g: e.c === 'Magia' ? 'magia' : e.c === 'Talento' ? 'talento' : 'classe', c: e.c, el: e.el || '', v: e.c === 'Magia' && !e.el, busca: chave(e, e.c) })),
       ...TIPOS.map(t => ({ k: 't:' + t.id, attrs: `data-eft="${t.id}"`, cor: cor(''), n: t.n, sub: 'Genérico · ' + t.d, g: 'gen', el: '', busca: semAcento(t.n + ' generico ' + t.d) })),
       ...pr.map(p => ({ k: 'p:' + p.id, attrs: `data-efp="${esc(p.id)}"`, cor: cor(p.el), n: p.n, sub: 'Criado por mim · ' + tipoDe(p.k).n + (p.cont ? ' · contínuo' + (p.r ? ', ' + p.r + ' rod.' : '') : ''), g: 'criado', el: p.el || '',
         busca: semAcento([p.n, 'criado', p.el, tipoDe(p.k).n].join(' ')), extra: `<button class="efx-apaga" data-efpx="${esc(p.id)}" aria-label="Apagar ${esc(p.n)}">✕</button>` }))
@@ -430,7 +436,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     let n = 0;
     for (const c of box.querySelectorAll('.efc')) {
       const ok = (bib.aba !== 'fav' || fv.includes(c.dataset.k)) && (!bib.tipo || c.dataset.g === bib.tipo) && (!bib.classe || c.dataset.cl === bib.classe)
-        && (!bib.mana || (bib.mana === '-' ? !c.dataset.el : c.dataset.el === bib.mana)) && ws.every(w => c.dataset.busca.includes(w));
+        && (!bib.mana || (bib.mana === '-' ? !c.dataset.el : c.dataset.el === bib.mana || !!c.dataset.v))   // Vários Elementos: em todos && ws.every(w => c.dataset.busca.includes(w));
       c.hidden = !ok; if (ok) n++;
     }
     const v = box.querySelector('.bib-vazio');
@@ -847,6 +853,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const id = b.dataset.mauto;
       return salva(f => ({ rec: f.rec.map(r => r.hab === id ? limiteAuto(f, r) : r) }), 'Total automático · ' + habDe(id).n);
     }
+    if (a === 'predileto') { if (!podeEditar(item, f0, papel, eu)) return; return salva(f => ({ predileto: !f.predileto }), f0.predileto ? 'Saiu do terreno predileto' : 'Em terreno predileto (Exímio Explorador)'); }
     if (a === 'surto') {
       if (!podeEditar(item, f0, papel, eu)) return;
       if (f0.surto) return salva(tiraSurto, 'Encerrou o Surto Elemental');

@@ -433,8 +433,8 @@ servidor.listen(0, async () => {
     await abaMagias.locator('[data-aba=magias]').click();
     await abaMagias.locator('[data-mg="Lanças de Terra"]').first().click({timeout:4000});
     await p.waitForSelector('#miraTeste',{state:'attached',timeout:3500});
-    confere('56 magias e painel fechado para seleção',await p.evaluate(()=>window.__obr.fechou) &&
-      new Set(await abaMagias.locator('[data-mg]').evaluateAll(bs=>bs.map(b=>b.dataset.mg))).size===56);
+    confere('60 magias e painel fechado para seleção',await p.evaluate(()=>window.__obr.fechou) &&
+      new Set(await abaMagias.locator('[data-mg]').evaluateAll(bs=>bs.map(b=>b.dataset.mg))).size===60);
     await tocar(0);await tocar(1);await fimMira('sair');
     await abaMagias.locator('[data-aba=pers]').click();
     confere('cancelamento sem disparo',!(await disparos()).length);
@@ -582,7 +582,7 @@ servidor.listen(0, async () => {
       await emite(p,'itens');await espera(300);
     };
     const antesF=await ficha(p,'t1');
-    await iniciar('Fissura');await fimMira('ok');await espera(300);
+    await iniciar('Fissura I');await fimMira('ok');await espera(300);
     const poeiraAberta=()=>p.evaluate(()=>window.__obr.locais.filter(i=>i.id.includes(':poeira:')&&i.uniforms.some(u=>u.name==='aberta'&&u.value===1)).length);
     const abertas=await poeiraAberta();
     confere('poeira começa pelas primeiras casas',abertas>0&&abertas<4);
@@ -842,7 +842,7 @@ servidor.listen(0, async () => {
     confere('aba Favoritos mostra só a estrela marcada',(await visiveis()).join()==='n:Palma de Thenebris II');
     await janela.locator('[data-bab=todos]').click();await janela.locator('[data-bf=mana]').selectOption('Trevas');await espera(150);
     const trevas=await visiveis();
-    confere('filtro de mana',trevas.length>5&&trevas.includes('n:Redirecionar Ataque II')&&!trevas.includes('n:Fissura'));
+    confere('filtro de mana',trevas.length>5&&trevas.includes('n:Redirecionar Ataque II')&&!trevas.includes('n:Fissura I')&&trevas.includes('n:Envolver Elemento I')&&trevas.includes('n:Invocar Espírito da Natureza I'));
     await janela.locator('[data-bf=mana]').selectOption('');
     await janela.locator('[data-a=efpnovo]').click();await espera(200);
     await janela.locator('[data-efpn]').fill('Escudo de Ossos');await janela.locator('[data-efpk]').selectOption('escudo');

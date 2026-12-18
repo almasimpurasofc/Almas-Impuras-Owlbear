@@ -15,9 +15,12 @@ const nat=tipo('natural'),mag=tipo('dificil');
 assert.equal(medir(a,b,mag).custo,4);
 assert.equal(medir(a,{...b,y:2},mag).custo,6);
 assert.equal(medir({...a,z:1},{...b,z:1},mag).custo,2);
-const ca={...a,token:{metadata:{[META]:{app:{cls:'Caçador 2'}}}}};
-assert.equal(medir(ca,b,nat).custo,2);
-assert.equal(medir(ca,b,mag).custo,4);
+// Livro de 18/12: o Guardião do Refúgio (2º) não ignora mais terreno difícil; o Exímio Explorador (4º) ignora o natural no terreno predileto
+const ca=(nv,predileto)=>({...a,token:{metadata:{[META]:{app:{cls:'Caçador '+nv},predileto}}}});
+assert.equal(medir(ca(2,true),b,nat).custo,4);
+assert.equal(medir(ca(4,false),b,nat).custo,4);
+assert.equal(medir(ca(4,true),b,nat).custo,2);
+assert.equal(medir(ca(4,true),b,mag).custo,4);
 const vento={metadata:{[META]:{efx:[{n:'Passos do Vento',alvos:['a']}]}}};
 assert.equal(medir(a,b,terreno([area('dificil'),vento],100)).custo,2);
 const f={cond:[{id:'cego',r:3}]};

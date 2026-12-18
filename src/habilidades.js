@@ -37,7 +37,9 @@ const kataDe = f => KATAS[num(f.habCfg && f.habCfg.kata, 0)] || KATAS[0];
 const H = o => ({ min: 1, rec: 'longo', el: 'Neutro', dur: () => 0, ...o });
 export const HABS = [
   H({id:'presa',n:'Presa Jurada',b:'Presa',c:'Caçador',max:n=>1+(n>=4)+(n>=7)+(n>=10),k:'fraco',el:'Terra',cor:'#ecb359',d:'Marque uma criatura. Retire em Efeitos ou na ficha do caçador. Cada nova presa substitui a anterior.'}),
-  H({id:'flechas-runicas',n:'Flechas Rúnicas',b:'Flechas',c:'Caçador',min:3,max:(n,m)=>pos(m.sab+Math.floor(n/2)),k:'impacto',el:'',cor:'#95e2bc',d:'Flechas de mana primordial. Sabedoria (mod.) + metade do nível por Descanso.'}),
+  H({id:'flechas-runicas',n:'Munições Rúnicas',b:'Munições',c:'Caçador',min:3,max:(n,m)=>pos(m.sab+Math.floor(n/2)),k:'impacto',el:'',cor:'#95e2bc',d:'Munições com runas da sua mana primordial ou da de um aliado que as toque. Sabedoria (mod.) + metade do nível por Descanso.'}),
+  H({id:'armadilhas',n:'Armadilheiro',b:'Armadilhas',c:'Caçador',min:1,max:n=>2+(n>=4)+(n>=7)+(n>=10),k:'fraco',el:'Terra',cor:'#b89157',d:'Armadilhas fabricadas por dia (1 hora cada). CD 10 + mod. de Sabedoria + nível; Dado de Armadilha 1d8 (1d10 no 4º, 2d6 no 7º, 2d8 no 10º).'}),
+  H({id:'julgamento',n:'Indulgência e Julgamento',b:'Julgamento',c:'Paladino',min:4,max:()=>1,k:'impacto',el:'dv',cor:'#ffd77a',d:'Ação Padrão contra criatura a até 1,5 m com metade ou menos dos PV: Vontade CD 10 + mod. de Carisma + metade do nível; falha 1d6 por nível de paladino (metade no sucesso).'}),
   H({id:'dobras',n:'Dobrador de Essência',b:'Dobras',c:'Elementar',min:4,max:n=>2+(n>=6)+(n>=8)+(n>=10),k:'invoca',el:'',cor:'#ab94ed',d:'Um dado por dobra. D4 para magia comum, um passo acima a cada categoria.'}),
   H({ id: 'asas-demoniacas', n: 'Asas Demoníacas', b: 'Asas Demoníacas', c: 'Raça', max: () => 1, dur: () => 10, rec: 'curto', k: 'transf', el: 'Trevas', cor: '#ac88ed', d: 'Ação Bônus. Voo de 9 m por 1 minuto (10 rodadas), uma vez por Descanso. A raça recebe +2 em Voo. Ajuste a altura em Voo e altitude.' }),
   H({ id: 'foco-caca', n: 'Foco de Caça', b: 'Foco', c: 'Caçador', max: nv => [2, 2, 2, 3, 3, 3, 4, 4, 4, 5][Math.min(10, nv) - 1], k: 'forca', cor: '#8fcf6a', d: '1 ponto por habilidade de foco (Preparo gasta 2).' }),
@@ -144,7 +146,9 @@ export function sincHab(f) {
     tem.add(h.id);
     const m = maxDe(f, h), i = rec.findIndex(r => r.hab === h.id);
     if (i < 0) { rec.push({ id: novoId(), hab: h.id, n: h.b || h.n, v: m, m, cor: h.cor || '#d8b25a', lado: 'dir' }); mudou = true; continue; }
-    const r = rec[i];
+    let r = rec[i];
+    // Flechas Rúnicas virou Munições Rúnicas (livro de 18/12): o saldo fica, só o nome muda
+    if (h.id === 'flechas-runicas' && r.n === 'Flechas') { r = rec[i] = { ...r, n: h.b }; mudou = true; }
     if (r.m == null || r.m === '' || (r.mAuto !== false && !r.mf && num(r.m) !== m)) {
       rec[i] = limiteAuto(f, r); mudou = true;
     } else if (r.v == null || r.v === '') {
