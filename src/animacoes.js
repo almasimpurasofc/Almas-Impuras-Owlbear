@@ -1,4 +1,5 @@
 // Quadros vetoriais no cliente. Nenhuma trajetória é gravada como item da cena.
+import {quadroFogo,quadroLancas} from './vfx-vetores.js';
 import {fogo,LAMINA,janelasFogo,persistirFogo} from './vfx-fogo.js';
 import { AJUDANTE } from './terra.js';
 import { acabouAjudante } from './ajudante.js';
@@ -265,6 +266,35 @@ function quadro(n,k,de,p,d,t,cel,cores){
   return partes;
 }
 
+// Três caminhos para a magia inteira. Só montar o quadro uma vez e
+// manter as coordenadas relativas à origem confirmada.
+function vetores(n,itens,area,leve,sinal){
+  const j=itens[0];
+  const {origem,passo}=j.uni;
+  const pos=origem?{x:j.position.x+origem.x*passo,y:j.position.y+origem.y*passo}:{x:0,y:0};
+  const vazio=[[Command.MOVE,0,0],[Command.LINE,0,0]];
+  let tempo,camadas;
+  const gerar=(u,economico)=>{
+    if(tempo!==u){
+      camadas=origem?quadroFogo(j,u,economico):quadroLancas(itens,u,economico);
+      tempo=u;
+    }
+    return camadas;
+  };
+  const partes=gerar(0,leve).map((c,k)=>{
+    const item=buildPath().id(novoId()).name(n).position(pos).layer(area?'DRAWING':'ATTACHMENT')
+      .locked(true).disableHit(true).disableAutoZIndex(true).zIndex(.1+k*.01)
+      .commands(vazio).fillRule('nonzero').fillColor(c.cor).strokeColor(c.borda).strokeWidth(c.esp)
+      .fillOpacity(1).strokeOpacity(c.esp?.35:0).build();
+    return {item,mover:(x,u,economico)=>{
+      const {cmd,op}=gerar(u,economico)[k];
+      x.commands=cmd.length?cmd:vazio.slice();
+      if(origem)x.style={...item.style,fillOpacity:op,strokeOpacity:c.esp?.35*op:0};
+    }};
+  });
+  return reproduzirLote(OBR.scene.local,partes,j.ms,leve,sinal);
+}
+
 // Uma operação local por quadro, aguardando o SDK. Só o evento inicial passa pela rede.
 export async function animar(t,e,tokens,d,C,sinal){
   if(typeof e.n!=='string'||!e.n||C.efxv===false)return;
@@ -275,14 +305,16 @@ export async function animar(t,e,tokens,d,C,sinal){
   if(deFogo||Object.hasOwn(terra,e.n)){
     const itens=deFogo?janelasFogo(e,destinos[0],d,cel,area):janelasTerra(e,de,destinos,d,cel,area);
     if(!itens.length)return;
+    const leve=C.qual==='desempenho'||((deFogo||!itens[0].shader)&&!!globalThis.matchMedia?.('(pointer: coarse)').matches);
+    if(!itens[0].shader)return vetores(e.n,itens,area,leve,sinal);
     const partes=itens.map(j=>{
       const b=buildEffect().id(novoId()).name(e.n).effectType('STANDALONE').blendMode('SRC_OVER')
-        .width(j.lado).height(j.lado).position(j.position).layer(area?'DRAWING':'ATTACHMENT')
+        .width(j.largura??j.lado).height(j.lado).position(j.position).layer(area?'DRAWING':'ATTACHMENT')
         .locked(true).disableHit(true).sksl(j.shader).uniforms(uniformes({prog:0,budget:10,...j.uni}));
       if(j.tok)b.attachedTo(j.tok).disableAttachmentBehavior(['SCALE','ROTATION','COPY','LOCKED']);
       return {item:b.build(),mover:j.mover,fase:j.fase};
     });
-    return reproduzirLote(OBR.scene.local,partes,itens[0].ms,C.qual==='desempenho',sinal);
+    return reproduzirLote(OBR.scene.local,partes,itens[0].ms,leve,sinal);
   }
   if(Object.hasOwn(agua,e.n)){
     // Durante a espera há uma só gota, desenhada por continuos().

@@ -1,8 +1,12 @@
 # Retomada dos VFX de Almas Impuras
 
-**Ponto de parada em 0.22.0** — Fogo 24–27 implementado. Aguardar avaliação da mesa antes de começar Eletricidade 28, Golpe Elétrico. Atualizar este arquivo, CLAUDE.md e MUDANCAS.md a cada entrega.
+**Ponto de parada em 0.22.1** — Fogo 24–27 implementado. Aguardar avaliação da mesa antes de começar Eletricidade 28, Golpe Elétrico. Atualizar este arquivo, CLAUDE.md e MUDANCAS.md a cada entrega.
 
 **Modificadores temporários em 0.17.0** — [Animações, elementos e indicadores](MODIFICADORES.md) usam o estado do token e o relógio local do renderizador. Esta entrega mantém a sequência das magias no ponto indicado acima.
+
+## Desempenho de Terra e Fogo em 0.22.1
+
+Lanças de Terra e as três áreas de Fogo usam os contornos de `src/vfx-vetores.js`. O SDK recebe um lote por quadro com três caminhos agrupados por cor. A Lâmina de Fogo usa uma superfície mais estreita. Esses cinco lançamentos têm limite de 30 atualizações locais por segundo em telas de toque com ponteiro principal grosso. As prévias de Terra e Fogo foram atualizadas. Confirmar fluidez com zoom alto, um e três alvos, tamanhos padrão e personalizados e a Lâmina já ativa. Rodar também `node teste/fogo.mjs`, `node teste/vfx.mjs` e `node teste/animacoes.mjs`.
 
 ## Fogo em 0.22.0
 
@@ -24,7 +28,7 @@ A prévia usa os desenhos da extensão. Repete a Explosão Ígnea e encurta a du
 
 ![Prévia animada das oito magias de Terra com os desenhos da extensão](terra-16-23.webp)
 
-A prévia mostra os efeitos da versão 0.21.3 renderizados em Skia em tokens de exemplo. A prévia encurta as durações e repete os projéteis. As rodadas da mesa continuam contando pela iniciativa ou por **Próxima rodada**.
+A prévia mostra os efeitos da versão 0.22.1 renderizados em Skia em tokens de exemplo. A prévia encurta as durações e repete os projéteis. As rodadas da mesa continuam contando pela iniciativa ou por **Próxima rodada**.
 
 | Magia | Como testar na mesa |
 | --- | --- |
@@ -62,7 +66,7 @@ A revisão em Skia preservou as animações existentes.
 ## Ajustes de Terra em 0.21.3
 
 - **Ajudante** usa o ID do token em `efx[].alvos[0]` no conjurador. A formação fica presa ao token e dá lugar a um anel local animado pelo renderizador. A extensão acompanha os PV também com os efeitos visuais desligados. Ao receber a cena, quem pode editar a origem encerra vínculos com ajudantes apagados ou sem vida. Magias antigas só com coordenadas continuam até o fim da duração ou até a próxima conjuração.
-- **Lanças** entram e saem juntas da fila de efeitos locais. As três usam o mesmo relógio. A cada atualização, só os projéteis que mudaram precisam de envio ao SDK. Conferir alvos únicos e repetidos com zoom alto em aparelho real.
+- **Lanças** entram e saem juntas da fila de efeitos locais. As três usam o mesmo relógio. Na 0.22.1 as três passaram a compartilhar caminhos por cor. Conferir alvos únicos e repetidos com zoom alto em aparelho real.
 
 ## Onde continuar
 

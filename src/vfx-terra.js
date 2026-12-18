@@ -174,39 +174,7 @@ export const terra={
     cor=cobre(cor,ouro(.77*onda(p,sai(v)*1.34,.095)*sino(v)));
     cor=cobre(cor,lascas(p,v,1.13,budget));
   `)],
-  'Lanças de Terra':[1740,flash(`
-    float atraso=.144*ordem;
-    float u=fase(t,.21+atraso,.48+atraso),v=fase(t,.47+atraso,.71+atraso);
-    if(t<.02||t>=.71+atraso)return half4(0.);
-    // Só sombrear as faces da haste e da ponta dentro da faixa de voo.
-    if(t<.54+atraso&&abs(z.y)<.4){
-      float forma=smoothstep(.02,.21,t)*(1.-smoothstep(.48+atraso,.54+atraso,t));
-      float2 q=z/float2(.88,.09);
-      cor=poeira(.6*brilho(z.y,.12)*rastro(z.x,0.,1.65)*sino(u));
-      if(abs(z.y)<.093&&abs(z.x)<.9)cor=cobre(cor,mineral(q,max(abs(q.x),abs(q.y)),.04)*forma);
-      float2 ponta=(z-float2(.58,0.))/float2(.63,.236);
-      float d=max(-ponta.x,abs(ponta.y)+.61*ponta.x+.4);
-      if(d<1.02)cor=cobre(cor,mineral(ponta,d,.26)*forma);
-      cor=cobre(cor,ouro(.84*fio(z.y,.028)*fio(z.x-.32,.86)*forma));
-    }
-    if(v>0.&&v<1.){
-      // Descartar toda a região fora do leque. Calcular giro e facetas
-      // somente quando o pixel está dentro do raio da lasca.
-      float2 b=p/.8-float2(0.,3.28*v*v);
-      if(abs(b.x)<1.65*v+.3&&b.y<.3-.65*v&&b.y>-.3-3.35*v){
-        float queda=smoothstep(0.,.065,v)*(1.-smoothstep(.68,1.,v));
-        for(int i=0;i<10;i++){
-          float j=float(i);
-          if(j<budget){
-            float h=grao(j+8.);
-            float2 q=b-float2((h-.5)*3.3,-.65-grao(j+5.)*2.7)*v;
-            float r=.145*(1.-v*.84)*(.48+h);
-            if(dot(q,q)<1.55*r*r)cor=cobre(cor,rocha(gira(q,h*6.+v*(3.+j))/r)*queda);
-          }
-        }
-      }
-    }
-  `)],
+  'Lanças de Terra':[1740,null], // Trajetórias abaixo, contornos em vfx-vetores.js.
   'Fissura':[1280,flash(`
     // Apenas a célula em que a frente se encontra.
     float u=fract(t*ordem);
@@ -308,10 +276,7 @@ export function janelasTerra(e,de,destinos,d,cel=[],area){
         return {x:de.x+(alvo.x-de.x)*u-eixo.y*offset,y:de.y+(alvo.y-de.y)*u+eixo.x*offset};
       };
       const j=criar(pos,.78*r,2.72*r,eixo,i,true);
-      // As três se formam juntas. Durante a espera e depois do impacto
-      // não há mudança de posição nem de desenho.
-      const atraso=.144*i;
-      j.fase=t=>t<.21?t:t<.21+atraso?.21:t<.71+atraso?t:1;
+      j.centro=pos;
       return j;
     });
   }

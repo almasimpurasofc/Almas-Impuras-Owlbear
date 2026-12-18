@@ -84,11 +84,12 @@ async function quadro(fila){
         for(const x of itens){
           const v=lote.get(x.id);
           if(!v||!vivos.has(v))continue;
-          for(const u of x.uniforms){
+          const economico=v.leve||vivos.size>6;
+          for(const u of x.uniforms||[]){
             if(u.name==='prog')u.value=v.u;
-            if(u.name==='budget')u.value=v.leve||vivos.size>6?3:10;
+            if(u.name==='budget')u.value=economico?3:10;
           }
-          v.mover?.(x,v.u);
+          v.mover?.(x,v.u,economico);
         }
       },true);
     }

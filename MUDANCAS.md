@@ -4,6 +4,17 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.22.1 — Desempenho de Lanças de Terra e Fogo · Codex · main · 2026-12-18
+
+- **Relato.** A mesa ainda observou travamentos durante as três lanças e as quatro magias de Fogo.
+- **Desenho.** `src/vfx-vetores.js` agrupa as lanças, os fragmentos e as áreas de Fogo em três caminhos por magia, um por cor. `src/vfx-terra.js` preserva as trajetórias, os alvos e os intervalos de lançamento. Em `src/vfx-fogo.js` e `src/fundo.js`, a Lâmina de Fogo usa uma superfície estreita com cálculo mais simples. Os contornos ficam mais definidos e o brilho mais discreto. As prévias em `docs/PROGRESSO-VFX.md` refletem o novo desenho.
+- **Execução.** `src/animacoes.js` e `src/vfx.js` reutilizam a fila, com um lote local por quadro e sem sobrepor envios. Em dispositivos com `pointer: coarse`, as cinco magias usam a cadência econômica de até 30 atualizações por segundo e menos partículas. Cada atualização vetorial transporta mais coordenadas. As regras, os tempos, o gasto e os eventos compartilhados continuam iguais.
+- **Medição.** Medianas aproximadas do desenho em Skia na CPU com grade de 150 px, nas mesmas cenas, do lançamento ao fim. Em ms por quadro, Lanças de Terra passou de 22,2 para 0,4, Estouro Flamejante de 50,2 para 1,6, Explosão Ígnea de 5,9 para 0,3, Lâmina de Fogo de 4,1 para 2,5 e Mãos Flamejantes de 62,0 para 0,3. Em teste separado do SDK com cópia das mensagens em memória, o custo mediano de montar e copiar cada atualização no modo de toque ficou abaixo de 0,3 ms. Essas medições locais não estimam o FPS do Owlbear.
+- **Verificação.** Compilação, biblioteca, 12 arquivos de teste .mjs, 249 verificações de ponta a ponta e 9 testes do Mestre passaram. O simulador SVG passou a interpretar curvas quadráticas. Conferidos 672 quadros das áreas padrão e 1.344 com variação de tamanho no Skia. Na verificação final em Chromium com toque simulado e CPU limitada em 4×, todas as cinco animações terminaram sem resíduos. Repetidas as 13 verificações com dois clientes simulados. Falta validar em aparelho físico e sala real.
+- **Reversão.** Usar `git revert` neste commit.
+
+---
+
 ## 0.22.0 — As quatro magias de Fogo · Codex · main · 2026-12-18
 
 - **Livro e escopo.** Fogo 24–27 conforme os verbetes de Almas Impuras 2e, Alta Qualidade, páginas impressas 90, 91, 94 e 95. Custos, regras de alcance, durações, condições e dano continuam como estavam.

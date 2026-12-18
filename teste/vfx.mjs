@@ -134,8 +134,10 @@ console.log('OK · SDK envia somente posição e parâmetros em lote, sem reler 
 import {reproduzirLote} from '../src/vfx.js';
 import {janelasTerra} from '../src/vfx-terra.js';
 const js=janelasTerra({n:'Lanças de Terra'},{x:80,y:90,r:50},[{x:500,y:250}],100);
+import {quadroLancas} from '../src/vfx-vetores.js';
 const partes=js.map((j,k)=>({
-  item:{...item('l'+k),type:'EFFECT',position:j.position},fase:j.fase,mover:j.mover
+  item:{id:'l'+k,type:'PATH',commands:[]},
+  mover:(x,t,leve)=>{x.commands=quadroLancas(js,t,leve)[k].cmd;}
 }));
 mensagens.length=0;
 const trio=reproduzirLote(sdk,partes,1740,false);
@@ -150,8 +152,10 @@ assert.equal(inclusoes[0].dados.items.length,3);
 assert.equal(remocoes.length,1);
 assert.deepEqual(remocoes[0].dados.ids,['l0','l1','l2']);
 assert.ok(enviosTrio.length>=100);
-assert.ok(enviosTrio.reduce((s,m)=>s+m.dados.updates.length,0)<enviosTrio.length*2.4);
+for(const envio of enviosTrio){
+  assert.equal(envio.dados.updates.length,3);
+  for(const x of envio.dados.updates)assert.deepEqual(Object.keys(x).sort(),['commands','id','type']);
+}
 assert.ok(!mensagens.some(m=>m.tipo.includes('GET')));
-assert.equal(new Set(enviosTrio[0].dados.updates.map(u=>u.uniforms[0].value)).size,1);
 assert.equal(timers.size+pendentes.size,0);
-console.log('OK · três lanças em lote, um relógio e pausas sem atualizações redundantes');
+console.log('OK · três lanças em lote, um relógio, só os contornos mudam');
