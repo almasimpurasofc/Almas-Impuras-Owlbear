@@ -11,7 +11,7 @@ export const VINC = ID + '/vinc';     // metadata da cena: [{id, tipo, de, para,
 export const AREAS = ID + '/areas';  // metadata da cena: áreas de magia (ver areas.js)
 export const AVISO = ID + '/aviso';   // canal de mensagens: {tok, txt, cor}
 export const TAG = ID + '/barra';
-export const VERSAO = '0.19.0';
+export const VERSAO = '0.20.0';
 /* Magias renomeadas no livro (0.19.0). Fichas, efeitos e eventos de versões antigas ainda trazem o nome antigo. */
 export const NOMES_ANTIGOS = { 'Palma de Thenebris': 'Palma de Thenebris I', 'Redirecionar Ataque': 'Redirecionar Ataque I' };
 export const nomeAtual = n => Object.hasOwn(NOMES_ANTIGOS, n) ? NOMES_ANTIGOS[n] : n;
@@ -86,9 +86,9 @@ export function alturaMenu(f, pode, so, nh = 0) {
   if (!f) return 200;
   if (so) return 170 + ((f.cond || []).some(c => !c.s) ? 38 : 0);
   const nCond=f.cond?.length||0;
-  const faixa=pode||nCond?38+34*Math.max(0,Math.ceil((nCond+(pode?4:2))/7)-1):0;
+  const faixa=pode||nCond?42+40*Math.max(0,Math.ceil((nCond+(pode?4:2))/6)-1):0;   // ícones de 34 px (0.20.0)
   const linhas = Math.ceil((4 + (f.rec || []).filter(r => !r.hab).length + (f.cont || []).length + 1) / 2);
-  const rols = (pode && (f.app?.tot||f.baseManual||f.temporarios?.length) ? 38 : 0) + (pode && nh ? 6 + 48 * Math.ceil(nh / 2) : 0);   // salvaguardas e habilidades
+  const rols = (pode && (f.app?.tot||f.baseManual||f.temporarios?.length) ? 42 : 0) + (pode && nh ? 6 + 48 * Math.ceil(nh / 2) : 0);   // salvaguardas e habilidades
   return Math.max(170, Math.min(640, 124 + (pode ? 77 : 0) + faixa + linhas * 63 - (pode ? 0 : 75) + (naMorte(f) && !so ? 44 : 0) + (f.conc && !so ? 42 : 0) + rols + (pode && dancaAtiva(f) ? 50 : 0)));
 }
 

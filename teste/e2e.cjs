@@ -756,7 +756,28 @@ servidor.listen(0, async () => {
     const secoes=janela.locator('details[data-sec]');
     await secoes.first().waitFor({timeout:3000});
     const ordem=await secoes.evaluateAll(ds=>ds.map(d=>d.dataset.sec));
-    confere('ordem do painel avançado do token',ordem.join() === 'rec,efx,mods,hab,cond,surto,voo,mana,app,perm,hist',ordem.join(' '));
+    confere('ordem do painel avançado do token',ordem.join() === 'rec,efx,bib,mods,hab,cond,surto,voo,mana,app,perm,hist',ordem.join(' '));
+    // Efeitos e Magias: favoritos, filtros e efeito criado (0.20.0)
+    await janela.locator('[data-ir=bib]').click();await espera(300);
+    await janela.locator('[data-bab=todos]').click();
+    await janela.locator('[data-fav="n:Palma de Thenebris II"]').click();
+    await janela.locator('[data-bab=fav]').click();await espera(150);
+    const visiveis=()=>janela.locator('.efl.bib .efc:not([hidden])').evaluateAll(l=>l.map(x=>x.dataset.k));
+    confere('aba Favoritos mostra só a estrela marcada',(await visiveis()).join()==='n:Palma de Thenebris II');
+    await janela.locator('[data-bab=todos]').click();await janela.locator('[data-bf=mana]').selectOption('Trevas');await espera(150);
+    const trevas=await visiveis();
+    confere('filtro de mana',trevas.length>5&&trevas.includes('n:Redirecionar Ataque II')&&!trevas.includes('n:Fissura'));
+    await janela.locator('[data-bf=mana]').selectOption('');
+    await janela.locator('[data-a=efpnovo]').click();await espera(200);
+    await janela.locator('[data-efpn]').fill('Escudo de Ossos');await janela.locator('[data-efpk]').selectOption('escudo');
+    await janela.locator('[data-efpc]').check();await janela.locator('[data-efpr]').fill('3');
+    await janela.locator('[data-a=efpsalva]').click();await espera(400);
+    const criados=await visiveis();
+    confere('efeito criado aparece no filtro Criados por mim',criados.length===1&&criados[0].startsWith('p:'));
+    await janela.locator('.efl.bib [data-efp]').click();await espera(400);
+    confere('efeito criado contínuo vai para o token',(await ficha(p,'t1')).efx.some(e=>e.n==='Escudo de Ossos'&&e.r===3&&e.k==='escudo'));
+    await janela.locator('[data-bf=tipo]').selectOption('');
+    await janela.locator('[data-ir=bib]').click();
     await janela.locator('[data-sec=hab] summary').click({timeout:3000});
     await janela.locator('[data-desc]').click();await espera(350);
     confere('Descanso recupera Asas Demoníacas',await asas.isEnabled());
@@ -836,9 +857,13 @@ servidor.listen(0, async () => {
     await entrar.click(); await espera(350);
     confere('sem usos não reativa nem ganha PM', !(await ficha(p,'t1')).surto && (await ficha(p,'t1')).pm === 7);
     await rodadas.fill('9'); await rodadas.blur(); await espera(400);
+    // Uma seção aberta por vez (0.20.0): o atalho reabre Habilidades e fecha Surto.
+    await av.locator('[data-ir=hab]').click(); await espera(400);
+    confere('atalho abre uma seção e fecha a outra', await av.locator('details[data-sec=hab]').evaluate(d => d.open) && !await av.locator('details[data-sec=surto]').evaluate(d => d.open));
     await av.locator('[data-desc]').click(); await espera(400);
     await jogador.locator('[data-hu=surto]').click(); await espera(500);
     confere('atalho usa duração manual', (await ficha(p,'t1')).surto?.r === 9);
+    await av.locator('[data-ir=surto]').click(); await espera(400);
     await av.locator('[data-sec=surto] [data-dauto=surto]').click(); await espera(400);
     confere('voltar ao automático preserva duração em andamento', await rodadas.inputValue() === '7' && (await ficha(p,'t1')).surto.r === 9);
     await p.close(); p=await pagina('/teste/mesa.html');

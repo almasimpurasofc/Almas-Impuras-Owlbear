@@ -74,7 +74,7 @@ main { padding: 10px 12px 24px; }
 .lista { display: grid; gap: 6px; }
 .li { display: flex; gap: 4px; align-items: center; }
 .li .nm { flex: 1 1 auto; min-width: 70px; }
-.li input:is([type=number],.ajustavel) { width: 52px; flex: 0 0 52px; text-align: center; padding: 6px 2px; }
+.li input:is([data-num],.ajustavel) { width: 52px; flex: 0 0 52px; text-align: center; padding: 6px 2px; }
 .li input[type=color] { width: 34px; flex: 0 0 34px; padding: 2px; }
 .li span { color: var(--apagado); }
 .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
@@ -158,7 +158,7 @@ body.embed.av { background: radial-gradient(120% 60% at 50% 0%, #4a1020, var(--f
 body.av .painel { padding: 12px; background: none; border: 0; }
 .li button.tg { color: var(--apagado); } .li button.tg.on { color: var(--ouro); border-color: var(--ouro); }
 .li button.lado { font-size: 11px; color: var(--ouro); padding: 0 4px; }
-@media (max-width: 380px) { .li { flex-wrap: wrap; } .li .nm { flex-basis: 100%; } .li button { min-width: 28px; } .li input:is([type=number],.ajustavel) { width: 44px; flex-basis: 44px; } }
+@media (max-width: 380px) { .li { flex-wrap: wrap; } .li .nm { flex-basis: 100%; } .li button { min-width: 28px; } .li input:is([data-num],.ajustavel) { width: 44px; flex-basis: 44px; } }
 
 /* ---------- 0.1.3: rolagem discreta, nada sai da janela ---------- */
 html, body { overflow-x: hidden; }
@@ -175,11 +175,11 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 .li { flex-wrap: wrap; row-gap: 5px; padding-bottom: 6px; border-bottom: 1px solid #8a5a3440; }
 .li:last-child { border-bottom: 0; }
 .li .nm { flex: 1 1 100%; min-width: 0; }
-.li input:is([type=number],.ajustavel) { flex: 1 1 40px; width: auto; min-width: 34px; max-width: 64px; }
+.li input:is([data-num],.ajustavel) { flex: 1 1 40px; width: auto; min-width: 34px; max-width: 64px; }
 .li input[type=color] { flex: 0 0 32px; width: 32px; height: 34px; }
 .li button { flex: 0 0 30px; min-width: 30px; padding: 0; }
 .li button.lado { flex-basis: 34px; }
-@media (max-width: 380px) { .li button { flex-basis: 28px; min-width: 28px; } .li input:is([type=number],.ajustavel) { flex-basis: 34px; } }
+@media (max-width: 380px) { .li button { flex-basis: 28px; min-width: 28px; } .li input:is([data-num],.ajustavel) { flex-basis: 34px; } }
 
 /* menu do token: duas colunas fixas, blocos da mesma altura, cartão ocupa a janela toda */
 body.embed:not(.av) { overflow-y: auto; }
@@ -380,7 +380,86 @@ body.janela-ini .ini { padding-top: 2px; }
 .modificadores details .btn { margin-top:8px; }
 .modificadores input { background:#100509; border:1px solid var(--borda); color:var(--texto); padding:8px; border-radius:9px; }
 .modificadores input::placeholder { color:var(--apagado); }
-.modificadores input[type=number],.modificadores [data-md-val] { text-align:center; font-weight:600; font-size:16px; }
+.modificadores input[data-num],.modificadores [data-md-val] { text-align:center; font-weight:600; font-size:16px; }
 .modificadores article { display:grid; gap:8px; }
 .modificadores article p { margin:0; }
 .modificadores :is(input,select,.btn):focus-visible { outline:2px solid var(--ouro); outline-offset:1px; }
+
+/* ---------- 0.20.0: celular — alvos de toque, atalhos da janela Mais, campos escuros, abrir suave ---------- */
+/* campos sem estilo próprio ficam escuros (antes alguns apareciam brancos: usos, altitude, rodadas) */
+:where(.painel, .janela-app, .ini) :where(input:not([type=checkbox]):not([type=color]):not([type=range]):not([type=radio]), select, textarea) {
+  background: #0c0306; color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; padding: 6px 8px; }
+:where(.painel) :where(input, select, textarea):focus { outline: none; border-color: var(--ouro); box-shadow: 0 0 0 2px #d8b25a33; }
+input, select, textarea { scroll-margin-block: 70px; }
+/* resposta imediata ao toque, sem esperar a escrita na mesa */
+button, summary, .sec summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:is(.btn, .chips button, .mgs button, .seg button, .cgrid button, .li button, .st button, .cd, .rl, .atalhos button, .fecha, .tira):active:not(:disabled) {
+  transform: scale(.96); filter: brightness(1.3); transition: transform .06s, filter .06s; }
+.sec summary:active { background: #ffffff0d; }
+
+/* janela Mais: nome e atalhos fixos no alto */
+body.av .painel { padding-top: 0; }
+.avtopo { position: sticky; top: 0; z-index: 5; margin: 0 -12px; padding: 10px 12px 6px; background: linear-gradient(180deg, #2a0810 70%, #2a0810ee); border-bottom: 1px solid #8a5a3466; }
+.avtopo .tk { margin-bottom: 6px; }
+.atalhos { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 4px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.atalhos::-webkit-scrollbar { display: none; }
+.atalhos button { flex: 0 0 auto; scroll-snap-align: start; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borda); background: #1a050b; color: var(--texto); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.atalhos button.on { color: #1a0a05; background: linear-gradient(180deg, #f1d38c, #c9973f); border-color: #f5dc9c; }
+.atalhos i { font-style: normal; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--pv); color: #fff; font: 700 11px/18px Montserrat, sans-serif; text-align: center; }
+.av .sec { scroll-margin-top: var(--topo, 110px); }
+.av .sec summary { min-height: 48px; display: flex; align-items: center; gap: 6px; padding: 8px 14px; font-size: 15px; }
+.av .sec summary::after { content: ''; margin-left: auto; float: none; flex: 0 0 9px; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg); transition: transform .22s cubic-bezier(.2,.8,.2,1); }
+.av .sec:not([open]) summary::after { transform: rotate(-45deg); }
+.av .sec summary small { margin-left: 4px; }
+/* abrir uma seção: o conteúdo desce e aparece (só transform e opacidade, sem animar altura) */
+.sec[open] > :not(summary) { animation: secAbre .22s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes secAbre { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .sec[open] > :not(summary) { animation: none; } .av .sec summary::after { transition: none; } }
+
+/* toque: alvos de 44 px na janela Mais e nas listas */
+@media (pointer: coarse) {
+  .av :is(.btn, .li button, .cct .st button, .tira, .hab .tira, .seg button, .chips button) { min-height: 44px; }
+  .av :is(.li button, .cct .st button) { min-width: 40px; flex-basis: 40px; }
+  .av :is(.cp input, .li input, .usos input, .duracao input, .cct .st input, .cin .co, select, .busca, [data-sec=voo] input) { min-height: 44px; font-size: 16px; }
+  .av .mgs button { min-height: 52px; }
+  .av .cgrid button { min-height: 64px; }
+  .av .jog label { min-height: 44px; }
+  .av .chips { gap: 8px; }
+  .av .lista { gap: 8px; }
+  /* menu do token: os menores alvos crescem sem mudar o desenho */
+  .st button { flex-basis: 30px; width: 30px; height: 32px; }
+  .cd { width: 34px; height: 34px; } .cd img { width: 34px; height: 34px; }
+  .rl { min-height: 32px; padding: 5px 10px; }
+  .morte .mt, .conc .mt { width: 30px; height: 30px; }
+  .cds { gap: 6px; }
+}
+/* sem isto o body vira o contêiner de rolagem e o topo fixo da janela Mais não acompanha */
+html:has(> body.av), body.av { overflow-x: clip; }
+
+/* Efeitos e Magias (0.20.0): cartões com ★, filtros e efeitos criados */
+.efc { position: relative; min-width: 0; display: grid; }
+.efc > button:first-child { display: grid; grid-template-columns: 14px 1fr; column-gap: 6px; align-items: center; text-align: left; border: 1px solid var(--borda); border-radius: 10px; background: #1a050b; padding: 6px 40px 6px 8px; min-height: 52px; min-width: 0; width: 100%; }
+.efc > button:first-child i { grid-row: span 2; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8, var(--c) 55%, #0008); }
+.efc > button:first-child b { white-space: normal; font-weight: 600; font-size: 13px; line-height: 1.25; overflow: hidden; overflow-wrap: break-word; hyphens: auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.efc > button:first-child small { white-space: normal; color: var(--apagado); font-size: 11px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+.efc .fav { position: absolute; top: 0; right: 0; width: 40px; height: 40px; border: 0; background: none; color: #8a5a34; font-size: 19px; padding: 0; }
+.efc .fav.on { color: var(--ouro); text-shadow: 0 0 8px #d8b25a99; }
+.efc:has(.efx-apaga) > button:first-child { min-height: 84px; }
+.efc .efx-apaga { position: absolute; bottom: 4px; right: 4px; min-width: 34px; height: 34px; border: 1px solid var(--borda); border-radius: 7px; background: #2e0a13; font-size: 11px; padding: 0 6px; }
+.efc .efx-apaga.cf { color: #ff8a8a; border-color: #c8283a; }
+.efc[hidden] { display: none; }
+.bib-abas { margin: 2px 0 6px; } .bib-abas i { font-style: normal; font-size: 11px; opacity: .8; }
+.bib-fil { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 8px; }
+.bib-fil label { display: grid; gap: 3px; font-size: 11px; color: var(--apagado); min-width: 0; }
+.bib-fil select { min-height: 40px; padding: 4px 6px; font-size: 13px; width: 100%; }
+.efp { display: grid; gap: 8px; margin-top: 8px; padding: 10px; border: 1px solid var(--ouro2); border-radius: 10px; background: #0c0306; }
+.efp > label:not(.lin2) { display: grid; gap: 3px; font-size: 12px; color: var(--apagado); }
+.efp input:not([type=checkbox]), .efp select { min-height: 42px; width: 100%; font-size: 15px; }
+@media (max-width: 330px) { .bib-fil { grid-template-columns: 1fr 1fr; } }
+
+/* tela de carregando (antes do primeiro desenho do painel e da ficha do app) */
+.carregando { display: grid; place-items: center; gap: 10px; min-height: 60vh; color: var(--apagado); font-size: 13px; letter-spacing: .06em; }
+.carregando i { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #8a5a3455; border-top-color: var(--ouro); animation: gira .8s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .carregando i { animation-duration: 2.4s; } }

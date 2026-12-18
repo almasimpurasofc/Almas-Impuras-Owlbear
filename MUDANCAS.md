@@ -4,6 +4,47 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.20.0 — Interface no celular, Magias e Habilidades, Efeitos e Magias · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
+
+- **Pedido do autor (com vídeo do painel no celular):** melhorar a interface só na extensão (no APP não). O autor aprovou as fotos de antes e depois, pediu a tela de carregando e pediu para não forçar o teclado numérico.
+- **`src/painel.js`, janela Mais (`av`):**
+  - `.avtopo` fixo com o nome e `ATALHOS` (`atalhos()`, `abreSec()`), na ordem do uso na mesa: Magias, Efeitos, Condições, Habilidades, Modificadores, Surto, Voo, Barras, Mana, Vínculos, Ficha do app, Mestre, Histórico. Condições e Efeitos mostram quantos estão ativos.
+  - Abrir uma seção fecha as outras (no `toggle`, só no `av`) e rola até ela. Isso muda o comportamento anterior; o autor aprovou.
+  - `focusin` rola o campo focado para o meio da tela no toque, para o teclado não cobrir.
+  - A ordem das seções de 0.17.1 foi mantida. Só entrou `bib` depois de `efx`.
+- **Seção `efx`** renomeada para **Magias e Habilidades**: efeitos ativos e só o que o personagem possui (`doPers`, agrupado por Magias, classes e Talentos). A lista completa e os genéricos saíram dela.
+- **Nova seção `bib`, Efeitos e Magias** (`biblioteca`, `cartaoEf`, `filtraBib`):
+  - abas ★ Favoritos e Todos;
+  - busca;
+  - filtros Tipo (Magias, Habilidades de classe, Talentos, Genéricos, Criados por mim), Classe e Mana (inclui "Cor do personagem");
+  - ★ em cada cartão. Os favoritos ficam no topo de Todos e têm aba própria.
+- **Efeitos criados pelo jogador:** nome, visual (`TIPOS`), cor (elemento ou mana), contínuo e rodadas.
+  - Tocar toca a animação para a mesa (`EFX`). Se for contínuo, entra em `f.efx` do token com `criado: true`.
+  - Para apagar, toque duas vezes no ✕.
+  - Favoritos, filtros e efeitos criados ficam no aparelho: `localStorage` `ai-obr:efxfav`, `ai-obr:efxpre` e `ai-obr:efxfil`. Nada novo vai para a cena além do `efx` já existente.
+- **Teclado:** os campos `type="number"` de `painel.js`, `painel-modificadores.js`, `iniciativa.js` e `principal.js` viraram `type="text"` com `data-num`, sem `inputmode`, para abrir o teclado normal. A altitude não usa mais `valueAsNumber` e aceita vírgula. Os seletores CSS trocaram `[type=number]` por `[data-num]`.
+- **`src/estilo.css`, bloco 0.20.0:**
+  - campos sem estilo escuros (antes alguns ficavam brancos: usos, altitude);
+  - `:active` com escala e brilho;
+  - cabeçalhos de 48 px com seta que gira;
+  - conteúdo das seções com `secAbre` (só transform e opacidade);
+  - alvos de 44 px com `pointer:coarse` na janela Mais;
+  - no menu, CA ± de 30×32, condições de 34 px e rolagens de 32 px;
+  - `overflow-x: clip` na janela Mais, para o topo fixo funcionar;
+  - estilos de `.efc`, `.bib-fil` e `.efp`;
+  - `.carregando`.
+- **`src/comum.js`:** `alturaMenu` acompanha os ícones maiores: faixa 42 + 40 por linha de 6, rolagens 42.
+- **`painel.html` e `app.html`:** fundo escuro já no HTML e "Carregando…" com anel girando até o primeiro desenho. Antes aparecia um quadro cinza vazio.
+- **Testes:**
+  - passaram `npm run build` e os dez `teste/*.mjs`;
+  - `npm run e2e` mudou em três pontos: a ordem esperada inclui `bib`; atalhos reabrem Habilidades e Surto (uma seção por vez); novas verificações de Favoritos, filtro de mana e efeito criado contínuo no token;
+  - fotos antes e depois enviadas ao autor (mesa de teste, 360 px);
+  - resultado final: 230 verificações de ponta a ponta.
+- **Não verificado:** celular real dentro do Owlbear (teclado, altura real do menu, rolagem com o dedo) e retrato ou paisagem em aparelho.
+- **Reverter:** `git revert` do commit 0.20.0. Os dados no `localStorage` ficam e são ignorados.
+
+---
+
 ## 0.19.0 — Palma de Thenebris I e II, Redirecionar Ataque I e II · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
 
 - **Pedido do autor (com as páginas novas por imagem):** Palma de Thenebris passa a se chamar Palma de Thenebris I e Redirecionar Ataque passa a se chamar Redirecionar Ataque I. Entram as versões II: Trevas, Incomum, 12 PM. As imagens das II diziam "Comum" (a Palma II com 8 PM); segui o pedido escrito, como no APP, e anotei a dúvida.

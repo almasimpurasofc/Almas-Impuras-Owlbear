@@ -32,10 +32,10 @@ export function painelMod(f,esc){
     ${f.app?.orig==='Campeão'?'<button class="btn o" data-poder="Olhar do Campeão">Olhar do Campeão · escolher adversário</button>':''}
     ${f.app?.segredosGaia?.includes('Segredo Viçoso')?'<button class="btn o" data-poder="Segredo Viçoso">Segredo Viçoso · escolher aliados</button>':''}
     ${efeitos(f).map(linha).join('')}
-    ${t.v.rd>0?`<label>Dano físico antes da RD<input data-fisico type="number" min="1" step="1" value="1"></label><button class="btn o" data-aplicar-rd>Aplicar dano físico com RD ${+t.v.rd}</button>`:''}
+    ${t.v.rd>0?`<label>Dano físico antes da RD<input data-fisico type="text" autocomplete="off" data-num min="1" step="1" value="1"></label><button class="btn o" data-aplicar-rd>Aplicar dano físico com RD ${+t.v.rd}</button>`:''}
     ${(t.v.arma||t.v.igneo)&&t.armas.length?`<label>Arma tocada<select data-arma-mod>${t.armas.map((w,i)=>`<option value="${i}" ${i===+(f.armaMod||0)?'selected':''}>${esc(w.n)}</option>`).join('')}</select></label>`:''}
     <h4>Duração</h4>
-    <div class="md-par"><input aria-label="Duração" data-md-dur type="number" min="1" step="1" value="1">
+    <div class="md-par"><input aria-label="Duração" data-md-dur type="text" autocomplete="off" data-num min="1" step="1" value="1">
     <select aria-label="Unidade de duração" data-md-un>
       <option value="r">Rodadas</option><option value="min">Minutos</option><option value="h">Horas</option>
       <option value="descanso">Até o fim do descanso</option></select></div>
@@ -67,7 +67,7 @@ export function painelMod(f,esc){
     <details><summary>Dados de base e armadura</summary>
       <p class="nt">Complete os campos ausentes. Os valores da ficha vinculada têm prioridade. Deixe o limite de Destreza em branco se não houver restrição.</p>
       <div class="md-grade">${[...faltam,...(f.app?.cls?[]:[['nivel','Nível total']]),['limite','Limite de DES na CA'],...(dados.desl==null?[['desl','Deslocamento (m)']]:[])].map(([k,n])=>
-        `<label>${n}<input type="number" data-base-mod="${k}" value="${esc(f.baseManual?.[k])}" step="1"></label>`).join('')}</div>
+        `<label>${n}<input type="text" autocomplete="off" data-num data-base-mod="${k}" value="${esc(f.baseManual?.[k])}" step="1"></label>`).join('')}</div>
       <button class="btn o" data-salvar-base>Salvar dados de base</button>
     </details>
     ${f.app?.raca==='Anão'||f.temporarios.some(e=>e.descanso)?'<button class="btn o" data-desc="1">Concluir descanso</button>':''}
