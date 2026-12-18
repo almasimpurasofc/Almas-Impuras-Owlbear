@@ -13,7 +13,7 @@ E.itens = [
   img('t4', 'Espião (escondido)', 590, 420, 1, { v: 1, pv: 9, pvm: 9, pvt: 0, pm: 4, pmm: 4, ca: 12, rec: [], cont: [], mana: [], jog: [], vis: '', hist: [] }, { visible: false })
 ];
 E.sel = [q.get('sel') || 't1'];
-const svg = document.getElementById('cena'), d = c => c.map(k => k[0] === 0 ? `M${k[1]} ${k[2]}` : k[0] === 1 ? `L${k[1]} ${k[2]}` : k[0] === 2 ? 'Q'+k.slice(1).join(' ') : k[0] === 4 ? 'C'+k.slice(1).join(' ') : 'Z').join('');
+const svg = document.getElementById('cena'), d = c => c.map(k => k[0] === 0 ? `M${k[1]} ${k[2]}` : k[0] === 1 ? `L${k[1]} ${k[2]}` : k[0] === 4 ? 'C'+k.slice(1).join(' ') : 'Z').join('');
 function desenha() {
   const it = [...E.itens].sort((a, b) => a.zIndex - b.zIndex), lo = [...E.locais].sort((a, b) => a.zIndex - b.zIndex);
   svg.innerHTML = `<defs><pattern id="gr" width="${E.dpi}" height="${E.dpi}" patternUnits="userSpaceOnUse"><path d="M${E.dpi} 0H0V${E.dpi}" fill="none" stroke="#333b52"/></pattern></defs><rect width="720" height="560" fill="url(#gr)"/>` +

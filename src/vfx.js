@@ -84,12 +84,13 @@ async function quadro(fila){
         for(const x of itens){
           const v=lote.get(x.id);
           if(!v||!vivos.has(v))continue;
-          const economico=v.leve||vivos.size>6;
-          for(const u of x.uniforms||[]){
-            if(u.name==='prog')u.value=v.u;
-            if(u.name==='budget')u.value=economico?3:10;
-          }
-          v.mover?.(x,v.u,economico);
+          // O SDK compara cada propriedade editada. Entregar os parâmetros
+          // de uma vez evita percorrer objetos intermediários do Immer.
+          const budget=v.leve||vivos.size>6?3:10;
+          x.uniforms=v.item.uniforms.map(u=>({
+            name:u.name,value:u.name==='prog'?v.u:u.name==='budget'?budget:u.value
+          }));
+          v.mover?.(x,v.u);
         }
       },true);
     }

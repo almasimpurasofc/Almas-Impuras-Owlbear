@@ -25,14 +25,9 @@ for(const e of BIBLIOTECA){
   E.ouv.locais=[itens=>{
     if(!itens.length)return;
     quadros++;
-    if(['Lanças de Terra','Estouro Flamejante','Explosão Ígnea','Mãos Flamejantes'].includes(e.n)){
-      assert.equal(itens.length,3);
-      assert.ok(itens.every(i=>i.type==='PATH'&&i.disableHit&&i.commands.every(c=>c.every(Number.isFinite))));
-      assert.equal(itens[0].layer,e.el==='Fogo'?'DRAWING':'ATTACHMENT');
-      return;
-    }
     if(['Ar','Água','Terra','Fogo'].includes(e.el)&&e.c==='Magia'){
-      assert.equal(itens.length,1);
+      if(e.n==='Lanças de Terra')assert.ok(itens.length<=3);
+      else assert.equal(itens.length,1);
       const [fx]=itens;
       assert.equal(fx.blendMode,e.el==='Ar'?'PLUS':'SRC_OVER');
       assert.ok(Number.isFinite(fx.position.x+fx.position.y+fx.width)&&fx.width>0);
@@ -101,33 +96,26 @@ const ant=paraToken({known:['Palma de Thenebris','Redirecionar Ataque','Palma de
 assert.deepEqual([ant.app.mag,ant.app.foco,ant.app.dv.m],[['Palma de Thenebris I','Redirecionar Ataque I'],['Palma de Thenebris I'],['Redirecionar Ataque I']]);
 console.log('OK · 30 valores de Sabedoria, diagonal alternada e blocos grandes');
 
-// No toque, limitar as chamadas locais sem encurtar a animação nem
-// recalcular a trajetória com base no número de quadros enviados.
-for(const [n,ms] of [['Lanças de Terra',1740],['Estouro Flamejante',1350],['Explosão Ígnea',1120],['Lâmina de Fogo',880],['Mãos Flamejantes',1620]]){
-  const ev={n,id:'mobile',alvos:magiaDe(n)?[]:['b'],pontos:[{x:650,y:350}]};
-  const tempos=[];
-  for(const celular of [true,false]){
-    globalThis.matchMedia=()=>({matches:celular});
-    const inicio=hora,antes=E.lotesDiretos;
-    let desenhou=false;
-    E.ouv.locais=[itens=>{
-      if(!itens.length)return;
-      assert.ok(itens.length<=3);
-      if(n==='Lâmina de Fogo'){
-        assert.ok(itens[0].width<itens[0].height&&itens[0].attachedTo==='b');
-        desenhou=true;
-      }else{
-        assert.ok(itens.every(x=>x.type==='PATH'&&!x.sksl));
-        if(itens.some(x=>x.commands.length>3))desenhou=true;
-      }
-    }];
-    await animar(t,ev,mapa,150,{qual:'alta'});
-    assert.ok(desenhou,n);
-    assert.equal(E.locais.length,0);
-    assert.ok(hora-inicio>=ms&&hora-inicio<=ms+35,n);
-    tempos.push(E.lotesDiretos-antes);
+// A tela de toque não pode forçar qualidade econômica, reduzir partículas
+// ou trocar a animação escolhida. Comparar inclusive o tempo de cada quadro.
+for(const n of ['Lanças de Terra','Estouro Flamejante','Explosão Ígnea','Lâmina de Fogo','Mãos Flamejantes']){
+  const ev={n,id:'visual',alvos:magiaDe(n)?[]:['b'],pontos:[{x:650,y:350}]};
+  for(const qual of ['alta','equilibrado','desempenho']){
+    const gravar=async toque=>{
+      hora=0;
+      globalThis.matchMedia=()=>({matches:toque});
+      const quadros=[];
+      E.ouv.locais=[itens=>{
+        quadros.push([hora,itens.map(({type,sksl,width,height,position,uniforms})=>
+          [type,sksl,width,height,position,uniforms])]);
+      }];
+      await animar(t,ev,mapa,150,{qual});
+      assert.equal(E.locais.length,0);
+      assert.ok(quadros.length>2);
+      return quadros;
+    };
+    assert.deepEqual(await gravar(true),await gravar(false),n+' · '+qual);
   }
-  assert.ok(tempos[0]<=Math.ceil(ms*.03)&&tempos[1]>tempos[0]*1.8,n);
 }
 delete globalThis.matchMedia;
-console.log('OK · Lanças e Fogo com menos envios por toque, mesma duração e limpeza local');
+console.log('OK · toque mantém a animação e a qualidade configurada em Terra e Fogo');

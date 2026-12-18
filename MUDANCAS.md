@@ -4,6 +4,17 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.22.2 — Restauração de Lanças de Terra e Fogo · Codex · main · 2026-12-18
+
+- **Orientação do autor.** O pedido de desempenho não autorizava o redesenho da 0.22.1. Preservar a aparência original e consultar o autor antes de mudar desenho, brilho, partículas, ritmo ou qualidade.
+- **Restauração.** `src/vfx-terra.js`, `src/vfx-fogo.js`, `src/animacoes.js`, `src/fundo.js` e as prévias de Terra e Fogo são idênticos aos do commit `3751f0b` (0.22.0). Retirados os caminhos vetoriais da 0.22.1 e a redução automática de partículas e de cadência pelo tipo de ponteiro. A qualidade selecionada pela pessoa volta a reger a animação.
+- **Processamento.** Em `src/vfx.js` a lista de parâmetros é preparada de uma vez por item, evitando editar objetos aninhados no Immer. As atualizações emitidas pelo SDK em teste foram iguais às da 0.22.0, descontados os identificadores aleatórios. A pequena economia observada na preparação de dados não reduz o custo de renderização. A fluidez em sala real e no celular permanece pendente.
+- **Comparação.** Nos três níveis de qualidade, com e sem toque, os dados de 2.028 quadros foram iguais aos da 0.22.0. A comparação em Skia de 405 quadros em qualidade alta a 150 px por casa coincidiu pixel por pixel, incluindo transparência. `teste/animacoes.mjs` compara a reprodução com e sem toque nas cinco magias.
+- **Verificação.** Passaram a compilação, a geração da biblioteca, os 12 arquivos de teste .mjs, as 249 verificações de ponta a ponta e os 9 testes de integração com o Mestre.
+- **Reversão.** A 0.22.1 contém o visual rejeitado. Usar `3751f0b` como referência para restaurar estes efeitos.
+
+---
+
 ## 0.22.1 — Desempenho de Lanças de Terra e Fogo · Codex · main · 2026-12-18
 
 - **Relato.** A mesa ainda observou travamentos durante as três lanças e as quatro magias de Fogo.
