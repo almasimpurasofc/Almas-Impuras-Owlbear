@@ -1,6 +1,8 @@
 import { planejaMod, shadersMod } from './vfx-modificadores.js';
 import {limparVfx} from './vfx.js';
 import {observarAgua} from './agua-cena.js';
+import {continuosTerra} from './vfx-terra.js';
+import {AJUDANTE,DANCA} from './terra.js';
 import {continuosAgua} from './vfx-agua.js';
 import {tornozelos} from './vfx-ar.js';
 import { instalarMira } from './conjurar.js';
@@ -111,7 +113,7 @@ function planeja(tokens, todos) {
     planejaMod(out,t,visual,g,C);
     planejaAura(out,t,visual,g,C,anel);
     planejaVoo(out,t,visual,g,C,anel);
-    continuos(out,t,visual,visiveis,dpi,C,indices);
+    continuos(out,t,visual,visiveis,dpi,C,indices,formando);
     const seg=papel==='GM'||podeEditar(t,f,papel,eu);
     planejaCond(out, t, comPoeira(f,naPoeira(t,dpi,mapaTerreno),seg), g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, seg);
     if (chave) proximos.set(t.id,{chave,itens:out.slice(inicio)});
@@ -286,7 +288,7 @@ function constroi(it, fr) {
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
   if (it.tipo === 'aura') {
-    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl(shadersMod[it.sksl] || continuosAgua[it.sksl] || { tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl(shadersMod[it.sksl] || continuosTerra[it.sksl] || continuosAgua[it.sksl] || { tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;
@@ -320,6 +322,49 @@ function invalidarLocais() {
   planos.clear();
   vistos.clear();
   desenhos.clear();
+}
+// Efeitos sustentados começam e terminam pela ficha compartilhada. Ao entrar
+// na cena desenhamos o estado atual sem repetir a conjuração para o recém-chegado.
+const formando=new Map();
+let anterioresTerra;
+const sustentado=n=>n===AJUDANTE||n==='Fissura'||Object.hasOwn(continuosTerra,n);
+function vigiarTerra(itens){
+  const atuais=new Map();
+  let visiveis;
+  function tocar(t,e,sinal,fim=false){
+    if(C.efxv===false||!t||(!t.visible&&papel!=='GM')||visao(t,fichaDe(t),papel,sala)==='nada')return;
+    visiveis??=new Map(itens.filter(i=>i.visible||papel==='GM').map(i=>[i.id,i]));
+    return animar(t,{...e,encerrarTerra:fim},visiveis,dpi,C,sinal);
+  }
+  for(const t of itens)for(const e of t.metadata?.[META]?.efx||[]){
+    if(!sustentado(e.n))continue;
+    const id=t.id+':conj:'+e.id;
+    atuais.set(id,{tok:t.id,e});
+    if(!anterioresTerra||anterioresTerra.has(id)){
+      if(formando.has(id)&&e.n===DANCA&&anterioresTerra?.get(id)?.e.laminas!==e.laminas){
+        formando.get(id).abort();
+        formando.delete(id);
+      }
+      continue;
+    }
+    const controle=new AbortController();
+    const inicio=tocar(t,e,controle.signal);
+    if(!inicio)continue;
+    formando.set(id,controle);
+    if(e.n==='Fissura')controle.inicio=performance.now();
+    inicio.catch(console.warn).finally(()=>{
+      if(formando.get(id)!==controle)return;
+      formando.delete(id);
+      if(e.n!==AJUDANTE&&e.n!=='Fissura')reconcilia();
+    });
+  }
+  if(anterioresTerra)for(const [id,{tok,e}] of anterioresTerra){
+    if(atuais.has(id))continue;
+    formando.get(id)?.abort();
+    formando.delete(id);
+    if(e.n!==DANCA&&e.n!=='Fissura')tocar(itens.find(t=>t.id===tok),e,undefined,true)?.catch(console.warn);
+  }
+  anterioresTerra=atuais;
 }
 const lerAgua=observarAgua();
 let consumoAgua=Promise.resolve();
@@ -367,7 +412,7 @@ async function reconcilia(itens) {
       cenaPendente = null;
       const personagem = it => it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP';
       const todos = atuais ? atuais.filter(personagem) : await OBR.scene.items.getItems(personagem);
-      if(!atuais)vigiarAgua(todos);
+      if(!atuais){vigiarAgua(todos);vigiarTerra(todos);}
       const tokens = todos.filter(ativo);
       const recebidos=sincronizarDestinos(OBR,tokens,papel);
       if(recebidos)await recebidos;
@@ -408,8 +453,26 @@ async function reconcilia(itens) {
       apagar.forEach(id => { anims.get(id)?.(); vistos.delete(id); desenhos.delete(id); mostrado.delete(id); });
       if (apagar.length) await OBR.scene.local.deleteItems(apagar);
       if (novos.length) {
-        const nv = novos.map(p => { const it = constroi(p); if (p.id.endsWith(':aura')) it.uniforms = it.uniforms.map(u => u.name === 'ativ' ? { ...u, value: 0 } : u); return it; });
-        await OBR.scene.local.addItems(nv); registrar(nv); novos.filter(p => p.id.endsWith(':aura')).forEach(p => animaAura(p.id, 0, 1)); novos.forEach(p => p.tipo === 'barra' && mostrado.set(p.id, p.fr)); }
+        const nv = novos.map(p => {
+          const it=constroi(p);
+          if(p.id.endsWith(':aura'))it.uniforms=it.uniforms.map(u=>u.name==='ativ'?{...u,value:0}:u);
+          if(p.fissura&&formando.has(p.fissura))it.uniforms=it.uniforms.map(u=>u.name==='aberta'?{...u,value:0}:u);
+          return it;
+        });
+        await OBR.scene.local.addItems(nv); registrar(nv);
+        // Uma mudança local por célula, na passagem da rachadura. Quem
+        // entra depois da abertura já recebe o terreno inteiro.
+        novos.forEach((p,i)=>{
+          if(!p.fissura||!nv[i].uniforms.some(u=>u.name==='aberta'&&!u.value))return;
+          const inicio=formando.get(p.fissura)?.inicio;
+          setTimeout(()=>{
+            if(desenhos.get(p.id)!==nv[i])return;
+            quadroLocal([p.id],itens=>{
+              for(const it of itens)it.uniforms.find(u=>u.name==='aberta').value=1;
+            },false).catch(console.warn);
+          },Math.max(0,(inicio??0)+p.atraso-performance.now()));
+        });
+        novos.filter(p => p.id.endsWith(':aura')).forEach(p => animaAura(p.id, 0, 1)); novos.forEach(p => p.tipo === 'barra' && mostrado.set(p.id, p.fr)); }
       if (muda.length) {
         const fixos = muda.filter(p => p.tipo !== 'barra' || !anima(p));
         if (fixos.length) {
@@ -602,7 +665,7 @@ OBR.onReady(async () => {
   OBR.player.onChange(async p => { if (p.role !== papel) { papel = p.role; reconcilia(); } ajustaMenu(p.selection); });
   const lerEscala = async () => { try { const e = await OBR.scene.grid.getScale(); escala = { m: e.parsed.multiplier, u: e.parsed.unit, d: e.parsed.digits }; } catch (e) { } };
   const pronta = async ok => {
-    if(!ok){lerAgua([]);limparVfx();selecaoMenu=undefined;}
+    if(!ok){anterioresTerra=undefined;formando.clear();lerAgua([]);limparVfx();selecaoMenu=undefined;}
     if (ok) {
       dpi = await OBR.scene.grid.getDpi(); await lerEscala(); cena = await OBR.scene.getMetadata(); reconcilia();
       if (papel === 'GM' && cena[AREAS]) OBR.scene.setMetadata({ [AREAS]: undefined }).catch(() => { });   // áreas da 0.3 (metadata) saem
@@ -625,6 +688,7 @@ OBR.onReady(async () => {
     const f = fichaDe(t); if (f && visao(t, f, papel, sala) === 'nada') return;
     if (!t.visible && papel !== 'GM') return;
     if(data.mira){
+      if(sustentado(data.n)&&data.r>0&&!data.lamina)return;
       const ids=Array.isArray(data.alvos)?data.alvos.filter(x=>typeof x==='string').slice(0,64):[];
       if(data.n==='Flecha de Sangue'&&typeof data.ferido==='string')ids.push(data.ferido);
       const ts=ids.length?await OBR.scene.items.getItems([...new Set(ids)]):[];
@@ -645,7 +709,7 @@ OBR.onReady(async () => {
   OBR.scene.onReadyChange(pronta);
   OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });
   OBR.scene.items.onChange(its => {
-    vigiarAgua(its);
+    vigiarAgua(its);vigiarTerra(its);
     Sinc.olha(its.filter(ativo));
     corrigeAreas(its);
     ajustaMenu(undefined,its);

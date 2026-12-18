@@ -4,6 +4,7 @@ import { painelMod, acaoMod } from './painel-modificadores.js';
 import { editarBarras } from './ajuste.js';
 import { conhecida, escolhasDe, custoEscolha, grupoDe, gaiaDaFicha, vezesPerfume } from './escolhas.js';
 import { terreno,naPoeira,comPoeira } from './terreno.js';
+import { DANCA, dancaAtiva, laminas } from './terra.js';
 import { pedir } from './mira.js';
 import { estilosVoo, estiloVoo } from './voo.js';
 import { altura, metrosVoo } from './regua.js';
@@ -330,6 +331,10 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if(!veMorte(f,papel,sala))f={...f,hist:(f.hist||[]).filter(h=>!/contra a morte/i.test(h.txt))};
     return sec('hist', 'Histórico', `${(f.hist || []).length ? `<ol class="hist">${f.hist.map(h => `<li><time>${hora(h.t)}</time> ${esc(h.txt)}${h.u ? ` <small>· ${esc(h.u)}</small>` : ''}</li>`).join('')}</ol>${desfazivel ? '<button class="btn o lg" data-a="desfaz">↶ Desfazer a última</button>' : ''}` : '<p class="nt">Nenhuma mudança ainda.</p>'}`, (f.hist || []).length ? ` <small>${f.hist.length}</small>` : '');
   }
+  function botaoLamina(f,pode){
+    const e=pode&&dancaAtiva(f);
+    return e?`<button class="btn main lg" data-lamina="${esc(e.id)}">Usar lâmina · ${laminas(e)}/3</button>`:'';
+  }
   function avancado(f, pode) {
     const dis = pode ? '' : 'disabled', gm = papel === 'GM';
     const seg = gm || pode, ativas = (f.cond || []).filter(c => seg || !c.s);
@@ -344,6 +349,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         ${pode ? `<div class="g2"><button class="btn o" data-a="novorec">＋ Barra</button><button class="btn o" data-a="novocont">＋ Contador</button></div>` : ''}
         <p class="nt">Barras (recursos de classe) aparecem em arcos finos por fora: do lado direito, junto da mana (Dir), ou do esquerdo, junto da vida (Esq); toque para trocar. Contadores ficam nos blocos do menu e, com ◉ ligado, em selos no alto do token.</p>`)}
       ${sec('efx', 'Efeitos de magias e habilidades', `
+        ${botaoLamina(f,pode)}
         ${(f.efx || []).length ? `<div class="lista">${f.efx.map(e => `<div class="li vl"><span><i class="pt" style="--c:${coresEfx(e.el, f.mana)[0]}"></i>${esc(e.n)} <small>${Array.isArray(e.alvos)&&e.alvos.length?' → '+esc(e.alvos.map(id=>nomes.get(id)||'alvo').join(', '))+' · ':''}${esc(tipoDe(e.k).n)}${e.r ? ' · ' + e.r + ' rodada(s)' : ''}</small></span>${pode ? `<span class="ac">${e.n==='Presa Jurada'?'':`<button data-efr="${e.id}:-1">−</button><button data-efr="${e.id}:1">＋</button>`}<button data-eftira="${e.id}" title="Tirar">✕</button></span>` : ''}</div>`).join('')}</div>` : '<p class="nt">Nenhum efeito contínuo ativo.</p>'}
         ${pode ? `<input class="busca" data-efb placeholder="Buscar magia, habilidade ou talento" value="">
         <div class="efl">${aprendidas.length ? `<h4>Do personagem (ficha do app)</h4><div class="mgs">${aprendidas.map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc(chave(e, e.c))}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>` : ''}${['Magia', 'Assassino', 'Berserker', 'Caçador', 'Discípulo de Gaia', 'Elementar', 'Escudeiro', 'Monge', 'Guerreiro', 'Paladino', 'Samurai', 'Talento'].map(c => `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${BIBLIOTECA.filter(e => e.c === c && conhecida(f,e.n)).map(e => `<button data-efn="${esc(e.n)}" data-busca="${esc(chave(e, c))}" style="--c:${coresEfx(e.el, f.mana)[0]}"><i></i><b>${esc(e.n)}</b><small>${esc(tipoDe(e.k).n)}${e.cont ? ' · contínuo' : ''}</small></button>`).join('')}</div>`).join('')}</div>
@@ -464,7 +470,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const topo = `<header class="tk"><h1>${esc(item.name || 'Personagem')}</h1>${mana}${av ? '<button class="fecha" data-a="fechar" aria-label="Fechar">✕</button>' : ''}</header>`;
     if (av) { el.innerHTML = topo + (so ? aviso : avancado(f, pode)); return; }
     const sec = papel === 'GM' || pode;
-    const corpo = topo + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : morte(f, pode) + concLinha(f, pode) + (menu ? habLinha(f, pode) : '') + rolagens(f, pode));
+    const corpo = topo + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : morte(f, pode) + concLinha(f, pode) + (menu ? botaoLamina(f,pode)+habLinha(f, pode) : '') + rolagens(f, pode));
     // A confirmação da conta não deve interromper um toque nem fechar o teclado.
     const fixo = menu && pode && el.querySelector('.rap2');
     if (fixo && corpo === ultimoCorpo) return;
@@ -590,6 +596,10 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (b.dataset.tk) { const i = +b.dataset.tk; return salva(f => ({ cont: f.cont.map((c, j) => j === i ? { ...c, tk: c.tk === false } : c) }), 'Contador no token'); }
     if (b.dataset.mv) { const [k, i, d] = b.dataset.mv.split(':'), a2 = +i; return salva(f => { const l = [...f[k]]; let b2 = a2 + +d; while (k === 'rec' && l[b2]?.hab) b2 += +d; if (b2 < 0 || b2 >= l.length) return; [l[a2], l[b2]] = [l[b2], l[a2]]; return { [k]: l }; }, 'Ordem mudou'); }
     if (b.dataset.del) { const [k, i] = b.dataset.del.split(':'); return salva(f => ({ [k]: f[k].filter((_, j) => j !== +i) }), 'Tirou ' + ((f0[k][+i] || {}).n || 'item')); }
+    if(b.dataset.lamina&&podeEditar(item,f0,papel,eu)){
+      if(dancaAtiva(f0)?.id===b.dataset.lamina)return pedir(DANCA,tokId,'',av?MODAL:'',b.dataset.lamina);
+      return;
+    }
     if (a === 'efxs') { return OBR.modal.open({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId) + '&sec=efx'), width: 420, height: 620 }); }
     if (b.dataset.efn || b.dataset.eft) {
       const e = b.dataset.efn ? efeitoDe(b.dataset.efn) : { n: '', k: b.dataset.eft, el: '', cont: false };

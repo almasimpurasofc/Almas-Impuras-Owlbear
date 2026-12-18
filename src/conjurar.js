@@ -1,3 +1,4 @@
+import { AJUDANTE, DANCA, gastarLamina, laminas } from './terra.js';
 import { dirigidos, emFuria } from './automaticos.js';
 import { alcances, exigeOpcao, validaOpcao } from './opcoes-magia.js';
 import { limite, perto, seletiva, alcance, alcance9 } from './limites.js';
@@ -57,11 +58,12 @@ export function instalarMira(ctx){
   const faltaOpcao=()=>exigeOpcao(s.n)&&!s.op;
   const tamanho=()=>{const a=magiaDe(s.n);return !!a&&!a.al;};
   const sangue=()=>s.n==='Flecha de Sangue';
-  const metrosMira=()=>!tamanho()&&s.m || alcance(s.n) ||
-    (sangue()?1.5:s.n==='Cacos de Gelo'?15:['Absorção Sanguínea','Bênção de Aqua','Deteriorar Ferimento','Estouro Gélido','Chão Escorregadio','Nuvem de Neblina'].includes(s.n)?9:0) || (s.n==='Fissura no Ar'?15:
+  const metrosMira=()=>s.lamina?9:!tamanho()&&s.m || alcance(s.n) ||
+    (sangue()?1.5:s.n===AJUDANTE?7.5:['Arremessar Rocha','Cacos de Gelo'].includes(s.n)?15:['Absorção Sanguínea','Bênção de Aqua','Deteriorar Ferimento','Estouro Gélido','Chão Escorregadio','Nuvem de Neblina'].includes(s.n)?9:0) || (s.n==='Fissura no Ar'?15:
     s.n==='Invocar Espírito da Natureza I'?6:s.n==='Retorno'&&s.op?.mesmaOrigem?9:0);
   const areaAtual=()=>areaConfigurada(s.n,s.de,s.pontos[0],D(),tamanho()?s.m:null);
   function config(){
+    if(s.lamina)return null;
     const e=efeitoDe(s.n);
     if(e?.c!=='Magia')return null;
     const baseR=s.de&&e.cont?rodadasEfeito(fichaDe(s.de),e)||e.r:e.r;
@@ -92,6 +94,7 @@ export function instalarMira(ctx){
   const maximo=()=>limite(s.n,fichaDe(s.de));
   function invalido(t,origem=s.alvos[0]) {
     if(!visivel(t)||t.layer==='PROP'&&!fichaDe(t))return 'Escolha uma criatura visível.';
+    if(s.lamina&&t.id===s.de.id)return 'Escolha outra criatura.';
     if(t.id===s.de.id && ['Guardião do Refúgio','Resposta Tática','Grito de Guerra'].includes(s.n))return 'Escolha outra criatura.';
     const metros=metrosMira();
     if(sangue()&&!origem)return '';
@@ -100,6 +103,9 @@ export function instalarMira(ctx){
     return '';
   }
   function instrucao(){
+    if(s.lamina)return 'Lâmina · corte a 1,5 m ou arremesso até 9 m.';
+    if(s.n===AJUDANTE)return 'Escolha uma casa livre e visível a até '+metrosMira()+' m.';
+    if(s.n==='Armadura de Terra')return 'Toque · escolha uma criatura sem armadura.';
     if(sangue())return !s.alvos.length?'1/2 · Escolha a vítima do ataque.':s.alvos.length===1?'2/2 · A mesma vítima ou alvo a até '+metrosMira()+' m dela.':'Ataque → magia';
     if(s.n==='Segredo Viçoso')return 'Escolha 2 ou mais aliados afetados pela magia.';
     if(s.n==='Sede Carmesim')return 'Selecione a criatura viva que você atingiu.';
@@ -222,6 +228,11 @@ export function instalarMira(ctx){
     const e=efeitoDe(d.n)||{n:d.n,c:'Classe'};
     const tokens=await OBR.scene.items.getItems(visivel);
     s={id:novoId(),n:e.n,hab,tipo:destino(e),de:t,alvos:[],pontos:[],tokens};
+    if(d.lamina){
+      const saldo=e.n===DANCA&&t&&laminas(fichaDe(t).efx?.find(x=>x.id===d.lamina));
+      if(!saldo){s=null;return OBR.notification.show('Esta dança já terminou.','WARNING');}
+      Object.assign(s,{lamina:d.lamina,saldoLaminas:saldo,tipo:'alvo'});
+    }
     const painel={id:MIRA,url:pagina('conjurar.html?id='+s.id),width:286,height:182};
     // A lista funciona ainda que o cliente não consiga ativar a ferramenta.
     try {
@@ -282,6 +293,24 @@ export function instalarMira(ctx){
     }
     await mostrar();
   }
+  async function usarLamina(de){
+    const alvo=s.alvos[0],id=s.lamina;
+    let evento;
+    await OBR.scene.items.updateItems([de.id],itens=>{
+      const atual=itens[0];
+      if(!autorizado(atual))return;
+      const f=fichaDe(atual),efx=gastarLamina(f,id,s.saldoLaminas);
+      if(!efx)return;
+      const corte=perto(blocoToken(atual,D()),blocoToken(alvo,D()),1.5);
+      aplica(f,{efx},DANCA+' · '+(corte?'corte':'arremesso')+' · '+(s.saldoLaminas-1)+'/3',OBR.player.id);
+      atual.metadata[META]=f;
+      evento={n:DANCA,tok:de.id,mira:true,alvos:[alvo.id],lamina:true,corte};
+    });
+    try{
+      if(!evento)return OBR.notification.show('O saldo de lâminas mudou. Abra o painel novamente.','WARNING');
+      await OBR.broadcast.sendMessage(EFX,evento,{destination:'ALL'});
+    }finally{await fechar();}
+  }
   async function confirmar(pagamento){
     if (!!s.custo !== !!pagamento) return;
     if(!pronto())return estado();
@@ -301,6 +330,7 @@ export function instalarMira(ctx){
         return estado('Alvo indisponível. Volte e selecione novamente.');
       }
     }
+    if(s.lamina)return usarLamina(de);
     const f=fichaDe(de), h=s.hab&&disponiveis(f).find(x=>x.id===s.hab);
     const grupo=grupoDe(s.n);
     if(!conhecida(f,s.n)||(grupo&&f.app&&!f.app.monstro&&h?.id!==grupo))return estado('Escolha essa habilidade no app da Ficha e sincronize o token.');
@@ -314,6 +344,7 @@ export function instalarMira(ctx){
     const efeito={id:novoId(),n:e.n,k:e.k,el:e.el,r,alvos,pontos,area,hab:s.hab};
     if(opcionais[s.n]||(h&&Object.hasOwn(dirigidos,e.n)))efeito.dirigido=true;
     if(s.n==='Segredo Viçoso')efeito.dado=1+Math.floor(Math.random()*4);
+    if(e.n===DANCA)efeito.laminas=3;
     if(sangue()){efeito.ferido=alvos[0];efeito.alvos=[alvos[1]];}
     if(e.n==='Deteriorar Ferimento')efeito.por=OBR.player.id;
     if(s.op){
@@ -336,7 +367,7 @@ export function instalarMira(ctx){
     if(magia||permanente||h||passo||troca){
       let ok=false,erro='',validandoDestino=false;
       const d=D(),ids=troca?[...new Set([de.id,...alvos])]:[de.id];
-      const ocupantes=passo||troca?await OBR.scene.items.getItems(i=>['CHARACTER','MOUNT'].includes(i.layer)||!!fichaDe(i)):[];
+      const ocupantes=passo||troca||e.n===AJUDANTE?await OBR.scene.items.getItems(i=>['CHARACTER','MOUNT'].includes(i.layer)||!!fichaDe(i)):[];
       await OBR.scene.items.updateItems(ids,itens=>{
         const t=itens.find(i=>i.id===de.id);
         if(!autorizado(t))return;
@@ -360,8 +391,17 @@ export function instalarMira(ctx){
           if(!recurso||recurso.v<gasto)return;
           mudancas.rec=atual.rec.map(b=>b===recurso?{...b,v:b.v-gasto,ajuste:(b.ajuste||0)+1}:b);
         }
+        if(e.n===AJUDANTE){
+          const x=Math.floor(pontos[0].x/d),y=Math.floor(pontos[0].y/d);
+          if(ocupantes.some(i=>{
+            const b=blocoToken(i,d);
+            return x>=b.x&&x<b.x+b.n&&y>=b.y&&y<b.y+b.n;
+          })){
+            validandoDestino=true;erro='Destino ocupado. Escolha outra casa.';return;
+          }
+        }
         if(permanente){
-          const lista=(atual.efx||[]).filter(x=>x.n!==e.n||(!efeito.dirigido&&e.n!=='Presa Jurada'));
+          const lista=(atual.efx||[]).filter(x=>x.n!==e.n||(!efeito.dirigido&&!['Presa Jurada',DANCA,AJUDANTE].includes(e.n)));
           mudancas.efx=[...lista,efeito];
         }
         if(passo||troca){
@@ -443,7 +483,7 @@ export function instalarMira(ctx){
       if(s.alvos.length)s.alvos.pop();
       else if(s.pontos.length)s.pontos.pop();
       else if(exigeOpcao(s.n)&&s.op)s.op=null;
-      else if(!s.hab)s.de=null;
+      else if(!s.hab&&!s.lamina)s.de=null;
       await mostrar();
     }else estado();
   });

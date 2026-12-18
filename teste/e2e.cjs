@@ -49,6 +49,19 @@ servidor.listen(0, async () => {
       await pop.locator('[data-a=rodada]').click();await espera(420);
       await replicar();
       confere('rodada encerra os desenhos nos dois clientes',!(await sinais(mestre)).length&&!(await sinais(jogador)).length);
+      const terraAtiva=p=>p.evaluate(()=>window.__obr.locais.filter(i=>i.id.startsWith('t2:conj:')&&i.id.endsWith(':terra')).map(i=>[i.id,i.attachedTo,i.uniforms[0].value].join('/')).sort().join());
+      await mestre.evaluate(()=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].efx=[
+        {n:'Dança das Lâminas',k:'arma',id:'dan',r:1,laminas:3},
+        {n:'Escudo Pétreo',k:'escudo',id:'pet',r:1}
+      ]);
+      await emite(mestre,'itens');await replicar();await espera(1200);
+      const camadas=await terraAtiva(mestre);
+      confere('órbita e escudo em dois clientes sem duplicar botão',camadas===await terraAtiva(jogador)&&camadas.includes('dan:terra/t2/3')&&camadas.includes('pet:terra/t2/0')&&!await jogador.frameLocator('#menu').locator('[data-lamina]').count());
+      await mestre.evaluate(()=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].efx[0].laminas=2);
+      await emite(mestre,'itens');await replicar();
+      confere('saldo compartilhado atualiza a órbita', (await terraAtiva(jogador)).includes('dan:terra/t2/2')&&await terraAtiva(mestre)===await terraAtiva(jogador));
+      await pop.locator('[data-a=rodada]').click();await espera(420);await replicar();
+      confere('uma rodada encerra escudo e dança nos dois clientes',!await terraAtiva(mestre)&&!await terraAtiva(jogador)&&!await mestre.frameLocator('#menu').locator('[data-lamina]').count());
       await mestre.close();await jogador.close();
     }
     {
@@ -444,6 +457,43 @@ servidor.listen(0, async () => {
     await finalPM.fill('0');await fimMira('pagar');
     confere('zero digitado não debita PM',await saldo()===9&&(await disparos()).length===2);
     await p.evaluate(f=>{window.__obr.msgs=[];window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f;},originalPM);
+    {
+      const original=await ficha(p,'t1');
+      await dadosPM({pm:30,pmm:30,mana:['Terra']});
+      const menuTerra=p.frameLocator('#menu'),botao=menuTerra.locator('[data-lamina]');
+      const acao=async()=>{await botao.click({timeout:3200});await custoUI.locator('#ok').waitFor({timeout:3200});await espera(160);};
+      const danca=async()=>(await ficha(p,'t1')).efx?.find(e=>e.n==='Dança das Lâminas');
+      const moverTerra=async pos=>{await p.evaluate(pos=>window.__obr.itens[1].position=pos,pos);await emite(p,'itens');await espera(260);};
+      const alvoTerra=await p.evaluate(()=>window.__obr.itens[1].position);
+      await iniciar('Dança das Lâminas');await fimMira('ok');await espera(350);
+      const orbita=()=>p.evaluate(()=>window.__obr.locais.find(x=>x.id.startsWith('t1:conj:')&&x.id.endsWith(':terra'))?.uniforms.find(u=>u.name==='saldo')?.value);
+      confere('formação aparece uma vez',await p.evaluate(()=>window.__obr.locais.filter(x=>x.name==='Dança das Lâminas').length===1));
+      await espera(1000);
+      confere('três gumes em órbita',await orbita()===3);
+      confere('Dança cria três lâminas e debita uma vez',await saldo()===23&&(await danca()).laminas===3&&await botao.count()===1);
+      await acao();await tocar(1);await fimMira('sair');
+      confere('cancelar mantém lâminas e PM',(await danca()).laminas===3&&await saldo()===23);
+      await acao();await tocar(1);await moverTerra({x:2410,y:170});
+      confere('lâmina fora de alcance perde a confirmação',await custoUI.locator('#ok').isDisabled());
+      await moverTerra(alvoTerra);await tocar(1);await fimMira('ok');
+      confere('arremesso confirmado sem novo gasto',await orbita()===2&&(await danca()).laminas===2&&await saldo()===23&&(await disparos()).at(-1).corte===false);
+      await moverTerra({x:320,y:170});await acao();await tocar(1);await fimMira('ok');
+      confere('lâmina a 1,5 m usa o corte',(await danca()).laminas===1&&(await disparos()).at(-1).corte===true);
+      await acao();await tocar(1);await fimMira('ok');await espera(300);
+      confere('última lâmina encerra e retira o botão',!await orbita()&&!await danca()&&!await botao.count()&&await saldo()===23);
+      await moverTerra(alvoTerra);
+      await iniciar('Dança das Lâminas');await fimMira('ok');await espera(350);
+      await acao();await tocar(1);const total=(await disparos()).length;
+      await dadosPM({efx:[]});await emite(p,'itens');await espera(220);await fimMira('ok');
+      confere('encerrar durante a mira impede o lançamento',(await disparos()).length===total&&!await botao.count()&&await saldo()===16);
+      await iniciar('Ajudante de Terra');await abrirGasto();await custoUI.locator('#pagar').evaluate(b=>b.click());await espera(240);
+      confere('Ajudante não gasta em casa ocupada',await saldo()===16&&(await custoUI.locator('#mira p').innerText()).includes('ocupado'));
+      await p.evaluate(()=>{const E=window.__obr;E.modos[E.modoAtivo].onToolClick({}, {pointerPosition:{x:680,y:230}});});await espera(200);
+      await fimMira('ok');
+      confere('Ajudante nasce na casa livre',await p.evaluate(()=>window.__obr.locais.some(i=>i.name==='Ajudante de Terra'))&&await saldo()===11&&(await disparos()).at(-1).pontos[0].x===675);
+      await p.evaluate(f=>{window.__obr.msgs=[];window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f;},original);
+      await emite(p,'itens');await espera(400);
+    }
     await dadosPM({pm:24,pmm:24});
     await iniciar('Lanças de Terra');await tocar(1);await tocar(1);await fimMira('ok');
     confere('três lanças descontam uma vez',await saldo()===18);
@@ -478,6 +528,9 @@ servidor.listen(0, async () => {
     };
     const antesF=await ficha(p,'t1');
     await iniciar('Fissura');await fimMira('ok');await espera(300);
+    const poeiraAberta=()=>p.evaluate(()=>window.__obr.locais.filter(i=>i.id.includes(':poeira:')&&i.uniforms.some(u=>u.name==='aberta'&&u.value===1)).length);
+    const abertas=await poeiraAberta();
+    confere('poeira começa pelas primeiras casas',abertas>0&&abertas<4);
     confere('Fissura cega na linha',await cego());
     await medir([1,1],[3,1]);await espera(130);
     confere('custo de duas casas difíceis',await valor()==='3 m  ·  Custo 6 m',await valor());
@@ -486,6 +539,8 @@ servidor.listen(0, async () => {
     confere('sair da poeira retira Cego',!await cego());
     await moverAlvo(antes[1]);
     confere('voltar à poeira reaplica Cego',await cego());
+    await espera(550);
+    confere('poeira alcança as quatro casas',await poeiraAberta()===4);
     await p.evaluate(f=>window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f,antesF);
     await emite(p,'itens');await espera(400);
     confere('encerrar Fissura retira Cego',!await cego());
@@ -648,6 +703,7 @@ servidor.listen(0, async () => {
     for(const n of ['Confundir Mente','Armadura de Terra','Lâmina de Fogo']){
       await iniciar(n);await fimMira('ok');
     }
+    await espera(950); // A formação da Armadura dá lugar às placas persistentes.
     const ac=await ficha(p,'t1');
     confere('magias contínuas descontam PM com o efeito no histórico',ac.pm===0 && ['efx','pm'].every(k=>ac.hist[0].m.some(m=>m[0]===k)));
     await dadosPM({pm:orig.pm,pmm:orig.pmm});

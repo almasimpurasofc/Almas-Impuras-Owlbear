@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.18.0 — VFX de Terra 16–23 · Codex · main · 2026-12-18
+
+- O autor corrigiu o pedido da etapa para Terra. Conferidos os oito verbetes do capítulo 7 de Almas Impuras 2e — Alta Qualidade (Drive, páginas 87–91 e 94) e as decisões em docs/DIRECAO-VFX.md. Água continua como estava. Prévia das oito magias em docs/PROGRESSO-VFX.md.
+- src/vfx-terra.js, animacoes.js, fundo.js e vfx.js. Constructo na casa escolhida, placas, rocha em arco, crosta, lâminas em órbita e em ataque, quatro linhas de proteção, rachadura e poeira por casa e três lanças em cadência. Cada cliente usa a ficha para abrir e encerrar os sustentados. Recuperar a cena restaura os efeitos ativos sem repetir a entrada. A fila de animação local pode cancelar a formação. Fissura preserva terreno difícil e Cego.
+- src/terra.js, mira.js, painel.js, comum.js e conjurar.js. Dança guarda três lâminas no efeito ao conjurar. Botão para quem controla o token. A confirmação revalida a mira, o ID e o saldo. Cada uso retira uma lâmina sem outro débito de PM. Até 1,5 m o visual é de corte, acima disso até 9 m é de arremesso. O Ajudante valida alcance e ocupação. Arremessar Rocha usa o alcance de 15 m. A mesa controla ações, dano, salvaguardas, efeitos numéricos, armadura em uso e o token móvel do Ajudante.
+- Compilação, geração da biblioteca, dez scripts .mjs, 225 verificações com SDK simulado em Chromium e nove testes do Mestre passaram. Testes por toque nos dois painéis, dois clientes simulados, trajetória nas oito direções e renderização Skia. O aviso anterior do Vite sobre fontes.css permanece com o CSS presente em dist. Pendente conferir em sala real no celular e no computador. Aguardar a avaliação de Terra antes de Fogo.
+
 ## 0.17.1 — Ordem do painel do token e revisão de Água · Codex · main · 2026-12-18
 
 - Em src/painel.js, apenas reposicionados os blocos de avancado(). Barras e contadores, Efeitos, Modificadores, Habilidades, Condições, Surto, Voo, Mana, Ficha, Mestre e Histórico. A seção condicional Vínculos continua logo após Condições. Títulos, conteúdo, permissões, estilo e atalhos preservados.

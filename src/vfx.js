@@ -99,7 +99,7 @@ async function quadro(fila){
 export function limparVfx(){
   for(const v of vivos)v.encerrar();
 }
-export async function reproduzir(local,item,ms,leve,mover){
+export async function reproduzir(local,item,ms,leve,mover,sinal){
   if(vivos.size>=12)vivos.values().next().value.encerrar();
   let concluir;
   const fim=new Promise(resolve=>{concluir=resolve;});
@@ -113,6 +113,8 @@ export async function reproduzir(local,item,ms,leve,mover){
     concluir(erro);
   }};
   vivos.add(v);
+  const cancelar=()=>v.encerrar();
+  sinal?.addEventListener('abort',cancelar,{once:true});
   try{
     await local.addItems([item]);
     if(!vivos.has(v))return;
@@ -130,6 +132,7 @@ export async function reproduzir(local,item,ms,leve,mover){
     const erro=await fim;
     if(erro)throw erro;
   }finally{
+    sinal?.removeEventListener('abort',cancelar);
     v.encerrar();
     await local.deleteItems([item.id]).catch(()=>{});
   }

@@ -3,6 +3,7 @@
    - Regras da sala (mestre): metadata[SALA] da sala.
    - Ajustes de cada pessoa (qualidade, cores, espessura…): localStorage, só naquele aparelho. */
 
+import { dancaAtiva } from './terra.js';
 export const ID = 'br.almasimpuras';
 export const META = ID + '/ficha';
 export const SALA = ID + '/sala';
@@ -10,7 +11,7 @@ export const VINC = ID + '/vinc';     // metadata da cena: [{id, tipo, de, para,
 export const AREAS = ID + '/areas';  // metadata da cena: áreas de magia (ver areas.js)
 export const AVISO = ID + '/aviso';   // canal de mensagens: {tok, txt, cor}
 export const TAG = ID + '/barra';
-export const VERSAO = '0.17.1';
+export const VERSAO = '0.18.0';
 /* endereço de uma página da extensão com a marca da montagem (evita cópia velha no navegador) */
 export const pagina = (p, base = location.href) => { const u = new URL(p, base); u.searchParams.set('m', __MONTAGEM__); return u.href; };
 export const SITE = 'https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/';
@@ -84,7 +85,7 @@ export function alturaMenu(f, pode, so, nh = 0) {
   const faixa=pode||nCond?38+34*Math.max(0,Math.ceil((nCond+(pode?4:2))/7)-1):0;
   const linhas = Math.ceil((4 + (f.rec || []).filter(r => !r.hab).length + (f.cont || []).length + 1) / 2);
   const rols = (pode && (f.app?.tot||f.baseManual||f.temporarios?.length) ? 38 : 0) + (pode && nh ? 6 + 48 * Math.ceil(nh / 2) : 0);   // salvaguardas e habilidades
-  return Math.max(170, Math.min(640, 124 + (pode ? 77 : 0) + faixa + linhas * 63 - (pode ? 0 : 75) + (naMorte(f) && !so ? 44 : 0) + (f.conc && !so ? 42 : 0) + rols));
+  return Math.max(170, Math.min(640, 124 + (pode ? 77 : 0) + faixa + linhas * 63 - (pode ? 0 : 75) + (naMorte(f) && !so ? 44 : 0) + (f.conc && !so ? 42 : 0) + rols + (pode && dancaAtiva(f) ? 50 : 0)));
 }
 
 /* ---------- ajustes de cada pessoa ---------- */

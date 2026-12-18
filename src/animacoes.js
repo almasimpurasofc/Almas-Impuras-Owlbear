@@ -1,4 +1,5 @@
 // Quadros vetoriais no cliente. Nenhuma trajetória é gravada como item da cena.
+import {terra,janelasTerra,persistirTerra} from './vfx-terra.js';
 import {agua,janelaAgua,persistirAgua,uniformes} from './vfx-agua.js';
 import {ar,janelaAr} from './vfx-ar.js';
 import {reproduzir} from './vfx.js';
@@ -55,16 +56,26 @@ export const POEIRA=`
 uniform float time;
 uniform vec2 size;
 uniform float fase;
+uniform float2 direcao;
+uniform float aberta;
 half4 main(float2 coord){
+  if(aberta<.5)return half4(0.);
   vec2 p=coord/size;
   float t=time*1.3+fase;
   float onda=sin(p.x*9.0+t)+cos(p.y*11.0+t+sin(p.x*8.0))+sin(p.x*15.0+p.y*17.0-t);
   float grao=pow(max(0.0,sin(45.0*p.x+t)*cos(39.0*p.y+2.0*t)),8.0);
   float a=0.32+0.065*onda+grao*0.38;
   vec3 cor=mix(vec3(0.38,0.22,0.10),vec3(1.0,0.82,0.52),0.5+onda*0.15);
-  return half4(half3(cor*a),half(a));
+  vec2 q=2.*p-1.;
+  float x=dot(q,direcao);
+  float y=dot(q,vec2(-direcao.y,direcao.x))+.107*sin(9.*x)+.055*sin(17.*x);
+  float veio=1.-smoothstep(.035,.15,abs(y));
+  float degrau=1.-smoothstep(.0,.24,abs(y-.15));
+  cor=mix(cor,vec3(.19,.087,.043),.91*veio)+vec3(.38,.27,.14)*degrau;
+  a=min(.94,a+.56*veio+.26*degrau);
+  return half4(half3(min(cor,vec3(1.))*a),half(a));
 }`;
-export function continuos(out,origem,f,visiveis,d,C,indices){
+export function continuos(out,origem,f,visiveis,d,C,indices,formando){
   if(!f.efx?.length||C.efxv===false)return;
   for(const e of f.efx){
     const {cel,destinos,area}=dados(origem,e,visiveis,d);
@@ -75,8 +86,13 @@ export function continuos(out,origem,f,visiveis,d,C,indices){
       continue;
     }
     if(e.n==='Fissura'){
-      for(const [i,j] of cel)out.push({id:id+':poeira:'+i+','+j,x:i*d,y:j*d,w:d,tipo:'aura',sksl:'poeira',
-        uni:[{name:'fase',value:i*1.7+j*2.3}],z:.2,camada:'DRAWING'});
+      const ang=(area?.ang||0)*Math.PI/180;
+      for(const [k,[i,j]] of cel.entries())out.push({fissura:id,atraso:terra.Fissura[0]*(k+.52)/cel.length,id:id+':poeira:'+i+','+j,x:i*d,y:j*d,w:d,tipo:'aura',sksl:'poeira',
+        uni:[{name:'aberta',value:1},{name:'fase',value:i*1.7+j*2.3},{name:'direcao',value:{x:Math.cos(ang),y:Math.sin(ang)}}],z:.2,camada:'DRAWING'});
+      continue;
+    }
+    if(Object.hasOwn(terra,e.n)){
+      if(!formando?.has(id))persistirTerra(out,id,e,destinos[0],d);
       continue;
     }
     if(cel.length)out.push({id:id+':chao',x:0,y:0,tipo:'forma',cmd:contornoCmd(cel,d),cor,borda:luz,bw:.016*d,opac:.16,z:.2,camada:'DRAWING'});
@@ -104,22 +120,10 @@ export function continuos(out,origem,f,visiveis,d,C,indices){
   }
 }
 
-function quadro(n,k,de,p,d,t,cel,cores,indice){
+function quadro(n,k,de,p,d,t,cel,cores){
   const [base,luz]=cores,angulo=Math.atan2(p.y-de.y,p.x-de.x);
   const partes=[], add=(cmd,cor,preenchimento,borda,esp=.019,op=1)=>partes.push({cmd,cor,preenchimento,borda,esp:esp*d,op});
   const fim=1-limite((t-.74)/.26), impacto=limite((t-.54)/.38);
-  if(n==='Fissura'){
-    for(const [k,[i,j]] of cel.entries()){
-      const u=limite(t*2-k/cel.length);
-      const pts=Array.from({length:9},(_,l)=>{
-        const x=(l/8-.5)*.83*u,y=.08*Math.sin(l*7.7+k);
-        return [(i+.5+x*Math.cos(angulo)-y*Math.sin(angulo))*d,(j+.5+x*Math.sin(angulo)+y*Math.cos(angulo))*d];
-      });
-      add(pol(pts,false),base,0,'#32150b',.088,fim*u);
-      add(pol(pts,false),base,0,luz,.024,fim*u);
-    }
-    return partes;
-  }
   if(cel.length)add(contornoCmd(cel,d),base,.22,luz,.015,fim);
   if(n==='Palma de Thenebris'){
     const q=limite((t-.14)/.5), y=p.y-d*1.65*(1-q*q);
@@ -167,15 +171,14 @@ function quadro(n,k,de,p,d,t,cel,cores,indice){
       const a=tau*i/lados+s*t*2.2;return [p.x+r*Math.cos(a),p.y+r*Math.sin(a)];
     })),base,.075,s===1?luz:base,.025,fim);
     add(mover([[0,-.32],[.08,-.06],[.24,0],[.08,.06],[0,.32],[-.08,.06],[-.24,0],[-.08,-.06]],p.x,p.y,t*3,d),base,.88,luz,.02,fim);
-  }else if(n==='Lanças de Terra'||/Flecha|Disparo|Tensionar|Cacos de Gelo|Arremessar Rocha/.test(n)){
-    const terra=n==='Lanças de Terra',gelo=/Gelo|Gélida/.test(n),sangue=/Sangue/.test(n);
-    const forma=terra?lanca:/Cacos|Rocha/.test(n)?estilhaço:flecha;
-    const total=terra?3:n==='Cacos de Gelo'?7:1;
+  }else if(/Flecha|Disparo|Tensionar|Cacos de Gelo/.test(n)){
+    const gelo=/Gelo|Gélida/.test(n),sangue=/Sangue/.test(n);
+    const forma=/Cacos/.test(n)?estilhaço:flecha;
+    const total=n==='Cacos de Gelo'?7:1;
     for(let j=0;j<total;j++){
-      if(terra&&indice!==j%de.quantidade)continue;
-      const q=limite((t-.09-j*.043)/.48),off=(j-(total-1)/2)*d*(terra?.49:.14)*(1-q);
+      const q=limite((t-.09-j*.043)/.48),off=(j-(total-1)/2)*d*.14*(1-q);
       const x=de.x+(p.x-de.x)*q-off*Math.sin(angulo),y=de.y+(p.y-de.y)*q+off*Math.cos(angulo)-Math.sin(q*Math.PI)*d*.34;
-      add(mover(forma,x,y,angulo,d*(n==='Arremessar Rocha'?1.7:1)),terra?'#8c4a20':sangue?'#b41034':base,.97,terra?'#ffda94':gelo?'#dbffff':luz,.024,q===1?fim*.45:1);
+      add(mover(forma,x,y,angulo,d),sangue?'#b41034':base,.97,gelo?'#dbffff':luz,.024,q===1?fim*.45:1);
     }
   }else if(/Taqat|Elétric|Eletricidade/.test(n)){
     const q=limite(t*1.85),fimLinha=cel.length?2:1;
@@ -233,10 +236,20 @@ function quadro(n,k,de,p,d,t,cel,cores,indice){
 }
 
 // Uma operação local por quadro, aguardando o SDK. Só o evento inicial passa pela rede.
-export async function animar(t,e,tokens,d,C){
+export async function animar(t,e,tokens,d,C,sinal){
   if(typeof e.n!=='string'||!e.n||C.efxv===false)return;
   const {de,destinos,cel,area}=dados(t,e,tokens,d);
   if(!destinos.length)return;
+  if(Object.hasOwn(terra,e.n)){
+    const itens=janelasTerra(e,de,destinos,d,cel,area);
+    return Promise.all(itens.map(j=>{
+      const b=buildEffect().id(novoId()).name(e.n).effectType('STANDALONE').blendMode('SRC_OVER')
+        .width(j.lado).height(j.lado).position(j.position).layer(area?'DRAWING':'ATTACHMENT')
+        .locked(true).disableHit(true).sksl(j.shader).uniforms(uniformes({prog:0,budget:10,...j.uni}));
+      if(j.tok)b.attachedTo(j.tok).disableAttachmentBehavior(['SCALE','ROTATION','COPY','LOCKED']);
+      return reproduzir(OBR.scene.local,b.build(),j.ms,C.qual==='desempenho',j.mover,sinal);
+    }));
+  }
   if(Object.hasOwn(agua,e.n)){
     // Durante a espera há uma só gota, desenhada por continuos().
     if(e.n==='Deteriorar Ferimento'&&!e.espinhos&&e.r>0)return;
@@ -260,9 +273,8 @@ export async function animar(t,e,tokens,d,C){
       .uniforms(Object.entries(uni).map(([name,value])=>({name,value}))).build();
     return reproduzir(OBR.scene.local,item,ms,C.qual==='desempenho',mover);
   }
-  de.quantidade=destinos.length;
   const cores=coresEfx(e.el,fichaDe(t)?.mana);
-  const quadros=u=>destinos.flatMap((p,i)=>quadro(e.n,e.k,de,p,d,u,cel,cores,i));
+  const quadros=u=>destinos.flatMap(p=>quadro(e.n,e.k,de,p,d,u,cel,cores));
   const id=novoId(),cmd=part=>part.cmd.length?part.cmd:[[Command.MOVE,0,0],[Command.LINE,0,0]];
   const lista=quadros(.01).map((v,i)=>buildPath().id(id+':'+i).name(e.n).locked(true).disableHit(true).layer('ATTACHMENT')
     .commands(cmd(v)).strokeColor(v.borda).strokeWidth(v.esp).strokeOpacity(v.op).fillColor(v.cor).fillOpacity(v.preenchimento*v.op).build());

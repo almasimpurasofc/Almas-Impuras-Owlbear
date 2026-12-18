@@ -25,8 +25,9 @@ for(const e of BIBLIOTECA){
   E.ouv.locais=[itens=>{
     if(!itens.length)return;
     quadros++;
-    if(['Ar','Água'].includes(e.el)&&e.c==='Magia'){
-      assert.equal(itens.length,1);
+    if(['Ar','Água','Terra'].includes(e.el)&&e.c==='Magia'){
+      if(e.n==='Lanças de Terra')assert.ok(itens.length<=3);
+      else assert.equal(itens.length,1);
       const [fx]=itens;
       assert.equal(fx.blendMode,e.el==='Ar'?'PLUS':'SRC_OVER');
       assert.ok(Number.isFinite(fx.position.x+fx.position.y+fx.width)&&fx.width>0);
@@ -47,6 +48,10 @@ for(const e of BIBLIOTECA){
   if(e.cont){
     const plano=[];
     continuos(plano,t,{efx:[ev]},mapa,100,{},new Map());
+    if(e.n==='Ajudante de Terra'){
+      assert.equal(plano.length,0,'o constructo da mesa fica livre para se mover');
+      continue;
+    }
     if(e.n==='Fissura')assert.ok(plano.length>0&&plano.every(i=>i.sksl==='poeira'&&i.w===100&&i.x%100===0&&i.y%100===0));
     assert.ok(plano.some(i=>i.tipo==='aura' && Number.isFinite(i.x) && Number.isFinite(i.y)),e.n);
   }

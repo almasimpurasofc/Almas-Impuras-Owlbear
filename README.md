@@ -57,6 +57,14 @@ Em **Magias**, toque na engrenagem ao lado de **Confirmar**. Informe rodadas e a
 
 Em **Retorno**, confirme se continua no ponto de arremesso. Se mudou de posição, marque a localização da arma para ver o vento ali. Em **Equinócio**, escolha Dia ou Noite. Em **Invocar Espírito da Natureza I**, escolha a besta e sua mana antes de apontar a casa. A mesa resolve ataques, dano e salvaguardas.
 
+## Magias de Terra
+
+[Prévia animada e roteiro para testar as oito magias](docs/PROGRESSO-VFX.md#terra-em-0180)
+
+Em **Dança das Lâminas**, confirme a conjuração uma vez. No painel do personagem, toque em **Usar lâmina** e escolha uma criatura pelo mapa ou pela lista. Até 1,5 m, a animação mostra um corte. Além disso, até 9 m, mostra o arremesso. Cada confirmação gasta uma lâmina e mantém os PM. Cancelar preserva o saldo. O botão desaparece com a última lâmina ou ao encerrar a magia. A mesa controla a ação bônus por turno.
+
+Em **Ajudante de Terra**, escolha uma casa livre a até 7,5 m. A animação mostra a formação na casa escolhida. A criação, o movimento e os PV do token do ajudante ficam com a mesa. Em **Armadura de Terra**, confira o alcance de toque e a ausência de armadura antes de confirmar.
+
 ## Escolha de alvos
 
 Abra **Mais → Efeitos de magias e habilidades** no token. Selecione pelo mapa ou pela lista. Em grupos, toque de novo para desmarcar. Em **Lanças de Terra**, repetir o alvo atribui outra lança. Use **Voltar** para retirar a última.
