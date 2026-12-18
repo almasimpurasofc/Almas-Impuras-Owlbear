@@ -6,6 +6,7 @@ import { conhecida, escolhasDe, custoEscolha, grupoDe, gaiaDaFicha, vezesPerfume
 import { terreno,naPoeira,comPoeira } from './terreno.js';
 import { DANCA, dancaAtiva, laminas } from './terra.js';
 import { pedir } from './mira.js';
+import { conta, lePrefs, gravaPrefs } from './app-ficha.js';
 import { estilosVoo, estiloVoo } from './voo.js';
 import { altura, metrosVoo } from './regua.js';
 /* Painel do personagem. Três formas, mesmo código:
@@ -220,7 +221,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     return `<div class="cds">${l.map(c => `<button class="cd" data-a="conds" title="${esc(condDe(c.id).n)}${c.r ? ' · ' + c.r + ' rodada(s)' : ''}${c.o ? ' · ' + esc(c.o) : ''}"><img src="./cond/${c.id}.png" alt="${esc(condDe(c.id).n)}">${c.r ? `<i>${c.r}</i>` : ''}${condDe(c.id).v && c.v ? `<i class="v">${c.v}</i>` : ''}</button>`).join('')}
       ${pode ? `<button class="cd mais" data-a="conds" title="Aplicar ou tirar condições">＋</button>` : ''}${!l.length && pode ? '<small>Condições</small>' : ''}
       ${pode ? `<button class="cd mais" data-a="mods" aria-label="Modificadores temporários" title="Modificadores temporários">±${efeitos(f).length?`<i>${efeitos(f).length}</i>`:''}</button>` : ''}
-      ${pode || f.surto ? `<button class="cd surto${f.surto ? ' on' : ''}" data-a="surto" ${pode ? '' : 'disabled'} style="--c:${corSurto(f)}" title="${f.surto ? 'Surto Elemental ativo' + (f.surto.r ? ' · ' + f.surto.r + ' rodada(s)' : '') + (pode ? ' (toque para encerrar)' : '') : 'Entrar em Surto Elemental'}">✦${f.surto && f.surto.r ? `<i>${f.surto.r}</i>` : ''}</button>` : ''}
+      ${(pode && ehElementar(f)) || f.surto ? `<button class="cd surto${f.surto ? ' on' : ''}" data-a="surto" ${pode ? '' : 'disabled'} style="--c:${corSurto(f)}" title="${f.surto ? 'Surto Elemental ativo' + (f.surto.r ? ' · ' + f.surto.r + ' rodada(s)' : '') + (pode ? ' (toque para encerrar)' : '') : 'Entrar em Surto Elemental'}">✦${f.surto && f.surto.r ? `<i>${f.surto.r}</i>` : ''}</button>` : ''}
       ${pode || (f.efx || []).length ? `<button class="cd surto efx${(f.efx || []).length ? ' on' : ''}" data-a="efxs" style="--c:${coresEfx((f.efx || [])[0]?.el, f.mana)[0]}" title="Efeitos de magias e habilidades${(f.efx || []).length ? ': ' + esc(f.efx.map(e => e.n).join(', ')) : ''}">✧${(f.efx || []).length ? `<i>${f.efx.length}</i>` : ''}</button>` : ''}</div>`;
   }
 
@@ -282,8 +283,27 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       return `<button class="btn o" data-efn="${esc(n)}" ${!pode||saldo<gasto?'disabled':''}><span>${esc(n)}</span><small>${custo}</small></button>`;
     }).join('')}</div>`;
   }
-  function habSec(f, pode) {
-    const dis = pode ? '' : 'disabled', l = disponiveis(f), cfg = f.habCfg || {}, nv = niveis(f), on = f.habOn || [];
+  /* seções próprias de cada classe (como o Surto do Elementar): só aparecem para quem tem a classe */
+  const CLASSES = [['Paladino', 'divindade', 'Servir Divindade', 'Divindade'], ['Berserker', 'furia', 'Fúria Incontrolável', 'Fúria'],
+    ['Caçador', 'caca', 'Presa Jurada e Foco de Caça', 'Caçada'], ['Discípulo de Gaia', 'gaia', 'Segredos da Natureza', 'Segredos'],
+    ['Escudeiro', 'escudeiro', 'Resiliência e Postura Defensiva', 'Resiliência'], ['Guerreiro', 'guerreiro', 'Estrategista e Grito de Guerra', 'Guerreiro'],
+    ['Monge', 'monge', 'Mente Paciente', 'Mente'], ['Samurai', 'samurai', 'KIAI e Sentō no Kata', 'KIAI e Kata']];
+  const ehElementar = f => (niveis(f).elementar || 0) > 0;
+  const mostraSurto = f => ehElementar(f) || !!f.surto;
+  // Habilidades com usos guarda o que não é de classe (raça, talentos) e o uso do Surto
+  const habGerais = f => disponiveis(f).filter(h => h.id === 'surto' || (!CLASSES.some(c => c[0] === h.c) && h.c !== 'Elementar'));
+  function secoesClasse(f, pode) {
+    if (!f.app) return '';
+    const nv = niveis(f), todas = disponiveis(f), op = pode ? opcionais(f) : [];
+    return CLASSES.map(([c, id, tit]) => {
+      if (!(nv[nrm(c)] > 0)) return '';
+      const l = todas.filter(h => h.c === c);
+      if (!l.length && !(c === 'Discípulo de Gaia' && op.length)) return '';
+      return sec('cl-' + id, tit, habSec(f, pode, l, false), l.length ? ` <small>${l.length}</small>` : '');
+    }).join('');
+  }
+  function habSec(f, pode, l = habGerais(f), geral = true) {
+    const dis = pode ? '' : 'disabled', cfg = f.habCfg || {}, nv = niveis(f), on = f.habOn || [];
     const sel = (k, ops, v) => `<select data-hcfg="${k}" ${dis}>${ops.map(([val, txt]) => `<option value="${val}" ${String(v) === String(val) ? 'selected' : ''}>${esc(txt)}</option>`).join('')}</select>`;
     const extra = h => h.id === 'pal-divina' ? `<label class="lin"><span>Divindade</span>${divPossiveis(f).length > 1 ? sel('dv', divPossiveis(f).map(d => [DIVINDADES.indexOf(d), `${d[0]} · ${d[1]}`]), DIVINDADES.indexOf(divDe(f))) : `<b>${esc(divDe(f)[0])} · ${esc(divDe(f)[1])}</b>`}</label>${deusesApp(f).length ? `<small>Da ficha do app: ${esc(deusesApp(f).join(', '))}</small>` : ''}`
       : h.id === 'pal-magia' ? (magDiv(f) ? `<small>Magia escolhida: <b>${esc(magDiv(f))}</b></small>` : '<small>Marque a Magia Divina com ✠ no Grimório do app.</small>')
@@ -308,12 +328,14 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         <div class="hac">${bt}${on.includes(h.id) && pode && !gaiaDaFicha(f) ? `<button class="tira" data-hoff="${h.id}" title="Tirar">✕</button>` : ''}</div></div>`;
     };
     const op = pode ? opcionais(f) : [];
+    const chips = op.length ? `<h4>Segredos da Natureza</h4><div class="chips">${op.map(h => `<button data-hon="${h.id}" title="${esc(h.d)}" style="--c:${esc(h.cor || '#d8b25a')}"><i></i>${esc(h.n)}</button>`).join('')}</div>` : '';
+    if (!geral) return `${l.length ? `<div class="lista">${l.map(linha).join('')}</div>` : ''}${l.some(h => h.c === 'Discípulo de Gaia') || (op.length && !l.length) ? chips : ''}`;
+    const todas = disponiveis(f), deClasse = todas.length - l.length;
     return `<p class="nt">Classes da ficha do app: <b>${esc(f.app.cls)}</b>.</p>
       ${f.app.segredosGaia?.length?`<p class="nt">Segredos da Natureza · ${esc(f.app.segredosGaia.join(', '))}</p>`:''}
       ${f.app.marciais?.length?`<p class="nt">Talentos do Guerreiro · ${esc(f.app.marciais.join(', '))}</p>`:''}
-      ${l.length ? `<div class="lista">${l.map(linha).join('')}</div>` : `<p class="nt">${Object.keys(nv).length ? 'Nenhuma habilidade com usos nesses níveis.' : 'A ficha do app não tem classe.'}</p>`}
-      ${op.length ? `<h4>Segredos da Natureza</h4><div class="chips">${op.map(h => `<button data-hon="${h.id}" title="${esc(h.d)}" style="--c:${esc(h.cor || '#d8b25a')}"><i></i>${esc(h.n)}</button>`).join('')}</div>` : ''}
-      ${pode && l.length ? `<button class="btn o lg" data-desc="1">Descanso: recuperar os usos</button>` : ''}
+      ${l.length ? `<div class="lista">${l.map(linha).join('')}</div>` : `<p class="nt">${deClasse ? 'As habilidades de classe ficam na seção de cada classe.' : Object.keys(nv).length ? 'Nenhuma habilidade com usos nesses níveis.' : 'A ficha do app não tem classe.'}</p>`}
+      ${pode && todas.length ? `<button class="btn o lg" data-desc="1">Descanso: recuperar os usos${deClasse ? ' (todas)' : ''}</button>` : ''}
       <p class="nt">Toque no botão para gastar um uso. Edite o total ou as rodadas para fixar um valor. Use Automático para voltar ao cálculo da ficha. A duração vale para a próxima ativação.</p>`;
   }
 
@@ -341,6 +363,29 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   const ler = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
   const grava = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
   const favs = () => ler(FAV, []), presets = () => ler(PRE, []);
+  /* Favoritos e efeitos criados acompanham a conta do app (campo owlbear do users/{uid}); sem conta, ficam no aparelho.
+     Vence o mais novo (at). Trocar de conta não leva os favoritos de uma para a outra. */
+  const AT = 'ai-obr:efxat', DONO = 'ai-obr:efxuid';
+  let envio;
+  function mudaPrefs(fav, pre) {
+    if (fav) grava(FAV, fav); if (pre) grava(PRE, pre);
+    grava(AT, Date.now());
+    clearTimeout(envio); envio = setTimeout(enviaPrefs, 700);
+  }
+  async function enviaPrefs() {
+    if (!conta()) return;
+    try { const uid = await gravaPrefs({ fav: favs(), pre: presets(), at: ler(AT, 0) }); grava(DONO, uid); } catch (e) { }
+  }
+  async function puxaPrefs() {
+    if (!conta()) return false;
+    try {
+      const { uid, p } = await lePrefs(), mesma = ler(DONO, '') === uid, at = mesma ? ler(AT, 0) : 0;
+      if (p && (p.at || 0) > at) { grava(FAV, p.fav || []); grava(PRE, p.pre || []); grava(AT, p.at); grava(DONO, uid); return true; }
+      if (!p || (mesma && at > (p.at || 0))) await enviaPrefs();
+      else if (!mesma) grava(DONO, uid);
+    } catch (e) { }
+    return false;
+  }
   let bib = { aba: favs().length ? 'fav' : 'todos', tipo: '', classe: '', mana: '', ...ler(FIL, {}), q: '', criar: false };
   const guardaFiltro = () => grava(FIL, { aba: bib.aba, tipo: bib.tipo, classe: bib.classe, mana: bib.mana });
   function cartaoEf(f, x) {
@@ -413,7 +458,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         + `<p class="nt">Instantâneos tocam uma vez para toda a mesa. Contínuos se acumulam nos alvos ou áreas e contam na Próxima rodada se tiverem rodadas. Rodadas dos contínuos (vazio usa a duração da habilidade): <input type="text" autocomplete="off" data-num min="0" data-efrod value="${esc(f.efxR ?? '')}" placeholder="—" style="width:56px">. Só visual: as regras são as do livro.</p>` : ''}`, (f.efx || []).length ? ` <small>${f.efx.length}</small>` : '')}
       ${pode ? sec('bib', 'Efeitos e Magias', biblioteca(f)) : ''}
       ${pode ? sec('mods','Modificadores temporários',painelMod(f,esc)) : ''}
-      ${f.app && (f.app.cls || disponiveis(f).length) ? sec('hab', 'Habilidades com usos', habSec(f, pode), disponiveis(f).length ? ` <small>${disponiveis(f).length}</small>` : '') : ''}
+      ${f.app && (f.app.cls || disponiveis(f).length) ? sec('hab', 'Habilidades com usos', habSec(f, pode), habGerais(f).length ? ` <small>${habGerais(f).length}</small>` : '') : ''}
       ${sec('cond', 'Condições', `
         ${f.poeira?'<p class="nt">Cego · Fissura. A cegueira da poeira termina ao sair da linha ou quando a magia acaba.</p>':''}
         ${pode ? `<div class="cgrid">${CONDICOES.map(c => { const on = (f.cond || []).some(x => x.id === c.id && !x.auto); return `<button data-cond="${c.id}" class="${on ? 'on' : ''}" style="--c:${c.cor}" title="${esc(c.d)}" aria-pressed="${on}"><img src="./cond/${c.id}.png" alt=""><span>${esc(c.n)}</span></button>`; }).join('')}</div>` : ''}
@@ -428,14 +473,16 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
           ${pode ? `<button class="tira" data-ctira="${c.id}" title="Tirar ${esc(d.n)}">✕</button>` : ''}</div>`; }).join('')}</div>` : '<p class="nt">Nenhuma condição.</p>'}
         <p class="nt">Rodadas 0 = sem duração. O mestre conta as rodadas no botão da extensão › Mestre › Próxima rodada. ${NAO_ACUMULA}</p>`)}
       ${vs.length ? sec('vinc', 'Vínculos', `<div class="lista">${vs.map(v => `<div class="li vl"><span>${esc(acaoDe(v.tipo).n)}: ${esc(nomes.get(v.de) || '?')} → ${esc((v.para || []).map(p => nomes.get(p) || '?').join(', '))}</span>${pode || gm ? `<button data-vtira="${v.id}" title="Desfazer">✕</button>` : ''}</div>`).join('')}</div>`) : ''}
-      ${sec('surto', 'Surto Elemental', `
+      ${secoesClasse(f, pode)}
+      ${mostraSurto(f) ? sec('surto', 'Surto Elemental', `
         <p class="nt">${f.surto ? `<b>Ativo</b>${f.surto.r ? ` · ${f.surto.r} rodada(s)` : ''} · ${esc(elSurto(f).join(' + ') || 'sem elemento')}` : 'Desligado.'} Livro: Ação Padrão, dura 3 + mod. de Inteligência rodadas; +2 em Jogadas de Ataque Mágico e +1 na CD das magias.</p>
         <div class="chips">${Object.keys(AURA_EL).map(n => `<button data-sel="${esc(n)}" class="${elSurto(f).includes(n) ? 'on' : ''}" style="--c:${(ELEMENTOS.find(e => e[0] === n) || [, '#999'])[1]}" ${dis}><i></i>${esc(n)}</button>`).join('')}</div>
         <p class="nt">Até 2 elementos na aura (sem escolha: a mana do personagem).</p>
         ${pode ? `${campoRodadas(f, habDe('surto'), pode, true)}
         ${disponiveis(f).some(h => h.id === 'surto') ? '<p class="nt">Entrar consome 1 uso e recupera até ' + Math.max(0, mods(f).int + Math.floor(niveis(f).elementar / 2)) + ' PM. Ajuste os usos em Habilidades com usos.</p>' : ''}
         <div>
-        <button class="btn ${f.surto ? 'o' : 'main'}" data-a="surto">${f.surto ? 'Encerrar Surto' : 'Entrar em Surto'}</button></div>` : ''}`, f.surto ? ' <small>ativo</small>' : '')}
+        <button class="btn ${f.surto ? 'o' : 'main'}" data-a="surto">${f.surto ? 'Encerrar Surto' : 'Entrar em Surto'}</button></div>` : ''}
+        ${f.app && disponiveis(f).some(h => h.c === 'Elementar' && h.id !== 'surto') ? `<div class="cl-extra"><h4>Elementar</h4>${habSec(f, pode, disponiveis(f).filter(h => h.c === 'Elementar' && h.id !== 'surto'), false)}</div>` : ''}`, f.surto ? ' <small>ativo</small>' : '') : ''}
       ${sec('voo', 'Voo e altitude', `
         ${f.asasR>0?`<p class="nt">Asas Demoníacas · 9 m de voo · ${num(f.asasR)} rodada(s) restantes</p>`:''}
         <label class="lin"><span>Efeito de voo</span><select data-voo-estilo ${f.asasR>0?'disabled':dis}>${estilosVoo.map(n=>`<option ${estiloVoo(f)===n?'selected':''}>${n}</option>`).join('')}</select></label>
@@ -510,13 +557,27 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   }
 
   let ultimoCorpo;
+  /* a janela nunca passa da altura da tela (celular deitado): sem a segunda barra de rolagem do Owlbear */
+  async function janela(o) {
+    let h = o.height;
+    try { const vh = await OBR.viewport.getHeight(); if (vh > 0) h = Math.max(240, Math.min(h, Math.round(vh - 16))); } catch (e) { }
+    return OBR.modal.open({ ...o, height: h });
+  }
 
   /* janela Mais: atalhos fixos no alto, na ordem das ações mais usadas na mesa; abrir uma seção fecha as outras */
-  const ATALHOS = [['efx', 'Magias'], ['bib', 'Efeitos'], ['cond', 'Condições'], ['hab', 'Habilidades'], ['mods', 'Modificadores'], ['surto', 'Surto'], ['voo', 'Voo'],
-    ['rec', 'Barras'], ['mana', 'Mana'], ['vinc', 'Vínculos'], ['app', 'Ficha do app'], ['perm', 'Mestre'], ['hist', 'Histórico']];
+  const ATALHOS = [['app0', 'Ficha do app'], ['rec', 'Barras'], ['efx', 'Magias'], ['hab', 'Habilidades'], ['cond', 'Condições'], ['vinc', 'Vínculos'],
+    ['surto', 'Surto'], ...CLASSES.map(c => ['cl-' + c[1], c[3]]), ['voo', 'Voo'], ['mana', 'Mana'], ['bib', 'Efeitos'], ['mods', 'Modificadores'],
+    ['app', 'Ficha do app'], ['perm', 'Mestre'], ['hist', 'Histórico']];
+  /* ordem pedida pelo autor (0.21.0); Ficha do app vem primeiro enquanto o token não está vinculado */
+  const ORDEM = ['rec', 'efx', 'hab', 'cond', 'vinc', 'surto', ...CLASSES.map(c => 'cl-' + c[1]), 'voo', 'mana', 'bib', 'mods', 'app', 'perm', 'hist'];
+  function ordena(f) {
+    const ds = [...el.querySelectorAll(':scope > details[data-sec]')];
+    const pos = d => d.dataset.sec === 'app' && !f.app ? -1 : (i => i < 0 ? ORDEM.length : i)(ORDEM.indexOf(d.dataset.sec));
+    ds.sort((a, b) => pos(a) - pos(b)).forEach(d => el.appendChild(d));
+  }
   function atalhos(html, f) {
     const n = { efx: (f.efx || []).length, cond: (f.cond || []).length };
-    return `<nav class="atalhos" aria-label="Ir para a seção">${ATALHOS.filter(([id]) => html.includes(`data-sec="${id}"`))
+    return `<nav class="atalhos" aria-label="Ir para a seção">${ATALHOS.map(([id, t]) => id === 'app0' ? (f.app ? null : ['app', t]) : id === 'app' && !f.app ? null : [id, t]).filter(x => x && html.includes(`data-sec="${x[0]}"`))
       .map(([id, t]) => `<button data-ir="${id}" class="${abertos[id] ? 'on' : ''}">${t}${n[id] ? `<i>${n[id]}</i>` : ''}</button>`).join('')}</nav>`;
   }
   const suave = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -544,6 +605,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (av) {
       const corpo = so ? aviso : avancado(f, pode);
       el.innerHTML = `<div class="avtopo">${topo}${so ? '' : atalhos(corpo, f)}</div>` + corpo;
+      ordena(f);
       filtraBib();
       const alto = el.querySelector('.avtopo');
       if (alto) el.style.setProperty('--topo', alto.offsetHeight + 8 + 'px');
@@ -558,11 +620,13 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (fixo) {
       while (fixo.previousSibling) fixo.previousSibling.remove();
       fixo.insertAdjacentHTML('beforebegin', corpo);
-    } else el.innerHTML = corpo + (pode ? rapido() : '') + (menu || so ? '' : avancado(f, pode));
+    } else { el.innerHTML = corpo + (pode ? rapido() : '') + (menu || so ? '' : avancado(f, pode)); if (!menu) ordena(f); }
   }
 
   el.addEventListener('toggle', e => {
-    const d = e.target.closest && e.target.closest('details[data-sec]'); if (!d) return;
+    const d = e.target.closest && e.target.closest('details[data-sec]'); if (!d || !d.isConnected) return;
+    // um redesenho recria a seção já aberta: nada mudou, não rola nem fecha as outras
+    if (!!abertos[d.dataset.sec] === d.open) return;
     abertos[d.dataset.sec] = d.open;
     if (av && d.open) {
       for (const o of el.querySelectorAll('details[data-sec][open]')) if (o !== d) { o.open = false; abertos[o.dataset.sec] = false; }
@@ -616,7 +680,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (b.dataset.ir) { abreSec(b.dataset.ir); return; }
     if (b.dataset.fav) {
       const k = b.dataset.fav, l = favs(), on = !l.includes(k);
-      grava(FAV, on ? [...l, k] : l.filter(x => x !== k));
+      mudaPrefs(on ? [...l, k] : l.filter(x => x !== k));
       for (const x of el.querySelectorAll('[data-fav]')) if (x.dataset.fav === k) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }
       const ab = el.querySelector('[data-bab=fav]'); if (ab) ab.innerHTML = '★ Favoritos' + (favs().length ? ` <i>${favs().length}</i>` : '');
       return filtraBib();
@@ -627,12 +691,12 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const v = k => el.querySelector(k), n = v('[data-efpn]').value.trim();
       if (!n) { v('[data-efpn]').focus(); return OBR.notification.show('Dê um nome ao efeito.', 'WARNING'); }
       const p = { id: novoId(), n, k: v('[data-efpk]').value, el: v('[data-efpe]').value, cont: v('[data-efpc]').checked, r: Math.max(0, Math.round(num(v('[data-efpr]').value))) };
-      grava(PRE, [...presets(), p]); bib.criar = false; bib.aba = 'todos'; bib.tipo = 'criado'; guardaFiltro(); desenha();
+      mudaPrefs(null, [...presets(), p]); bib.criar = false; bib.aba = 'todos'; bib.tipo = 'criado'; guardaFiltro(); desenha();
       return OBR.notification.show('Efeito criado: ' + n, 'SUCCESS');
     }
     if (b.dataset.efpx) {
       if (!b.dataset.cf) { b.dataset.cf = '1'; b.textContent = 'Apagar?'; b.classList.add('cf'); setTimeout(() => { if (b.isConnected) { delete b.dataset.cf; b.textContent = '✕'; b.classList.remove('cf'); } }, 3500); return; }
-      const id = b.dataset.efpx; grava(PRE, presets().filter(p => p.id !== id)); grava(FAV, favs().filter(k => k !== 'p:' + id)); return desenha();
+      const id = b.dataset.efpx; mudaPrefs(favs().filter(k => k !== 'p:' + id), presets().filter(p => p.id !== id)); return desenha();
     }
     if (b.dataset.efp) {
       const p = presets().find(x => x.id === b.dataset.efp), f1 = item && fichaDe(item);
@@ -644,7 +708,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const n = Math.max(1, num(qtd, 1)), f0 = item && fichaDe(item);
     if (b.dataset.q) { if (!e.detail) quantidade(qtd + Number(b.dataset.q)); return; }
     const a = b.dataset.a;
-    if(a==='mods'&&podeEditar(item,f0,papel,eu))return OBR.modal.open({id:MODAL,url:pagina('painel.html?av='+encodeURIComponent(tokId)+'&sec=mods'),width:420,height:620});
+    if(a==='mods'&&podeEditar(item,f0,papel,eu))return janela({id:MODAL,url:pagina('painel.html?av='+encodeURIComponent(tokId)+'&sec=mods'),width:420,height:620});
     if(b.hasAttribute('data-aplicar-rd')&&podeEditar(item,f0,papel,eu)){
       const valor=Number(el.querySelector('[data-fisico]').value);
       if(Number.isSafeInteger(valor)&&valor>0)return salva(g=>dano(g,Math.max(0,valor-(totais(g).v.rd||0))),'Dano físico após RD');
@@ -667,15 +731,15 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       return voo(f=>({alturaQ:delta?Math.max(0,altura(f)+delta):0,vooAtivo:!(f.asasR>0)&&(delta>0||!!altura(f)||!!f.vooAtivo)}),delta>0?'Subiu 1,5 m':delta<0?'Desceu 1,5 m':'Pousou');
     }
     if (a === 'ativar') return OBR.scene.items.updateItems([tokId], d => d.forEach(x => { x.metadata[META] = FICHA_PADRAO(); })).catch(() => OBR.notification.show('Sem permissão para mudar este token.', 'ERROR'));
-    if (a === 'conds') { return OBR.modal.open({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId) + '&sec=cond'), width: 420, height: 620 }); }
+    if (a === 'conds') { return janela({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId) + '&sec=cond'), width: 420, height: 620 }); }
     if (b.dataset.cond) { const id = b.dataset.cond, on = (f0.cond || []).some(c => c.id === id); return salva(f => on ? tiraCond(f, id) : aplicaCond(f, id), (on ? 'Tirou ' : '') + condDe(id).n); }
     if (b.dataset.ctira) { const id = b.dataset.ctira; return salva(f => tiraCond(f, id), 'Tirou ' + condDe(id).n); }
     if (b.dataset.cr || b.dataset.cvv) { const id = b.closest('[data-cid]').dataset.cid, k = b.dataset.cr ? 'r' : 'v', d = num(b.dataset.cr || b.dataset.cvv);
       return salva(f => ({ cond: f.cond.map(c => c.id === id ? { ...c, [k]: Math.max(0, num(c[k]) + d) } : c) }), `${condDe(id).n}: ${k === 'r' ? 'rodadas' : 'valor'} ${d > 0 ? '+1' : '−1'}`); }
     if (b.dataset.vtira) return OBR.scene.getMetadata().then(m => OBR.scene.setMetadata({ [VINC]: (m[VINC] || []).filter(v => v.id !== b.dataset.vtira) }));
-    if (a === 'avancado') return OBR.modal.open({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId)), width: 420, height: 620 });
+    if (a === 'avancado') return janela({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId)), width: 420, height: 620 });
     if (a === 'fechar') return OBR.modal.close(MODAL);
-    if (a === 'appf') return OBR.modal.open({ id: ID + '/app', url: pagina('app.html?tok=' + encodeURIComponent(tokId)), width: 440, height: 640 });
+    if (a === 'appf') return janela({ id: ID + '/app', url: pagina('app.html?tok=' + encodeURIComponent(tokId)), width: 440, height: 640 });
     if (a === 'dano') return salva(f => dano(f, n), `−${n} PV (dano)`, a);
     if (a === 'cura') return salva(f => cura(f, n), `+${n} PV (cura)`, a);
     if (a === 'gasta') return salva(f => gasta(f, n), `−${n} PM`, a);
@@ -696,7 +760,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     }
     if (b.dataset.hu && escolhasDe(f0,b.dataset.hu)) {
       if(!podeEditar(item,f0,papel,eu))return;
-      return OBR.modal.open({id:MODAL,url:pagina('painel.html?av='+encodeURIComponent(tokId)+'&sec=hab&grupo='+b.dataset.hu),width:420,height:620});
+      return janela({id:MODAL,url:pagina('painel.html?av='+encodeURIComponent(tokId)+'&sec=hab&grupo='+b.dataset.hu),width:420,height:620});
     }
     if (b.dataset.hu) { const h = habDe(b.dataset.hu), br = (f0.rec || []).find(r => r.hab === b.dataset.hu); return usaHab(b.dataset.hu, h && h.id === 'resil' ? Math.max(1, Math.min(passoResil(f0), num(br && br.v))) : 1); }
     if (b.dataset.hres) { const p = passoResil(f0); return salva(f => ({ rec: f.rec.map(r => r.hab === 'resil' ? { ...r, v: Math.min(num(r.m), num(r.v) + p) } : r) }), `Resiliência +${p} (atingido)`); }
@@ -722,7 +786,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       if(dancaAtiva(f0)?.id===b.dataset.lamina)return pedir(DANCA,tokId,'',av?MODAL:'',b.dataset.lamina);
       return;
     }
-    if (a === 'efxs') { return OBR.modal.open({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId) + '&sec=efx'), width: 420, height: 620 }); }
+    if (a === 'efxs') { return janela({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId) + '&sec=efx'), width: 420, height: 620 }); }
     if (b.dataset.efn || b.dataset.eft) {
       const e = b.dataset.efn ? efeitoDe(b.dataset.efn) : { n: '', k: b.dataset.eft, el: '', cont: false };
       if (!e) return;
@@ -862,10 +926,13 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   }
 
   return {
+    /* abre uma seção e fecha as outras, guardando a escolha para os próximos desenhos (atalhos do menu) */
+    abre(id) { for (const k of Object.keys(abertos)) abertos[k] = false; abertos[id] = true; ultimoCorpo = null; desenha(); },
     async inicia(escolheId) {
       eu = OBR.player.id || await OBR.player.getId(); nome = await OBR.player.getName(); papel = await OBR.player.getRole();
       sala = salaDe(await OBR.room.getMetadata()); jogadores = (await OBR.party.getPlayers()).filter(p => p.role !== 'GM');
       OBR.room.onMetadataChange(m => { sala = salaDe(m); desenha(); });
+      if (!menu) puxaPrefs().then(novo => { if (novo) { bib.aba = favs().length ? 'fav' : bib.aba; desenha(); } });
       OBR.party.onChange(p => { jogadores = p.filter(x => x.role !== 'GM'); desenha(); });
       OBR.player.onChange(p => { if (p.role !== papel) { papel = p.role; atualizaMapa(); desenha(); } nome = p.name; });
       const lerCena = async m => { vinc = (m && m[VINC]) || []; };

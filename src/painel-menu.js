@@ -11,7 +11,11 @@ OBR.onReady(async () => {
   const grupo=new URLSearchParams(location.search).get('grupo');
   if (sec==='hab' && ['dobras','foco-caca'].includes(grupo)) {
     const card=document.querySelector(`[data-hab="${grupo}"]`);
-    if(card){card.scrollIntoView({block:'center'});return;}
+    // o cartão pode estar na seção da classe (Foco de Caça, Dobras no Surto Elemental)
+    const sec2=card?.closest('details[data-sec]')?.dataset.sec;
+    if(sec2&&sec2!=='hab')p.abre(sec2);
+    const novo=document.querySelector(`[data-hab="${grupo}"]`);
+    if(novo){novo.scrollIntoView({block:'center'});return;}
   }
   if (sec) { const d = document.querySelector(`[data-sec="${sec}"]`); if (d) d.scrollIntoView({ block: 'start' }); }
 });

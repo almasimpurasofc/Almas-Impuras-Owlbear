@@ -234,6 +234,22 @@ export async function leConta() {
   const d = await r.json(), s = d.fields && d.fields.ficha && d.fields.ficha.stringValue;
   return { B: s ? JSON.parse(s) : { fichas: {} }, t: d.updateTime, uid: c.uid };
 }
+/* preferências da extensão na conta (0.21.0): favoritos e efeitos criados, campo próprio `owlbear` (o app e o TCG não usam) */
+export async function lePrefs() {
+  const c = await token();
+  const r = await fetch(DOC(c.uid) + '?mask.fieldPaths=owlbear', { headers: { Authorization: 'Bearer ' + c.it } });
+  if (r.status === 404) return { uid: c.uid, p: null };
+  if (!r.ok) throw await erroDe(r);
+  const d = await r.json(), v = d.fields?.owlbear?.stringValue;
+  return { uid: c.uid, p: v ? JSON.parse(v) : null };
+}
+export async function gravaPrefs(p) {
+  const c = await token();
+  const r = await fetch(DOC(c.uid) + '?updateMask.fieldPaths=owlbear', { method: 'PATCH', headers: { Authorization: 'Bearer ' + c.it, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: { owlbear: { stringValue: JSON.stringify(p) } } }) });
+  if (!r.ok) throw await erroDe(r);
+  return c.uid;
+}
 export const fichasConta = B => Object.values((B && B.fichas) || {}).filter(x => x && x.f && !(B.apagadas && B.apagadas[x.id] >= (x.atualizado || 0)));
 /* grava um personagem: lê de novo, troca só ele, grava com a condição do updateTime (tenta 3 vezes) */
 export async function gravaConta(fid, muda, uid = conta()?.uid) {

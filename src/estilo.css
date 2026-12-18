@@ -393,7 +393,7 @@ body.janela-ini .ini { padding-top: 2px; }
 input, select, textarea { scroll-margin-block: 70px; }
 /* resposta imediata ao toque, sem esperar a escrita na mesa */
 button, summary, .sec summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-:is(.btn, .chips button, .mgs button, .seg button, .cgrid button, .li button, .st button, .cd, .rl, .atalhos button, .fecha, .tira):active:not(:disabled) {
+:is(.btn, .chips button, .mgs button, .seg button, .cgrid button, .li button, .st button, .cd, .rl, .fecha, .tira):active:not(:disabled) {
   transform: scale(.96); filter: brightness(1.3); transition: transform .06s, filter .06s; }
 .sec summary:active { background: #ffffff0d; }
 
@@ -401,9 +401,9 @@ button, summary, .sec summary { -webkit-tap-highlight-color: transparent; touch-
 body.av .painel { padding-top: 0; }
 .avtopo { position: sticky; top: 0; z-index: 5; margin: 0 -12px; padding: 10px 12px 6px; background: linear-gradient(180deg, #2a0810 70%, #2a0810ee); border-bottom: 1px solid #8a5a3466; }
 .avtopo .tk { margin-bottom: 6px; }
-.atalhos { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 4px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.atalhos { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 2px 0 4px; overscroll-behavior-x: contain; touch-action: pan-x; -webkit-overflow-scrolling: touch; }
 .atalhos::-webkit-scrollbar { display: none; }
-.atalhos button { flex: 0 0 auto; scroll-snap-align: start; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borda); background: #1a050b; color: var(--texto); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.atalhos button { flex: 0 0 auto; touch-action: pan-x; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borda); background: #1a050b; color: var(--texto); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
 .atalhos button.on { color: #1a0a05; background: linear-gradient(180deg, #f1d38c, #c9973f); border-color: #f5dc9c; }
 .atalhos i { font-style: normal; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--pv); color: #fff; font: 700 11px/18px Montserrat, sans-serif; text-align: center; }
 .av .sec { scroll-margin-top: var(--topo, 110px); }
@@ -463,3 +463,18 @@ html:has(> body.av), body.av { overflow-x: clip; }
 .carregando i { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #8a5a3455; border-top-color: var(--ouro); animation: gira .8s linear infinite; }
 @keyframes gira { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .carregando i { animation-duration: 2.4s; } }
+
+/* 0.21.0: atalhos rolam soltos (sem encaixe, sem encolher no toque) e o toque só acende */
+.atalhos button:active { background: #3a0f1a; }
+.atalhos button.on:active { filter: brightness(1.1); }
+/* celular deitado: nome e ✕ na mesma linha dos atalhos, para sobrar altura para a lista */
+@media (max-height: 520px) {
+  .avtopo { display: flex; align-items: center; gap: 8px; padding: 6px 12px; }
+  .avtopo .tk { order: 2; margin: 0; flex: 0 0 auto; }
+  .avtopo .tk h1, .avtopo .tk .mn { display: none; }
+  .avtopo .atalhos { flex: 1 1 auto; min-width: 0; padding: 0; }
+  .atalhos button { min-height: 36px; }
+  .av .sec summary { min-height: 44px; }
+  .carregando { min-height: 40vh; }
+}
+.cl-extra { margin-top: 10px; }

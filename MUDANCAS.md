@@ -4,6 +4,63 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.21.0 — Favoritos na conta, ordem da janela Mais, seções por classe, celular deitado · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
+
+- **Pedido do autor (com vídeo do celular deitado):**
+  - favoritos acompanham a conta do jogador;
+  - com o celular deitado apareciam duas barras de rolagem;
+  - os atalhos do alto rolavam duros;
+  - nova ordem das seções;
+  - seções que só aparecem para cada classe, como o Surto do Elementar.
+- **Favoritos na conta:**
+  - `src/app-ficha.js` ganhou `lePrefs` e `gravaPrefs`. O campo próprio `owlbear` do documento `users/{uid}` guarda `{fav, pre, at}`; a gravação usa `updateMask` só desse campo, sem tocar em `ficha`/`dados` do app e do TCG.
+  - Em `src/painel.js`, `mudaPrefs`/`enviaPrefs` (envio 0,7 s depois) e `puxaPrefs` ao abrir a janela: vence o `at` mais novo.
+  - `ai-obr:efxuid` evita levar os favoritos de uma conta para outra.
+  - Sem conta do app, tudo fica no aparelho como na 0.20.0.
+  - A regra do Firestore (cada um lê e grava o próprio documento) já permite o campo.
+- **Celular deitado:**
+  - `janela()` abre as janelas com a altura limitada à da tela (`OBR.viewport.getHeight()`). Antes eram 620 px fixos, o que fazia o Owlbear criar a segunda rolagem.
+  - Com `max-height: 520px`, o nome some e o ✕ fica na linha dos atalhos.
+- **Atalhos:** sem `scroll-snap`, `touch-action: pan-x` e sem encolher no toque (só muda a cor).
+- **Ordem (`ORDEM`, `ordena`, reordena os `<details>` no DOM):**
+  - Barras;
+  - Magias e Habilidades;
+  - Habilidades com usos;
+  - Condições (Vínculos logo depois);
+  - Surto Elemental e seções das classes;
+  - Voo;
+  - Mana;
+  - Efeitos e Magias;
+  - Modificadores;
+  - Ficha do app (primeira enquanto o token não está vinculado);
+  - Mestre;
+  - Histórico.
+
+  Os atalhos seguem a mesma ordem.
+- **Seções por classe (`CLASSES`, `secoesClasse`, `habGerais`, com os nomes do livro):** os cartões de cada classe saíram de Habilidades com usos e só aparecem para quem tem a classe na ficha do app.
+  - Servir Divindade (Paladino);
+  - Fúria Incontrolável (Berserker);
+  - Presa Jurada e Foco de Caça (Caçador);
+  - Segredos da Natureza (Discípulo de Gaia, com os segredos para ligar);
+  - Resiliência e Postura Defensiva (Escudeiro);
+  - Estrategista e Grito de Guerra (Guerreiro);
+  - Mente Paciente (Monge);
+  - KIAI e Sentō no Kata (Samurai).
+- **Elementar:** Dobrador de Essência vai para dentro de Surto Elemental. A seção Surto e o ✦ do menu só aparecem para o Elementar ou com o Surto ativo. Assassino não tem habilidade com usos na extensão, então não ganhou seção.
+- **Habilidades com usos:** fica com o que não é de classe (raça, talentos) e o cartão do Surto (usos e rodadas). O Descanso continua ali e recupera tudo.
+- **Correções:** o atalho do menu (`grupo`) abre a seção da classe com `abre()`. O `toggle` de uma seção já aberta, recriada num redesenho, não rola mais a janela.
+- **Testes:**
+  - passaram `npm run build`, os `teste/*.mjs` (o novo `teste/prefs.mjs` confere o campo `owlbear`) e `npm run e2e`;
+  - no e2e, a ordem nova, a seção do Paladino e os atalhos para Servir Divindade e Habilidades;
+  - fotos em pé e deitado enviadas ao autor.
+- **Não verificado:**
+  - os favoritos numa conta real em dois aparelhos (o envio só foi conferido com o Firestore simulado);
+  - `OBR.viewport.getHeight()` num Owlbear real com o celular deitado;
+  - a rolagem dos atalhos com o dedo.
+- **Reverter:** `git revert` do commit 0.21.0. O campo `owlbear` na conta fica sem uso.
+
+---
+
 ## 0.20.0 — Interface no celular, Magias e Habilidades, Efeitos e Magias · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
 
 - **Pedido do autor (com vídeo do painel no celular):** melhorar a interface só na extensão (no APP não). O autor aprovou as fotos de antes e depois, pediu a tela de carregando e pediu para não forçar o teclado numérico.

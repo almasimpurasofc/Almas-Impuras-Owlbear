@@ -756,7 +756,7 @@ servidor.listen(0, async () => {
     const secoes=janela.locator('details[data-sec]');
     await secoes.first().waitFor({timeout:3000});
     const ordem=await secoes.evaluateAll(ds=>ds.map(d=>d.dataset.sec));
-    confere('ordem do painel avançado do token',ordem.join() === 'rec,efx,bib,mods,hab,cond,surto,voo,mana,app,perm,hist',ordem.join(' '));
+    confere('ordem do painel avançado do token',ordem.join() === 'rec,efx,hab,cond,voo,mana,bib,mods,app,perm,hist',ordem.join(' '));
     // Efeitos e Magias: favoritos, filtros e efeito criado (0.20.0)
     await janela.locator('[data-ir=bib]').click();await espera(300);
     await janela.locator('[data-bab=todos]').click();
@@ -823,7 +823,9 @@ servidor.listen(0, async () => {
     await av.locator('[data-a=desativarvoo]').click({timeout:3000});await espera(300);
     confere('desativar remove as asas',!(await vooItens()).length);
     await av.locator('[data-sec=voo] summary').click();
-    await av.locator('[data-sec=hab] summary').click();
+    // 0.21.0: as habilidades do Paladino ficam em Servir Divindade
+    await av.locator('[data-ir=cl-divindade]').click(); await espera(300);
+    confere('seção própria do Paladino', await av.locator('details[data-sec=cl-divindade] [data-hab=pal-divina]').count() === 1 && !await av.locator('details[data-sec=hab] [data-hab=pal-divina]').count());
     confere('usos visíveis no celular', await av.locator('.usos[data-r=auto]').evaluate(el =>
       [...el.querySelectorAll('input')].every(i => i.getBoundingClientRect().right <= innerWidth)) &&
       await divina.locator('b').evaluate(el => el.scrollWidth <= el.clientWidth));
@@ -836,8 +838,10 @@ servidor.listen(0, async () => {
     await edita('m', '2');
     confere('limita saldo ao reduzir total', (await divina.innerText()).includes('0/2 usados'));
     await edita('v', '0');
+    await av.locator('[data-ir=hab]').click(); await espera(300);
     await av.locator('[data-desc]').click(); await espera(400);
     confere('descanso recupera total manual', (await divina.innerText()).includes('0/2 usados'));
+    await av.locator('[data-ir=cl-divindade]').click(); await espera(300);
     await av.locator('[data-mauto="pal-divina"]').click(); await espera(400);
     confere('restaura total automático', (await divina.innerText()).includes('0/1 usados'));
     await p.evaluate(() => {
