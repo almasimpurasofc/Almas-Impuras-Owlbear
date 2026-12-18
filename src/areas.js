@@ -11,7 +11,7 @@
    Metadata do item AREA = {f, t (m), mc (m por quadrado), R (quadrados), ang, ab, W, L, o, blk, box, pts,
    n nome, el, el2, de conjurador, por, ate, pres}. O aro nos tokens só ajuda a mesa: quem decide é o mestre. */
 import { Command, buildPath } from '@owlbear-rodeo/sdk';
-import { ID, ELEMENTOS } from './comum.js';
+import { ID, ELEMENTOS, nomeAtual } from './comum.js';
 import { anel, geoToken } from './geometria.js';
 
 export const AREA = ID + '/area';
@@ -48,9 +48,10 @@ export const MAGIAS = [
   { n: 'Equinócio', f: 'circulo', t: 6, al: 9, el: 'Luz', el2: 'Trevas' },
   { n: 'Chão Escorregadio', f: 'quadrado', t: 4.5, al: 9, el: 'Água' },
   { n: 'Estouro Gélido', f: 'quadrado', t: 4.5, al: 9, el: 'Água' },
-  { n: 'Palma de Thenebris', f: 'quadrado', t: 3, al: 12, el: 'Trevas' }
+  { n: 'Palma de Thenebris I', f: 'circulo', t: 1.5, al: 12, el: 'Trevas' },
+  { n: 'Palma de Thenebris II', f: 'circulo', t: 3, al: 12, el: 'Trevas' }
 ];
-export const magiaDe = n => MAGIAS.find(m => m.n === n) || null;
+export const magiaDe = n => { n = nomeAtual(n); return MAGIAS.find(m => m.n === n) || null; };
 
 /* tamanho de uma área em texto: "Cone 4,5 m", "Círculo r 3 m" */
 export const metros = v => (Math.round(v * 10) / 10).toLocaleString('pt-BR') + ' m';

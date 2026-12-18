@@ -2,7 +2,7 @@ import { dadosFicha } from './modificadores.js';
 /* Só o dispositivo conectado à conta lê e grava a ficha. No canal da sala
    trafega apenas o pedido de atualização de um token, nunca a sessão. */
 import OBR from '@owlbear-rodeo/sdk';
-import { META, SINC, fichaDe, podeVincular } from './comum.js';
+import { META, SINC, fichaDe, podeVincular, nomesAtuais } from './comum.js';
 import { conta, leConta, gravaConta, paraToken, doToken, assinatura, observarConta, fichasConta } from './app-ficha.js';
 
 const estados = new Map();
@@ -53,7 +53,7 @@ async function receber(B, uid, forcarId) {
       await OBR.scene.items.updateItems([id], itens => {
         const f=itens[0]?.metadata?.[META];
         if (mesmo(f,e) && f.app.at===e.at){
-          if(!Array.isArray(f.app.foco)) f.app.foco=[...new Set(x.foco || [])];
+          if(!Array.isArray(f.app.foco)) f.app.foco=nomesAtuais(x.foco);
           f.app.dados ??= dadosFicha(x);
         }
       });

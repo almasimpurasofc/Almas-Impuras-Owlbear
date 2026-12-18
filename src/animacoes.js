@@ -4,7 +4,7 @@ import {agua,janelaAgua,persistirAgua,uniformes} from './vfx-agua.js';
 import {ar,janelaAr} from './vfx-ar.js';
 import {reproduzir} from './vfx.js';
 import OBR,{buildPath,buildEffect,Command} from '@owlbear-rodeo/sdk';
-import {novoId,fichaDe} from './comum.js';
+import {novoId,fichaDe,nomeAtual} from './comum.js';
 import {geoToken} from './geometria.js';
 import {areaFissura} from './terreno.js';
 import {seletiva} from './limites.js';
@@ -125,13 +125,34 @@ function quadro(n,k,de,p,d,t,cel,cores){
   const partes=[], add=(cmd,cor,preenchimento,borda,esp=.019,op=1)=>partes.push({cmd,cor,preenchimento,borda,esp:esp*d,op});
   const fim=1-limite((t-.74)/.26), impacto=limite((t-.54)/.38);
   if(cel.length)add(contornoCmd(cel,d),base,.22,luz,.015,fim);
-  if(n==='Palma de Thenebris'){
-    const q=limite((t-.14)/.5), y=p.y-d*1.65*(1-q*q);
-    add(arco(p.x,p.y-1.65*d,.88*d,0,tau,.21*d),'#160825',.9,'#bb76ff',.046,fim);
-    add(mover(palma,p.x,y,Math.sin(t*7)*.09,d*(.3+.72*q)),'#260d46',.93,'#d58cff',.034,fim);
-    for(let i=0;i<5;i++){
-      const a=i*tau/5,r=d*limite((t-.64)*3.6);
-      add(pol([[p.x,p.y],[p.x+.45*r*Math.cos(a+.22),p.y+.45*r*Math.sin(a+.22)],[p.x+r*Math.cos(a),p.y+r*Math.sin(a)]],false),base,0,'#d299ff',.028,q===1?fim:0);
+  if(/^Palma de Thenebris I{1,2}$/.test(n)){
+    // I: círculo de 1,5 m. II: círculo de 3 m, portal duplo dourado-violeta, runas em órbita e duas ondas no impacto.
+    const sup=n.endsWith(' II'),R=sup?2:1,cy=p.y-1.65*d*R;
+    const q=limite((t-.14)/.5), y=p.y-d*1.65*R*(1-q*q);
+    if(sup)add(arco(p.x,cy,1.08*d*R,0,tau,.27*d*R),'#0b0414',.5,'#ffd98a',.03,fim);
+    add(arco(p.x,cy,.88*d*R,0,tau,.21*d*R),'#160825',.9,'#bb76ff',.046,fim);
+    if(sup)for(let i=0;i<6;i++){
+      const a=t*2.4+i*tau/6;
+      add(mover([[0,-.5],[.22,0],[0,.5],[-.22,0]],p.x+1.08*d*R*Math.cos(a),cy+.27*d*R*Math.sin(a),a,d*.2),'#3a1260',.95,'#ffe3a3',.012,fim);
+    }
+    add(mover(palma,p.x,y,Math.sin(t*7)*.09,d*R*(.3+.72*q)),'#260d46',.93,sup?'#f2c6ff':'#d58cff',.034,fim);
+    if(sup)add(mover(palma,p.x,y,Math.sin(t*7)*.09,d*R*(.3+.72*q)*1.08),'#000000',0,'#ffd98a',.012,fim*.8);
+    for(let i=0,raios=sup?9:5;i<raios;i++){
+      const a=i*tau/raios,r=d*R*limite((t-.64)*3.6);
+      add(pol([[p.x,p.y],[p.x+.45*r*Math.cos(a+.22),p.y+.45*r*Math.sin(a+.22)],[p.x+r*Math.cos(a),p.y+r*Math.sin(a)]],false),base,0,sup&&i%3===0?'#ffd98a':'#d299ff',.028,q===1?fim:0);
+    }
+    if(sup)for(const atraso of [.56,.7])add(arco(p.x,p.y,d*R*(.15+.95*limite((t-atraso)/.3))),'#7d2cff',0,'#e9b8ff',.04,fim*limite((t-atraso)*6));
+  }else if(/^Redirecionar Ataque I{1,2}$/.test(n)){
+    // I: o portal de três arcos. II: o mesmo portal com arcos em contrarrotação, núcleo dourado e setas de desvio.
+    const sup=n.endsWith(' II');
+    for(let j=0;j<3;j++)add(arco(p.x,p.y,d*(.2+t*.47),j*tau/3+t*7,j*tau/3+t*7+1.85,d*.49),base,0,j===0?luz:base,.05,fim);
+    if(sup){
+      for(let j=0;j<3;j++)add(arco(p.x,p.y,d*(.14+t*.36),j*tau/3-t*9,j*tau/3-t*9+1.5,d*.38),base,0,'#ffd98a',.034,fim);
+      add(arco(p.x,p.y,d*(.08+.1*Math.sin(t*Math.PI)),0,tau,d*(.08+.1*Math.sin(t*Math.PI))),'#1a0830',.85,'#ffe7b0',.02,fim);
+      for(let j=0;j<4;j++){
+        const a=j*tau/4+t*1.6,r=d*(.3+.55*limite((t-.35)*2));
+        add(mover([[.2,0],[-.08,-.13],[-.02,0],[-.08,.13]],p.x+r*Math.cos(a),p.y+r*Math.sin(a),a,d*.55),'#3a1260',.9,'#ffd98a',.014,fim*limite((t-.35)*4));
+      }
     }
   }else if(/Absorção Sanguínea|Sede Carmesim|Deteriorar Ferimento/.test(n)){
     const drena=n!=='Deteriorar Ferimento';
@@ -238,6 +259,7 @@ function quadro(n,k,de,p,d,t,cel,cores){
 // Uma operação local por quadro, aguardando o SDK. Só o evento inicial passa pela rede.
 export async function animar(t,e,tokens,d,C,sinal){
   if(typeof e.n!=='string'||!e.n||C.efxv===false)return;
+  if(nomeAtual(e.n)!==e.n)e={...e,n:nomeAtual(e.n)};
   const {de,destinos,cel,area}=dados(t,e,tokens,d);
   if(!destinos.length)return;
   if(Object.hasOwn(terra,e.n)){

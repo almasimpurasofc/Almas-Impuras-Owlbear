@@ -408,8 +408,8 @@ servidor.listen(0, async () => {
     await abaMagias.locator('[data-aba=magias]').click();
     await abaMagias.locator('[data-mg="Lanças de Terra"]').first().click({timeout:4000});
     await p.waitForSelector('#miraTeste',{state:'attached',timeout:3500});
-    confere('54 magias e painel fechado para seleção',await p.evaluate(()=>window.__obr.fechou) &&
-      new Set(await abaMagias.locator('[data-mg]').evaluateAll(bs=>bs.map(b=>b.dataset.mg))).size===54);
+    confere('56 magias e painel fechado para seleção',await p.evaluate(()=>window.__obr.fechou) &&
+      new Set(await abaMagias.locator('[data-mg]').evaluateAll(bs=>bs.map(b=>b.dataset.mg))).size===56);
     await tocar(0);await tocar(1);await fimMira('sair');
     await abaMagias.locator('[data-aba=pers]').click();
     confere('cancelamento sem disparo',!(await disparos()).length);
@@ -498,15 +498,15 @@ servidor.listen(0, async () => {
     await iniciar('Lanças de Terra');await tocar(1);await tocar(1);await fimMira('ok');
     confere('três lanças descontam uma vez',await saldo()===18);
     confere('lanças no alvo confirmado',(await disparos())[0]?.alvos.join()==='t2,t2,t2' && await p.evaluate(()=>window.__obr.locais.some(x=>x.name==='Lanças de Terra')));
-    await iniciar('Palma de Thenebris');
-    confere('área com tipo, metros e contagem',await p.evaluate(()=>['Quadrado',' m','na área','atingida'].every(v=>window.__obr.locais.some(i=>i.id.includes(':info')&&i.text.plainText.includes(v)))));
+    await iniciar('Palma de Thenebris I');
+    confere('área com tipo, metros e contagem',await p.evaluate(()=>['Círculo',' m','na área','atingida'].every(v=>window.__obr.locais.some(i=>i.id.includes(':info')&&i.text.plainText.includes(v)))));
     const conta=()=>p.evaluate(()=>window.__obr.locais.find(i=>i.id.endsWith(':info1'))?.text.plainText);
     const onde=await p.evaluate(()=>window.__obr.itens[1].position),antesArea=await conta();
     await p.evaluate(()=>window.__obr.itens[1].position={x:2000,y:2000});await emite(p,'itens');await espera(380);
     confere('prévia acompanha saída da área',!!antesArea&&!!await conta()&&antesArea!==await conta());
     await p.evaluate(v=>window.__obr.itens[1].position=v,onde);await emite(p,'itens');await espera(380);
     await fimMira('ok');
-    confere('palma sobre o quadrado confirmado',(await disparos())[1]?.area?.f==='quadrado' && await p.evaluate(()=>window.__obr.locais.some(x=>x.name==='Palma de Thenebris')));
+    confere('palma sobre o círculo confirmado',(await disparos())[1]?.area?.f==='circulo' && (await disparos())[1]?.area?.R===1 && await p.evaluate(()=>window.__obr.locais.some(x=>x.name==='Palma de Thenebris I')));
     const pos=()=>p.evaluate(()=>window.__obr.itens.slice(0,2).map(i=>i.position));
     const antes=await pos();
     await iniciar('Passo Nebuloso Básico');await abrirGasto();

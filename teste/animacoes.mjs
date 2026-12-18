@@ -17,7 +17,7 @@ globalThis.performance={now:()=>hora};
 globalThis.setTimeout=(f,m)=>{hora+=m;f();};
 const t={id:'a',position:{x:150,y:350},visible:true,metadata:{}};
 const mapa=new Map([['b',{...t,id:'b',position:{x:650,y:350}}]]);
-assert.equal(BIBLIOTECA.filter(e=>e.c==='Magia').length,54);
+assert.equal(BIBLIOTECA.filter(e=>e.c==='Magia').length,56);
 assert.equal(new Set(BIBLIOTECA.map(e=>e.n)).size,BIBLIOTECA.length);
 for(const e of BIBLIOTECA){
   quadros=0;
@@ -57,6 +57,20 @@ for(const e of BIBLIOTECA){
   }
 }
 console.log(BIBLIOTECA.length+' efeitos verificados.');
+// Versões I e II: nomes novos, áreas em círculo, versão II com mais traços, nome antigo ainda anima.
+assert.deepEqual([magiaDe('Palma de Thenebris I'),magiaDe('Palma de Thenebris II')].map(m=>[m.f,m.t,m.al]),[['circulo',1.5,12],['circulo',3,12]]);
+assert.equal(magiaDe('Palma de Thenebris').n,'Palma de Thenebris I');
+assert.deepEqual(['Palma de Thenebris I','Palma de Thenebris II','Redirecionar Ataque I','Redirecionar Ataque II'].map(n=>BIBLIOTECA.find(e=>e.n===n).pm),[8,12,8,12]);
+assert.ok(!BIBLIOTECA.some(e=>e.n==='Palma de Thenebris'||e.n==='Redirecionar Ataque'));
+const partes={};
+for(const n of ['Palma de Thenebris I','Palma de Thenebris II','Redirecionar Ataque I','Redirecionar Ataque II','Palma de Thenebris','Redirecionar Ataque']){
+  let max=0,nome='';
+  E.ouv.locais=[itens=>{if(itens.length){max=Math.max(max,itens.length);nome=itens[0].name;}}];
+  await animar(t,{n,k:'impacto',el:'Trevas',id:'v',alvos:magiaDe(n)?[]:['b'],pontos:[{x:600,y:300}]},mapa,100,{});
+  partes[n]=[max,nome];
+}
+assert.ok(partes['Palma de Thenebris II'][0]>partes['Palma de Thenebris I'][0]&&partes['Redirecionar Ataque II'][0]>partes['Redirecionar Ataque I'][0],JSON.stringify(partes));
+assert.deepEqual([partes['Palma de Thenebris'],partes['Redirecionar Ataque']],[partes['Palma de Thenebris I'],partes['Redirecionar Ataque I']]);
 for(const n of ['Fado','Equinócio']){
   const ev={...BIBLIOTECA.find(e=>e.n===n),id:'seletiva',alvos:['b'],pontos:[{x:600,y:300}]};
   for(const x of [650,1900,650]){
@@ -77,4 +91,6 @@ assert.ok(perto(a,{x:4,y:4,n:1}));
 assert.ok(!perto(a,{x:5,y:5,n:1}));
 assert.ok(perto({...a,n:2},{x:7,y:0,n:1}));
 assert.ok(!perto({...a,n:2},{x:8,y:0,n:1}));
+const ant=paraToken({known:['Palma de Thenebris','Redirecionar Ataque','Palma de Thenebris I'],foco:['Palma de Thenebris'],dv:{m:['Redirecionar Ataque']}});
+assert.deepEqual([ant.app.mag,ant.app.foco,ant.app.dv.m],[['Palma de Thenebris I','Redirecionar Ataque I'],['Palma de Thenebris I'],['Redirecionar Ataque I']]);
 console.log('OK · 30 valores de Sabedoria, diagonal alternada e blocos grandes');

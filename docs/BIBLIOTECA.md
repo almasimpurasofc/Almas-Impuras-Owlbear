@@ -41,7 +41,7 @@ Gerado de `src/` por `npm run docs`: não edite à mão. Os nomes e regras são 
 | ![](../public/acao/explosao.svg) | explosao | Explosão | Raio a partir de um ponto: toque no centro (área livre: arraste para escolher o raio). |
 | ![](../public/acao/livre.svg) | livre | Personalizada | Toque para marcar cada canto; duplo toque (ou Enter) fecha a área; Esc cancela. Valem os quadrados de dentro. |
 
-## Magias com área (15)
+## Magias com área (16)
 | Magia | Área | Elemento | Alcance |
 |---|---|---|---|
 | Fissura | Reta 6 m | Terra |  |
@@ -58,7 +58,8 @@ Gerado de `src/` por `npm run docs`: não edite à mão. Os nomes e regras são 
 | Equinócio | Círculo r 6 m | Luz + Trevas | 9 m |
 | Chão Escorregadio | Quadrado 4,5 m | Água | 9 m |
 | Estouro Gélido | Quadrado 4,5 m | Água | 9 m |
-| Palma de Thenebris | Quadrado 3 m | Trevas | 12 m |
+| Palma de Thenebris I | Círculo r 1,5 m | Trevas | 12 m |
+| Palma de Thenebris II | Círculo r 3 m | Trevas | 12 m |
 
 ## Tipos de efeito visual (9)
 Shader `EFX_SKSL` em `src/efeitos.js` (uniforme `k`).
@@ -75,7 +76,7 @@ Shader `EFX_SKSL` em `src/efeitos.js` (uniforme `k`).
 | 7 | impacto | Impacto / ataque mágico | Onda de choque e faíscas. |
 | 8 | arma | Arma encantada | Arco de energia girando em volta. |
 
-## Efeitos de magias, habilidades e talentos (109)
+## Efeitos de magias, habilidades e talentos (111)
 Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada; senão toca uma vez para toda a mesa.
 
 | Nome | Origem | Tipo | Elemento | Contínuo |
@@ -119,12 +120,14 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Mãos Flamejantes | Magia | Impacto / ataque mágico | Fogo |  |
 | Névoa Congelante | Magia | Impacto / ataque mágico | Água |  |
 | Nuvem de Neblina | Magia | Invocação | Água | sim |
-| Palma de Thenebris | Magia | Impacto / ataque mágico | Trevas |  |
+| Palma de Thenebris I | Magia | Impacto / ataque mágico | Trevas |  |
+| Palma de Thenebris II | Magia | Impacto / ataque mágico | Trevas |  |
 | Passo Nebuloso Básico | Magia | Teletransporte / portal | Trevas |  |
 | Passos Leves | Magia | Fortalecimento | Ar | sim |
 | Portal | Magia | Teletransporte / portal | Trevas | sim |
 | Portal do Destino | Magia | Teletransporte / portal | Trevas |  |
-| Redirecionar Ataque | Magia | Teletransporte / portal | Trevas |  |
+| Redirecionar Ataque I | Magia | Teletransporte / portal | Trevas |  |
+| Redirecionar Ataque II | Magia | Teletransporte / portal | Trevas |  |
 | Retorno | Magia | Impacto / ataque mágico | Ar |  |
 | Sede Carmesim | Magia | Cura | Água |  |
 | Taqat Thenebris I | Magia | Impacto / ataque mágico | Trevas |  |

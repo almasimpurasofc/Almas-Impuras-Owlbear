@@ -1,7 +1,8 @@
+import { nomeAtual } from './comum.js';
 // O valor base (pm) e os descritores vêm do Grimório da Ficha.
 export const ajustes = [0,25,50,75,100,-25,-50,-75,-100];
 export function dadosCusto(e,f,op) {
-  const foco = !!f.app?.foco?.includes(e.n);
+  const foco = !!f.app?.foco?.some(n => nomeAtual(n) === e.n);
   const primordial = f.mana?.[0] || '';
   // Equinócio tem os dois descritores. A besta usa a mana escolhida antes da mira.
   const elementos = e.n==='Equinócio' ? ['Luz','Trevas'] : [e.el || op?.mana];

@@ -16,7 +16,7 @@ import { altura, metrosVoo } from './regua.js';
 import OBR from '@owlbear-rodeo/sdk';
 import { MORTE_PADRAO, rolaMorte } from './ferida.js';
 import { teste, sinal, cdConc, bonusConc, SV_NOMES } from './rolar.js';
-import { naMorte, veCa, veMorte, vePm, AVISO, ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
+import { nomeAtual, naMorte, veCa, veMorte, vePm, AVISO, ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
 import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoes.js';
 import { acaoDe } from './acoes.js';
 import { AURA_EL, ligaSurto, tiraSurto } from './aura.js';
@@ -35,7 +35,7 @@ const nrm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''
 const NV_MIN = { 'Guardião do Refúgio':2,'Flechas Rúnicas':3,'Dobrador de Essência':4, 'Aparar': 3, 'Estudar Alvo': 5, 'Postura Defensiva': 2, 'Guarda Fechada': 4, 'Grito de Guerra': 7, 'Impulso Decisivo': 10, 'Sentō no Kata': 2 };
 function doPers(f) {
   if (!f.app) return [];
-  const nomes = new Set([...(f.app.mag || []), ...(f.app.tal || [])].map(nrm));
+  const nomes = new Set([...(f.app.mag || []), ...(f.app.tal || [])].map(n => nrm(nomeAtual(n))));
   const nv = niveis(f), dv = divDe(f)[1];
   return BIBLIOTECA.filter(e => {
     if (!conhecida(f, e.n)) return false;

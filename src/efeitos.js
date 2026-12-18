@@ -4,7 +4,7 @@
    - contínuo: fica na ficha (f.efx = [{id, n, k, el, r rodadas, d duração do livro}]) até tirar ou acabar as rodadas.
    As magias de área (cones, explosões, emanações) ficam com a ferramenta Áreas de magia. */
 import { FOCOS, DOBRAS } from './escolhas.js';
-import { ID } from './comum.js';
+import { ID, nomeAtual } from './comum.js';
 import { AURA_EL, hexRGB } from './aura.js';
 import { TIPOS_DV } from './divina.js';
 
@@ -68,12 +68,14 @@ export const BIBLIOTECA = [
   { ...L('Mãos Flamejantes', 'impacto', 'Fogo', 0, 'Magia'), pm:8, r:0, d:'Instantânea' },
   { ...L('Névoa Congelante', 'impacto', 'Água', 0, 'Magia'), pm:6, r:0, d:'Instantânea' },
   { ...L('Nuvem de Neblina', 'invoca', 'Água', 1, 'Magia'), pm:8, r:10, d:'Concentração, até 1 minuto' },
-  { ...L('Palma de Thenebris', 'impacto', 'Trevas', 0, 'Magia'), pm:8, r:0, d:'Instantânea' },
+  { ...L('Palma de Thenebris I', 'impacto', 'Trevas', 0, 'Magia'), pm:8, r:0, d:'Instantânea' },
+  { ...L('Palma de Thenebris II', 'impacto', 'Trevas', 0, 'Magia'), pm:12, r:0, d:'Instantânea' },
   { ...L('Passo Nebuloso Básico', 'tele', 'Trevas', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },
   { ...L('Passos Leves', 'forca', 'Ar', 1, 'Magia'), pm:5, r:600, d:'1 hora' },
   { ...L('Portal', 'tele', 'Trevas', 1, 'Magia'), pm:8, r:1, d:'1 rodada' },
   { ...L('Portal do Destino', 'tele', 'Trevas', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },
-  { ...L('Redirecionar Ataque', 'tele', 'Trevas', 0, 'Magia'), pm:8, r:0, d:'Instantânea' },
+  { ...L('Redirecionar Ataque I', 'tele', 'Trevas', 0, 'Magia'), pm:8, r:0, d:'Instantânea' },
+  { ...L('Redirecionar Ataque II', 'tele', 'Trevas', 0, 'Magia'), pm:12, r:0, d:'Instantânea' },
   { ...L('Retorno', 'impacto', 'Ar', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },
   { ...L('Sede Carmesim', 'cura', 'Água', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },
   { ...L('Taqat Thenebris I', 'impacto', 'Trevas', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },
@@ -113,7 +115,7 @@ export const BIBLIOTECA = [
   L('Impacto Elemental', 'impacto', '', 0, 'Talento'), L('Lâmina Arcana', 'arma', '', 1, 'Talento'), L('Ataque Poderoso', 'forca', 'Neutro', 0, 'Talento'),
   L('Investida Aprimorada', 'impacto', 'Neutro', 0, 'Talento'), L('Golpe Pesado', 'impacto', 'Neutro', 0, 'Talento')
 ];
-export const efeitoDe = n => BIBLIOTECA.find(e => e.n === n) || null;
+export const efeitoDe = n => { n = nomeAtual(n); return BIBLIOTECA.find(e => e.n === n) || null; };
 
 /* cores do efeito: elemento do livro, a mana do personagem ('') ou dourado (Neutro) */
 const EXTRA = { 'Neutro': ['#d8b25a', '#fff1c4'], 'Fúria': ['#c8283a', '#ff9a6a'] };

@@ -2,7 +2,7 @@ import { pedir } from './mira.js';
 import { BIBLIOTECA } from './efeitos.js';
 /* Popover do botão da extensão: abas Personagem, Ajustes (deste aparelho), Mestre e Sobre. */
 import OBR from '@owlbear-rodeo/sdk';
-import { META, SALA, VINC, AREAS, VERSAO, fichaDe, FICHA_PADRAO, salaDe, cfg, salvaCfg, CFG_PADRAO, visao, vePm, podeEditar } from './comum.js';
+import { nomeAtual, META, SALA, VINC, AREAS, VERSAO, fichaDe, FICHA_PADRAO, salaDe, cfg, salvaCfg, CFG_PADRAO, visao, vePm, podeEditar } from './comum.js';
 import { anel, trecho } from './geometria.js';
 import { criaPainel } from './painel.js';
 import { passaRodada, condDe } from './condicoes.js';
@@ -151,7 +151,7 @@ async function magias() {
   const sel = pronta ? await OBR.scene.items.getItems((await OBR.player.getSelection()) || []) : [];
   const fp = sel.map(fichaDe).find(f => f && f.app && (f.app.mag || []).length), nrm = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const catalogo=BIBLIOTECA.filter(e=>e.c==='Magia').map(e=>MAGIAS.find(a=>a.n===e.n)||e);
-  const doPers = fp ? catalogo.filter(m => fp.app.mag.some(n => nrm(n) === nrm(m.n))) : [];
+  const doPers = fp ? catalogo.filter(m => fp.app.mag.some(n => nrm(nomeAtual(n)) === nrm(m.n))) : [];
   const botao = m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${m.f?rotuloForma(m.f,m.t):esc(m.d)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`;
   const grupo = f => MAGIAS.filter(m => m.f === f.id).map(m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${m.f?rotuloForma(m.f,m.t):esc(m.d)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`).join('');
   box.innerHTML = `<p class="nt">Escolha a magia, toque no conjurador e indique os alvos ou a área. Confira o gasto de PM antes de confirmar.</p>

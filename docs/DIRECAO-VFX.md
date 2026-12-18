@@ -238,9 +238,9 @@ Pessoal · emanação de 1,5 m. Concentração, 1 minuto.
 
 O espaço junto ao conjurador se contrai e salta para fora em planos desalinhados. As dobras o acompanham e se nivelam ao fim.
 
-## 40 · Palma de Thenebris · Trevas · p. 95
+## 40 · Palma de Thenebris I e II · Trevas · p. 95
 
-Cubo de 3 m a até 12 m. Instantânea.
+I: círculo de 1,5 m de raio a até 12 m. II: círculo de 3 m de raio, mesma animação no dobro do tamanho com anel dourado, runas em órbita e duas ondas (0.19.0). Instantânea.
 
 O braço escurece e um portal se abre acima do cubo. A mão gigante despenca, achata a sombra no piso e encolhe ao recuar. A fenda fecha.
 
@@ -262,11 +262,11 @@ Reação · aliado visível a até 9 m · alvo original. Instantânea.
 
 Selecionar a criatura que errou o ataque. Iniciar a animação nela, sem presumir sucesso.
 
-## 44 · Redirecionar Ataque · Trevas · p. 96
+## 44 · Redirecionar Ataque I e II · Trevas · p. 96
 
 Reação pessoal → criatura visível a até 6 m. Instantânea.
 
-A borda se dobra diante do conjurador atingido, acolhe o golpe e o devolve na direção escolhida. A abertura se contrai sem afirmar acerto.
+A borda se dobra diante do conjurador atingido, acolhe o golpe e o devolve na direção escolhida. A abertura se contrai sem afirmar acerto. Na II, arcos dourados em contrarrotação, núcleo luminoso e setas de desvio (0.19.0).
 
 ## 45 · Taqat Thenebris I · Trevas · p. 96
 

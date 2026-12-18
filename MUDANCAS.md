@@ -4,6 +4,38 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.19.0 — Palma de Thenebris I e II, Redirecionar Ataque I e II · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
+
+- **Pedido do autor (com as páginas novas por imagem):** Palma de Thenebris passa a se chamar Palma de Thenebris I e Redirecionar Ataque passa a se chamar Redirecionar Ataque I. Entram as versões II: Trevas, Incomum, 12 PM. As imagens das II diziam "Comum" (a Palma II com 8 PM); segui o pedido escrito, como no APP, e anotei a dúvida.
+- **`src/efeitos.js`, `src/areas.js`, `src/opcoes-magia.js`:**
+  - nomes novos;
+  - Palma I = `circulo` t 1,5, al 12;
+  - Palma II = `circulo` t 3, al 12;
+  - custos 8/12 e 8/12.
+- **`src/comum.js`:** `NOMES_ANTIGOS`, `nomeAtual` e `nomesAtuais`, usados em:
+  - `efeitoDe` e `magiaDe`;
+  - `app-ficha.js` (`mag`, `foco`, `dv.m`) e `sinc.js` (`foco`);
+  - `custo.js` (Foco);
+  - `painel.js` (`doPers`);
+  - `principal.js` (magias do personagem);
+  - `animar()` em `animacoes.js`.
+
+  Efeitos, fichas e eventos de aparelhos antigos com o nome antigo continuam funcionando.
+- **`src/animacoes.js`:** a Palma I mantém a animação anterior, que já cobria duas casas, igual à nova área. A Palma II é a mesma mão no dobro do tamanho, com:
+  - anel dourado externo;
+  - seis runas em órbita;
+  - contorno dourado na mão;
+  - nove fendas;
+  - duas ondas no impacto.
+
+  Redirecionar Ataque I mantém o portal de três arcos que já tinha (tipo `tele`). A II acrescenta arcos dourados em contrarrotação, um núcleo luminoso e quatro setas de desvio. Não mexi na série VFX (Água/Terra/Fogo) nem na ordem "avaliar Terra antes de Fogo".
+- **Fora do escopo:** sem cálculo automático do dano redirecionado. A mesa continua resolvendo dano, ataque e salvaguarda, como nas outras magias.
+- **Testes:** `teste/animacoes.mjs` confere 56 magias, áreas, custos, que a II tem mais traços que a I e que o nome antigo anima igual ao novo, além de `paraToken` com nomes antigos. Também atualizados `teste/custo.mjs` (Foco com nome antigo) e `teste/e2e.cjs` (56 magias no painel; Palma I confirmada como círculo de raio 1 casa). Passaram `npm run build`, `npm run docs` (regenerou `docs/BIBLIOTECA.md`), os dez `teste/*.mjs` e `npm run e2e` (225 verificações).
+- **Não verificado:** sala real do Owlbear no celular/PC e a aparência das animações em tela real (só inspeção das geometrias).
+- **Reverter:** `git revert` deste commit; a publicação no Pages volta sozinha com o push.
+
+---
+
 ## 0.18.0 — VFX de Terra 16–23 · Codex · main · 2026-12-18
 
 - O autor corrigiu o pedido da etapa para Terra. Conferidos os oito verbetes do capítulo 7 de Almas Impuras 2e — Alta Qualidade (Drive, páginas 87–91 e 94) e as decisões em docs/DIRECAO-VFX.md. Água continua como estava. Prévia das oito magias em docs/PROGRESSO-VFX.md.
