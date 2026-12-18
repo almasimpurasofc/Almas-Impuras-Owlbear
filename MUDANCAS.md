@@ -4,6 +4,21 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.21.1 — Atalhos da janela Mais no PC · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
+
+- **Pedido do autor (vídeo no PC):** a barra de atalhos do alto não se movia. A barra de rolagem é escondida e a roda do mouse só rola na vertical.
+- **`src/painel.js`:**
+  - a barra ganhou o embrulho `.atalhos-w`, com as setas `.atseta` (`data-as`) que andam 70% da largura e somem nas pontas (`setasAtalhos`, que acompanha o `scroll`);
+  - a roda do mouse sobre a barra rola na horizontal (`wheel` com `passive: false`);
+  - arrastar com o mouse (`pointerType` mouse) rola a barra, e soltar depois de arrastar não abre a seção (`click` em captura);
+  - o atalho tocado se ajusta à vista.
+- **`src/estilo.css`:** setas só com `pointer: fine` (no celular, nada muda), cursor de mão e, durante o arraste, `pointer-events: none` nos botões.
+- **Testes:** `teste/e2e.cjs` confere a roda do mouse, a seta e o arraste sem abrir seção; passaram `npm run build`, os `teste/*.mjs` e o e2e (234 verificações).
+- **Não verificado:** touchpad de notebook (rolagem horizontal de dois dedos já é nativa) e o Owlbear real no Windows ou Mac.
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 0.21.0 — Favoritos na conta, ordem da janela Mais, seções por classe, celular deitado · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
 
 - **Pedido do autor (com vídeo do celular deitado):**

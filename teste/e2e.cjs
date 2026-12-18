@@ -757,6 +757,17 @@ servidor.listen(0, async () => {
     await secoes.first().waitFor({timeout:3000});
     const ordem=await secoes.evaluateAll(ds=>ds.map(d=>d.dataset.sec));
     confere('ordem do painel avançado do token',ordem.join() === 'rec,efx,hab,cond,voo,mana,bib,mods,app,perm,hist',ordem.join(' '));
+    // 0.21.1: no PC a barra de atalhos anda com a roda do mouse, as setas e o arraste
+    const nav=janela.locator('.atalhos');
+    await nav.hover(); await p.mouse.wheel(0,240); await espera(250);
+    const rolou=await nav.evaluate(n=>n.scrollLeft);
+    confere('roda do mouse move os atalhos',rolou>0 && await janela.locator('.atseta:not(.dir)').isVisible());
+    await janela.locator('.atseta:not(.dir)').click(); await espera(600);
+    confere('seta volta os atalhos',await nav.evaluate(n=>n.scrollLeft)<rolou);
+    const caixa=await nav.boundingBox();
+    await p.mouse.move(caixa.x+caixa.width-70,caixa.y+caixa.height/2); await p.mouse.down();
+    await p.mouse.move(caixa.x+40,caixa.y+caixa.height/2,{steps:6}); await p.mouse.up(); await espera(200);
+    confere('arrastar com o mouse move os atalhos sem abrir seção',await nav.evaluate(n=>n.scrollLeft)>0 && !await janela.locator('details[data-sec][open]').count());
     // Efeitos e Magias: favoritos, filtros e efeito criado (0.20.0)
     await janela.locator('[data-ir=bib]').click();await espera(300);
     await janela.locator('[data-bab=todos]').click();

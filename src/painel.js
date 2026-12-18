@@ -577,10 +577,37 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   }
   function atalhos(html, f) {
     const n = { efx: (f.efx || []).length, cond: (f.cond || []).length };
-    return `<nav class="atalhos" aria-label="Ir para a seção">${ATALHOS.map(([id, t]) => id === 'app0' ? (f.app ? null : ['app', t]) : id === 'app' && !f.app ? null : [id, t]).filter(x => x && html.includes(`data-sec="${x[0]}"`))
-      .map(([id, t]) => `<button data-ir="${id}" class="${abertos[id] ? 'on' : ''}">${t}${n[id] ? `<i>${n[id]}</i>` : ''}</button>`).join('')}</nav>`;
+    return `<div class="atalhos-w"><button class="atseta" data-as="-1" aria-label="Atalhos anteriores" hidden>‹</button><nav class="atalhos" aria-label="Ir para a seção">${ATALHOS.map(([id, t]) => id === 'app0' ? (f.app ? null : ['app', t]) : id === 'app' && !f.app ? null : [id, t]).filter(x => x && html.includes(`data-sec="${x[0]}"`))
+      .map(([id, t]) => `<button data-ir="${id}" class="${abertos[id] ? 'on' : ''}">${t}${n[id] ? `<i>${n[id]}</i>` : ''}</button>`).join('')}</nav><button class="atseta dir" data-as="1" aria-label="Próximos atalhos" hidden>›</button></div>`;
   }
   const suave = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  /* PC: a barra de atalhos anda com a roda do mouse, arrastando com o mouse ou pelas setas ‹ › */
+  function setasAtalhos() {
+    const n = el.querySelector('.atalhos'); if (!n) return;
+    const [a, b] = el.querySelectorAll('.atseta');
+    a.hidden = n.scrollLeft <= 2; b.hidden = n.scrollLeft + n.clientWidth >= n.scrollWidth - 2;
+  }
+  el.addEventListener('scroll', e => { if (e.target.classList?.contains('atalhos')) setasAtalhos(); }, true);
+  el.addEventListener('wheel', e => {
+    const n = e.target.closest?.('.atalhos'); if (!n || n.scrollWidth <= n.clientWidth) return;
+    const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (!d) return;
+    e.preventDefault(); n.scrollLeft += d * (e.deltaMode === 1 ? 32 : 1);
+  }, { passive: false });
+  let arraste = null, arrastou = false;
+  el.addEventListener('pointerdown', e => {
+    const n = e.target.closest?.('.atalhos');
+    if (n && e.pointerType === 'mouse' && e.button === 0) { arraste = { n, x: e.clientX, l: n.scrollLeft }; arrastou = false; }
+  });
+  addEventListener('pointermove', e => {
+    if (!arraste) return;
+    const dx = e.clientX - arraste.x;
+    if (Math.abs(dx) > 4) { arrastou = true; arraste.n.classList.add('arrastando'); }
+    if (arrastou) arraste.n.scrollLeft = arraste.l - dx;
+  });
+  addEventListener('pointerup', () => { if (arraste) arraste.n.classList.remove('arrastando'); arraste = null; });
+  // soltar depois de arrastar não conta como toque no atalho
+  el.addEventListener('click', e => { if (arrastou && e.target.closest?.('.atalhos')) { e.stopPropagation(); e.preventDefault(); arrastou = false; } }, true);
   function abreSec(id) {
     const d = el.querySelector(`details[data-sec="${id}"]`);
     if (!d) return;
@@ -606,6 +633,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const corpo = so ? aviso : avancado(f, pode);
       el.innerHTML = `<div class="avtopo">${topo}${so ? '' : atalhos(corpo, f)}</div>` + corpo;
       ordena(f);
+      setasAtalhos();
       filtraBib();
       const alto = el.querySelector('.avtopo');
       if (alto) el.style.setProperty('--topo', alto.offsetHeight + 8 + 'px');
@@ -677,7 +705,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   });
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
-    if (b.dataset.ir) { abreSec(b.dataset.ir); return; }
+    if (b.dataset.ir) { abreSec(b.dataset.ir); b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: suave() }); return; }
+    if (b.dataset.as) { const n = el.querySelector('.atalhos'); n.scrollBy({ left: Math.sign(+b.dataset.as) * n.clientWidth * .7, behavior: suave() }); return; }
     if (b.dataset.fav) {
       const k = b.dataset.fav, l = favs(), on = !l.includes(k);
       mudaPrefs(on ? [...l, k] : l.filter(x => x !== k));
