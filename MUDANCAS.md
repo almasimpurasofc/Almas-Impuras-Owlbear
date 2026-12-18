@@ -6,6 +6,8 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ## 0.24.0 — Fluidez de Lanças e Fogo, magias novas e Eletricidade · Codex · main · 2026-12-18
 
+- Conferência de publicação após a02292a. Os endereços de fundo e painel nos dois manifestos ainda apontavam para v=0.22.2. Alinhados à versão 0.24.0 para renovar o cache.
+
 - O autor relatou uma pausa no mesmo ponto a cada lançamento. Em `src/vfx.js`, se o SDK responder depois do prazo do próximo quadro, a fila envia a fase atual assim que a resposta chega. Continua com um único envio em andamento, sem repetir quadros atrasados. Frequência, duração e qualidade permanecem as mesmas.
 - Lanças encerra o desenho de cada projétil já transparente e limita os cálculos das lascas à região que cada uma alcança. Estouro, Explosão e Mãos descartam trabalho fora das máscaras e da faixa das brasas. O desenho da Lâmina foi mantido intacto. Em Skia, 405 quadros em alta a 150 px por casa foram idênticos à referência restaurada em 0.22.2. Outros 672 quadros de áreas foram conferidos nas oito direções, nos dois orçamentos de partículas.
 - Medição local em Skia CPU, três passagens intercaladas, mediana por quadro. O percentil 95 de Lanças passou de 40,54 para 33,97 ms e o de Estouro de 64,02 para 55,13 ms. Nos cones, caíram as medianas de Explosão e Mãos, com variação nos picos entre execuções. A mesa simulada permite atrasar a resposta do SDK, mas não reproduz a GPU do jogador. A pausa específica ainda precisa de conferência em sala real.
