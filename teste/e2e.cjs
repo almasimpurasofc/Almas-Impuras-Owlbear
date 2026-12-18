@@ -25,6 +25,32 @@ servidor.listen(0, async () => {
   try {
     /* 1. barras no token */
     let p;
+    // Mesmos metadados em dois clientes. O observador não controla t2.
+    {
+      const mestre=await pagina('/teste/mesa.html?sel=t2');
+      const jogador=await pagina('/teste/mesa.html?papel=PLAYER&sel=t2');
+      const sinais=p=>p.evaluate(()=>window.__obr.locais.filter(i=>i.id.startsWith('t2:mod:')).map(i=>i.id).sort());
+      const replicar=async()=>{
+        await jogador.evaluate(f=>window.__obr.itens[1].metadata['br.almasimpuras/ficha']=f,await ficha(mestre,'t2'));
+        await emite(jogador,'itens');await espera(380);
+      };
+      await mestre.frameLocator('#menu').locator('[data-a=mods]').click({timeout:3300});
+      const md=mestre.frameLocator('#modal').locator('.modificadores');
+      await md.locator('[data-md-anim]').selectOption('forca');
+      await md.locator('[data-md-elemento]').selectOption('Luz');
+      await md.locator('[data-atalho=ca]').click();await espera(420);
+      await md.locator('[data-atalho="-ca"]').click();await espera(420);
+      await replicar();
+      const a=await sinais(mestre),b=await sinais(jogador);
+      confere('aura e setas iguais para mestre e jogador sem controle',a.length===3&&a.join()===b.join()&&!await jogador.frameLocator('#menu').locator('[data-a=mods]').count());
+      await mestre.frameLocator('#modal').locator('[data-a=fechar]').click();
+      const pop=mestre.frameLocator('#pop');
+      await pop.locator('[data-aba=mestre]').click();await espera(250);
+      await pop.locator('[data-a=rodada]').click();await espera(420);
+      await replicar();
+      confere('rodada encerra os desenhos nos dois clientes',!(await sinais(mestre)).length&&!(await sinais(jogador)).length);
+      await mestre.close();await jogador.close();
+    }
     {
     p=await pagina('/teste/mesa.html?toque=1');
     p.setDefaultTimeout(4200);
@@ -50,6 +76,10 @@ servidor.listen(0, async () => {
     confere('Força até o descanso',(await md.innerText()).includes('19 (+4)'));
     await md.locator('[data-desc]').tap();await espera(400);
     confere('Descanso retira aumento',(await md.innerText()).includes('17 (+3)'));
+    await md.locator('[data-md-val]').fill('-2');
+    await md.locator('[data-aplica-mod]').tap();await espera(350);
+    confere('−2 Força recalcula o modificador',(await md.innerText()).includes('15 (+2)'));
+    await md.locator('[data-fim-mod]').tap();await espera(350);
     await md.locator('[data-atalho=pmm]').tap();await espera(350);
     await av.locator('[data-a=fechar]').tap();await espera(200);
     confere('PM máximos', (await ficha(p,'t1')).pmm===18);
@@ -75,9 +105,22 @@ servidor.listen(0, async () => {
     const verMod=()=>p.evaluate(()=>window.__obr.locais.some(i=>i.id.includes('t1:conj:mod-')));
     const primeira=await ficha(p,'t1');
     confere('atalho de CA, minuto e animação',primeira.ca===19&&primeira.temporarios[0]?.r===10&&await verMod());
+    const locaisMod=()=>p.evaluate(()=>window.__obr.locais.filter(i=>i.id.startsWith('t1:mod:')).map(i=>i.id));
+    confere('oito elementos e Nenhum',await painelTemp.locator('[data-md-elemento] option').count()===9);
+    await painelTemp.locator('[data-md-elemento-ativo]').selectOption('Água');
+    await painelTemp.locator('[data-md-elemento-ativo]').blur();await espera(450);
+    confere('troca para runas de Água sem duplicar aura',!(await verMod())&&(await locaisMod()).some(x=>x.endsWith(':Água')));
     await painelTemp.locator('[data-md-animar]').selectOption('off');
     await painelTemp.locator('[data-md-animar]').blur();await espera(460);
     confere('desligar só o visual',!(await verMod())&&(await ficha(p,'t1')).ca===19);
+    confere('seta independente da animação', (await locaisMod()).join()==='t1:mod:sobe');
+    await painelTemp.locator('[data-md-anim]').selectOption('fraco');
+    await painelTemp.locator('[data-md-elemento]').selectOption('Fogo');
+    await painelTemp.locator('[data-atalho="-ca"]').tap();await espera(400);
+    const sinais=await locaisMod();
+    confere('duas setas com bônus e penalidade de CA',(await ficha(p,'t1')).ca===18&&sinais.includes('t1:mod:sobe')&&sinais.includes('t1:mod:desce')&&sinais.some(x=>x.endsWith(':Fogo')));
+    await painelTemp.locator('[data-fim-mod]').last().tap();await espera(400);
+    confere('fim da penalidade remove a seta correspondente',(await locaisMod()).join()==='t1:mod:sobe');
     await painelTemp.locator('[data-md-nome]').fill('Magia de teste');
     await painelTemp.locator('[data-md-campo]').selectOption('ca');
     await painelTemp.locator('[data-aplica-mod]').tap();await espera(350);
@@ -86,6 +129,20 @@ servidor.listen(0, async () => {
     confere('encerrar uma fonte mantém a outra', (await ficha(p,'t1')).ca===19);
     await painelTemp.locator('[data-fim-mod]').tap();await espera(350);
     confere('CA original ao encerrar', (await ficha(p,'t1')).ca===18);
+    const superficie=()=>p.evaluate(()=>window.__obr.locais.filter(i=>i.id==='t1:mod:superficie'&&i.attachedTo==='t1')
+      .map(i=>i.uniforms.filter(u=>['cura','barreira'].includes(u.name)).map(u=>u.value).join('')).join(','));
+    await painelTemp.locator('[data-md-anim]').selectOption('cura');
+    await painelTemp.locator('[data-md-elemento]').selectOption('');
+    await painelTemp.locator('[data-atalho=ca]').tap();await espera(450);
+    confere('Cura no próprio token sem elemento',await superficie()==='10');
+    await painelTemp.locator('[data-md-anim]').selectOption('escudo');
+    await painelTemp.locator('[data-md-elemento]').selectOption('Luz');
+    await painelTemp.locator('[data-atalho=pmm]').tap();await espera(450);
+    confere('Barreira e Cura usam uma única superfície',await superficie()==='11');
+    await painelTemp.locator('[data-fim-mod]').first().tap();await espera(400);
+    confere('encerrar a Cura mantém a Barreira',await superficie()==='01');
+    await painelTemp.locator('[data-fim-mod]').tap();await espera(400);
+    confere('encerrar a Barreira libera a superfície',await superficie()==='');
     await p.close();
 
     p = await pagina('/teste/mesa.html?toque=1');
@@ -351,22 +408,41 @@ servidor.listen(0, async () => {
     await espera(150);
     confere('gasto de PM com oito opções cabe na tela',await custoUI.locator('main').evaluate(m=>
       m.querySelectorAll('#opcoes button').length===8 && m.scrollWidth<=286 && m.scrollHeight<=m.ownerDocument.defaultView.innerHeight));
+    const finalPM=custoUI.locator('#total'), pagar=custoUI.locator('#pagar');
+    for(const v of ['','-1','1.5','2,3','1e1','+2','abc','15']){
+      await finalPM.fill(v);
+      confere('recusa custo inválido ou acima do saldo · '+v,await pagar.isDisabled()&&!!(await custoUI.locator('#aviso').innerText()));
+    }
+    await finalPM.fill('5');
+    confere('5 PM equivale a −28,57% da base 7, mesmo no Foco',(await custoUI.locator('#ajuste').innerText()).includes('−28,57%')&&await pagar.isEnabled());
+    await dadosPM({pm:3});await emite(p,'itens');await espera(230);
+    confere('saldo caiu enquanto digitava',await pagar.isDisabled()&&await finalPM.inputValue()==='5');
+    await dadosPM({pm:14});await emite(p,'itens');await espera(240);
+    confere('saldo recuperado preserva edição',await pagar.isEnabled()&&await finalPM.inputValue()==='5');
     const maisPM=custoUI.locator('#opcoes button[value="25"]');
     await maisPM.evaluate(b=>b.click());
     confere('7 PM com foco vira 11, depois +25% vira 14 sem débito prévio',await saldo()===14 &&
-      (await custoUI.locator('#total').innerText()).includes('14 PM') && (await custoUI.locator('#resumo').innerText()).includes('11 PM'));
+      await finalPM.inputValue()==='14' && (await custoUI.locator('#resumo').innerText()).includes('11 PM'));
     await fimMira('sair');
     confere('cancelar no custo preserva PM e animações',await saldo()===14 && !(await disparos()).length);
     await iniciar('Estouro Flamejante');await abrirGasto();
     await maisPM.evaluate(b=>b.click());await dadosPM({pm:13});await custoUI.locator('#pagar').evaluate(b=>b.click());await espera(280);
     confere('revalida o saldo ao pagar, sem efeito',await saldo()===13 && !(await disparos()).length &&
       (await custoUI.locator('#aviso').innerText()).includes('insuficientes'));
-    await dadosPM({pm:13,mana:['Fogo']});await custoUI.locator('#pagar').evaluate(b=>b.click());await espera(250);
+    await dadosPM({pm:13,mana:['Fogo']});await emite(p,'itens');await espera(250);
     confere('mudar a mana exige nova confirmação sem gasto',await saldo()===13 &&
-      (await custoUI.locator('#total').innerText()).includes('7 PM') && !(await disparos()).length);
+      await finalPM.inputValue()==='7' && !(await disparos()).length);
     await dadosPM({pm:0});await custoUI.locator('#opcoes button[value="-100"]').evaluate(b=>b.click());
     await fimMira('pagar');
     confere('−100% permite conjurar com PM zero',await saldo()===0 && (await disparos()).length===1);
+    await p.evaluate(f=>{window.__obr.msgs=[];window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f;},originalPM);
+    await dadosPM({pm:14,pmm:14,app:{foco:['Estouro Flamejante']},mana:['Terra']});
+    await iniciar('Estouro Flamejante');await abrirGasto();
+    await finalPM.fill('5');await fimMira('pagar');
+    confere('débito manual exato no Foco',await saldo()===9&&(await disparos()).length===1);
+    await iniciar('Estouro Flamejante');await abrirGasto();
+    await finalPM.fill('0');await fimMira('pagar');
+    confere('zero digitado não debita PM',await saldo()===9&&(await disparos()).length===2);
     await p.evaluate(f=>{window.__obr.msgs=[];window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f;},originalPM);
     await dadosPM({pm:24,pmm:24});
     await iniciar('Lanças de Terra');await tocar(1);await tocar(1);await fimMira('ok');

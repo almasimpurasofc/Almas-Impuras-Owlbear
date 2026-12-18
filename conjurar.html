@@ -18,7 +18,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #opcoes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:7px 0}
 #opcoes button{min-height:40px;padding:0;font-weight:600;touch-action:manipulation}
 #opcoes button[aria-pressed=true]{background:#ffdc8d;color:#2b0e18;border-color:#fff4bd}
-#resumo{display:block;line-height:1.6}#total{display:block;color:#ffda93;font-size:17px;margin:6px 0}
+#resumo{display:block;line-height:1.6}#linha-total{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffda93;font-weight:600;margin:5px 0}
+#total{width:78px;height:40px;margin:0;text-align:center;font-size:17px;font-weight:700}
+#ajuste{display:block;overflow-wrap:anywhere}
 #aviso{display:block;color:#ffb7af;line-height:1.4}
 #preco{margin-top:9px}#aviso{margin-bottom:5px}</style></head><body><main><strong>Conjurar</strong>
 <section id="mira"><p aria-live="polite">Escolha o conjurador na cena.</p><select aria-label="Escolher criatura"></select>
@@ -33,7 +35,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <section id="antes" hidden><p></p><div></div><div><button id="cancelar">Cancelar</button></div></section>
 <section id="preco" hidden><span id="resumo"></span>
 <div id="opcoes" role="group" aria-label="Ajuste de mana"></div>
-<span id="ajuste"></span><b id="total" aria-live="polite"></b><span id="aviso" role="alert"></span>
+<span id="ajuste"></span><label id="linha-total">Custo final <input id="total" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" aria-label="Custo final em PM" aria-describedby="aviso"> PM</label><span id="aviso" role="alert"></span>
 <div><button id="desistir">Cancelar</button><button id="rever">Voltar</button>
 <button id="pagar" class="primary">Confirmar</button></div></section>
 </main><script type="module" src="./src/confirmar.js"></script></body></html>

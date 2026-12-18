@@ -121,10 +121,11 @@ export function totais(f){
 // recebem totais prontos. Só a diferença efetivamente aplicada vai para ajustes.
 export function atualizar(f,r,daConta=false){
   const g={...f,...r};
-  if(f.visualMod&&!r.visualMod){
+  for(const campo of ['visualMod','elementoMod']){
+    if(!f[campo]||r[campo])continue;
     const ativos=new Set(efeitos(g).map(e=>e.id));
-    if(Object.keys(f.visualMod).some(k=>!ativos.has(k)))
-      r.visualMod=Object.fromEntries(Object.entries(f.visualMod).filter(([k])=>ativos.has(k)));
+    if(Object.keys(f[campo]).some(k=>!ativos.has(k)))
+      r[campo]=Object.fromEntries(Object.entries(f[campo]).filter(([k])=>ativos.has(k)));
   }
   if(!f.ajustes&&!f.temporarios?.length&&!r.temporarios?.length&&!f.efx?.length&&!g.efx?.length&&!g.cond?.some(c=>c.fimFuria))return r;
   const base={...baseDoToken(f)};
@@ -181,16 +182,31 @@ export function rodar(f,fins,nome,turno=false){
 }
 
 export const ANIMACOES={escudo:'Barreira',forca:'Fortalecimento',fraco:'Enfraquecimento',invoca:'Runas',transf:'Transformação',cura:'Cura'};
-// A escolha é compartilhada. O desenho pertence à cena local de cada observador.
+export const ELEMENTOS_MOD=['Ar','Água','Terra','Fogo','Eletricidade','Trevas','Luz','Criação'];
+// Os sinais vêm das fontes, inclusive quando se anulam no total.
 export function visuais(f){
-  const escolhas=f.visualMod||{}, extras=[];
+  const escolhas=f.visualMod||{},extras=[],elementais=[],substituir=new Set();
+  let positivo=false,negativo=false,curaVisual=false,barreiraVisual='';
   for(const e of efeitos(f)){
-    const k=escolhas[e.id]??e.anim;
-    if(Object.hasOwn(ANIMACOES,k))extras.push({id:'mod-'+e.id,k,n:'Modificador',el:'Neutro'});
+    for(const [campo,v] of Object.entries(e.valores)){
+      if(v>0&&(campo!=='pvt'||saldo(e)>0))positivo=true;
+      if(v<0)negativo=true;
+    }
+    const anim=escolhas[e.id]??e.anim, el=f.elementoMod?.[e.id]??e.elemento;
+    const personalizado=Object.hasOwn(ANIMACOES,anim);
+    if(anim==='off'||personalizado||ELEMENTOS_MOD.includes(el))substituir.add(e.id);
+    if(anim==='off')continue;
+    const original=e.k||e.visual?.k;
+    const k=personalizado?anim:Object.hasOwn(ANIMACOES,original)?original:
+      e.valores.regen?'cura':Object.values(e.valores).every(v=>v<0)?'fraco':'forca';
+    if(k==='cura')curaVisual=true;
+    if(k==='escudo')barreiraVisual=el||'Neutro';
+    if(ELEMENTOS_MOD.includes(el)){
+      elementais.push({id:e.id,k,el});
+    }else if(personalizado)extras.push({id:'mod-'+e.id,k:anim,n:'Modificador',el:'Neutro'});
+    else if(e.origem&&e.visual)extras.push({id:'mod-'+e.id,n:e.n,...e.visual});
   }
-  const efx=(f.efx||[]).filter(e=>!Object.hasOwn(escolhas,'efx:'+e.id)&&!e.dirigido);
-  for(const e of f.temporarios||[]){
-    if(e.origem&&!Object.hasOwn(escolhas,e.id)&&e.visual)extras.push({id:'mod-'+e.id,n:e.n,...e.visual});
-  }
-  return {...f,efx:[...efx,...extras],surto:escolhas.surto?null:f.surto,ocultarAsas:!!escolhas.asas};
+  const efx=(f.efx||[]).filter(e=>!substituir.has('efx:'+e.id)&&!e.dirigido);
+  return {...f,positivo,negativo,elementais,curaVisual,barreiraVisual,efx:[...efx,...extras],
+    surto:substituir.has('surto')?null:f.surto,ocultarAsas:substituir.has('asas')};
 }

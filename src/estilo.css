@@ -380,7 +380,7 @@ body.janela-ini .ini { padding-top: 2px; }
 .modificadores details .btn { margin-top:8px; }
 .modificadores input { background:#100509; border:1px solid var(--borda); color:var(--texto); padding:8px; border-radius:9px; }
 .modificadores input::placeholder { color:var(--apagado); }
-.modificadores input[type=number] { text-align:center; font-weight:600; font-size:16px; }
+.modificadores input[type=number],.modificadores [data-md-val] { text-align:center; font-weight:600; font-size:16px; }
 .modificadores article { display:grid; gap:8px; }
 .modificadores article p { margin:0; }
 .modificadores :is(input,select,.btn):focus-visible { outline:2px solid var(--ouro); outline-offset:1px; }

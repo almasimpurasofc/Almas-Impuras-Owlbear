@@ -1,5 +1,5 @@
 import { encerrar, emFuria } from './automaticos.js';
-import { ANIMACOES, ATRIBUTOS, CAMPOS, totais, pericias, incluir, efeitos } from './modificadores.js';
+import { ELEMENTOS_MOD, ANIMACOES, ATRIBUTOS, CAMPOS, totais, pericias, incluir, efeitos } from './modificadores.js';
 import { sinal } from './rolar.js';
 import { novoId } from './comum.js';
 
@@ -7,6 +7,10 @@ function opcoes(anim,auto=false){
   return Object.entries({...(auto?{padrao:'Da habilidade'}:{}),off:'Sem animação',...ANIMACOES})
     .map(([k,n])=>`<option value="${k}" ${anim===k?'selected':''}>${n}</option>`).join('');
 }
+function elementos(atual){
+  return ['',...ELEMENTOS_MOD].map(el=>`<option value="${el}" ${atual===el?'selected':''}>${el||'Nenhum'}</option>`).join('');
+}
+const botoes=negativo=>Object.entries(atalhos).map(([k,v])=>`<button class="btn o" data-atalho="${negativo?'-':''}${k}">${sinal(negativo?-v:v)} ${CAMPOS[k]}</button>`).join('');
 const atalhos={ca:1,pvm:5,pmm:5,pvt:5};
 function tempo(e){
   if(e.descanso)return 'Até o fim do descanso';
@@ -22,6 +26,7 @@ export function painelMod(f,esc){
   const linha=e=>`<article><div><strong>${esc(e.n)}</strong> · ${tempo(e)}</div>
     <p>${Object.entries(e.valores).map(([k,v])=>esc(sinal(k==='pvt'&&v>0?Math.max(0,v-(e.gastos||0)):v)+' '+CAMPOS[k])).join(' · ')}</p>
     <label>Animação<select data-md-animar="${esc(e.id)}">${opcoes(f.visualMod?.[e.id]??e.anim,!!e.hab||!!e.origem||['asas','surto'].includes(e.id))}</select></label>
+    <label>Elemento<select data-md-elemento-ativo="${esc(e.id)}">${elementos(f.elementoMod?.[e.id]??e.elemento)}</select></label>
     <button class="btn o" data-fim-mod="${esc(e.id)}">Encerrar</button></article>`;
   return `<div class="modificadores">
     ${f.app?.orig==='Campeão'?'<button class="btn o" data-poder="Olhar do Campeão">Olhar do Campeão · escolher adversário</button>':''}
@@ -35,11 +40,14 @@ export function painelMod(f,esc){
       <option value="r">Rodadas</option><option value="min">Minutos</option><option value="h">Horas</option>
       <option value="descanso">Até o fim do descanso</option></select></div>
     <label>Animação durante o efeito<select data-md-anim>${opcoes('off')}</select></label>
-    <h4>Aplicar com um toque</h4>
-    <div class="md-grade">${Object.entries(atalhos).map(([k,v])=>`<button class="btn o" data-atalho="${k}">+${v} ${CAMPOS[k]}</button>`).join('')}</div>
+    <label>Elemento<select data-md-elemento>${elementos('')}</select></label>
+    <h4>Fortalecimento</h4>
+    <div class="md-grade">${botoes(false)}</div>
+    <h4>Enfraquecimento</h4>
+    <div class="md-grade">${botoes(true)}</div>
     <h4>Personalizado</h4><p class="nt">Fontes diferentes somam. Repetir o mesmo nome renova a duração. 1 min = 10 rodadas.</p>
     <input placeholder="Nome do efeito (opcional)" aria-label="Nome do efeito" data-md-nome maxlength="48">
-    <div class="md-par"><input aria-label="Valor com sinal" type="number" data-md-val step="1" value="2">
+    <div class="md-par"><input aria-label="Valor com sinal" type="text" data-md-val value="2">
     <select data-md-campo aria-label="Valor a modificar">${Object.entries(CAMPOS).filter(([k])=>!['regen','voo'].includes(k)).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>
     <button class="btn main" data-aplica-mod>Aplicar modificador</button>
     <h4>Atributos e testes</h4>
@@ -78,12 +86,15 @@ export function acaoMod(b,el){
     return {texto:'Atualizou os dados de base',mudar:()=>({baseManual})};
   }
   if(b.dataset.fimMod)return {texto:'Encerrou modificador',mudar:g=>encerrar(g,b.dataset.fimMod)};
-  const k=b.dataset.atalho||ler('campo'),v=atalhos[b.dataset.atalho]??Number(ler('val'));
+  const atalho=b.dataset.atalho, negativo=atalho?.startsWith('-');
+  const k=atalho?atalho.replace(/^-/,''):ler('campo');
+  const texto=ler('val').replace(/^−/,'-');
+  const v=atalho?(negativo?-1:1)*atalhos[k]:/^[+-]?[0-9]+$/.test(texto)?Number(texto):NaN;
   if(!Number.isSafeInteger(v)||!v||!Object.hasOwn(CAMPOS,k))throw Error('Informe um valor inteiro diferente de zero.');
-  const n=(!b.dataset.atalho&&ler('nome'))||CAMPOS[k],u=ler('un'),d=Number(ler('dur'));
+  const n=(!atalho&&ler('nome'))||((v<0?'Penalidade em ':'')+CAMPOS[k]),u=ler('un'),d=Number(ler('dur'));
   if(u!=='descanso'&&(!Number.isSafeInteger(d)||d<1||d>99999))throw Error('Use uma duração inteira entre 1 e 99999.');
   const dur=u==='descanso'?{descanso:true}:u==='r'?{r:d}:{r:d*(u==='min'?10:600)};
-  const efeito={id:novoId(),n,anim:ler('anim'),valores:{[k]:v},...dur};
+  const efeito={id:novoId(),n,anim:ler('anim'),elemento:ler('elemento'),valores:{[k]:v},...dur};
   return {texto:n+' '+sinal(v),mudar:g=>{
     if(Object.hasOwn(ATRIBUTOS,k)&&g.app?.dados?.atr?.[k]==null&&g.baseManual?.[k]==null)
       throw Error('Preencha '+CAMPOS[k]+' em Dados de base.');

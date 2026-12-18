@@ -20,3 +20,7 @@ f.mana=['Fogo'];
 assert.equal(calcular(conta(foco[0]),0).final,7);
 assert.equal(calcular(conta(foco[2],'Fogo'),0).final,10);
 console.log('OK · custos, Foco, elementos e oito ajustes');
+for(const n of [0,1,5,11,28])assert.equal(calcular(c,0,n).final,n);
+for(const n of [null,'0',-1,2.5,NaN,Infinity,Number.MAX_SAFE_INTEGER+1])assert.equal(calcular(c,0,n),null);
+assert.equal(calcular(c,25,7),null);
+console.log('OK · o custo manual é absoluto, inteiro e não negativo');

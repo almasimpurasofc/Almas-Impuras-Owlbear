@@ -1,12 +1,24 @@
-# Modificadores temporários · 0.16.0
+# Modificadores temporários · 0.17.0
 
 ## Usar na mesa
 
-Selecione um token que você pode editar. Abra **±** no menu ou **Modificadores temporários** na ficha avançada. Escolha a duração e a animação antes de tocar em uma predefinição. Os atalhos de +1 CA e +5 PV máximos, PM máximos ou PV temporários são sugestões editáveis pelo modo personalizado.
+Selecione um token que você pode editar. Abra **±** no menu ou **Modificadores temporários** na ficha avançada. Escolha a duração e a animação antes de tocar em uma predefinição. Use **Fortalecimento** ou **Enfraquecimento** para aplicar ±1 de CA ou ±5 de PV máximos, PM máximos ou PV temporários.
 
-Para aplicar +2 em Força, digite um nome para a fonte, escolha Força, informe 2 e toque em **Aplicar modificador**. Uma penalidade aceita o sinal de menos. O nome identifica a fonte manual, sem distinguir maiúsculas de minúsculas. Sem nome, vale o campo escolhido. Repetir a fonte renova seu prazo e atualiza o campo. Campos diferentes da mesma fonte permanecem juntos. Fontes diferentes somam. Renovar uma barreira não devolve os PV temporários já consumidos.
+Para aplicar +2 em Força, digite um nome para a fonte, escolha Força, informe 2 e toque em **Aplicar modificador**. Para reduzir Força em dois pontos, informe −2. O nome identifica a fonte manual, sem distinguir maiúsculas de minúsculas. Sem nome, o painel separa bônus e penalidades do mesmo campo. Repetir a fonte renova seu prazo e atualiza o campo. Campos diferentes da mesma fonte permanecem juntos. Fontes diferentes somam. Renovar uma barreira não devolve os PV temporários já consumidos.
 
-As durações usam o relógio da mesa. Um minuto equivale a 10 rodadas e uma hora a 600. A iniciativa conta no turno do personagem. Para quem estiver fora da ordem, a contagem ocorre na virada da rodada. Fora de combate, use **Mestre → Próxima rodada**. Evite contar a mesma rodada manualmente e pela iniciativa. **Concluir descanso** também recupera os usos de habilidades. **Encerrar** retira apenas o efeito escolhido. **Sem animação** mantém o efeito e desliga o visual contínuo.
+As durações usam o relógio da mesa. Um minuto equivale a 10 rodadas e uma hora a 600. A iniciativa conta no turno do personagem. Para quem estiver fora da ordem, a contagem ocorre na virada da rodada. Fora de combate, use **Mestre → Próxima rodada**. Evite contar a mesma rodada manualmente e pela iniciativa. **Concluir descanso** também recupera os usos de habilidades. **Encerrar** retira apenas o efeito escolhido.
+
+## Animações e indicadores
+
+![Prévia animada de Cura, Barreira e efeitos de sinais opostos](modificadores-animados.webp)
+
+Escolha **Animação durante o efeito** e, se quiser, **Elemento**. Para mudar o visual sem reiniciar a duração, use os seletores do efeito ativo. **Nenhum** mantém a animação sem elemento. **Sem animação** desliga o efeito visual e preserva os valores e os indicadores de bônus e penalidade.
+
+- **Cura** faz sinais de + verdes subirem pelas laterais do retrato.
+- **Barreira** cria uma malha translúcida com um brilho que atravessa o token.
+- Três marcas verdes apontam para cima à esquerda quando há bônus. Três vermelhas apontam para baixo à direita quando há penalidade. As duas aparecem juntas mesmo quando o resultado é zero. Ao terminar a última fonte de um sinal, as marcas correspondentes desaparecem.
+
+![Seis animações combinadas com os oito elementos](modificadores.webp)
 
 ## Bases e valores derivados
 

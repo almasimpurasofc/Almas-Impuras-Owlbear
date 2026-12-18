@@ -34,6 +34,7 @@ Fissura aplica Cego dentro da poeira e altera o custo das casas da linha. Para c
 ## Conjuração e privacidade
 
 - Selecione a magia, o conjurador e os alvos. Toque em **Gasto de PM**. A tela mostra a base, o acréscimo do Foco, o ajuste e o custo final. Toque em um percentual para escolhê-lo e novamente para voltar a zero. **Voltar** permite rever a mira. **Cancelar** encerra sem gastar.
+- Toque em **Custo final** para digitar o gasto exato em PM. Use um inteiro a partir de zero. O ajuste manual compara o valor com a base da magia. Por exemplo, 5 PM sobre uma base de 7 PM dá −28,57%. Se faltar mana, a confirmação fica bloqueada. Toque em um percentual para voltar ao cálculo pelo subtotal.
 - Se a magia está no Foco Elemental e o elemento difere da mana primordial, some 50% e arredonde para cima. O ajuste usa esse subtotal e arredonda para cima novamente. Uma magia de 7 PM passa a 11 PM pelo Foco e a 14 PM com +25%. O ajuste de −100% permite custo zero. Sem mana primordial definida, confira o aviso e configure o primeiro elemento no token.
 - Equinócio corresponde a Luz e Trevas. Invocar Espírito da Natureza I usa a mana escolhida para a besta. O Foco vem da Ficha. Se um token antigo foi importado sem conta, importe a ficha atual novamente para distinguir o Foco das magias conhecidas.
 - **Confirmar** confere o saldo do conjurador antes de descontar os PM e transmitir o efeito. Com saldo insuficiente, ajuste o custo ou cancele. Habilidades e áreas livres mantêm seu funcionamento.

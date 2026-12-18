@@ -634,14 +634,15 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     el.querySelectorAll('.efl h4').forEach(h => { const g = h.nextElementSibling; h.hidden = g && ![...g.children].some(b => !b.hidden); });
   });
   el.addEventListener('change',e=>{
-    if(e.target.hasAttribute('data-md-animar')&&podeEditar(item,fichaDe(item),papel,eu)){
-      const id=e.target.dataset.mdAnimar,k=e.target.value;
+    const {mdAnimar,mdElementoAtivo}=e.target.dataset;
+    if((mdAnimar||mdElementoAtivo)&&podeEditar(item,fichaDe(item),papel,eu)){
+      const id=mdAnimar||mdElementoAtivo,k=e.target.value,campo=mdAnimar?'visualMod':'elementoMod';
       return salva(f=>{
         if(!efeitos(f).some(x=>x.id===id))return;
-        const visualMod={...f.visualMod};
-        if(k==='padrao')delete visualMod[id];else visualMod[id]=k;
-        return {visualMod};
-      },'Animação do modificador');
+        const dados={...f[campo]};
+        if(k==='padrao')delete dados[id];else dados[id]=k;
+        return {[campo]:dados};
+      },mdAnimar?'Animação do modificador':'Elemento do modificador');
     }
     if(e.target.hasAttribute('data-arma-mod')&&podeEditar(item,fichaDe(item),papel,eu)){
       const armaMod=+e.target.value;

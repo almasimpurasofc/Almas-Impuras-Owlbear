@@ -2,6 +2,8 @@
 
 **Ponto de parada em 0.14.0** — Água implementada. Aguardar o teste da mesa e o retorno do autor antes de começar Terra. Atualizar este arquivo, CLAUDE.md e MUDANCAS.md a cada entrega.
 
+**Modificadores temporários em 0.17.0** — [Animações, elementos e indicadores](MODIFICADORES.md) usam o estado do token e o relógio local do renderizador. Esta entrega mantém a sequência das magias no ponto indicado acima.
+
 ## Histórico de decisões
 
 - O autor aprovou as direções da Etapa 1 com os ajustes individuais registrados por número em [DIRECAO-VFX.md](DIRECAO-VFX.md). Consultar também cada descrição integral no capítulo 7 do PDF Almas Impuras 2e - Alta Qualidade. Perguntar diante de lacunas. As regras de acerto, dano e salvaguardas ficam com a mesa, que usa dados físicos.

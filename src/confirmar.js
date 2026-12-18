@@ -28,30 +28,45 @@ OBR.onReady(()=>{
     if(n==='Invocar Espírito da Natureza I')passo('Escolha a besta elemental.',Object.keys(bestas).map(besta=>[besta,()=>
       passo('Besta · '+besta+' — escolha a mana.',[...bestas[besta].map(mana=>[mana,()=>usar({besta,mana})]),['Voltar',()=>preparar(n)]])]));
   }
-  const ok=$('#pagar');
-  let custo, ajuste=0;
-  const percentual=n=>(n>0?'+':n<0?'−':'')+Math.abs(n)+'%';
-  function atualizar(){
-    const valor=calcular(custo,ajuste);
-    const foco=valor?.acrescimo?'Foco +50% → '+valor.subtotal+' PM':
+  const ok=$('#pagar'),campo=$('#total');
+  let custo, saldo, ajuste=0, manual=false;
+  const percentual=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%';
+  function valorDigitado(){
+    if(!manual)return undefined;
+    return /^[0-9]+$/.test(campo.value)?Number(campo.value):NaN;
+  }
+  function atualizar(aviso=''){
+    const valor=calcular(custo,ajuste,valorDigitado());
+    const base=calcular(custo,0);
+    const foco=base?.acrescimo?'Foco +50% → '+base.subtotal+' PM':
       !custo.foco?'Fora do Foco':!custo.primordial?'Sem mana primordial definida':
       'Foco sem acréscimo';
     $('#resumo').textContent='Base '+custo.base+' PM · '+foco;
-    for(const b of $('#opcoes').children)b.setAttribute('aria-pressed',String(Number(b.value)===ajuste));
-    $('#ajuste').textContent='Ajuste '+percentual(ajuste)+' · toque de novo para zerar';
-    $('#total').textContent='Custo final '+(valor?valor.final+' PM':'—');
-    $('#aviso').textContent='';
-    ok.disabled=!valor;
+    for(const b of $('#opcoes').children)b.setAttribute('aria-pressed',String(!manual&&Number(b.value)===ajuste));
+    if(!manual)campo.value=valor?.final??'';
+    const relativo=valor&&custo.base?percentual((valor.final-custo.base)*100/custo.base):'—';
+    $('#ajuste').textContent='Ajuste '+(manual?relativo+' sobre a base':percentual(ajuste)+' · toque de novo para zerar');
+    const erro=!valor?'Informe um inteiro a partir de 0.':
+      !Number.isFinite(saldo)||valor.final>saldo?'PM insuficientes. Saldo de '+saldo+' PM.':'';
+    $('#aviso').textContent=erro||aviso;
+    campo.setAttribute('aria-invalid',String(!!erro));
+    ok.disabled=!!erro;
   }
+  campo.onfocus=()=>campo.select();
+  campo.oninput=()=>{manual=true;ajuste=0;atualizar();};
   for(const n of ajustes.filter(Boolean)){
     const b=document.createElement('button');
     b.value=n;b.textContent=percentual(n);
-    b.onclick=()=>{ajuste=ajuste===n?0:n;atualizar();};
+    b.onclick=()=>{manual=false;ajuste=ajuste===n?0:n;atualizar();};
     $('#opcoes').append(b);
   }
   $('#desistir').onclick=()=>enviar('sair');
   $('#rever').onclick=()=>enviar('voltar');
-  ok.onclick=()=>{ok.disabled=true;enviar('pagar',{ajuste});};
+  ok.onclick=()=>{
+    if(ok.disabled)return;
+    ok.disabled=true;
+    enviar('pagar',{ajuste,manual:valorDigitado(),referencia:JSON.stringify(custo)});
+  };
   lista.onchange=()=>{
     if(lista.value)enviar('escolher',{token:lista.value});
     lista.selectedIndex=0;
@@ -59,15 +74,14 @@ OBR.onReady(()=>{
   canal.onmessage=({data:d})=>{
     if(d.id!==id||d.acao!=='estado')return;
     const mudou=JSON.stringify(custo)!==JSON.stringify(d.custo);
-    custo=d.custo;
+    custo=d.custo;saldo=d.saldo;
     if(mudou){
-      ajuste=0;
+      ajuste=0;manual=false;
       tela(custo?'#preco':'#mira');
       if(!d.modal && OBR.popover.setHeight)OBR.popover.setHeight(MIRA,custo?330:182).catch(console.warn);
     }
     if(custo){
-      atualizar();
-      $('#aviso').textContent=d.aviso||'';
+      atualizar(d.aviso);
       return;
     }
     config=d.config;

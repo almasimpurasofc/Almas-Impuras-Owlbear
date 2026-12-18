@@ -146,7 +146,7 @@ export function instalarMira(ctx){
     const extra=[s.op?.acerto===true?'Acertou':s.op?.acerto===false?'Só disparo':'',s.op?.fase,s.op?.besta,s.op?.mana].filter(Boolean).join(' · ');
     const ajuste=[s.r!=null?(s.r?s.r+' rod.':'Instantânea'):'',s.m!=null?s.m+' m':''].filter(Boolean).join(' · ');
     if (!pronto()) s.custo=null;
-    canal.postMessage({acao:'estado',custo:s.custo,aviso,modal:s.modal,id:s.id,n:s.n,pronto:pronto(),lista,etapa,extra,antes:faltaOpcao(),config:config(),msg:[ajuste,msg].filter(Boolean).join(' · ')});
+    canal.postMessage({acao:'estado',custo:s.custo,saldo:s.saldo,aviso,modal:s.modal,id:s.id,n:s.n,pronto:pronto(),lista,etapa,extra,antes:faltaOpcao(),config:config(),msg:[ajuste,msg].filter(Boolean).join(' · ')});
   }
   const limpar=async()=>{if(s?.previa){await OBR.scene.local.deleteItems(s.previa);s.previa=null;s.resumo=null;}};
   async function mostrar(aviso){
@@ -326,8 +326,9 @@ export function instalarMira(ctx){
     const passo=e.n==='Passo Nebuloso Básico',troca=e.n==='Troca de Portais';
     const magia=e.c==='Magia';
     if(magia){
+      s.saldo=Number(f.pm);
       const custo=dadosCusto(e,f,s.op);
-      if(!pagamento || JSON.stringify(custo)!==JSON.stringify(s.custo)){
+      if(!pagamento || pagamento.referencia!==JSON.stringify(custo) || JSON.stringify(custo)!==JSON.stringify(s.custo)){
         s.custo=custo;
         return estado(pagamento?'O foco ou a mana mudou. Confira o custo.':'');
       }
@@ -341,11 +342,12 @@ export function instalarMira(ctx){
         if(!autorizado(t))return;
         const atual=fichaDe(t),mudancas={};
         if(magia){
+          s.saldo=Number(atual.pm);
           const custo=dadosCusto(e,atual,s.op);
-          if(JSON.stringify(custo)!==JSON.stringify(s.custo)){
+          if(pagamento.referencia!==JSON.stringify(custo)||JSON.stringify(custo)!==JSON.stringify(s.custo)){
             s.custo=custo;erro='O foco ou a mana mudou. Confira o custo.';return;
           }
-          const gasto=calcular(custo,pagamento.ajuste);
+          const gasto=calcular(custo,pagamento.ajuste,pagamento.manual);
           if(!gasto){erro='Confira o elemento e o ajuste.';return;}
           const saldo=Number(atual.pm);
           if(!Number.isFinite(saldo)||saldo<gasto.final){erro='PM insuficientes para lançar a magia.';return;}
@@ -447,8 +449,19 @@ export function instalarMira(ctx){
   });
   // Atualize a contagem se alguém mover uma criatura antes da confirmação.
   let pendente=false;
-  OBR.scene.items.onChange(()=>{
-    if(!s?.de||s.custo||(!s.resumo&&!dinamica())||pendente)return;
+  OBR.scene.items.onChange(itens=>{
+    if(s?.custo){
+      const de=itens.find(i=>i.id===s.de.id);
+      if(!autorizado(de))return agendar(()=>fechar());
+      const f=fichaDe(de),saldo=Number(f.pm),custo=dadosCusto(efeitoDe(s.n),f,s.op);
+      const mudou=JSON.stringify(custo)!==JSON.stringify(s.custo);
+      if(mudou||s.saldo!==saldo){
+        s.saldo=saldo;s.custo=custo;
+        estado(mudou?'O foco ou a mana mudou. Confira o custo.':'');
+      }
+      return;
+    }
+    if(!s?.de||(!s.resumo&&!dinamica())||pendente)return;
     pendente=true;
     const atual=s;
     agendar(async()=>{

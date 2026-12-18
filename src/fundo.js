@@ -1,3 +1,4 @@
+import { planejaMod, shadersMod } from './vfx-modificadores.js';
 import {limparVfx} from './vfx.js';
 import {observarAgua} from './agua-cena.js';
 import {continuosAgua} from './vfx-agua.js';
@@ -106,7 +107,8 @@ function planeja(tokens, todos) {
     /* condições: por fora de tudo (barras finas incluídas) */
     planejaFerida(out, t, f, g, C, anel);
     if(veMorte(f,papel,sala))planejaMorte(out, t, f, g, C);
-    const visual=f.temporarios.length||f.visualMod||f.efx?.some(e=>e.dirigido)?visuais(f):f;
+    const visual=visuais(f);
+    planejaMod(out,t,visual,g,C);
     planejaAura(out,t,visual,g,C,anel);
     planejaVoo(out,t,visual,g,C,anel);
     continuos(out,t,visual,visiveis,dpi,C,indices);
@@ -284,7 +286,7 @@ function constroi(it, fr) {
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
   if (it.tipo === 'aura') {
-    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl(continuosAgua[it.sksl] || { tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl(shadersMod[it.sksl] || continuosAgua[it.sksl] || { tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;

@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.17.0 — Modificadores elementais e custo de mana editável · Codex · main · 2026-12-18
+
+- Painel ± em src/painel-modificadores.js e painel.js. Escolha opcional de elemento na criação e no efeito ativo. Atalhos negativos para CA, PV máximos, PM máximos e PV temporários. Valores personalizados com sinal. Bônus e penalidade sem nome têm fontes distintas. Repetir um nome renova a fonte.
+- src/modificadores.js, fundo.js e vfx-modificadores.js. Os clientes leem o mesmo estado do token e desenham os efeitos localmente, sem enviar quadros. As três marcas verdes e vermelhas sem haste ocupam lados distintos, mesmo quando os valores se anulam. Sem animação preserva os indicadores. Oito materiais e seis movimentos. A Cura exibe sinais de + verdes. A Barreira ilumina a malha sobre o retrato sem acrescentar um ícone. As duas usam uma só camada interna. Prévias em docs/MODIFICADORES.md.
+- conjurar.html, src/confirmar.js, custo.js e conjurar.js. Custo final manual inteiro a partir de zero com percentual sobre a base original. Botões continuam usando o subtotal após Foco. Conferir o saldo na edição e no débito. Mudança de Foco ou mana primordial exige rever o custo.
+- Compilação, npm run docs, nove scripts .mjs, 208 verificações em Chromium com SDK simulado e nove testes de compatibilidade do Mestre passaram. O simulador cobre dois clientes e a remoção independente da Cura e da Barreira. Renderização em Skia das 48 combinações em dois instantes. Após retirar o ícone da Barreira, nova compilação, testes .mjs e renderização em Skia. O aviso antigo do Vite sobre fontes.css permanece com o arquivo presente em dist. Pendente validar em celular físico e em sala real com outras pessoas.
+
 ## 0.16.0 — Modificadores temporários · Codex · main · 2026-12-17
 
 - Sobre a 0.15.0. O autor aprovou somar fontes diferentes e renovar a mesma, tempo de jogo (10 rodadas por minuto, 600 por hora), Fúria e Surto pelo livro e o grupo de posturas e efeitos com duração. As demais habilidades situacionais e magias não foram automatizadas. Referências no Drive, Almas Impuras 2e - Alta Qualidade e Ficha Almas Impuras 2e V 1.1, conferidas com os dados da Ficha.
