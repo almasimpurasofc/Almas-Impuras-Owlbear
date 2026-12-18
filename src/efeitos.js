@@ -60,7 +60,7 @@ export const BIBLIOTECA = [
   { ...L('Explosão Ígnea', 'impacto', 'Fogo', 0, 'Magia'), pm:7, r:0, d:'Instantânea' },
   { ...L('Fado', 'forca', 'Luz', 1, 'Magia'), pm:8, r:10, d:'1 minuto' },
   { ...L('Fissura I', 'impacto', 'Terra', 1, 'Magia'), pm:6, r:1, d:'1 rodada' },
-  { ...L('Fissura II', 'impacto', 'Terra', 1, 'Magia'), pm:6, r:1, d:'1 rodada' },
+  { ...L('Fissura II', 'impacto', 'Terra', 1, 'Magia'), pm:9, r:1, d:'1 rodada' },
   { ...L('Flecha de Sangue', 'impacto', 'Água', 0, 'Magia'), pm:6, r:0, d:'instantânea' },
   { ...L('Flecha Gélida', 'impacto', 'Água', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },
   { ...L('Fissura no Ar', 'impacto', 'Ar', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },

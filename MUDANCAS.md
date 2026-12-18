@@ -4,6 +4,15 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.23.1 — Fissura II Incomum, 9 PM · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
+
+- **Pedido do autor:** novo PDF "Alta Qualidade", com Fissura II Incomum e 9 PM na Tabela 7–1 e no verbete. O custo foi trocado em `src/efeitos.js`; a categoria não é usada pela extensão.
+- **Confirmações:** Palma de Thenebris II segue com 12 PM (como já estava). Redirecionar Ataque II segue com 12 PM.
+- **Testes:** passaram `npm run build`, `npm run docs`, os `teste/*.mjs` e o e2e (250 verificações).
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 0.23.0 — Livro de 18/12: magias e habilidades novas · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
 
 - **Fonte:** "Almas Impuras 2e - Alta Qualidade.pdf" enviado pelo autor em 18/12, comparado com o de 17/12. O APP foi feito antes, na Ficha 0.14.0.
