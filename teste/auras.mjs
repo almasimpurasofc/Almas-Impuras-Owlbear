@@ -61,5 +61,7 @@ assert.equal(E.locais.find(i => i.attachedTo === 'a').uniforms.find(x => x.name 
 itens[0] = tok('a', null);
 await D.aplica(itens); await lento();
 assert.deepEqual(E.locais.map(i => i.attachedTo), ['c']);
+// 0.28.1: o Owlbear recusa manifesto com descrição acima de 128 caracteres
+import('node:fs').then(fs=>{for(const f of ['manifest.json','manifest-iniciativa.json','manifest-auras.json']){const m=JSON.parse(fs.readFileSync('public/'+f,'utf8'));assert.ok(m.description.length<=128,f+' descrição com '+m.description.length);}});
 console.log('OK · Auras: 13 efeitos, círculo e quadrado na grade, desenho preso ao token e só o que mudou');
 void antes;

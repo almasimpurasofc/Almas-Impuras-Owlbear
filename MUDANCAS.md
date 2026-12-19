@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.28.1 — Manifesto das Auras aceito pelo Owlbear · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
+
+- **Erro (print do autor):** ao adicionar `manifest-auras.json`, o Owlbear recusou o manifesto: "description length must be less than or equal to 128 characters long". A descrição tinha mais de 128 caracteres.
+- **Correção:** a descrição foi encurtada para 114 caracteres. `teste/auras.mjs` agora confere o limite nos três manifestos.
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 0.28.0 — Nova extensão "Almas Impuras · Auras" · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
 
 - **Pedido do autor:** sistema de auras preso aos tokens, numa extensão própria com o botão no canto superior esquerdo do Owlbear. Link: `manifest-auras.json`.
