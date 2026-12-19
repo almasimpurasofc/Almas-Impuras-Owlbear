@@ -17,7 +17,7 @@ globalThis.performance={now:()=>hora};
 globalThis.setTimeout=(f,m)=>{hora+=m;f();};
 const t={id:'a',position:{x:150,y:350},visible:true,metadata:{}};
 const mapa=new Map([['b',{...t,id:'b',position:{x:650,y:350}}]]);
-assert.equal(BIBLIOTECA.filter(e=>e.c==='Magia').length,60);
+assert.equal(BIBLIOTECA.filter(e=>e.c==='Magia').length,61);
 assert.equal(new Set(BIBLIOTECA.map(e=>e.n)).size,BIBLIOTECA.length);
 for(const e of BIBLIOTECA){
   quadros=0;
@@ -26,7 +26,7 @@ for(const e of BIBLIOTECA){
     if(!itens.length)return;
     quadros++;
     const propria=['Ar','Água','Terra','Fogo','Eletricidade'].includes(e.el)||e.n.startsWith('Envolver Elemento');
-    if(propria&&e.n!=='Lufada de Vento'&&e.c==='Magia'){
+    if(propria&&e.n!=='Lufada de Vento'&&e.n!=='Prancha Telúrica'&&e.c==='Magia'){
       if(e.n==='Lanças de Terra')assert.ok(itens.length<=3);
       else assert.equal(itens.length,1);
       const [fx]=itens;
@@ -54,6 +54,7 @@ for(const e of BIBLIOTECA){
       assert.equal(plano[0].tok,'b');
       continue;
     }
+    if(e.n==='Prancha Telúrica'){assert.ok(plano.some(i=>i.tipo==='forma'&&i.tok==='a'));continue;}   // placa desenhada ao lado do conjurador
     if(/^Fissura I/.test(e.n))assert.ok(plano.length>0&&plano.every(i=>i.sksl==='poeira'&&i.w===100&&i.x%100===0&&i.y%100===0));
     assert.ok(plano.some(i=>i.tipo==='aura' && Number.isFinite(i.x) && Number.isFinite(i.y)),e.n);
   }
@@ -104,6 +105,16 @@ assert.ok(!BIBLIOTECA.some(e=>e.n==='Fissura'||e.n==='Flechas Rúnicas'));
   let max=0;E.ouv.locais=[it=>{if(it.length)max=Math.max(max,it.length);}];
   await animar(t,{n:'Lufada de Vento',k:'impacto',el:'Ar',id:'lf',alvos:[],pontos:[{x:600,y:300}]},mapa,100,{});
   assert.ok(max>=10,'lufada '+max);
+}
+// 0.24.2: Envolver Elemento dura 1 hora; Prancha Telúrica fica ao lado do conjurador; uma arma animada por portador
+assert.deepEqual(['Envolver Elemento I','Envolver Elemento II','Prancha Telúrica'].map(n=>{const e=BIBLIOTECA.find(x=>x.n===n);return [e.cont,e.r,e.pm];}),[[true,600,5],[true,600,8],[true,600,12]]);
+{
+  const plano=[];
+  continuos(plano,t,{efx:[{id:'pr',n:'Prancha Telúrica',k:'invoca',el:'Terra',r:600}]},mapa,100,{},new Map());
+  assert.ok(plano.some(i=>i.id.endsWith(':prancha')&&i.tipo==='forma'&&i.tok==='a'),'prancha');
+  const armas=[];
+  continuos(armas,t,{efx:[{id:'a1',n:'Lâmina de Fogo',k:'arma',el:'Fogo',r:5,alvos:['a']},{id:'a2',n:'Envolver Elemento I',k:'arma',el:'Terra',r:600,alvos:['a']}]},new Map([['a',t]]),100,{},new Map());
+  assert.ok(!armas.some(i=>i.id.includes(':conj:a1'))&&armas.some(i=>i.id.includes(':conj:a2')),'uma arma por portador: '+armas.map(i=>i.id).join());
 }
 const ant=paraToken({known:['Palma de Thenebris','Redirecionar Ataque','Palma de Thenebris I'],foco:['Palma de Thenebris'],dv:{m:['Redirecionar Ataque']}});
 assert.deepEqual([ant.app.mag,ant.app.foco,ant.app.dv.m],[['Palma de Thenebris I','Redirecionar Ataque I'],['Palma de Thenebris I'],['Redirecionar Ataque I']]);

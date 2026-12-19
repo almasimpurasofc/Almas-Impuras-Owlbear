@@ -447,8 +447,8 @@ servidor.listen(0, async () => {
     await abaMagias.locator('[data-aba=magias]').click();
     await abaMagias.locator('[data-mg="Lanças de Terra"]').first().click({timeout:4000});
     await p.waitForSelector('#miraTeste',{state:'attached',timeout:3500});
-    confere('60 magias e painel fechado para seleção',await p.evaluate(()=>window.__obr.fechou) &&
-      new Set(await abaMagias.locator('[data-mg]').evaluateAll(bs=>bs.map(b=>b.dataset.mg))).size===60);
+    confere('61 magias e painel fechado para seleção',await p.evaluate(()=>window.__obr.fechou) &&
+      new Set(await abaMagias.locator('[data-mg]').evaluateAll(bs=>bs.map(b=>b.dataset.mg))).size===61);
     await tocar(0);await tocar(1);await fimMira('sair');
     await abaMagias.locator('[data-aba=pers]').click();
     confere('cancelamento sem disparo',!(await disparos()).length);

@@ -4,6 +4,30 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.24.2 — Envolver Elemento de 1 hora, Prancha Telúrica e uma arma animada por portador · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
+
+- **Pedido do autor (páginas por imagem):**
+  - Envolver Elemento I e II duram 1 hora, com alcance Toque. Em `efeitos.js` ficam contínuas (`cont`, `r` 600). O desenho do Codex continua na conjuração.
+  - Nova **Prancha Telúrica** (Terra, 12 PM, 1 hora) em `efeitos.js` e `opcoes-magia.js`.
+- **Arma animada:**
+  - **pedido do autor:** as melhorias de arma se aglomeravam no mesmo personagem;
+  - **correção:** `continuos()` em `animacoes.js` (`melhoraArma`, `portadorDe`) desenha por portador só a mais recente: tipo `arma`, Arma Flamejante, Precisão Elétrica, Golpe Veloz e Lâmina de Fogo;
+  - as outras continuam ativas, com rodadas e regras, só não se empilham na tela;
+  - a Dança das Lâminas (Terra) não entra nessa regra.
+- **Prancha Telúrica, desenho provisório em formas vetoriais (a série de efeitos do Codex pode substituir):**
+  - na conjuração, a placa sobe do chão ao lado do conjurador com lascas em volta, sem o anel genérico no ponto tocado;
+  - durante a magia, a placa de 1,5 × 3 m fica presa ao token, com sombra e veios (`:prancha`, tipo `forma`);
+  - o arremesso de 6 m, o dano e o empurrão ficam com a mesa, como nas outras magias.
+- **Testes:**
+  - `teste/animacoes.mjs`: 61 magias, Envolver contínuo, placa presa ao token e uma arma por portador;
+  - a Prancha entra na exceção do teste de efeito único de Terra, como a Lufada;
+  - `custo.mjs`: 61; `e2e.cjs`: 61 magias;
+  - os resultados estão na linha de testes do commit.
+- **Pendência:** a imagem do Envolver Elemento II diz "Custo 5 PM", mas a Tabela 7–1 diz 8 PM. Fica 8 PM até o autor confirmar.
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 0.24.1 — Correções de Envolver Elemento, busca, Fissura II e Lufada de Vento · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
 
 - **Numeração:** feito como 0.23.3 em paralelo à 0.24.0 do Codex (animações de Lufada, Envolver Elemento, Fissura II e Eletricidade). Juntado por merge sem mudar os desenhos do Codex; a linha da largura em `areaConfigurada` era igual nos dois lados.

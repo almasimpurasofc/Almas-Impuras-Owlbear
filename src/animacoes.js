@@ -94,9 +94,15 @@ half4 main(float2 coord){
   a=min(.94,a+.56*veio+.26*degrau);
   return half4(half3(min(cor,vec3(1.))*a),half(a));
 }`;
+/* melhorias de arma (0.24.2): uma arma animada por portador, a mais recente; as outras continuam valendo, só não se empilham no desenho */
+const melhoraArma=e=>!Object.hasOwn(terra,e.n)&&(e.k==='arma'||e.k==='dv-ignis'||e.k==='dv-tonitrus'||e.n===VELOZ||e.n===LAMINA);
+const portadorDe=(e,origem)=>(Array.isArray(e.alvos)&&e.alvos[0])||origem.id;
 export function continuos(out,origem,f,visiveis,d,C,indices,formando){
   if(!f.efx?.length||C.efxv===false)return;
+  const armaVisivel=new Map();
+  for(const e of f.efx)if(melhoraArma(e))armaVisivel.set(portadorDe(e,origem),e.id);
   for(const e of f.efx){
+    if(melhoraArma(e)&&armaVisivel.get(portadorDe(e,origem))!==e.id)continue;
     const {de,cel,destinos,area}=dados(origem,e,visiveis,d);
     const [cor,luz]=coresEfx(e.el,f.mana);
     const id=origem.id+':conj:'+e.id;
@@ -126,6 +132,14 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
     if(cel.length)out.push({id:id+':chao',x:0,y:0,tipo:'forma',cmd:contornoCmd(cel,d),cor,borda:luz,bw:.016*d,opac:.16,z:.2,camada:'DRAWING'});
     if(e.n===LUFADA){
       if(cel.length)persistirVento(out,id,cel,d,area);
+      continue;
+    }
+    if(e.n==='Prancha Telúrica'){
+      // placa de pedra de 1,5 × 3 m flutuando ao lado do conjurador (segue o token)
+      const r=de.r||d/2,x0=r*1.08,cor0='#6a5236',rocha='#a8875c';
+      out.push({id:id+':sombra',tok:origem.id,x:de.x,y:de.y,tipo:'forma',cmd:pol([[x0+d*.12,-d*.82],[x0+d*1.04,-d*.82],[x0+d*1.04,d*1.18],[x0+d*.12,d*1.18]]),cor:'#000000',opac:.22,borda:'#000000',bw:0,z:.9});
+      out.push({id:id+':prancha',tok:origem.id,x:de.x,y:de.y,tipo:'forma',cmd:pol([[x0,-d],[x0+d*.92,-d*.96],[x0+d*.94,d],[x0+d*.04,d*.97]]),cor:cor0,opac:.88,borda:rocha,bw:d*.035,z:1});
+      out.push({id:id+':veios',tok:origem.id,x:de.x,y:de.y,tipo:'forma',cmd:[...pol([[x0+d*.2,-d*.6],[x0+d*.46,-d*.2],[x0+d*.38,d*.3],[x0+d*.66,d*.72]],false),...pol([[x0+d*.7,-d*.78],[x0+d*.56,-d*.3]],false)],cor:cor0,opac:0,borda:'#e0c48e',bw:d*.02,z:1.1});
       continue;
     }
     // O contorno continua no chão. Só os beneficiários na área recebem a aura.
@@ -241,6 +255,14 @@ function quadro(n,k,de,p,d,t,cel,cores,area){
     });
     add(pol(pontos,false),base,0,base,.115,fim);
     add(pol(pontos,false),base,0,luz,.036,fim);
+  }else if(n==='Prancha Telúrica'){
+    // a placa sobe do chão ao lado do conjurador, com lascas girando em volta
+    const q=limite(t/.55),r=de.r||d/2,x0=de.x+r*1.08,sub=(1-q*q)*d*.9;
+    add(pol([[x0,de.y-d+sub],[x0+d*.92,de.y-d*.96+sub],[x0+d*.94,de.y+d],[x0+d*.04,de.y+d*.97]]),'#6a5236',.88,'#e0c48e',.03,fim);
+    for(let j=0;j<6;j++){
+      const a=j*tau/6+t*3.2,rr=d*(.35+.85*q);
+      add(mover(estilhaço,x0+d*.47+rr*Math.cos(a),de.y+rr*.55*Math.sin(a),a,d*.6),'#7a5b3a',.92,'#c9a46a',.012,fim*(1-.6*q));
+    }
   }else if(n===LUFADA&&cel.length>=2){
     // A largura par desloca o centro em meia casa. Partir do primeiro
     // par da mira, mesmo que o conjurador tenha se movido após confirmar.
@@ -304,7 +326,7 @@ function quadro(n,k,de,p,d,t,cel,cores,area){
       }
     }
   }
-  add(arco(p.x,p.y,d*(.1+.77*impacto)),base,0,luz,.045,fim*impacto);
+  if(n!=='Prancha Telúrica')add(arco(p.x,p.y,d*(.1+.77*impacto)),base,0,luz,.045,fim*impacto);
   return partes;
 }
 

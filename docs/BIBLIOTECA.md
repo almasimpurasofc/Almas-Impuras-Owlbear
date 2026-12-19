@@ -78,7 +78,7 @@ Shader `EFX_SKSL` em `src/efeitos.js` (uniforme `k`).
 | 7 | impacto | Impacto / ataque mágico | Onda de choque e faíscas. |
 | 8 | arma | Arma encantada | Arco de energia girando em volta. |
 
-## Efeitos de magias, habilidades e talentos (120)
+## Efeitos de magias, habilidades e talentos (121)
 Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada; senão toca uma vez para toda a mesa.
 
 | Nome | Origem | Tipo | Elemento | Contínuo |
@@ -102,8 +102,8 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Dança das Lâminas | Magia | Arma encantada | Terra | sim |
 | Deteriorar Ferimento | Magia | Enfraquecimento | Água | sim |
 | Espírito da Sorte | Magia | Fortalecimento | Luz | sim |
-| Envolver Elemento I | Magia | Arma encantada | mana do personagem |  |
-| Envolver Elemento II | Magia | Arma encantada | mana do personagem |  |
+| Envolver Elemento I | Magia | Arma encantada | mana do personagem | sim |
+| Envolver Elemento II | Magia | Arma encantada | mana do personagem | sim |
 | Equinócio | Magia | Invocação | Luz | sim |
 | Escudo Pétreo | Magia | Escudo / barreira | Terra | sim |
 | Espelho Negro | Magia | Teletransporte / portal | Trevas |  |
@@ -134,6 +134,7 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Portal do Destino | Magia | Teletransporte / portal | Trevas |  |
 | Redirecionar Ataque I | Magia | Teletransporte / portal | Trevas |  |
 | Redirecionar Ataque II | Magia | Teletransporte / portal | Trevas |  |
+| Prancha Telúrica | Magia | Invocação | Terra | sim |
 | Retorno | Magia | Impacto / ataque mágico | Ar |  |
 | Sede Carmesim | Magia | Cura | Água |  |
 | Taqat Thenebris I | Magia | Impacto / ataque mágico | Trevas |  |

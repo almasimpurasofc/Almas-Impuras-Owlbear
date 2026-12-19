@@ -3,7 +3,7 @@ import {BIBLIOTECA} from '../src/efeitos.js';
 import {dadosCusto,calcular,ajustes} from '../src/custo.js';
 import {paraToken} from '../src/app-ficha.js';
 const magias=BIBLIOTECA.filter(x=>x.c==='Magia');
-assert.equal(magias.length,60);
+assert.equal(magias.length,61);
 // Foco guardado com o nome antigo ainda vale para a versão I.
 assert.ok(dadosCusto(magias.find(x=>x.n==='Palma de Thenebris I'),{app:{foco:['Palma de Thenebris']}},{}).foco);
 for(const m of magias)assert.ok(Number.isInteger(m.pm)&&m.pm>0);

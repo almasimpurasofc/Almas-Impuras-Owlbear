@@ -49,8 +49,8 @@ export const BIBLIOTECA = [
   { ...L('Deteriorar Ferimento', 'fraco', 'Água', 1, 'Magia'), pm:7, r:1, d:'1 rodada' },
   { ...L('Espírito da Sorte', 'forca', 'Luz', 1, 'Magia'), pm:6, r:10, d:'Concentração, 1 minuto' },
   /* Envolver Elemento: só na Tabela 7–1 do livro de 18/12 (Vários Elementos), ainda sem verbete; visual de arma envolvida na mana */
-  { ...L('Envolver Elemento I', 'arma', '', 0, 'Magia'), pm:5, r:0, d:'—' },
-  { ...L('Envolver Elemento II', 'arma', '', 0, 'Magia'), pm:8, r:0, d:'—' },
+  { ...L('Envolver Elemento I', 'arma', '', 1, 'Magia'), pm:5, r:600, d:'1 hora' },
+  { ...L('Envolver Elemento II', 'arma', '', 1, 'Magia'), pm:8, r:600, d:'1 hora' },
   { ...L('Equinócio', 'invoca', 'Luz', 1, 'Magia'), pm:7, r:10, d:'Concentração, 1 minuto' },
   { ...L('Escudo Pétreo', 'escudo', 'Terra', 1, 'Magia'), pm:6, r:1, d:'1 rodada' },
   { ...L('Espelho Negro', 'tele', 'Trevas', 0, 'Magia'), pm:6, r:0, d:'Instantânea' },
@@ -81,6 +81,7 @@ export const BIBLIOTECA = [
   { ...L('Portal do Destino', 'tele', 'Trevas', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },
   { ...L('Redirecionar Ataque I', 'tele', 'Trevas', 0, 'Magia'), pm:8, r:0, d:'Instantânea' },
   { ...L('Redirecionar Ataque II', 'tele', 'Trevas', 0, 'Magia'), pm:12, r:0, d:'Instantânea' },
+  { ...L('Prancha Telúrica', 'invoca', 'Terra', 1, 'Magia'), pm:12, r:600, d:'1 hora' },
   { ...L('Retorno', 'impacto', 'Ar', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },
   { ...L('Sede Carmesim', 'cura', 'Água', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },
   { ...L('Taqat Thenebris I', 'impacto', 'Trevas', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },
