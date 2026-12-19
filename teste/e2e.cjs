@@ -54,7 +54,8 @@ servidor.listen(0, async () => {
       const observarPassagem=p=>p.evaluate(()=>{
         const E=window.__obr;
         const casos=[['Aprimorar Força','forca:trevas',1],['Portal','portas:trevas',2],
-          ['Espírito da Sorte','sorte:luz',1],['Lâmina de Fogo','fogo:fogo',1]];
+          ['Espírito da Sorte','sorte:luz',1],['Lâmina de Fogo','fogo:fogo',1],
+          ['Invocar Espírito da Natureza I','inv:natureza',1]];
         E.passagem=casos.map(()=>({iniciou:false,vazios:0,ativos:0}));
         E.observa=locais=>casos.forEach(([nome,id,total],i)=>{
           const a=E.passagem[i], abertos=locais.filter(x=>x.name===nome).length;
@@ -69,20 +70,25 @@ servidor.listen(0, async () => {
         {n:'Aprimorar Força',id:'forca',alvos:['t1'],r:600},
         {n:'Portal',id:'portas',pontos:[{x:75,y:75},{x:675,y:375}],r:1},
         {n:'Espírito da Sorte',id:'sorte',alvos:['t1'],r:10},
-        {n:'Lâmina de Fogo',id:'fogo',alvos:['t2'],r:5}
+        {n:'Lâmina de Fogo',id:'fogo',alvos:['t2'],r:5},
+        {n:'Invocar Espírito da Natureza I',id:'inv',besta:'Mares',mana:'Água',pontos:[{x:225,y:225}],r:600}
       ]);
-      await emite(mestre,'itens');await replicar();await espera(1370);
+      await emite(mestre,'itens');await replicar();await espera(2080);
       for(const p of [mestre,jogador]){
         const sinais=await p.evaluate(()=>{
           const E=window.__obr;
           E.ouv.locais=E.ouv.locais.filter(f=>f!==E.observa);
           return E.passagem;
         });
-        confere('abertura contínua em Trevas, Luz e Fogo para '+(p===mestre?'GM':'jogador'),
-          sinais.every((s,i)=>s.iniciou&&!s.vazios&&s.ativos===[1,2,1,1][i]),JSON.stringify(sinais));
+        confere('abertura contínua em Trevas, Luz, Fogo e Natureza para '+(p===mestre?'GM':'jogador'),
+          sinais.every((s,i)=>s.iniciou&&!s.vazios&&s.ativos===[1,2,1,1,1][i]),JSON.stringify(sinais));
       }
       await mestre.evaluate(()=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].efx=[]);
-      await emite(mestre,'itens');await replicar();await espera(580);
+      await emite(mestre,'itens');await replicar();await espera(950);
+      for(const p of [mestre,jogador]){
+        confere('dispensa do espírito em '+(p===mestre?'GM':'jogador'),await p.evaluate(()=>!window.__obr.locais.some(i=>
+          i.id.startsWith('t2:conj:inv:')||i.name==='Invocar Espírito da Natureza I')));
+      }
       const terraAtiva=p=>p.evaluate(()=>window.__obr.locais.filter(i=>i.id.startsWith('t2:conj:')&&i.id.endsWith(':terra')).map(i=>[i.id,i.attachedTo,i.uniforms[0].value].join('/')).sort().join());
       await mestre.evaluate(()=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].efx=[
         {n:'Dança das Lâminas',k:'arma',id:'dan',r:1,laminas:3},

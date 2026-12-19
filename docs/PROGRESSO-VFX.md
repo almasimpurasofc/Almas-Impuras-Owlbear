@@ -1,6 +1,24 @@
 # Retomada dos VFX de Almas Impuras
 
-**Ponto de parada em 0.26.0** — Luz 51–53 implementada. Aguardar o teste da mesa antes da magia variável 54, Invocar Espírito da Natureza I. Criação continua reservada. Manter este arquivo, CLAUDE.md e MUDANCAS.md em dia.
+**Ponto de parada em 0.27.0** — A etapa 54 conclui a lista de efeitos aprovada. Aguardar o teste da mesa. Criação continua reservada. Manter este arquivo, CLAUDE.md e MUDANCAS.md em dia.
+
+## Invocar Espírito da Natureza I · 0.27.0
+
+[Prévia animada das cinco combinações](natureza-027.webp). Os desenhos usam os shaders da extensão no Skia. A prévia abrevia a fase ativa.
+
+| Besta | Mana | O que observar |
+| --- | --- | --- |
+| Céus | Ar | O falcão estende as asas e duas correntes de vento circulam as penas. |
+| Céus | Eletricidade | Descargas ramificadas atravessam as asas. |
+| Planícies | Fogo | O lobo firma as patas e a juba arde. |
+| Planícies | Terra | Rochas flutuam junto aos ombros e veios pulsam nas patas. |
+| Mares | Água | A arraia ondula a cauda e as nadadeiras entre bolhas e ondas. |
+
+Na mesa, escolha a besta, a mana e uma casa livre a até 6 m. Confirme os PM e acompanhe a conjuração como mestre e jogador. Mova o conjurador. O espírito permanece na casa selecionada. Entre de novo durante a concentração e confira que a abertura não se repete. Encerre o efeito e verifique se toda a energia se dissipa.
+
+As silhuetas representam os ambientes descritos nas páginas 92–94. A escolha do animal pela mesa continua livre. A extensão preserva a duração da ficha e não cria uma criatura com estatísticas ou iniciativa.
+
+O teste de dois clientes em Chromium observa a transição e a remoção com o SDK simulado. No Skia, o quadro final da abertura e o primeiro da fase ativa com tempo zero coincidiram nas cinco formas a 84 e 168 pixels. Falta validar em aparelho físico e sala real.
 
 ## Luz e continuidade em 0.26.0
 

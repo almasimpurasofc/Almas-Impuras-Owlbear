@@ -1,3 +1,4 @@
+import {NATUREZA,continuosNatureza} from '../src/vfx-natureza.js';
 /* node teste/animacoes.mjs — simula o relógio de 25 fps e inspeciona as geometrias geradas. */
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
@@ -22,10 +23,11 @@ assert.equal(new Set(BIBLIOTECA.map(e=>e.n)).size,BIBLIOTECA.length);
 for(const e of BIBLIOTECA){
   quadros=0;
   const ev={...e,id:'teste',alvos:magiaDe(e.n)?[]:['b'],pontos:[{x:600,y:300}]};
+  if(e.n===NATUREZA)Object.assign(ev,{besta:'Céus',mana:'Ar',alvos:[]});
   E.ouv.locais=[itens=>{
     if(!itens.length)return;
     quadros++;
-    const propria=['Ar','Água','Terra','Fogo','Eletricidade','Trevas','Luz'].includes(e.el)||e.n.startsWith('Envolver Elemento');
+    const propria=e.n===NATUREZA||['Ar','Água','Terra','Fogo','Eletricidade','Trevas','Luz'].includes(e.el)||e.n.startsWith('Envolver Elemento');
     if(propria&&e.n!=='Lufada de Vento'&&e.c==='Magia'){
       if(e.n==='Lanças de Terra')assert.ok(itens.length<=3);
       else if(e.n==='Fado')assert.equal(itens.length,3);
@@ -257,3 +259,46 @@ for(const grau of ['I','II'])for(const ang of [0,45,90,135,180,225,270,315]){
   if(ang%90===0)assert.ok(fx.width*fx.height<600*600*.65);
 }
 console.log('OK · Luz solar e lunar, marca oculta e recorte do redirecionamento em oito direções');
+
+// A casa é da invocação e permanece fixa mesmo se o conjurador andar.
+const espiritos=new Set(),aberturas=new Set();
+for(const [besta,mana] of [['Céus','Ar'],['Céus','Eletricidade'],['Planícies','Fogo'],['Planícies','Terra'],['Mares','Água']]){
+  const ev={id:'inv',n:NATUREZA,besta,mana,pontos:[{x:-225,y:75}],r:600};
+  function plano(e,origem=t,formando=false,C={}){
+    const out=[];
+    continuos(out,origem,{efx:[e]},mapa,100,C,new Map(),formando?new Set(['a:conj:inv']):undefined);
+    return out;
+  }
+  const lista=plano(ev);
+  assert.equal(lista.length,1);
+  const [fixo]=lista;
+  assert.equal(fixo.x+fixo.w/2,-225);
+  assert.equal(fixo.y+fixo.w/2,75);
+  assert.equal(fixo.tok,undefined);
+  assert.deepEqual(plano(ev,{...t,position:{x:0,y:-900}}),lista);
+  assert.deepEqual(plano({...ev,el:mana,mana:undefined}),lista);
+  assert.deepEqual(plano(ev,t,true),[]);
+  assert.deepEqual(plano(ev,t,false,{efxv:false}),[]);
+  assert.deepEqual(plano({...ev,pontos:[]}),[]);
+  assert.deepEqual(plano({...ev,mana:'Trevas'}),[]);
+  assert.match(continuosNatureza[fixo.sksl],/uniform float time/);
+  espiritos.add(continuosNatureza[fixo.sksl]);
+  for(const fim of [false,true]){
+    const frames=[];
+    E.ouv.locais=[itens=>{
+      if(!itens.length)return;
+      assert.equal(itens.length,1);
+      frames.push(itens[0]);
+    }];
+    await animar(t,{...ev,encerrarNatureza:fim},mapa,100,{qual:'desempenho'});
+    assert.ok(frames.length>19);
+    assert.deepEqual(frames[0].position,{x:fixo.x,y:fixo.y});
+    assert.equal(frames[0].width,fixo.w);
+    assert.equal(frames[0].uniforms.find(v=>v.name==='fim').value,Number(fim));
+    aberturas.add(frames[0].sksl);
+    assert.equal(E.locais.length,0);
+  }
+}
+assert.equal(espiritos.size,5);
+assert.equal(aberturas.size,5);
+console.log('OK · cinco espíritos distintos, casa fixa, formação, concentração e dispensa');

@@ -1,3 +1,4 @@
+import {NATUREZA,continuosNatureza} from './vfx-natureza.js';
 import {VELOZ,velozAtivo} from './vfx-armas.js';
 import {LUFADA,vento} from './vfx-ar.js';
 import {LAMINA,continuosFogo} from './vfx-fogo.js';
@@ -296,7 +297,7 @@ function constroi(it, fr) {
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
   if (it.tipo === 'aura') {
-    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.h??it.w).sksl(shadersMod[it.sksl] || continuosFogo[it.sksl] || continuosTerra[it.sksl] || continuosTrevas[it.sksl] || continuosLuz[it.sksl] || continuosAgua[it.sksl] || { [VELOZ]:velozAtivo, [LUFADA]:vento, tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.h??it.w).sksl(shadersMod[it.sksl] || continuosFogo[it.sksl] || continuosTerra[it.sksl] || continuosTrevas[it.sksl] || continuosLuz[it.sksl] || continuosNatureza[it.sksl] || continuosAgua[it.sksl] || { [VELOZ]:velozAtivo, [LUFADA]:vento, tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;
@@ -363,14 +364,14 @@ function sustentar(id,controle){
   });
 }
 let anterioresSustentados;
-const sustentado=n=>Object.hasOwn(luz,n)||Object.hasOwn(continuosTrevas,n)||n===VELOZ||n===LAMINA||n===AJUDANTE||ehFissura(n)||Object.hasOwn(continuosTerra,n);
+const sustentado=n=>n===NATUREZA||Object.hasOwn(luz,n)||Object.hasOwn(continuosTrevas,n)||n===VELOZ||n===LAMINA||n===AJUDANTE||ehFissura(n)||Object.hasOwn(continuosTerra,n);
 function vigiarSustentados(itens){
   const atuais=new Map();
   let visiveis,porId;
   function tocar(t,e,sinal,fim=false,passar){
     if(C.efxv===false||!t?.metadata?.[META]||(!t.visible&&papel!=='GM')||visao(t,fichaDe(t),papel,sala)==='nada')return;
     visiveis??=new Map(itens.filter(i=>i.visible||papel==='GM').map(i=>[i.id,i]));
-    const chave=Object.hasOwn(luz,e.n)?'encerrarLuz':Object.hasOwn(continuosTrevas,e.n)?'encerrarTrevas':e.n===LAMINA?'encerrarFogo':e.n===VELOZ?'encerrarVeloz':'encerrarTerra';
+    const chave=e.n===NATUREZA?'encerrarNatureza':Object.hasOwn(luz,e.n)?'encerrarLuz':Object.hasOwn(continuosTrevas,e.n)?'encerrarTrevas':e.n===LAMINA?'encerrarFogo':e.n===VELOZ?'encerrarVeloz':'encerrarTerra';
     return animar(t,{...e,[chave]:fim},visiveis,dpi,C,sinal,passar);
   }
   for(const t of itens)for(const e of t.metadata?.[META]?.efx||[]){

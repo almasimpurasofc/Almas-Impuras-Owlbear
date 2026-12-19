@@ -1,4 +1,5 @@
 // Quadros vetoriais no cliente. Nenhuma trajetória é gravada como item da cena.
+import {NATUREZA,janelasNatureza,persistirNatureza} from './vfx-natureza.js';
 import {armas,janelaArma,VELOZ,persistirVeloz} from './vfx-armas.js';
 import {luz as magiasLuz,janelasLuz,persistirLuz} from './vfx-luz.js';
 import {trevas,janelasTrevas,persistirTrevas} from './vfx-trevas.js';
@@ -110,6 +111,10 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
     const {de,cel,destinos,area}=mira;
     const [cor,luz]=coresEfx(e.el,f.mana);
     const id=origem.id+':conj:'+e.id;
+    if(e.n===NATUREZA){
+      if(!formando?.has(id))persistirNatureza(out,id,e,mira,d);
+      continue;
+    }
     if(Object.hasOwn(magiasLuz,e.n)){
       if(cel.length)out.push({id:id+':chao',x:0,y:0,tipo:'forma',cmd:contornoCmd(cel,d),cor,borda:luz,bw:.016*d,opac:.16,z:.2,camada:'DRAWING'});
       persistirLuz(out,id,e,mira,d,visiveis,formando?.has(id));
@@ -306,9 +311,10 @@ export async function animar(t,e,tokens,d,C,sinal,sustentar){
   const deArma=Object.hasOwn(armas,e.n);
   const deTrevas=Object.hasOwn(trevas,e.n);
   const deLuz=Object.hasOwn(magiasLuz,e.n);
-  if(deLuz||deTrevas||e.n===PRANCHA_N||deFogo||deArma||Object.hasOwn(terra,e.n)){
+  if(e.n===NATUREZA||deLuz||deTrevas||e.n===PRANCHA_N||deFogo||deArma||Object.hasOwn(terra,e.n)){
     const mana=deArma?fichaDe(t)?.mana:null;
-    const itens=deLuz?janelasLuz(e,mira,d):
+    const itens=e.n===NATUREZA?janelasNatureza(e,mira,d):
+      deLuz?janelasLuz(e,mira,d):
       deTrevas?janelasTrevas(e,mira,d):
       e.n===PRANCHA_N?janelaPrancha(e,t,d,mira.pontos):
       deArma?[janelaArma(e,de,destinos[0],d,mana,coresEfx(e.el,mana))]:

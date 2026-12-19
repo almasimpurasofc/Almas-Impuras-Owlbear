@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.27.0 — Invocar Espírito da Natureza I · Codex · main · 2026-12-19
+
+- Cinco animações de mana variável na casa escolhida. Céus ganha um falcão de Ar ou Eletricidade, Planícies um lobo de Fogo ou Terra e Mares uma arraia de Água.
+- Cada cliente monta uma superfície local por invocação. O último quadro aguarda a camada contínua. Ao encerrar a magia, a silhueta se desfaz. Permanecem as regras de custo, duração, visibilidade e seleção.
+- [Prévia das cinco formas](docs/natureza-027.webp) e [roteiro para testar na mesa](docs/PROGRESSO-VFX.md). Conferir fluidez no celular físico.
+
+---
+
 ## 0.26.0 — Continuidade das conjurações, desempenho e Luz · Codex · main · 2026-12-19
 
 - A abertura aguarda a montagem do desenho persistente. Vale para Trevas, Luz, Golpe Veloz, Lâmina de Fogo e efeitos sustentados de Terra. O Ajudante já mostra os fragmentos no fim da formação e a Prancha espera a peça compartilhada, com limite de segurança. Preservadas a travessia, as setas e a expulsão de Portal.
