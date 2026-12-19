@@ -26,8 +26,9 @@ export async function apagaArea(id) { await OBR.scene.items.deleteItems([id]); }
 const corMana = t => { const f = fichaDe(t), el = f && f.mana && f.mana[0]; return el ? coresArea({ el })[0] : '#b48cff'; };
 
 /* ---------- prévia (itens locais): fila que só aplica a última ---------- */
-let pvTem = false, pvChave = '', pvFila, pvOcupado = false;
-function previa(p) { pvFila = p; if (!pvOcupado) rodaPrevia(); }
+let pvTem = false, pvChave = '', pvFila, pvOcupado = false, pvSig = {};
+function previa(p) { if (!p) limpaEsp(); pvFila = p; if (!pvOcupado) rodaPrevia(); }
+let limpaEsp = () => { };
 async function rodaPrevia() {
   pvOcupado = true;
   try {
@@ -44,12 +45,17 @@ async function rodaPrevia() {
         .position({ x: tx - tw / 2, y: ty - fs * 0.75 }).layer('TEXT').disableHit(true).build();
       const l = buildPath().id(PV + ':l').commands(linha ? [[Command.MOVE, linha[0], linha[1]], [Command.LINE, linha[2], linha[3]]] : [[Command.MOVE, 0, 0]])
         .fillOpacity(0).strokeColor(fora ? '#ff5a6a' : '#fff1d6').strokeOpacity(linha ? 0.9 : 0).strokeWidth(w * 0.8).strokeDash([w * 3, w * 2]).layer('DRAWING').disableHit(true).build();
-      if (!pvTem) { pvTem = true; await OBR.scene.local.addItems([a, l, t]).catch(() => { pvTem = false; }); continue; }
+      const sig = { [a.id]: JSON.stringify([a.position, a.commands, a.style]), [t.id]: JSON.stringify([t.position, txt, fora]), [l.id]: JSON.stringify([l.commands, l.style]) };
+      if (!pvTem) { pvTem = true; pvSig = sig; await OBR.scene.local.addItems([a, l, t]).catch(() => { pvTem = false; }); continue; }
+      // 0.25.2: só vai ao SDK o que mudou (o texto e a linha costumam ficar iguais entre dois quadrados)
+      const ids = Object.keys(sig).filter(k => pvSig[k] !== sig[k]);
+      pvSig = sig;
+      if (!ids.length) continue;
       const nv = { [a.id]: a, [t.id]: t, [l.id]: l };
-      await OBR.scene.local.updateItems([a.id, t.id, l.id], d => d.forEach(x => {
+      await OBR.scene.local.updateItems(ids, d => d.forEach(x => {
         const n = nv[x.id]; x.position = n.position;
         if (n.type === 'PATH') { x.commands = n.commands; x.style = n.style; } else { x.text.plainText = n.text.plainText; x.text.style.fillColor = n.text.style.fillColor; }
-      }), true).catch(() => { pvTem = false; pvChave = ''; });
+      }), true).catch(() => { pvTem = false; pvChave = ''; pvSig = {}; });
     }
   } finally { pvOcupado = false; }
 }
@@ -72,7 +78,13 @@ export async function ferramentaAreas(ctx) {
       cjCache = it && podeOrigem(it) ? it : null;
     } catch (e) { }
   };
-  const recente = () => { if (Date.now() - lidoEm > 600) atualiza(); };
+  /* 0.25.2: tokens e seleção chegam pelos avisos do Owlbear (sem ler a cena inteira a cada movimento do ponteiro) */
+  let vivo = false, selId = null;
+  const filtraTok = its => its.filter(i => tokenOk(i) && (i.visible || ctx.papel() === 'GM'));
+  const conj = () => { const it = selId && tokCache.find(t => t.id === selId); cjCache = it && podeOrigem(it) ? it : null; };
+  OBR.scene.items.onChange(its => { tokCache = filtraTok(its); lidoEm = Date.now(); vivo = true; conj(); });
+  OBR.player.onChange(pl => { selId = (pl.selection || [])[0] || null; conj(); });
+  const recente = () => { if (!vivo && Date.now() - lidoEm > 600) atualiza(); };
   const cruz = p => [Math.round(p.x / D()), Math.round(p.y / D())];        // cruzamento mais perto (em quadrados)
   const emQ = p => [p.x / D(), p.y / D()];
 
@@ -130,8 +142,14 @@ export async function ferramentaAreas(ctx) {
   };
 
   /* prévia da espec: área, rótulo (nome · tamanho · quantos na área · alcance) e linha até o conjurador */
+  let ultEsp = '';
+  limpaEsp = () => { ultEsp = ''; };
   const mostra = e => {
-    if (!e) return previa(null);
+    if (!e) { ultEsp = ''; return previa(null); }
+    // a mesma espec (mesmos quadrados, mesmo conjurador e tokens) não refaz quadrados, contagem nem contorno
+    const esp = JSON.stringify(e) + '|' + lidoEm;
+    if (esp === ultEsp) return;
+    ultEsp = esp;
     const { m, P } = relativa(e), cel = celulas(m), d = D(), M = mc();
     if (!cel.length) return previa(null);
     const S = new Set(cel.map(([i, j]) => (i + P[0]) + ',' + (j + P[1])));
@@ -193,7 +211,7 @@ export async function ferramentaAreas(ctx) {
     const aperta = async ev => {
       if (arr || f === 'livre') return;
       const p = ev.pointerPosition, st = arr = { ini: p, blk: null, cj: null, livre: !magia(f) && !opcoes().man, movido: false, pronto: false };
-      if (Date.now() - lidoEm > 300) await atualiza();
+      if (!vivo) await atualiza();
       const it = await alvoDe(ev), cj = it && podeOrigem(it) ? it : cjCache;
       const sai = (f === 'reta' || f === 'cone' || f === 'retangulo' || f === 'emanacao') && cj && (it === cj || f === 'emanacao');
       Object.assign(st, { blk: sai ? blocoToken(cj, D()) : null, cj, pronto: true });
@@ -234,14 +252,14 @@ export async function ferramentaAreas(ctx) {
       async onToolClick(c, ev) {
         if (Date.now() - ignoraClique < 400) return false;
         if (f === 'livre') {
-          if (!livre) { await atualiza(); livre = { pts: [], de: cjCache ? cjCache.id : '' }; }
+          if (!livre) { if (!vivo) await atualiza(); livre = { pts: [], de: cjCache ? cjCache.id : '' }; }
           const p = cruz(ev.pointerPosition), ul = livre.pts[livre.pts.length - 1];
           if (ul && ul[0] === p[0] && ul[1] === p[1]) return false;   // o duplo toque não repete o canto
           livre.pts.push(p); mostraLivre();
           return false;
         }
         if (f === 'reta' || f === 'cone' || f === 'retangulo') return false;   // precisa arrastar
-        await atualiza();
+        if (!vivo) await atualiza();
         if (f === 'emanacao') {
           const it = await alvoDe(ev), cj = it && podeOrigem(it) ? it : cjCache;
           if (!cj) { OBR.notification.show('Emanação: toque no seu personagem (ou selecione-o antes).', 'WARNING'); return false; }

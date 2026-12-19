@@ -370,14 +370,24 @@ servidor.listen(0, async () => {
     const canal='br.almasimpuras/regua/linha';
     const olho=()=>p.evaluate(()=>window.__obr.acoesF['br.almasimpuras/regua/olho'].onClick());
     const mensagens=()=>p.evaluate(c=>window.__obr.msgs.filter(([k])=>k===c).map(([,m])=>m),canal);
-    confere('régua começa privada, sem mensagens',(await mensagens()).length===0);
-    await medir([-5,-5],[-3,-3]); await olho(); await espera(120);
+    // 0.25.2: a régua começa visível para toda a mesa (pedido do autor)
+    confere('régua começa visível para a mesa e some ao soltar',(await mensagens()).length>0&&(await mensagens()).at(-1).linha===null);
+    await medir([-5,-5],[-3,-3]); await espera(120);
     const pacote=(await mensagens()).at(-1);
     confere('olho aberto transmite só a medição',pacote.linha.distancia===3 &&
       Object.keys(pacote.linha).sort().join()==='custo,distancia,u,v,x,y');
     const remoto=(id,data)=>p.evaluate(([c,connectionId,data])=>window.__obrEmite('msg:'+c,{connectionId,data}),[canal,id,data]);
     const linhas=()=>p.evaluate(c=>window.__obr.locais.filter(i=>i.id.startsWith(c+'/')&&i.id.endsWith('/valor')).map(i=>i.text.plainText),canal);
     await remoto('a',pacote);await remoto('b',pacote);await espera(80);
+    {
+      // 0.25.2: a régua remota desliza até o sinal novo (sem pular) e termina exatamente nele
+      const novo={linha:{...pacote.linha,u:pacote.linha.u+600},seq:pacote.seq+1};
+      const ponta=()=>p.evaluate(c=>window.__obr.locais.find(i=>i.id===c+'/c/regua/metros/fio'||i.id===c+'/c/fio')?.commands[1][1],canal);
+      await remoto('c',pacote);await espera(60);
+      const x0=await ponta();await remoto('c',novo);await espera(30);const x1=await ponta();await espera(400);const x2=await ponta();
+      confere('régua dos outros desliza entre os sinais e termina no ponto certo',x0===pacote.linha.u&&x2===novo.linha.u&&x1>x0&&x1<=x2,JSON.stringify([x0,x1,x2]));
+      await remoto('c',{linha:null,seq:novo.seq+1});await espera(60);
+    }
     confere('duas réguas remotas independentes e uma local',(await linhas()).join()==='4,5 m,4,5 m'&&await valor()==='4,5 m');
     await olho();
     const fim=(await mensagens()).at(-1);

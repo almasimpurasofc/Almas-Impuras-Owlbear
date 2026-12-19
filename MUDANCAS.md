@@ -4,6 +4,28 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.25.2 — Régua fluida e visível para a mesa; ferramenta de áreas mais leve · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
+
+- **Régua visível por padrão (pedido do autor; muda a decisão da 0.10.x de começar com o olho fechado):**
+  - O olho começa aberto e todos da mesa veem a régua.
+  - A escolha do olho fica guardada no aparelho (`localStorage['ai-obr:regua-publica']`) e não volta a fechar ao trocar de cena.
+- **Régua dos outros jogadores sem travar (`regua.js`):**
+  - Os sinais saem a cada 50 ms (antes eram 80 ms).
+  - Quem recebe desliza a linha entre um sinal e outro (`anima`, passos de 22 ms) em vez de pular, e termina exatamente no último ponto.
+  - O renderizador só manda ao SDK os itens que mudaram; o texto e a placa só mudam quando o valor muda.
+  - Os prazos usam `depois()` (`src/relogio.js` + `relogio-worker.js`): um setTimeout com reserva num Worker, no padrão do relógio de reserva do Codex, porque os timers do iframe de fundo atrasam em alguns celulares.
+- **Ferramenta de áreas (`ferramenta-areas.js`):**
+  - Os tokens e a seleção chegam pelos avisos do Owlbear (`scene.items.onChange`, `player.onChange`). Antes a cena inteira era lida a cada 600 ms enquanto o ponteiro se movia, e a cada toque.
+  - A mesma espec não refaz quadrados, contagem nem contorno.
+  - A prévia só manda ao SDK o item que mudou (área, rótulo ou linha).
+- **Testes:**
+  - `e2e.cjs` com a régua começando visível e a régua remota que desliza e termina no ponto certo;
+  - `node teste/*.mjs`: `Tudo certo (266)`.
+- **Falta medir:** numa sala real com jogadores no celular.
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 0.25.1 — Portal: lados por deslize, setas e travessia · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
 
 - **Pedido do autor, escolher os lados na mira (`conjurar.js`, modo da mira):**

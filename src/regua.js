@@ -2,6 +2,7 @@ import OBR, { Command, buildPath, buildText } from '@owlbear-rodeo/sdk';
 import { ID } from './comum.js';
 import { extraTerreno } from './terreno.js';
 import { dist35 } from './areas.js';
+import { depois } from './relogio.js';
 
 const ferramenta = ID + '/regua', modo = ferramenta + '/metros';
 export const metrosVoo = q => String(q * 1.5).replace('.', ',') + ' m';
@@ -40,8 +41,9 @@ function desenho({distancia,custo},D,{x:X,y:Y},{x:U,y:V},prefixo=modo) {
 }
 
 // Cada conexão tem seu próprio desenho temporário e sua própria fila.
+const assina=i=>JSON.stringify([i.position,i.commands||i.text?.plainText,i.text?.width]);
 function renderizador() {
-  let fila,ocupado=false,ids=[];
+  let fila,ocupado=false,ids=[],feitos=new Map();
   // Agrupa movimentos rápidos sem acumular chamadas ao SDK.
   return async function mostra(itens) {
     fila=itens;
@@ -52,18 +54,26 @@ function renderizador() {
         const prox=fila; fila=undefined;
         if(!prox){
           if(ids.length)await OBR.scene.local.deleteItems(ids);
-          ids=[];
+          ids=[];feitos.clear();
         }else if(!ids.length){
           await OBR.scene.local.addItems(prox);
           ids=prox.map(i=>i.id);
-        }else await OBR.scene.local.updateItems(ids,d=>d.forEach(i=>{
-          const n=prox.find(j=>j.id===i.id);
-          i.position=n.position;
-          if(n.commands)i.commands=n.commands;
-          else i.text=n.text;
-        }),true);
+          feitos=new Map(prox.map(i=>[i.id,assina(i)]));
+        }else{
+          // Só os itens que mudaram vão ao SDK; o texto e a placa só quando o valor muda.
+          const mudou=prox.filter(i=>feitos.get(i.id)!==assina(i));
+          if(!mudou.length)continue;
+          const por=new Map(mudou.map(i=>[i.id,i]));
+          mudou.forEach(i=>feitos.set(i.id,assina(i)));
+          await OBR.scene.local.updateItems([...por.keys()],d=>d.forEach(i=>{
+            const n=por.get(i.id);
+            i.position=n.position;
+            if(n.commands)i.commands=n.commands;
+            else i.text=n.text;
+          }),true);
+        }
       }
-    }catch{ids=[];}
+    }catch{ids=[];feitos.clear();}
     finally{ocupado=false;}
   }
 }
@@ -73,24 +83,28 @@ export async function regua(ctx) {
   const mostra=renderizador();
   const canal=ferramenta+'/linha', olho=ferramenta+'/olho';
   const remotas=new Map();
-  let publica=false, enviando=false, proximo, ultimaHora=0, sequencia=Date.now()*1000;
+  // 0.25.2 (pedido do autor): a régua começa visível para toda a mesa; a escolha do olho fica guardada no aparelho.
+  const PUB='ai-obr:regua-publica';
+  let publica=(()=>{try{return localStorage.getItem(PUB)!=='0';}catch{return true;}})();
+  let enviando=false, proximo=()=>{}, ultimaHora=0, sequencia=Date.now()*1000;
+  const INTERVALO=50;
   // Nunca enviar itens, nomes, IDs de tokens ou dados da ficha.
   function transmitir(linha) {
-    clearTimeout(proximo);
+    proximo();
     enviando=!!linha;
     ultimaHora=performance.now();
     OBR.broadcast.sendMessage(canal,{linha,seq:++sequencia},{destination:'REMOTE'}).catch(()=>{});
-    if(linha)proximo=setTimeout(()=>transmitir(medicao),1200);
+    if(linha)proximo=depois(1200,()=>transmitir(medicao));
   }
   function compartilhar() {
     if(!publica || !medicao) {
       if(enviando)transmitir(null);
       return;
     }
-    clearTimeout(proximo);
-    const atraso=80-(performance.now()-ultimaHora);
+    proximo();
+    const atraso=INTERVALO-(performance.now()-ultimaHora);
     if(!enviando || atraso<=0)transmitir(medicao);
-    else proximo=setTimeout(()=>transmitir(medicao),atraso);
+    else proximo=depois(atraso,()=>transmitir(medicao));
   }
   function exibir(m,D) {
     medicao={x:inicio.x,y:inicio.y,u:ultima.x,v:ultima.y,distancia:m.distancia,custo:m.custo};
@@ -98,9 +112,32 @@ export async function regua(ctx) {
     return mostra(desenho(m,D,inicio,ultima));
   }
   function apagar(id,r) {
-    clearTimeout(r.prazo);
+    r.prazo?.();r.anim?.();r.anim=null;
+    r.atual=r.alvo=null;
     r.mostra(null);
-    r.prazo=setTimeout(()=>remotas.delete(id),5000);
+    r.prazo=depois(5000,()=>remotas.delete(id));
+  }
+  /* A régua dos outros desliza entre os sinais (que chegam a cada 50 ms) em vez de pular. */
+  function desenhaRemota(id,r){
+    const a=r.atual;
+    r.mostra(desenho(a,ctx.dpi(),a,{x:a.u,y:a.v},canal+'/'+id));
+  }
+  function anima(id,r){
+    if(r.anim)return;
+    const passo=()=>{
+      r.anim=null;
+      const a=r.atual,b=r.alvo;
+      if(!a||!b)return;
+      let fim=true;
+      for(const k of ['x','y','u','v']){
+        const d=b[k]-a[k];
+        if(Math.abs(d)>.5){a[k]+=d*.55;fim=false;}else a[k]=b[k];
+      }
+      a.distancia=b.distancia;a.custo=b.custo;
+      desenhaRemota(id,r);
+      if(!fim)r.anim=depois(22,passo);
+    };
+    r.anim=depois(0,passo);
   }
   OBR.broadcast.onMessage(canal,({connectionId:id,data})=>{
     if(!id || !Number.isSafeInteger(data?.seq))return;
@@ -112,9 +149,12 @@ export async function regua(ctx) {
     remotas.set(id,r);
     r.seq=data.seq;
     if(!m)return apagar(id,r);
-    clearTimeout(r.prazo);
-    r.mostra(desenho(m,ctx.dpi(),m,{x:m.u,y:m.v},canal+'/'+id));
-    r.prazo=setTimeout(()=>apagar(id,r),3600);
+    r.prazo?.();
+    r.alvo={...m};
+    // Origem nova (outra medição): começa no lugar, sem deslizar de uma régua antiga.
+    if(!r.atual||r.atual.x!==m.x||r.atual.y!==m.y){r.atual={...m};desenhaRemota(id,r);}
+    else anima(id,r);
+    r.prazo=depois(3600,()=>apagar(id,r));
   });
   function botaoOlho() {
     const arq=publica?'olho':'olho-fechado';
@@ -123,6 +163,7 @@ export async function regua(ctx) {
       icons:[{icon:new URL('acao/'+arq+'.svg',location.href).href,label,filter:{activeTools:[ferramenta]}}],
       onClick(){
         publica=!publica;
+        try{localStorage.setItem(PUB,publica?'1':'0');}catch{}
         compartilhar();
         return botaoOlho();
       }
@@ -217,6 +258,5 @@ export async function regua(ctx) {
   OBR.scene.onReadyChange(()=>{
     cancelar();
     for(const [id,r] of remotas)apagar(id,r);
-    if(publica){publica=false;botaoOlho();}
   });
 }
