@@ -9,7 +9,7 @@ export function limite(n,f) {
   if(n==='Guardião do Refúgio')return Math.max(0,Math.floor(mods(f).sab));
   if(seletiva(n)||n==='Lanças de Terra')return 3;
   if(n==='Troca de Portais')return 2;
-  if(n==='Resposta Tática')return 1;
+  if(n==='Kettō'||n==='Resposta Tática')return 1;
   return 64; // limite técnico do receptor de efeitos
 }
 export function perto(a,b,metros=9) {

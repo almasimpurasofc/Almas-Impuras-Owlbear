@@ -87,3 +87,11 @@ A passagem de uma conjuração para uma camada persistente usa o parâmetro opci
 Para a magia de mana variável 54, `src/vfx-natureza.js` valida a combinação em `opcoes-magia.js` e segue o token em `e.espirito`. A primeira casa de `pontos` ainda atende às cenas da 0.27.0. Cada mana aceita hoje uma única besta. Se o livro passar a permitir a mesma mana para duas bestas, incluir a besta na chave do shader. Manter a montagem pela ficha compartilhada para evitar uma segunda abertura pelo evento.
 
 A partir da 0.29.0, `src/espirito.js` prepara a peça, registra a ficha da besta e conserva a ficha anterior da miniatura fora de `META` durante o efeito. Só o participante que confirma pode criar uma peça. O observador revalida o vínculo antes de restaurar a miniatura ou apagar a peça gerada. O identificador da conjuração precisa coincidir com o da ficha. Preservar os demais metadados, inclusive os da extensão Auras. Cobertura em `teste/espirito.mjs` e `teste/e2e.cjs`.
+
+### Posturas e duelos do Samurai · 0.30.0
+
+A origem das escolhas é a Ficha. A lista em `src/samurai.js` contém os nomes canônicos e `src/escolhas.js` aplica a progressão por nível. `src/app-ficha.js` filtra efeitos ao substituir a ficha ou perder uma escolha. Para um vínculo anterior com o mesmo carimbo de atualização, `src/sinc.js` completa escolhas e contadores ausentes. Mantenha a reserva de escolhas do app ao transmitir apenas saldos em `doToken`.
+
+A entrada e a troca passam por `adotar` sobre a ficha mais recente. A postura é um efeito local à ficha do Samurai. A fonte de PV temporários da Pedra tem id fixo e fica em `temporarios` para aproveitar a contabilidade de gastos. A renovação acontece em `rodar` com `turno=true`. CA e deslocamento são modificadores reversíveis. O valor base sincronizado exclui os ajustes.
+
+Kettō passa pela mira com um alvo diferente do desafiante. Só a ficha do desafiante contém o efeito, inclusive com alvo sem ficha. `reverDuelos` trata o adversário, a iniciativa e o comando do Mestre. A mesa resolve os ataques e informa dano de aliado. Para testar, use `node teste/samurai.mjs`, `node teste/animacoes.mjs` e `npm run e2e`.

@@ -8,6 +8,7 @@ import { criaPainel } from './painel.js';
 import { passaRodada, condDe } from './condicoes.js';
 import { FORMAS, MAGIAS, rotuloForma, metros, OPCOES, opcoes, AREA, nomeArea, mudaArea } from './areas.js';
 import { AURA_PADRAO } from './aura.js';
+import { reverDuelos } from './duelos.js';
 import { contaRodada } from './iniciativa.js';
 import { FERR_AREA, modoArea, ESCOLHA, escolha, apagaArea, itensArea } from './ferramenta-areas.js';
 import { ELEMENTOS } from './comum.js';
@@ -209,7 +210,15 @@ document.addEventListener('click', async e => {
     OBR.notification.show(fins.length ? 'Acabou: ' + fins.join(', ') : n ? 'Rodada contada.' : 'Nenhuma condição com duração.');
     return;
   }
-  if (b.dataset.a === 'encerra') { const ar = await itensArea(); if (ar.length) await OBR.scene.items.deleteItems(ar.map(i => i.id)); await OBR.scene.setMetadata({ [VINC]: [] }); OBR.notification.show('Combate encerrado: vínculos e áreas de magia tirados.'); return; }
+  if (b.dataset.a === 'encerra') {
+    if(await OBR.player.getRole()!=='GM')return;
+    await reverDuelos(await OBR.scene.items.getItems(),'GM',true);
+    const ar = await itensArea();
+    if (ar.length) await OBR.scene.items.deleteItems(ar.map(i => i.id));
+    await OBR.scene.setMetadata({ [VINC]: [] });
+    OBR.notification.show('Combate encerrado. Duelos, vínculos e áreas de magia removidos.');
+    return;
+  }
   if (b.dataset.a === 'ativartodos') {
     const its = await OBR.scene.items.getItems(i => i.type === 'IMAGE' && i.layer === 'CHARACTER' && !(i.metadata && i.metadata[META]));
     if (its.length) await OBR.scene.items.updateItems(its.map(i => i.id), d => d.forEach(x => { x.metadata[META] = FICHA_PADRAO(); }));

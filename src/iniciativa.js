@@ -4,6 +4,7 @@
 
    Bônus de cada token: f.inib (Iniciativa Aprimorada, Sabedoria etc. ficam por conta de quem preenche).
    Aparece na aba Iniciativa do popover e na janela flutuante (iniciativa.html); "Sua vez!" sobre o token. */
+import { reverDuelos } from './duelos.js';
 import OBR from '@owlbear-rodeo/sdk';
 import { ID, META, AVISO, fichaDe, FICHA_PADRAO, podeEditar, num, pagina, naMorte } from './comum.js';
 import { passaRodada, condDe } from './condicoes.js';
@@ -152,6 +153,7 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
       if (a === 'volta' && st.lista.length) { st.vez--; if (st.vez < 0) { st.vez = st.lista.length - 1; st.rod = Math.max(1, st.rod - 1); } }
       if (a === 'fim') { st.lista = []; st.rod = 1; st.vez = 0; }
     });
+    if(a==='fim'&&papel==='GM')await reverDuelos(await OBR.scene.items.getItems(),papel,true);
     if (a === 'prox') {
       if(anterior&&fichaDe(porId.get(anterior))?.temporarios.some(e=>e.terminando))
         await OBR.scene.items.updateItems([anterior],itens=>itens.forEach(t=>{

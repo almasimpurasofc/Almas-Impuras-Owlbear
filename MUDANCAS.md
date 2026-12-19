@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.30.0 · Samurai, duelo e posturas · Codex · main · 2026-12-19
+
+- Livro Alta Qualidade, página 61, texto das habilidades. A Ficha 0.17.0.1 já possui Kettō no 3º nível e Kamae no Waza no 4º, inclusive a tabela e o PDF. Verificado em `teste/samurai.py`. A extensão recebe `posturasSamurai` e os usos `ketto` e `kamae` por vínculo ou importação. Um personagem de nível 4, 7 ou 10 de Samurai tem respectivamente duas, três ou quatro posturas ativas na lista de escolhas.
+- A mira de Kettō exige um adversário. Cancelar preserva o uso por Descanso. O painel mostra ataque e dano entre os dois e contra terceiros, com magnitude 2, 3 ou 4 nos níveis 3, 6 e 9. A inconsciência, morte, remoção do alvo ou encerramento do combate pela iniciativa ou aba Mestre encerra o duelo. Se um aliado ferir o desafiado, use o botão na seção Samurai. A extensão recebe os PV sem autoria do dano.
+- Kamae usa o modificador de Sabedoria, mínimo um uso por Descanso. Começa com dez rodadas por padrão. Trocar com Ação Bônus mantém o prazo e funciona mesmo com saldo zero. Caído, Contido ou Incapacitado encerra a postura. Pedra renova a sua reserva de PV temporários no início do turno com PV positivo. Pedra e Vento mudam deslocamento, Fogo reduz a CA. O cartão exibe regras de ataque e manobra para resolver com dados físicos.
+- `src/vfx-samurai.js` cria o selo de espadas e cinco animações de postura. [Prévia](docs/samurai-030.webp). Ver `docs/EXPANDIR.md` para sincronização e regras. Testes em Chromium, mesa simulada e Skia. Pendente conferir em sala real com a conta do jogador, celular físico e desempenho na GPU do aparelho.
+
 ## 0.29.0 — Invocar Espírito da Natureza I com ficha de criatura · Codex · main · 2026-12-19
 
 - A casa livre gera uma peça móvel com a animação da besta. Uma miniatura editável recebe uma ficha temporária e uma aura elemental discreta. Ao encerrar, a miniatura recupera a ficha original.

@@ -892,6 +892,71 @@ servidor.listen(0, async () => {
       await fimMira('sair');
     }
     await p.evaluate(([i,f])=>{window.__obr.itens.splice(i,3);window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f;},[extra,orig]);
+    {
+      const samurai=(await import('../src/app-ficha.js')).paraToken({
+        id:'samurai',cls:[{n:'Samurai',l:4}],f:{sab:12,pv:16,pvm:16,ca:15,pvt:0},posturasSamurai:['Postura da Pedra','Postura do Fogo','Postura do Vento']
+      });
+      await p.evaluate(r=>window.__obr.itens[0].metadata["br.almasimpuras/ficha"]={...r,jog:["j1"],hist:[],efx:[],temporarios:[]},samurai);
+      await emite(p,'itens');await espera(400);
+      const acoesSamurai=p.frameLocator('#menu'), painelSamurai=p.frameLocator('#modal');
+      await acoesSamurai.locator('[data-hu=kamae]').click({timeout:3500});
+      const pedra=painelSamurai.locator('[data-kamae="Postura da Pedra"]');
+      await pedra.waitFor({state:'visible',timeout:3500});
+      confere('Samurai 4 oferece duas posturas na seção da classe',await painelSamurai.locator('[data-kamae]').count()===2);
+      const estilo=await p.locator('#modal').evaluate(x=>{const antes=x.style.cssText;x.style.width='345px';x.style.height='580px';return antes;});
+      await espera(350);
+      confere('Cartão de postura cabe em 345 px',await painelSamurai.locator('[data-hab=kamae]').evaluate(x=>x.scrollWidth<=x.clientWidth+2));
+      await pedra.click({timeout:3500});await espera(450);
+      const emPedra=await ficha(p,'t1');
+      confere('Pedra gasta o último uso e concede PV temporários',emPedra.rec.find(r=>r.hab==='kamae').v===0&&emPedra.pvt===1);
+      await painelSamurai.locator('[data-a=fechar]').click({timeout:3500});await espera(300);
+      await acoesSamurai.locator('[data-hu=kamae]').click({timeout:3500});
+      await painelSamurai.locator('[data-kamae="Postura do Fogo"]').click({timeout:3500});await espera(450);
+      const emFogo=await ficha(p,'t1');
+      confere('Troca sem saldo mantém duração, retira Pedra e aplica CA',emFogo.ca===13&&emFogo.pvt===0&&emFogo.efx.some(e=>e.n==='Postura do Fogo'&&e.r===10));
+      await painelSamurai.locator('[data-a=fechar]').click({timeout:3500});await espera(300);
+      const abrirDuelo=()=>acoesSamurai.locator('[data-hu=ketto]').click({timeout:3500});
+      await abrirDuelo();
+      await p.waitForSelector('#miraTeste',{state:'attached',timeout:3500});await espera(250);
+      await tocar(1);await fimMira('sair');
+      confere('Cancelar o desafio mantém o uso', (await ficha(p,'t1')).rec.find(r=>r.hab==='ketto').v===1);
+      await abrirDuelo();
+      await p.waitForSelector('#miraTeste',{state:'attached',timeout:3500});await espera(250);
+      await tocar(1);await fimMira('ok');
+      const emDuelo=await ficha(p,'t1');
+      confere('Kettō confirmado atinge somente o adversário e coexiste com a postura',emDuelo.rec.find(r=>r.hab==='ketto').v===0&&
+        emDuelo.efx.some(e=>e.hab==='ketto'&&e.alvos.length===1&&e.alvos[0]==='t2')&&emDuelo.efx.some(e=>e.hab==='kamae'));
+      const jogador=await pagina('/teste/mesa.html?papel=PLAYER&sel=t1');
+      const espelhar=async ()=>{
+        await jogador.evaluate(itens=>window.__obr.itens=itens,await p.evaluate(()=>window.__obr.itens));await emite(jogador,'itens');await espera(450);
+      };
+      await espelhar();
+      const ativos=pg=>pg.evaluate(()=>window.__obr.locais.filter(i=>i.id.startsWith('t1:conj:')).map(i=>i.attachedTo).sort().join());
+      confere('Postura e dois selos em ambos os clientes',(await ativos(p))==='t1,t1,t2'&&(await ativos(jogador))==='t1,t1,t2');
+      await jogador.evaluate(()=>window.__obr.itens[1].visible=false);await emite(jogador,'itens');await espera(480);
+      confere('Ocultar o desafiado esconde o selo dele',await ativos(jogador)==='t1,t1');
+      await espelhar();
+      const combate=await pagina('/iniciativa.html?acao=1',{width:320,height:540});
+      await combate.evaluate(its=>window.__obr.itens=its,await p.evaluate(()=>window.__obr.itens));
+      await emite(combate,'itens');await espera(360);
+      await combate.locator('[data-ia=todos]').click({timeout:3500});await espera(380);
+      await combate.locator('[data-ia=fim]').click({timeout:3500});await espera(380);
+      const fimCombate=await ficha(combate,'t1');
+      confere('Encerrar a iniciativa remove apenas o duelo',!fimCombate.efx.some(e=>e.hab==='ketto')&&fimCombate.efx.some(e=>e.hab==='kamae'));
+      await combate.close();
+      const antesDuelo=await ficha(p,'t2');
+      await p.evaluate(()=>{window.__obr.itens[1].metadata['br.almasimpuras/ficha'].pv=0;});
+      await emite(p,'itens');await espera(450);
+      confere('Queda do adversário encerra Kettō',!(await ficha(p,'t1')).efx.some(e=>e.hab==='ketto'));
+      await p.evaluate(([f,g])=>{
+        window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f;
+        window.__obr.itens[1].metadata['br.almasimpuras/ficha']=g;
+      },[orig,antesDuelo]);
+      await espelhar();
+      confere('Sem resíduos de VFX depois de encerrar',!(await ativos(jogador)));
+      await jogador.close();
+      await p.locator('#modal').evaluate((x,v)=>x.style.cssText=v,estilo);
+    }
     const fichaAprendida=(await import('../src/app-ficha.js')).paraToken({
       cls:[{n:'Caçador',l:4},{n:'Elementar',l:4}],focosCaca:['Tensionar','Preparo','Disparo Preciso'],dobras:['Mirada','Certeira']
     });

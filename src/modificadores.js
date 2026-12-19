@@ -1,3 +1,4 @@
+import { ajustarSamurai, renovarPedra, postura, POSTURAS } from './samurai.js';
 import { automaticos, condicoesAuto, emFuria } from './automaticos.js';
 // A ficha traz os escores exatos. Um modificador isolado não revela a paridade.
 export const ATRIBUTOS = {for:'Força',des:'Destreza',con:'Constituição',int:'Inteligência',sab:'Sabedoria',car:'Carisma'};
@@ -131,6 +132,7 @@ export function atualizar(f,r,daConta=false){
   const base={...baseDoToken(f)};
   if(daConta&&g.pv===base.pv)g.pv=f.pv;
   condicoesAuto(f,g,r);
+  ajustarSamurai(f,g,r,()=>totais(g).md.sab);
   if(!daConta&&r.pvt!=null&&r.pvt<f.pvt){
     let gasto=f.pvt-r.pvt;
     g.temporarios=g.temporarios.map(e=>{
@@ -178,7 +180,7 @@ export function rodar(f,fins,nome,turno=false){
     else if(e.r>1)lista.push({...e,r:e.r-1});
     else fins.push(e.n+' ('+nome+')');
   }
-  return lista;
+  return turno&&f.pv>0&&postura(f)?.n===POSTURAS[0]?renovarPedra(lista,totais(f).md.sab):lista;
 }
 
 export const ANIMACOES={escudo:'Barreira',forca:'Fortalecimento',fraco:'Enfraquecimento',invoca:'Runas',transf:'Transformação',cura:'Cura'};

@@ -1,6 +1,15 @@
 # Retomada dos VFX de Almas Impuras
 
-**Ponto de parada em 0.29.0** — A etapa 54 ganhou ficha de criatura e dois modos de invocação. Aguardar o teste da mesa. Criação continua reservada. Manter este arquivo, CLAUDE.md e MUDANCAS.md em dia.
+## Samurai · 0.30.0
+
+[Prévia animada dos seis efeitos](samurai-030.webp) renderizada em Skia com os programas de abertura e sustentação da extensão. Os discos com S representam os tokens.
+
+- Kettō mostra o encontro de duas lâminas, depois um selo no alto de cada duelista visível. O símbolo acompanha o token. A postura pode permanecer durante o duelo.
+- Pedra usa oito placas facetadas. Fogo sobe pelas laterais. Vento tem três arcos em órbita. Relâmpago alterna descargas bifurcadas. Água mantém cristas onduladas.
+- A abertura dura 860 ms pelo relógio de `reproduzirLote`. A sustentação usa o tempo nativo de cada shader. `continuos` reconstrói a cena pelos efeitos compartilhados, sem atualizações por quadro na rede. O jogador que entrar depois vê o estado vigente. O filtro de visibilidade e a opção de desativar efeitos continuam valendo.
+- Validar no celular físico a leitura dos selos junto às barras. Não houve mudança de direção nos VFX de magias.
+
+**Magias em 0.29.0** — A etapa 54 ganhou ficha de criatura e dois modos de invocação. Aguardar o teste da mesa. Criação continua reservada. Manter este arquivo, CLAUDE.md e MUDANCAS.md em dia.
 
 ## Ficha do espírito · 0.29.0
 

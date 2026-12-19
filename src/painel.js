@@ -1,3 +1,4 @@
+import { adotar, bonusDuelo, descricaoPostura, impedido, postura } from './samurai.js';
 import { inconsciente, emFuria } from './automaticos.js';
 import { totais, efeitos, incluir, nivelTotal } from './modificadores.js';
 import { painelMod, acaoMod } from './painel-modificadores.js';
@@ -33,7 +34,7 @@ const elSurto = f => (f.surto && f.surto.el && f.surto.el.length ? f.surto.el : 
 const nrm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 /* efeitos que o personagem tem pela ficha do app: magias conhecidas, talentos e habilidades das classes */
 /* nível mínimo das habilidades de classe da biblioteca (livro, cap. 3) */
-const NV_MIN = { 'Guardião do Refúgio':2,'Munições Rúnicas':3,'Indulgência e Julgamento':4,'Dobrador de Essência':4, 'Aparar': 3, 'Estudar Alvo': 5, 'Postura Defensiva': 2, 'Guarda Fechada': 4, 'Grito de Guerra': 7, 'Impulso Decisivo': 10, 'Sentō no Kata': 2 };
+const NV_MIN = { 'Guardião do Refúgio':2,'Munições Rúnicas':3,'Indulgência e Julgamento':4,'Dobrador de Essência':4, 'Aparar': 3, 'Estudar Alvo': 5, 'Postura Defensiva': 2, 'Guarda Fechada': 4, 'Grito de Guerra': 7, 'Impulso Decisivo': 10, 'Kettō': 3, 'Sentō no Kata': 2 };
 function doPers(f) {
   if (!f.app) return [];
   const nomes = new Set([...(f.app.mag || []), ...(f.app.tal || [])].map(n => nrm(nomeAtual(n))));
@@ -145,7 +146,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   function usaHab(id, qt = 1) {
     const h = habDe(id); if (!h || !item) return;
     const f0 = fichaDe(item), vis = visual(f0, h), nm = nomeEfx(f0, h);
-    if(['presa','flechas-runicas','dobras','gaia-espinho','gaia-invoca','grito','estrategista','pal-magia','kiai'].includes(id)||['Inferioridade','Cura Acelerada','Passos do Vento','Precisão Elétrica'].includes(nm))
+    if(['ketto','presa','flechas-runicas','dobras','gaia-espinho','gaia-invoca','grito','estrategista','pal-magia','kiai'].includes(id)||['Inferioridade','Cura Acelerada','Passos do Vento','Precisão Elétrica'].includes(nm))
       return pedir(id==='gaia-invoca'?'Invocar Espírito da Natureza I':nm,tokId,id,av?MODAL:'');
     if(id==='furia'&&inconsciente(f0))return OBR.notification.show('Não é possível entrar em Fúria inconsciente.','WARNING');
     if (h.tog) {
@@ -186,12 +187,23 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       await OBR.scene.setMetadata({[VINC]:(m[VINC]||[]).filter(v=>v.de!==origem||v.tipo!=='concentracao')});
     });
   }
+  function duelosVisiveis(itens){
+    return itens.map(t=>{
+      if(!t.visible&&papel!=='GM')return '';
+      const ef=t.metadata?.[META]?.efx?.find(e=>e.hab==='ketto'&&(t.id===tokId||e.alvos?.includes(tokId)));
+      if(!ef)return '';
+      const outro=t.id===tokId?itens.find(i=>i.id===ef.alvos?.[0]&&(i.visible||papel==='GM'))?.name:t.name;
+      const v=bonusDuelo(niveis(t.metadata[META]).samurai);
+      return `<p class="nt"><b>Kettō</b> · Ataque e dano +${v} contra ${esc(outro||'o adversário')} e −${v} contra os demais.</p>`;
+    }).join('');
+  }
   /* linha do menu: um botão por habilidade (toque = usar; liga/desliga acende) */
   function habLinha(f, pode) {
     const l = disponiveis(f); if (!l.length || !pode) return '';
     return `<div class="habs">${l.map(h => {
       if (h.tog) { const on = (f.efx || []).some(e => e.hab === h.id); return `<button class="hb tg${on ? ' on' : ''}" data-hu="${h.id}" title="${esc(h.d)}${on ? ' (toque para desfazer)' : ''}">${on ? '◉' : '○'} ${esc(h.cu || h.n)}</button>`; }
       const b = (f.rec || []).find(r => r.hab === h.id); if (!b) return '';
+      if(h.id==='kamae'&&postura(f))return `<button class="hb tg on" data-hu="kamae">Trocar postura · ${num(postura(f).r)} rod.</button>`;
       const rs = h.id === 'resil' ? `<button class="hb mais" data-hres="1" title="Atingido por um ataque: recupera ${passoResil(f)}">＋${passoResil(f)}</button>` : '';
       return `<span class="hbw"><button class="hb" data-hu="${h.id}" style="--c:${esc(b.cor || h.cor || '#d8b25a')}" ${h.id==='asas-demoniacas'&&f.asasR>0 ? 'data-asas-on="1"' : num(b.v) > 0 ? '' : 'data-vazio="1" disabled'} title="${h.id==='asas-demoniacas'&&f.asasR>0 ? 'Asas ativas: toque para desativar (o uso não volta)' : esc(h.d)}"><span>${h.id==='asas-demoniacas' && f.asasR>0?'Desativar asas · '+num(f.asasR)+' rod.':esc(h.cu || h.b || h.n)}</span><b>${Math.max(0, num(b.m) - num(b.v))}/${num(b.m)} usados</b></button>${rs}</span>`;
     }).join('')}</div>`;
@@ -276,9 +288,24 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   }
 
   function opcoesHab(f,h,b,pode){
+    if(h.id==='ketto'){
+      const v=bonusDuelo(niveis(f).samurai), e=f.efx?.find(x=>x.hab==='ketto');
+      return `<small>Ambos recebem +${v} em ataque e dano entre si e −${v} contra terceiros.</small>
+        ${e&&pode?`<button class="btn o" data-eftira="${esc(e.id)}">Aliado causou dano · encerrar duelo</button>`:''}`;
+    }
     const opcoes=escolhasDe(f,h.id);
     if(!opcoes)return '';
     if(!opcoes.length)return '<small>Escolha no app da Ficha em Habilidades e recursos e sincronize o token.</small>';
+    if(h.id==='kamae'){
+      const atual=postura(f), sab=mods(f).sab, bloqueio=impedido(f);
+      return `<div class="apr-op">${bloqueio?'<small>Caído, incapacitado ou contido.</small>':''}${opcoes.map(n=>{
+        const mesma=atual?.n===n;
+        const legenda=mesma?'Ativa · '+num(atual.r)+' rod.':atual?'Sem gasto':'1 uso';
+        return `<button class="btn ${mesma?'main':'o'}" data-kamae="${esc(n)}" ${!pode||bloqueio||mesma||(!atual&&!(b?.v>0))?'disabled':''}>
+          <span>${esc(n)}</span><small>${legenda}</small></button>
+          <small class="regra-postura">${esc(descricaoPostura(n,sab,f.app?.dados?.bba))}</small>`;
+      }).join('')}</div>`;
+    }
     return `<div class="apr-op">${opcoes.map(n=>{
       const gasto=custoEscolha(n), saldo=num(b?.v);
       const custo=h.id==='dobras'?'1 dado':gasto===2?'2 pontos':'1 ponto';
@@ -289,7 +316,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   const CLASSES = [['Paladino', 'divindade', 'Servir Divindade', 'Divindade'], ['Berserker', 'furia', 'Fúria Incontrolável', 'Fúria'],
     ['Caçador', 'caca', 'Presa Jurada e Foco de Caça', 'Caçada'], ['Discípulo de Gaia', 'gaia', 'Segredos da Natureza', 'Segredos'],
     ['Escudeiro', 'escudeiro', 'Resiliência e Postura Defensiva', 'Resiliência'], ['Guerreiro', 'guerreiro', 'Estrategista e Grito de Guerra', 'Guerreiro'],
-    ['Monge', 'monge', 'Mente Paciente', 'Mente'], ['Samurai', 'samurai', 'KIAI e Sentō no Kata', 'KIAI e Kata']];
+    ['Monge', 'monge', 'Mente Paciente', 'Mente'], ['Samurai', 'samurai', 'Samurai · Katas, duelo e posturas', 'Samurai']];
   const ehElementar = f => (niveis(f).elementar || 0) > 0;
   const mostraSurto = f => ehElementar(f) || !!f.surto;
   // Habilidades com usos guarda o que não é de classe (raça, talentos) e o uso do Surto
@@ -460,7 +487,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         <p class="nt">Barras (recursos de classe) aparecem em arcos finos por fora: do lado direito, junto da mana (Dir), ou do esquerdo, junto da vida (Esq); toque para trocar. Contadores ficam nos blocos do menu e, com ◉ ligado, em selos no alto do token.</p>`)}
       ${sec('efx', 'Magias e Habilidades', `
         ${botaoLamina(f,pode)}
-        ${(f.efx || []).length ? `<div class="lista">${f.efx.map(e => `<div class="li vl"><span><i class="pt" style="--c:${coresEfx(e.el, f.mana)[0]}"></i>${esc(e.n)} <small>${Array.isArray(e.alvos)&&e.alvos.length?' → '+esc(e.alvos.map(id=>nomes.get(id)||'alvo').join(', '))+' · ':''}${esc(tipoDe(e.k).n)}${e.r ? ' · ' + e.r + ' rodada(s)' : ''}</small></span>${pode ? `<span class="ac">${e.n==='Presa Jurada'?'':`<button data-efr="${e.id}:-1">−</button><button data-efr="${e.id}:1">＋</button>`}<button data-eftira="${e.id}" title="Tirar">✕</button></span>` : ''}</div>`).join('')}</div>` : '<p class="nt">Nenhum efeito contínuo ativo.</p>'}
+        ${(f.efx || []).length ? `<div class="lista">${f.efx.map(e => `<div class="li vl"><span><i class="pt" style="--c:${coresEfx(e.el, f.mana)[0]}"></i>${esc(e.n)} <small>${Array.isArray(e.alvos)&&e.alvos.length?' → '+esc(e.alvos.map(id=>nomes.get(id)||'alvo').join(', '))+' · ':''}${esc(tipoDe(e.k).n)}${e.r ? ' · ' + e.r + ' rodada(s)' : ''}</small></span>${pode ? `<span class="ac">${['Kettō','Presa Jurada'].includes(e.n)?'':`<button data-efr="${e.id}:-1">−</button><button data-efr="${e.id}:1">＋</button>`}<button data-eftira="${e.id}" title="Tirar">✕</button></span>` : ''}</div>`).join('')}</div>` : '<p class="nt">Nenhum efeito contínuo ativo.</p>'}
         ${pode ? (aprendidas.length ? `<input class="busca" data-efb placeholder="Buscar magia ou habilidade" value="">
         <div class="efl">${GRUPOS.map(c => { const l = aprendidas.filter(e => e.c === c); return l.length ? `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${l.map(e => cartaoEf(f, { k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: coresEfx(e.el, f.mana)[0], n: e.n, sub: tipoDe(e.k).n + (e.cont ? ' · contínuo' : ''), busca: chave(e, c) })).join('')}</div>` : ''; }).join('')}</div>`
           : `<p class="nt">${f.app ? 'A ficha do app não tem magias nem habilidades com efeito.' : 'Sem ficha do app vinculada: as magias e habilidades do personagem aparecem aqui depois de vincular (Ficha do app).'} A lista completa fica em Efeitos e Magias.</p>`)
@@ -616,7 +643,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   });
   addEventListener('pointerup', () => { if (arraste) arraste.n.classList.remove('arrastando'); arraste = null; });
   // soltar depois de arrastar não conta como toque no atalho
-  el.addEventListener('click', e => { if (arrastou && e.target.closest?.('.atalhos')) { e.stopPropagation(); e.preventDefault(); arrastou = false; } }, true);
+  el.addEventListener('click', async e => { if (arrastou && e.target.closest?.('.atalhos')) { e.stopPropagation(); e.preventDefault(); arrastou = false; } }, true);
   function abreSec(id) {
     const d = el.querySelector(`details[data-sec="${id}"]`);
     if (!d) return;
@@ -649,7 +676,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       return;
     }
     const sec = papel === 'GM' || pode;
-    const corpo = topo + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : morte(f, pode) + concLinha(f, pode) + (menu ? botaoLamina(f,pode)+habLinha(f, pode) : '') + rolagens(f, pode));
+    const desafios=pode?duelosVisiveis(itensCena):'';
+    const corpo = topo + desafios + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : morte(f, pode) + concLinha(f, pode) + (menu ? botaoLamina(f,pode)+habLinha(f, pode) : '') + rolagens(f, pode));
     // A confirmação da conta não deve interromper um toque nem fechar o teclado.
     const fixo = menu && pode && !!f.besta===!!el.querySelector('[data-a=usar-besta]') && el.querySelector('.rap2');
     if (fixo && corpo === ultimoCorpo) return;
@@ -712,7 +740,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   el.addEventListener('input', e => {
     if (e.target.id === 'qtd') qtd = Math.max(1, Math.round(num(e.target.value, 1)));
   });
-  el.addEventListener('click', e => {
+  el.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.ir) { abreSec(b.dataset.ir); b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: suave() }); return; }
     if (b.dataset.as) { const n = el.querySelector('.atalhos'); n.scrollBy({ left: Math.sign(+b.dataset.as) * n.clientWidth * .7, behavior: suave() }); return; }
@@ -808,6 +836,19 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const k = b.dataset.rs, n = (SV_NOMES.find(s => s[0] === k) || [, k])[1], x = teste(totais(f0).sv[k]);
       return anuncia(`${n}: ${x.total}${x.nat === 20 ? '!' : ''}`, `Salvaguarda de ${n}: ${x.txt} = ${x.total}${x.nat === 20 ? ' (natural 20)' : x.nat === 1 ? ' (natural 1)' : ''}`, '#f4d77a');
     }
+    if(b.dataset.kamae){
+      if(!podeEditar(item,f0,papel,eu))return;
+      const n=b.dataset.kamae,tok=tokId;
+      let efeito;
+      await salva(f=>{
+        if(!disponiveis(f).some(h=>h.id==='kamae'))return;
+        const r=adotar(f,n,novoId(),durDe(f,habDe('kamae')));
+        if(r)efeito=postura(r);
+        return r;
+      },n);
+      if(efeito)await OBR.broadcast.sendMessage(EFX,{...efeito,tok,mira:true},{destination:'ALL'});
+      return;
+    }
     // 0.21.3: com as asas ativas, o botão do menu desativa (como o botão de Voo e altitude)
     if (b.dataset.hu === 'asas-demoniacas' && f0 && f0.asasR > 0) return voo(f => f.asasR > 0 ? { asasR: 0, alturaQ: 0, vooAtivo: false } : null, 'Desativou as Asas Demoníacas');
     if (b.dataset.hu && escolhasDe(f0,b.dataset.hu)) {
@@ -854,7 +895,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
 
         if(e.n==='Postura Defensiva'&&disponiveis(f0).some(h=>h.id==='postura'))return usaHab('postura');
         const h=disponiveis(f0).find(h=>!h.tog&&h.n===e.n);
-        if(h && !['presa','flechas-runicas','dobras','grito','estrategista','kiai','gaia-espinho'].includes(h.id))return usaHab(h.id);
+        if(h && !['ketto','presa','flechas-runicas','dobras','grito','estrategista','kiai','gaia-espinho'].includes(h.id))return usaHab(h.id);
         return pedir(e.n,tokId,h?.id||'',av?MODAL:'');
       }
       return OBR.broadcast.sendMessage(EFX, { tok: tokId, k: e.k, el: e.el, n: e.n || tipoDe(e.k).n, mana: f0.mana }, { destination: 'ALL' });
@@ -863,7 +904,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       /* Prancha Telúrica: o ✕ abre a Conjuração para arremessar a placa (cancelar a estilhaça) */
       if ((f0.efx || []).some(x => x.id === id && x.n === 'Prancha Telúrica') && podeEditar(item, f0, papel, eu)) return pedir('Prancha Telúrica', tokId, '', av ? MODAL : '', '', id);
       return salva(f => ({ efx: (f.efx || []).filter(x => x.id !== id) }), 'Tirou efeito'); }
-    if (b.dataset.efr) { const [id, d] = b.dataset.efr.split(':'); return salva(f => ({ efx: (f.efx || []).map(x => x.id === id && x.n!=='Presa Jurada' ? { ...x, r: Math.max(0, num(x.r) + +d) } : x) }), 'Rodadas do efeito'); }
+    if (b.dataset.efr) { const [id, d] = b.dataset.efr.split(':'); return salva(f => ({ efx: (f.efx || []).map(x => x.id === id && !['Kettō','Presa Jurada'].includes(x.n) ? { ...x, r: Math.max(0, num(x.r) + +d) } : x) }), 'Rodadas do efeito'); }
     if (b.dataset.dauto) return mudaDuracao(b.dataset.dauto, 0);
     if (b.dataset.mauto && podeEditar(item, f0, papel, eu)) {
       const id = b.dataset.mauto;
@@ -1008,18 +1049,19 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const editando = () => { const ae = document.activeElement; return ae && el.contains(ae) && ae.matches('input:not([type=checkbox]):not([type=color]), textarea, select') && ae.id !== 'qtd'; };
       el.addEventListener('focusout', () => setTimeout(() => { if (pendente && !editando()) { pendente = false; desenha(); } }, 0));
       OBR.scene.items.onChange(itens => {
-        const anterior=naPoeira(item,dpi,mapa);
+        const anterior=naPoeira(item,dpi,mapa), desafios=duelosVisiveis(itensCena);
         itensCena=itens;atualizaMapa();lerNomes(itens);
         if (!tokId) return;
         const n = itens.find(i => i.id === tokId) || null, novo = n && n.metadata[META] ? n : null;
-        if (sigDe(novo) === sigDe(item)&&anterior===naPoeira(novo,dpi,mapa)){item=novo;return;}
+        const mudouDuelo=desafios!==duelosVisiveis(itens);
+        if (!mudouDuelo && sigDe(novo) === sigDe(item)&&anterior===naPoeira(novo,dpi,mapa)){item=novo;return;}
         const antes = item;
         item = novo;
         if(antes?.metadata[META]?.besta?.id!==novo?.metadata[META]?.besta?.id){
           pendente=false;qtd=1;desenha();return;
         }
         if (editando()) { pendente = true; return; }
-        if (!pendente && anterior===naPoeira(novo,dpi,mapa) && atualizarVitais(antes, novo)) return;
+        if (!mudouDuelo && !pendente && anterior===naPoeira(novo,dpi,mapa) && atualizarVitais(antes, novo)) return;
         const ae = document.activeElement, qf = ae && ae.id === 'qtd' && el.contains(ae);
         desenha();
         if (qf && !menu) { const x = el.querySelector('#qtd'); if (x) x.focus(); }

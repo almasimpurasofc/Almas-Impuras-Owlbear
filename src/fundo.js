@@ -1,3 +1,4 @@
+import { continuosSamurai } from './vfx-samurai.js';
 import {observarEspiritos} from './espirito.js';
 import {NATUREZA,continuosNatureza} from './vfx-natureza.js';
 import {VELOZ,velozAtivo} from './vfx-armas.js';
@@ -26,6 +27,7 @@ let blocosRegua=[], mapaTerreno;
    que tem ficha de Almas Impuras. Assim cada um escolhe a própria qualidade gráfica e cores, e o
    mestre vê os números de todos enquanto os jogadores veem só o que a regra da sala permite.
    As barras ficam na camada ATTACHMENT (abaixo da névoa) e seguem o token (attachedTo). */
+import { reverDuelos } from './duelos.js';
 import OBR, { buildPath, buildText, buildImage, buildEffect, Command } from '@owlbear-rodeo/sdk';
 import { visuais } from './modificadores.js';
 import { sincronizarDestinos } from './beneficiarios.js';
@@ -302,7 +304,7 @@ function constroi(it, fr) {
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
   if (it.tipo === 'aura') {
-    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.h??it.w).sksl(shadersMod[it.sksl] || continuosFogo[it.sksl] || continuosTerra[it.sksl] || continuosTrevas[it.sksl] || continuosLuz[it.sksl] || continuosNatureza[it.sksl] || continuosAgua[it.sksl] || { [VELOZ]:velozAtivo, [LUFADA]:vento, tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.h??it.w).sksl(continuosSamurai[it.sksl] || shadersMod[it.sksl] || continuosFogo[it.sksl] || continuosTerra[it.sksl] || continuosTrevas[it.sksl] || continuosLuz[it.sksl] || continuosNatureza[it.sksl] || continuosAgua[it.sksl] || { [VELOZ]:velozAtivo, [LUFADA]:vento, tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;
@@ -480,6 +482,7 @@ async function reconcilia(itens) {
       const personagem = it => it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP';
       const todos = atuais ? atuais.filter(personagem) : await OBR.scene.items.getItems(personagem);
       if(!atuais){if(!cenaPendente)cenaAtual=undefined;vigiarAgua(todos);vigiarSustentados(todos);}
+      reverDuelos(todos,papel).catch(console.warn);
       const tokens = todos.filter(ativo);
       const recebidos=sincronizarDestinos(OBR,tokens,papel);
       if(recebidos)await recebidos;

@@ -2,6 +2,7 @@
 const locais={
   'Fúria Incontrolável':{for:4,con:4,vo:1,ca:-2},
   'Postura Defensiva':{ataque:-2,movPct:-50},
+  'Postura da Pedra':{mov:-3},'Postura do Fogo':{ca:-2},'Postura do Vento':{mov:3},
   'Kata Tartaruga':{ca:1},'Kata Falcão':{ataque:1},'Kata Tigre':{dano:2},
   'Arma Flamejante':{igneo:2},'Escudo Rochoso':{rd:2}
 };

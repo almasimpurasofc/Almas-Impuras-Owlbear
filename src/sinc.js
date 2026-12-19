@@ -1,3 +1,4 @@
+import { escolhasDaFicha } from './escolhas.js';
 import { dadosFicha } from './modificadores.js';
 /* Só o dispositivo conectado à conta lê e grava a ficha. No canal da sala
    trafega apenas o pedido de atualização de um token, nunca a sessão. */
@@ -55,6 +56,13 @@ async function receber(B, uid, forcarId) {
         if (mesmo(f,e) && f.app.at===e.at){
           if(!Array.isArray(f.app.foco)) f.app.foco=nomesAtuais(x.foco);
           f.app.dados ??= dadosFicha(x);
+          // Migrar apenas as escolhas e os dois saldos que faltavam em 0.29.
+          // Um vínculo antigo pode ter a mesma data da ficha atual na nuvem.
+          if(!Array.isArray(f.app.posturasSamurai)&&/Samurai/i.test(f.app.cls)){
+            f.app.posturasSamurai=escolhasDaFicha(x).posturasSamurai;
+            const novos=paraToken(x).rec.filter(r=>['ketto','kamae'].includes(r.hab)&&!f.rec?.some(a=>a.hab===r.hab));
+            if(novos.length)f.rec=[...(f.rec||[]),...novos];
+          }
         }
       });
       e.incompleta=false;
@@ -118,7 +126,7 @@ export function olha(tokens) {
     const s = assinatura(f), e = estados.get(t.id);
     if (!e || !mesmo(f,e) || f.app.at !== e.at) {
       clearTimeout(e?.timer);
-      estados.set(t.id, { chave: chave(f.app), fid: f.app.fid, base:s, ultima:s, at:f.app.at, incompleta:!Array.isArray(f.app.foco)||!f.app.dados });
+      estados.set(t.id, { chave: chave(f.app), fid: f.app.fid, base:s, ultima:s, at:f.app.at, incompleta:!Array.isArray(f.app.foco)||!f.app.dados||(/Samurai/i.test(f.app.cls)&&!Array.isArray(f.app.posturasSamurai)) });
       novo = true;
     } else if (s !== e.ultima) {
       e.ultima = s;

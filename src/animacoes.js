@@ -1,3 +1,4 @@
+import { ehSamurai, persistirSamurai, janelasSamurai } from './vfx-samurai.js';
 // Quadros vetoriais no cliente. Nenhuma trajetória é gravada como item da cena.
 import {NATUREZA,janelasNatureza,persistirNatureza} from './vfx-natureza.js';
 import {armas,janelaArma,VELOZ,persistirVeloz} from './vfx-armas.js';
@@ -111,6 +112,7 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
     const {de,cel,destinos,area}=mira;
     const [cor,luz]=coresEfx(e.el,f.mana);
     const id=origem.id+':conj:'+e.id;
+    if(ehSamurai(e.n)){persistirSamurai(out,id,e,mira);continue;}
     if(e.n===NATUREZA){
       if(!formando?.has(id))persistirNatureza(out,id,e,mira,d);
       continue;
@@ -311,9 +313,9 @@ export async function animar(t,e,tokens,d,C,sinal,sustentar){
   const deArma=Object.hasOwn(armas,e.n);
   const deTrevas=Object.hasOwn(trevas,e.n);
   const deLuz=Object.hasOwn(magiasLuz,e.n);
-  if(e.n===NATUREZA||deLuz||deTrevas||e.n===PRANCHA_N||deFogo||deArma||Object.hasOwn(terra,e.n)){
+  if(ehSamurai(e.n)||e.n===NATUREZA||deLuz||deTrevas||e.n===PRANCHA_N||deFogo||deArma||Object.hasOwn(terra,e.n)){
     const mana=deArma?fichaDe(t)?.mana:null;
-    const itens=e.n===NATUREZA?janelasNatureza(e,mira,d):
+    const itens=ehSamurai(e.n)?janelasSamurai(e,mira):e.n===NATUREZA?janelasNatureza(e,mira,d):
       deLuz?janelasLuz(e,mira,d):
       deTrevas?janelasTrevas(e,mira,d):
       e.n===PRANCHA_N?janelaPrancha(e,t,d,mira.pontos):

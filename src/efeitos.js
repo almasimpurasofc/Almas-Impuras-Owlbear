@@ -118,7 +118,7 @@ export const BIBLIOTECA = [
   /* habilidades divinas (Servir Divindade): 1 por Descanso, 3 + mod. de Carisma rodadas */
   L('Cura Acelerada', 'dv-aqua', 'Água', 1, 'Paladino'), L('Arma Flamejante', 'dv-ignis', 'Fogo', 1, 'Paladino'),
   L('Escudo Rochoso', 'dv-tharion', 'Terra', 1, 'Paladino'), L('Inferioridade', 'dv-thenebris', 'Trevas', 1, 'Paladino'),
-  L('Precisão Elétrica', 'dv-tonitrus', 'Eletricidade', 1, 'Paladino'), L('Passos do Vento', 'dv-tyfa', 'Ar', 1, 'Paladino'), L('KIAI', 'impacto', 'Neutro', 0, 'Samurai'), L('Sentō no Kata', 'transf', 'Neutro', 1, 'Samurai'),
+  L('Precisão Elétrica', 'dv-tonitrus', 'Eletricidade', 1, 'Paladino'), L('Passos do Vento', 'dv-tyfa', 'Ar', 1, 'Paladino'), L('Kettō','impacto','Neutro',1,'Samurai'), L('KIAI', 'impacto', 'Neutro', 0, 'Samurai'), L('Sentō no Kata', 'transf', 'Neutro', 1, 'Samurai'),
   /* talentos (cap. 6) */
   L('Arma Consagrada', 'arma', 'Luz', 1, 'Talento'), L('Canalização Divina', 'cura', 'Luz', 0, 'Talento'), L('Égide', 'escudo', 'Neutro', 0, 'Talento'),
   L('Impacto Elemental', 'impacto', '', 0, 'Talento'), L('Lâmina Arcana', 'arma', '', 1, 'Talento'), L('Ataque Poderoso', 'forca', 'Neutro', 0, 'Talento'),

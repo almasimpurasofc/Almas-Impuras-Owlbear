@@ -1,3 +1,4 @@
+import { POSTURAS } from './samurai.js';
 // Cap. 3. Só o nível da classe concede escolhas, nunca o máximo editável de usos.
 export const FOCOS = ['Tensionar','Disparo Preciso','Disparo Desarmante','Disparo Rasteiro','Disparo Arrastado','Reconhecimento','Vigília','Preparo','Rastrear','Recuar'];
 export const DOBRAS = ['Acelerada','Estendida','Certeira','Eficiente','Mirada'].map(n=>'Dobra '+n);
@@ -18,6 +19,7 @@ function ativas(lista, catalogo, classe, niveis, x) {
 }
 export function escolhasDaFicha(x) {
   return {
+    posturasSamurai:ativas(x.posturasSamurai,POSTURAS,'Samurai',[4,4,7,10],x),
     focosCaca:ativas(x.focosCaca,FOCOS,'Caçador',[1,1,4,7,10],x),
     dobras:ativas(x.dobras,DOBRAS,'Elementar',[4,4,7,10],x),
     // null preserva os segredos configurados no token antes de a Ficha ter esse campo.
@@ -28,7 +30,7 @@ export function escolhasDaFicha(x) {
 export const grupoDe = n => FOCOS.includes(n)?'foco-caca':DOBRAS.includes(n)?'dobras':null;
 export const custoEscolha = n => n==='Preparo'?2:1;
 export const escolhasDe = (f,id) => id==='dobras'?(f.app?.dobras||[]).map(n=>n.startsWith('Dobra ')?n:'Dobra '+n)
-  :id==='foco-caca'?(f.app?.focosCaca||[]):null;
+  :id==='kamae'?(f.app?.posturasSamurai||[]):id==='foco-caca'?(f.app?.focosCaca||[]):null;
 export const gaiaDaFicha = f => Array.isArray(f.app?.segredosGaia);
 export const vezesPerfume = f => gaiaDaFicha(f)?f.app.segredosGaia.filter(n=>n===PERFUME).length:Math.max(1,Math.floor(Number(f.habCfg?.perf)||1));
 export function conhecida(f,n) {

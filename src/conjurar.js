@@ -10,6 +10,7 @@ import { META, novoId, fichaDe, podeEditar, pagina, aplica } from './comum.js';
 import { tokenNaArea, conjuradorFora, rotuloForma, dist35, celulas, contornoCmd, blocoToken, saida, magiaDe } from './areas.js';
 import { geoToken } from './geometria.js';
 import { efeitoDe, EFX } from './efeitos.js';
+import { foraDoDuelo } from './samurai.js';
 import { disponiveis, rodadasEfeito, durDe, visual, nomeEfx } from './habilidades.js';
 import { MIRA, canalMira } from './mira.js';
 import { PRANCHA_N, idPrancha, pranchaDe, aoLado } from './prancha.js';
@@ -22,7 +23,7 @@ const podeUsar=(f,n)=>n==='Olhar do Campeão'?f.app?.orig==='Campeão':n!=='Segr
 const locais=['Espelho Negro','Invocar Espírito da Natureza I','Passo Nebuloso','Portal'];
 const proprio=['Prancha Telúrica','Casca Rochosa','Dança das Lâminas','Escudo Pétreo','Golpe Veloz','Passos Leves','Transmutação Bestial I','Transmutação Bestial II'];
 const coletivos=['Lanças de Terra','Troca de Portais','Guardião do Refúgio','Estrategista','Grito de Guerra','Fado','Equinócio'];
-const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Munições Rúnicas|Flechas Rúnicas|Indulgência e Julgamento|Ataque com Escudo|Inferioridade|Cura Acelerada|Passos do Vento|Precisão Elétrica|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Golpe Pesado|Impacto Elemental|Canalização Divina|Égide|KIAI/;
+const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Munições Rúnicas|Flechas Rúnicas|Indulgência e Julgamento|Ataque com Escudo|Inferioridade|Cura Acelerada|Passos do Vento|Precisão Elétrica|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Golpe Pesado|Impacto Elemental|Canalização Divina|Égide|KIAI|Kettō/;
 function destino(e){
   if(e.n==='Olhar do Campeão')return 'alvo';
   if(e.n==='Segredo Viçoso')return 'grupo';
@@ -120,7 +121,7 @@ export function instalarMira(ctx){
     const x=Math.round(p.x/D()),y=Math.round(p.y/D());
     return perto(blocoToken(s.de,D()),{x:x-1,y:y-1,n:2},metros);
   }
-  const dinamica=()=>seletiva(s.n)||alcance(s.n)||s.n==='Guardião do Refúgio'||metrosMira()>0;
+  const dinamica=()=>s.n==='Kettō'||seletiva(s.n)||alcance(s.n)||s.n==='Guardião do Refúgio'||metrosMira()>0;
   const maximo=()=>limite(s.n,fichaDe(s.de));
   function invalido(t,origem=s.alvos[0]) {
     if(s.n===NATUREZA){
@@ -134,6 +135,7 @@ export function instalarMira(ctx){
       if(pv===null)return 'Ative a barra de PV do ajudante antes de escolhê-lo.';
       if(pv<=0)return 'O ajudante precisa ter PV acima de zero.';
     }
+    if(s.n==='Kettō'&&(t.id===s.de.id||foraDoDuelo(fichaDe(t))))return 'Escolha outra criatura consciente.';
     if(s.lamina&&t.id===s.de.id)return 'Escolha outra criatura.';
     if(t.id===s.de.id && ['Guardião do Refúgio','Resposta Tática','Grito de Guerra'].includes(s.n))return 'Escolha outra criatura.';
     const metros=metrosMira();
@@ -151,6 +153,7 @@ export function instalarMira(ctx){
     if(s.lamina)return 'Lâmina · corte a 1,5 m ou arremesso até 9 m.';
     if(s.prancha)return s.pergunta?'A prancha atingiu uma criatura?':(s.resumo?s.resumo+' · ':'')+'Toque na direção do arremesso (linha de 6 m). Cancelar estilhaça a prancha.';
     if(s.n===AJUDANTE)return 'Escolha o token do ajudante com PV acima de zero a até '+metrosMira().toLocaleString('pt-BR')+' m.';
+    if(s.n==='Kettō')return 'Escolha um adversário que possa ver ou ouvir.';
     if(s.n==='Armadura de Terra')return 'Toque · escolha uma criatura sem armadura.';
     if(sangue())return !s.alvos.length?'1/2 · Escolha a vítima do ataque.':s.alvos.length===1?'2/2 · A mesma vítima ou alvo a até '+metrosMira()+' m dela.':'Ataque → magia';
     if(s.n==='Segredo Viçoso')return 'Escolha 2 ou mais aliados afetados pela magia.';
@@ -276,7 +279,7 @@ export function instalarMira(ctx){
   async function iniciar(d){
     if(!efeitoDe(d.n)&&!d.hab&&!Object.hasOwn(opcionais,d.n))return;
     if(s)await fechar();
-    const hab=d.hab||'';
+    const hab=d.n==='Kettō'?'ketto':d.hab||'';
     const t=d.origem?await ler(d.origem):null;
     if(d.origem&&!autorizado(t))return OBR.notification.show('Escolha uma ficha que você controla.','WARNING');
     const e=efeitoDe(d.n)||{n:d.n,c:'Classe'};
@@ -463,7 +466,9 @@ export function instalarMira(ctx){
     if(emFuria(f)&&/concentração/i.test(e.d||''))return estado('Fúria impede concentração.');
     s.de=de;
     const pontos=s.pontos, area=areaAtual();
-    const r=opcionais[s.n]?1:s.r??(e.n==='Presa Jurada'?0:(h&&durDe(f,h))||(e.cont?(rodadasEfeito(f,e)||e.r||0):0));
+    if(s.n==='Kettō'&&(h?.id!=='ketto'||foraDoDuelo(f)||alvos.length!==1||alvos[0]===de.id))
+      return estado('Kettō exige um Samurai consciente de nível 3 ou superior e um adversário.');
+    const r=s.n==='Kettō'?0:opcionais[s.n]?1:s.r??(e.n==='Presa Jurada'?0:(h&&durDe(f,h))||(e.cont?(rodadasEfeito(f,e)||e.r||0):0));
     const efeito={id:novoId(),n:e.n,k:e.k,el:e.el,r,alvos,pontos,area,hab:s.hab};
     if(e.n==='Portal'&&s.lados?.length===2)efeito.lados=s.lados.slice(0,2);
     if(opcionais[s.n]||(h&&Object.hasOwn(dirigidos,e.n)))efeito.dirigido=true;
@@ -477,7 +482,7 @@ export function instalarMira(ctx){
       if(s.op.mana)efeito.el=s.op.mana;
     }
     if(s.m!=null)efeito[tamanho()?'tamanho':'alcance']=s.m;
-    const permanente=s.r!=null?r>0:e.cont||r>0;
+    const permanente=e.n==='Kettō'||(s.r!=null?r>0:e.cont||r>0);
     const invoca=e.n===NATUREZA&&permanente;
     if(invoca)Object.assign(efeito,{cm:s.cm??cmGaia(f),miniatura:!!alvos.length,espirito:alvos[0]});
     const passo=e.n==='Passo Nebuloso',troca=e.n==='Troca de Portais';
@@ -526,7 +531,7 @@ export function instalarMira(ctx){
           vincular(alvo,t,efeito,atual);
         }
         if(permanente){
-          const lista=(atual.efx||[]).filter(x=>x.n!==e.n||(!efeito.dirigido&&!['Presa Jurada',DANCA,AJUDANTE].includes(e.n)));
+          const lista=(atual.efx||[]).filter(x=>x.n!==e.n||(!efeito.dirigido&&!['Kettō','Presa Jurada',DANCA,AJUDANTE].includes(e.n)));
           mudancas.efx=[...lista,efeito];
         }
         if(passo||troca){

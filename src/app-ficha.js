@@ -14,7 +14,7 @@ import { nomesAtuais } from './comum.js';
 import { escolhasDaFicha } from './escolhas.js';
 import { novoId, num, ELEMENTOS } from './comum.js';
 import { CONDICOES } from './condicoes.js';
-import { demonio, sincHab, habDe, totaisFicha, maxDe, disponiveis } from './habilidades.js';
+import { niveis, demonio, sincHab, habDe, totaisFicha, maxDe, disponiveis } from './habilidades.js';
 
 export const FB = { k: 'AIzaSyCKht6BOd4_2-wPxrM_8B6TKlmegUdwxWY', p: 'almas-impuras-tcg' };   // mesmo projeto do app (chave pública da web)
 const CONTA = 'ai-obr:conta';
@@ -80,6 +80,12 @@ export function paraToken(x, f0 = {}) {
   };
   if (f0.app?.fid !== x.id || (ss.fimPresa || 0) > (f0.app?.fimPresa || 0))
     r.efx = (f0.efx || []).filter(e => e.n !== 'Presa Jurada');
+  const ativos=r.efx||f0.efx||[];
+  if(ativos.some(e=>e.hab==='kamae'||e.hab==='ketto')){
+    const nv=niveis(r).samurai||0;
+    r.efx=ativos.filter(e=>e.hab==='kamae'?r.app.fid===f0.app?.fid&&escolhas.posturasSamurai.includes(e.n)
+      :e.hab!=='ketto'||(r.app.fid===f0.app?.fid&&nv>=3));
+  }
   const ficha = { ...f0, ...r };
   // O app remove contadores raciais desconhecidos. A mesa mantém esse uso por token.
   if (!demonio(ficha) || (x.id && f0.app?.fid !== x.id)) {
@@ -93,7 +99,7 @@ export function paraToken(x, f0 = {}) {
     if(escolhas.segredosGaia && habDe(c.hab)?.opc && !h)continue;
     const informado = nn(c.max);
     const fixo = !!c.mf && informado != null;
-    const atributo = { resil: 'con', kiai: 'sab', 'gaia-espinho': 'sab','flechas-runicas':'sab' }[c.hab];
+    const atributo = { resil: 'con', kiai: 'sab', kamae: 'sab', 'gaia-espinho': 'sab','flechas-runicas':'sab' }[c.hab];
     const semMod = atributo && r.app.tot?.md?.[atributo] == null && informado != null;
     const mx = c.hab ? Math.max(0, informado ?? (h ? maxDe(ficha, h) : 0)) : informado;
     const v = c.hab ? Math.max(0, Math.min(mx, nn(c.v) ?? mx)) : nn(c.v) || 0;

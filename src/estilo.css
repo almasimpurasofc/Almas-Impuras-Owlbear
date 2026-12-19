@@ -362,6 +362,7 @@ body.janela-ini .ini { padding-top: 2px; }
 .apr-op { display:grid; gap:5px; margin-top:5px; }
 .apr-op .btn { display:flex; align-items:center; justify-content:space-between; gap:6px; text-align:left; font-size:13px; padding:8px; min-height:39px; }
 .apr-op small { white-space:nowrap; color:var(--ouro); }
+.apr-op .regra-postura { white-space:normal; color:inherit; font-size:12px; line-height:1.4; margin-bottom:5px; }
 .apr-op .btn:disabled { opacity:.48; }
 
 .ajustavel::placeholder { color: #f3e7d39c; }

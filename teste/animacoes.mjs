@@ -27,6 +27,11 @@ for(const e of BIBLIOTECA){
   E.ouv.locais=[itens=>{
     if(!itens.length)return;
     quadros++;
+    if(e.n==='Kettō'){
+      assert.deepEqual(itens.map(i=>i.attachedTo).sort(),['a','b']);
+      assert.ok(itens.every(i=>i.sksl.includes('half4 main')&&i.uniforms.some(u=>u.name==='prog'&&u.value>=0&&u.value<=1)));
+      return;
+    }
     const propria=e.n===NATUREZA||['Ar','Água','Terra','Fogo','Eletricidade','Trevas','Luz'].includes(e.el)||e.n.startsWith('Envolver Elemento');
     if(propria&&e.n!=='Lufada de Vento'&&e.c==='Magia'){
       if(e.n==='Lanças de Terra')assert.ok(itens.length<=3);
@@ -52,6 +57,7 @@ for(const e of BIBLIOTECA){
   if(e.cont){
     const plano=[];
     continuos(plano,t,{efx:[ev]},mapa,100,{},new Map());
+    if(e.n==='Kettō')assert.deepEqual(plano.map(i=>i.tok),['a','b']);
     if(e.n==='Ajudante de Terra'){
       assert.equal(plano.length,1);
       assert.equal(plano[0].tok,'b');
