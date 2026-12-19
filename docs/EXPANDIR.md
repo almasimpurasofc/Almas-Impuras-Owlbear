@@ -53,7 +53,7 @@ Em `src/efeitos.js`, acrescente em `BIBLIOTECA`: `L('Nome', 'tipo', 'Elemento', 
 
 ## Novo elemento de mana
 1. `ELEMENTOS` em `src/comum.js` (nome e cor da barra/área).
-2. `AURA_EL` em `src/aura.js` (índice, cor e brilho) e o desenho do elemento no `AURA_SKSL` (ramo do índice).
+2. `AURA_EL` em `src/aura.js` (índice, cor e brilho) e a conversão em `padrao` para o índice visual de `src/vfx-bordas.js`.
 3. `MOTIVO` em `src/areas.js` (enfeite da área por quadrado).
 
 ## Shaders (SkSL)
@@ -95,3 +95,7 @@ A origem das escolhas é a Ficha. A lista em `src/samurai.js` contém os nomes c
 A entrada e a troca passam por `adotar` sobre a ficha mais recente. A postura é um efeito local à ficha do Samurai. A fonte de PV temporários da Pedra tem id fixo e fica em `temporarios` para aproveitar a contabilidade de gastos. A renovação acontece em `rodar` com `turno=true`. CA e deslocamento são modificadores reversíveis. O valor base sincronizado exclui os ajustes.
 
 Kettō passa pela mira com um alvo diferente do desafiante. Só a ficha do desafiante contém o efeito, inclusive com alvo sem ficha. `reverDuelos` trata o adversário, a iniciativa e o comando do Mestre. A mesa resolve os ataques e informa dano de aliado. Para testar, use `node teste/samurai.mjs`, `node teste/animacoes.mjs` e `npm run e2e`.
+
+## Desenhos de classe e de aura na 0.31.0
+
+Registre o nome completo da habilidade em `src/vfx-classes.js`. Mantenha o identificador da ficha ao alterar a grafia. Confira a geometria da entrada em `janelasClasse` e do efeito em andamento em `persistirClasse`. Para auras, adicione a forma animada em `desenhoBorda`, compartilhada por SkSL e GLSL. Preserve os índices de `EFEITOS` e de `AURA_EL`, que têm ordens distintas. Veja os testes e as prévias em [Progresso dos VFX](PROGRESSO-VFX.md).

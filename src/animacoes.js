@@ -1,3 +1,4 @@
+import {ehClasse,janelasClasse,persistirClasse} from './vfx-classes.js';
 import { ehSamurai, persistirSamurai, janelasSamurai } from './vfx-samurai.js';
 // Quadros vetoriais no cliente. Nenhuma trajetória é gravada como item da cena.
 import {NATUREZA,janelasNatureza,persistirNatureza} from './vfx-natureza.js';
@@ -34,14 +35,6 @@ const lanca=[[.58,0],[.23,-.106],[.26,-.032],[-.59,-.017],[-.74,0],[-.59,.017],[
 const flecha=[[.48,0],[.25,-.09],[.28,-.022],[-.31,-.022],[-.45,-.1],[-.56,-.08],[-.46,0],[-.56,.08],[-.45,.10],[-.31,.022],[.28,.022],[.25,.09]];
 const estilhaço=[[.3,0],[-.12,-.11],[-.21,.04],[-.08,.12]];
 const chama=[[.39,0],[.07,-.06],[.17,-.14],[-.1,-.12],[-.24,0],[-.1,.12],[.14,.14],[.08,.06]];
-function marca(x,y,r){
-  const cmd=[];
-  for(let i=0;i<4;i++){
-    const a=(i+.5)*tau/4;
-    cmd.push(...arco(x,y,r,a-.52,a+.52),...mover([[-.11,0],[.14,-.08],[.14,.08]],x+r*Math.cos(a),y+r*Math.sin(a),a,r));
-  }
-  return cmd;
-}
 function dados(t,e,visiveis,d){
   const de=pos(t,d), pontos=Array.isArray(e.pontos)?e.pontos.slice(0,2).filter(ponto):[];
   const alvos=Array.isArray(e.alvos)?e.alvos.map(id=>visiveis.get(id)).filter(Boolean).map(t=>pos(t,d)):[];
@@ -112,6 +105,7 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
     const {de,cel,destinos,area}=mira;
     const [cor,luz]=coresEfx(e.el,f.mana);
     const id=origem.id+':conj:'+e.id;
+    if(ehClasse(e.n)){persistirClasse(out,id,e,mira,d,cor);continue;}
     if(ehSamurai(e.n)){persistirSamurai(out,id,e,mira);continue;}
     if(e.n===NATUREZA){
       if(!formando?.has(id))persistirNatureza(out,id,e,mira,d);
@@ -171,8 +165,6 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
         continue;
       }
       planejaEfx(out,{id:p.id},{mana:f.mana,efx:[e]},g,C,indice,id+':'+j++);
-      if(e.n==='Presa Jurada')out.push({id:id+':presa',tok:p.id,x:p.x,y:p.y,tipo:'forma',
-        cmd:marca(0,0,r*1.15),cor:'#ff942b',opac:.32,borda:'#ffcd60',bw:r*.047,z:4});
     }
   }
 }
@@ -191,35 +183,11 @@ function quadro(n,k,de,p,d,t,cel,cores,area){
       add(mover([[.21,0],[0,.075],[-.065,.045],[-.1,0],[-.065,-.05],[0,-.075]],x,y,drena?angulo:a,d*.8),'#970c28',.94,'#ff7182',.015,fim);
     }
     if(drena)add(arco(de.x,de.y,d*(.18+.48*impacto)),'#ff5161',.13,'#ffb7aa',.033,impacto*fim);
-  }else if(n==='Guardião do Refúgio'){
-    const q=limite(t*1.75),x=de.x+(p.x-de.x+.38*d)*q,y=de.y+(p.y-de.y-.42*d)*q-d*Math.sin(q*Math.PI)*.35;
-    add(arco(x,y,.095*d),luz,.95,base,.034,fim);
-    for(const s of [-1,1])add(mover([[0,0],[s*.33,-.16],[s*.25,.04],[s*.12,.08]],x,y,s*.5*Math.cos(t*38),d),base,.69,luz,.016,fim);
-  }else if(n==='Estudar Alvo'||n==='Reconhecimento'){
-    const x=p.x,y=p.y-.38*d;
-    add(pol([[-.42,0],[-.24,-.125],[0,-.18],[.24,-.125],[.42,0],[.24,.125],[0,.18],[-.24,.125]].map(([a,b])=>[x+d*a,y+d*b])),base,.9,luz,.022,fim);
-    add(arco(x+d*.15*Math.sin(t*13),y,.116*d),'#13091f',.93,luz,.019,fim);
-    if(n==='Confundir Mente')add(pol(Array.from({length:80},(_,i)=>[x+i*.006*d*Math.cos(i*.22+t*9),y+i*.0035*d*Math.sin(i*.22+t*9)]),false),base,0,luz,.016,fim);
   }else if(/Passos|Recuar|Rastrear/.test(n)){
     for(let i=0;i<6;i++){
       const x=p.x+d*(i%2?.12:-.12),y=p.y+d*(.54-.18*i);
       add(mover([[-.06,.14],[.05,.14],[.06,-.08],[.03,-.14],[-.04,-.14],[-.075,-.04]],x,y,i%2?.2:-.2,d),base,.8,luz,.015,fim*limite(t*6-i*.72));
     }
-  }else if(n==='Segredo Espinhoso'){
-    const q=limite(t*1.65);
-    const ramo=Array.from({length:28},(_,i)=>{
-      const u=q*i/27,b=Math.sin(u*15)*d*.13;
-      return [de.x+u*(p.x-de.x)-b*Math.sin(angulo),de.y+u*(p.y-de.y)+b*Math.cos(angulo)];
-    });
-    add(pol(ramo,false),base,0,'#78c875',.05,fim);
-    for(let j=3;j<28;j+=3)add(mover([[0,0],[.06,-.16],[.1,0]],...ramo[j],angulo+j*Math.PI,d),'#518537',.95,'#def898',.014,fim);
-  }else if(/Dobra /.test(n)){
-    const indice=['Força','Destreza','Constituição','Inteligência','Sabedoria','Carisma','Acelerada','Estendida','Certeira','Eficiente','Mirada'].indexOf(n.split(' ')[1]);
-    const lados=3+indice%6,r=d*(.15+.34*limite(2*t));
-    for(const s of [-1,1])add(pol(Array.from({length:lados},(_,i)=>{
-      const a=tau*i/lados+s*t*2.2;return [p.x+r*Math.cos(a),p.y+r*Math.sin(a)];
-    })),base,.075,s===1?luz:base,.025,fim);
-    add(mover([[0,-.32],[.08,-.06],[.24,0],[.08,.06],[0,.32],[-.08,.06],[-.24,0],[-.08,-.06]],p.x,p.y,t*3,d),base,.88,luz,.02,fim);
   }else if(/Flecha|Disparo|Tensionar|Cacos de Gelo/.test(n)){
     const gelo=/Gelo|Gélida/.test(n),sangue=/Sangue/.test(n);
     const forma=/Cacos/.test(n)?estilhaço:flecha;
@@ -272,8 +240,6 @@ function quadro(n,k,de,p,d,t,cel,cores,area){
       else cmd.push(...arco(x,y,z*.32,0,tau,z*.19));
     }
     add(cmd,base,.6,luz,.022,fim);
-  }else if(n==='Presa Jurada'){
-    add(marca(p.x,p.y,(p.r||d/2)*(1.1+(1-t)**3)),base,0,'#ffda7a',.045,fim);
   }else{
     const q=limite(t/.56),cura=k==='cura'||k==='dv-aqua';
     const x=de.x+(p.x-de.x)*q,y=de.y+(p.y-de.y)*q;
@@ -292,7 +258,7 @@ function quadro(n,k,de,p,d,t,cel,cores,area){
       const numero=/Dobra|Magia|Aprimorar/.test(n)?6:k==='arma'?2:k==='transf'?5:4;
       for(let j=0;j<numero;j++){
         const a=tau*(j/numero+t*.74),r=d*(.13+.46*q);
-        add(mover(k==='arma'||/Ataque|KIAI|Golpe/.test(n)?lanca:k==='fraco'?estilhaço:chama,
+        add(mover(k==='arma'||/Ataque|Kiai|Golpe/.test(n)?lanca:k==='fraco'?estilhaço:chama,
           x+r*Math.cos(a),y+r*Math.sin(a),a+(k==='fraco'?Math.PI:Math.PI/2),d*.64),tom,.78,luz,.016,fim);
       }
     }
@@ -313,9 +279,10 @@ export async function animar(t,e,tokens,d,C,sinal,sustentar){
   const deArma=Object.hasOwn(armas,e.n);
   const deTrevas=Object.hasOwn(trevas,e.n);
   const deLuz=Object.hasOwn(magiasLuz,e.n);
-  if(ehSamurai(e.n)||e.n===NATUREZA||deLuz||deTrevas||e.n===PRANCHA_N||deFogo||deArma||Object.hasOwn(terra,e.n)){
+  if(ehClasse(e.n)||ehSamurai(e.n)||e.n===NATUREZA||deLuz||deTrevas||e.n===PRANCHA_N||deFogo||deArma||Object.hasOwn(terra,e.n)){
     const mana=deArma?fichaDe(t)?.mana:null;
-    const itens=ehSamurai(e.n)?janelasSamurai(e,mira):e.n===NATUREZA?janelasNatureza(e,mira,d):
+    const itens=ehClasse(e.n)?janelasClasse(e,mira,d,coresEfx(e.el,fichaDe(t)?.surto?.el||fichaDe(t)?.mana)[0],C.qual==='desempenho'):
+      ehSamurai(e.n)?janelasSamurai(e,mira):e.n===NATUREZA?janelasNatureza(e,mira,d):
       deLuz?janelasLuz(e,mira,d):
       deTrevas?janelasTrevas(e,mira,d):
       e.n===PRANCHA_N?janelaPrancha(e,t,d,mira.pontos):
@@ -329,7 +296,12 @@ export async function animar(t,e,tokens,d,C,sinal,sustentar){
       if(j.tok)b.attachedTo(j.tok).disableAttachmentBehavior(['SCALE','ROTATION','COPY','LOCKED']);
       return {item:b.build(),mover:j.mover,fase:j.fase,reserva:j.reserva};
     });
-    return reproduzirLote(OBR.scene.local,partes,itens[0].ms,C.qual==='desempenho',sinal,sustentar);
+    if(partes.length<=12||!ehClasse(e.n))
+      return reproduzirLote(OBR.scene.local,partes,itens[0].ms,C.qual==='desempenho',sinal,sustentar);
+    // Grupos grandes também respeitam o teto do relógio local.
+    for(let i=0;i<partes.length&&!sinal?.aborted;i+=12)
+      await reproduzirLote(OBR.scene.local,partes.slice(i,i+12),itens[0].ms,C.qual==='desempenho',sinal,sustentar);
+    return;
   }
   if(Object.hasOwn(agua,e.n)){
     // Durante a espera há uma só gota, desenhada por continuos().

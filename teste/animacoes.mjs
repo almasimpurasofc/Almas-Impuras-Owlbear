@@ -1,3 +1,4 @@
+import {ehClasse} from '../src/vfx-classes.js';
 import {NATUREZA,continuosNatureza} from '../src/vfx-natureza.js';
 /* node teste/animacoes.mjs — simula o relógio de 25 fps e inspeciona as geometrias geradas. */
 import assert from 'node:assert/strict';
@@ -27,6 +28,11 @@ for(const e of BIBLIOTECA){
   E.ouv.locais=[itens=>{
     if(!itens.length)return;
     quadros++;
+    if(ehClasse(e.n)){
+      assert.ok(itens.every(i=>i.sksl?.includes('half4 main')&&i.width>0&&i.height>0&&
+        Number.isFinite(i.position.x+i.position.y)&&i.uniforms.some(u=>u.name==='prog'&&u.value>=0&&u.value<=1)),e.n);
+      return;
+    }
     if(e.n==='Kettō'){
       assert.deepEqual(itens.map(i=>i.attachedTo).sort(),['a','b']);
       assert.ok(itens.every(i=>i.sksl.includes('half4 main')&&i.uniforms.some(u=>u.name==='prog'&&u.value>=0&&u.value<=1)));

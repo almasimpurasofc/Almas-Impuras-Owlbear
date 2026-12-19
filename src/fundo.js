@@ -1,3 +1,4 @@
+import { ehClasse, programaClasse } from './vfx-classes.js';
 import { continuosSamurai } from './vfx-samurai.js';
 import {observarEspiritos} from './espirito.js';
 import {NATUREZA,continuosNatureza} from './vfx-natureza.js';
@@ -174,7 +175,7 @@ function gastos(t, f, antes, agora) {
     const a = antes[id]; if (!a || a.ajuste !== x.ajuste || !(x.v < a.v)) continue;
     const vi = visual(f, x.h);
     animar(t,{...vi,n:nomeEfx(f,x.h)},new Map(),dpi,C).catch(console.warn);
-    tocaEfx(t, { k: vi.k, el: vi.el, mana: f.mana, n: `${/^pal-/.test(x.h.id) ? nomeEfx(f, x.h) : x.h.b || x.h.n}${x.mx != null && v === 'tudo' ? ` ${x.v}/${x.mx}` : ''}` });
+    tocaEfx(t, { classe:ehClasse(nomeEfx(f,x.h)), k: vi.k, el: vi.el, mana: f.mana, n: `${/^pal-/.test(x.h.id) ? nomeEfx(f, x.h) : x.h.b || x.h.n}${x.mx != null && v === 'tudo' ? ` ${x.v}/${x.mx}` : ''}` });
   }
 }
 // Os desenhos são locais desta extensão. Passar o item ao SDK evita uma
@@ -304,7 +305,7 @@ function constroi(it, fr) {
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
   if (it.tipo === 'aura') {
-    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.h??it.w).sksl(continuosSamurai[it.sksl] || shadersMod[it.sksl] || continuosFogo[it.sksl] || continuosTerra[it.sksl] || continuosTrevas[it.sksl] || continuosLuz[it.sksl] || continuosNatureza[it.sksl] || continuosAgua[it.sksl] || { [VELOZ]:velozAtivo, [LUFADA]:vento, tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.h??it.w).sksl(ehClasse(it.sksl)?programaClasse(it.sksl,true):continuosSamurai[it.sksl] || shadersMod[it.sksl] || continuosFogo[it.sksl] || continuosTerra[it.sksl] || continuosTrevas[it.sksl] || continuosLuz[it.sksl] || continuosNatureza[it.sksl] || continuosAgua[it.sksl] || { [VELOZ]:velozAtivo, [LUFADA]:vento, tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;
@@ -572,7 +573,7 @@ function copia(x, n) {
 async function tocaEfx(t, d) {
   const g = geoToken(t, dpi), cores = coresEfx(d.el, d.mana);
   if (d.n) aviso(t, String(d.n).slice(0, 24), cores[1], 0, true);
-  if (C.qual === 'desempenho') return;
+  if (C.qual === 'desempenho'||d.classe||ehClasse(d.n)) return;
   const R = g.r * 1.7, id = `${ID}/fxi:${t.id}:${Date.now()}`;
   const it = comum(buildEffect(), { tok: t.id, id, x: g.cx - R, y: g.cy - R, z: 0.4 }).effectType('STANDALONE').width(2 * R).height(2 * R)
     .sksl(shaderDe(d.k) === 'divina' ? DIVINA_SKSL : EFX_SKSL).uniforms(uniformesEfx(d.k, cores, 0, g.r / R, 1)).build();

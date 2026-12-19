@@ -78,7 +78,7 @@ Shader `EFX_SKSL` em `src/efeitos.js` (uniforme `k`).
 | 7 | impacto | Impacto / ataque mágico | Onda de choque e faíscas. |
 | 8 | arma | Arma encantada | Arco de energia girando em volta. |
 
-## Efeitos de magias, habilidades e talentos (122)
+## Efeitos de magias, habilidades e talentos (123)
 Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada; senão toca uma vez para toda a mesa.
 
 | Nome | Origem | Tipo | Elemento | Contínuo |
@@ -169,6 +169,7 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Recuar | Caçador | Impacto / ataque mágico | Ar |  |
 | Segredo Espinhoso | Discípulo de Gaia | Impacto / ataque mágico | Terra |  |
 | Segredo Perfumado | Discípulo de Gaia | Enfraquecimento | Terra |  |
+| Segredo Frondoso | Discípulo de Gaia | Escudo / barreira | Terra |  |
 | Segredo Frutífero | Discípulo de Gaia | Cura | Terra |  |
 | Estrategista | Guerreiro | Teletransporte / portal | Ar |  |
 | Resposta Tática | Guerreiro | Arma encantada | Neutro |  |
@@ -195,7 +196,7 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Precisão Elétrica | Paladino | dv-tonitrus | Eletricidade | sim |
 | Passos do Vento | Paladino | dv-tyfa | Ar | sim |
 | Kettō | Samurai | Impacto / ataque mágico | Neutro | sim |
-| KIAI | Samurai | Impacto / ataque mágico | Neutro |  |
+| Kiai | Samurai | Impacto / ataque mágico | Neutro |  |
 | Sentō no Kata | Samurai | Transformação | Neutro | sim |
 | Arma Consagrada | Talento | Arma encantada | Luz | sim |
 | Canalização Divina | Talento | Cura | Luz |  |

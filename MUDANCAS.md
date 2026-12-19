@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.31.0 · Habilidades de classe e Auras · Codex · main · 2026-12-19
+
+- Corrigida a grafia Kiai em conjunto com a Ficha 0.17.0.2. O ID interno continua `kiai`. Nomes antigos e saldos são aceitos na sincronização.
+- [Prévia de 57 efeitos](docs/classes-031.mp4). Abertura, impacto e dissipação próprios para as habilidades acionáveis de classe, incluindo Focos, Dobras, dons do Paladino e três Katas. Kettō e as cinco posturas de Kamae mantêm as animações de 0.30.0. Segredo Frondoso ganhou uma entrada visual no próprio personagem.
+- [Prévia das 13 auras e do Surto](docs/auras-031.webp). A forma, o alcance, as permissões e as auras salvas permanecem. A borda identifica o efeito em movimento e deixa o centro livre para ler o mapa.
+- Compilação, 18 arquivos de testes Node, 289 verificações em Chromium na mesa simulada e compilação Skia dos programas. Falta observar uma sala real com jogadores em aparelhos diferentes. Ver docs/PROGRESSO-VFX.md.
+
 ## 0.30.0 · Samurai, duelo e posturas · Codex · main · 2026-12-19
 
 - Livro Alta Qualidade, página 61, texto das habilidades. A Ficha 0.17.0.1 já possui Kettō no 3º nível e Kamae no Waza no 4º, inclusive a tabela e o PDF. Verificado em `teste/samurai.py`. A extensão recebe `posturasSamurai` e os usos `ketto` e `kamae` por vínculo ou importação. Um personagem de nível 4, 7 ou 10 de Samurai tem respectivamente duas, três ou quatro posturas ativas na lista de escolhas.

@@ -1011,7 +1011,7 @@ servidor.listen(0, async () => {
     confere('magias contínuas descontam PM com o efeito no histórico',ac.pm===0 && ['efx','pm'].every(k=>ac.hist[0].m.some(m=>m[0]===k)));
     await dadosPM({pm:orig.pm,pmm:orig.pmm});
     confere('quatro efeitos no alvo, saldos e durações independentes', ac.rec.find(r=>r.hab==='presa').v===0 && ac.efx.map(e=>e.r).join()==='0,3,600,5' &&
-      await p.evaluate(()=>window.__obr.locais.filter(i=>i.id.includes(':conj:')&&i.attachedTo==='t2').length===5));
+      await p.evaluate(()=>window.__obr.locais.filter(i=>i.id.includes(':conj:')&&i.attachedTo==='t2').length===4));
     confere('rótulos cabem na própria casa',await p.evaluate(()=>{
       const E=window.__obr;
       return ['t2:pv:n','t2:pm:n'].every(id=>{

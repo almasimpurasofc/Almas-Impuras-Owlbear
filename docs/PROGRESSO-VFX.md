@@ -1,5 +1,18 @@
 # Retomada dos VFX de Almas Impuras
 
+## Habilidades e Auras · 0.31.0
+
+[Vídeo das habilidades](classes-031.mp4) · [Auras em movimento](auras-031.webp)
+
+As prévias foram renderizadas com os programas Skia da extensão. Os discos representam tokens e mostram a abertura e, quando aplicável, o efeito em andamento. O vídeo isola o impacto. Confira as trajetórias entre tokens na mesa.
+
+- A biblioteca de efeitos e as habilidades com usos passam por `src/vfx-classes.js`. O catálogo inclui as opções de Caçador e Elementar. Habilidade Divina usa o dom da divindade, Magia Divina usa a magia escolhida e a invocação de Gaia conserva o efeito do espírito. Habilidades passivas sem disparo continuam passivas.
+- Em `src/fundo.js`, confira o gasto de uma carga, o evento EFX e os efeitos persistentes. A chamada antiga de brilho genérico é suprimida quando a classe tem desenho próprio. Para Presa Jurada, o selo animado no alvo já contém a marca. Um único item acompanha a criatura até o caçador remover o efeito.
+- Os impactos são locais. A fila de `src/vfx.js` libera os itens temporários e limita o número simultâneo a 12. Alvos repetidos são removidos antes de montar cada lote. Para as cordas e o chicote, a partir de 16 casas a extensão exibe só o impacto para evitar uma textura grande. Disparos usam uma janela móvel pequena. Os resultados de ataques e salvaguardas ficam com a mesa.
+- A extensão Auras compartilha `src/vfx-bordas.js` com o Surto Elemental e a prévia WebGL. O raio ou a largura ainda vem de `planoAura`. A economia do Surto conserva o anel estático. A aura da extensão independente permanece vinculada à chave de cena anterior.
+- Verificados os 114 programas de abertura e sustentação, dois de trajetória e os dois de aura com Skia. Na mesa simulada, 289 verificações com Chromium, entre elas a compilação WebGL da prévia. Rodar também `node teste/classes.mjs`, `node teste/animacoes.mjs`, `node teste/auras.mjs` e `npm run build`.
+- Teste humano pendente em uma sala real. Usar Presa Jurada e Estudar Alvo na mesma criatura, mover e encerrar separadamente. Testar Kiai com um Samurai antigo, um disparo do Caçador e cada Kata. Em Auras, alternar Fogo e Água entre círculo e quadrado, mudar o tamanho e remover. Conferir em dois celulares, com névoa e várias auras, sem presumir uma taxa de quadros.
+
 ## Samurai · 0.30.0
 
 [Prévia animada dos seis efeitos](samurai-030.webp) renderizada em Skia com os programas de abertura e sustentação da extensão. Os discos com S representam os tokens.

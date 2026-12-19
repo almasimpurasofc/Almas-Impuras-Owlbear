@@ -23,12 +23,12 @@ const podeUsar=(f,n)=>n==='Olhar do Campeão'?f.app?.orig==='Campeão':n!=='Segr
 const locais=['Espelho Negro','Invocar Espírito da Natureza I','Passo Nebuloso','Portal'];
 const proprio=['Prancha Telúrica','Casca Rochosa','Dança das Lâminas','Escudo Pétreo','Golpe Veloz','Passos Leves','Transmutação Bestial I','Transmutação Bestial II'];
 const coletivos=['Lanças de Terra','Troca de Portais','Guardião do Refúgio','Estrategista','Grito de Guerra','Fado','Equinócio'];
-const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Munições Rúnicas|Flechas Rúnicas|Indulgência e Julgamento|Ataque com Escudo|Inferioridade|Cura Acelerada|Passos do Vento|Precisão Elétrica|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Golpe Pesado|Impacto Elemental|Canalização Divina|Égide|KIAI|Kettō/;
+const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Munições Rúnicas|Flechas Rúnicas|Indulgência e Julgamento|Ataque com Escudo|Inferioridade|Cura Acelerada|Passos do Vento|Precisão Elétrica|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Golpe Pesado|Impacto Elemental|Canalização Divina|Égide|Kiai|Kettō/;
 function destino(e){
   if(e.n==='Olhar do Campeão')return 'alvo';
   if(e.n==='Segredo Viçoso')return 'grupo';
   if(seletiva(e.n))return 'grupo';
-  if(['Segredo Perfumado','Segredo Frutífero'].includes(e.n))return 'eu';
+  if(['Segredo Perfumado','Segredo Frutífero','Segredo Frondoso'].includes(e.n))return 'eu';
   if(magiaDe(e.n))return magiaDe(e.n).f==='emanacao'?'eu':'area';
   if(locais.includes(e.n))return 'ponto';
   if(e.n==='Ataque Guiado')return 'guia';

@@ -109,12 +109,12 @@ void main(){
   vec2 px = vec2(gl_FragCoord.x, tela.y - gl_FragCoord.y);
   vec2 off = (tela - size) * 0.5;
   vec2 c = px - off;
-  vec3 fundo = vec3(0.86, 0.76, 0.58) - 0.06 * fbm(px / 40.0);
+  vec3 fundo = vec3(0.86, 0.76, 0.58) - 0.032 * cos(px.x*.053+px.y*.04);
   float g = cel * size.x * 0.5;                     /* uma casa em pixels */
   vec2 m = mod(px - tela * 0.5 + g * 0.5, g);
   fundo = mix(fundo, vec3(0.55, 0.45, 0.32), 0.45 * (1.0 - smoothstep(0.0, 1.2, min(m.x, m.y))));
   float dt = length(px - tela * 0.5);
-  fundo = mix(fundo, vec3(0.28, 0.12, 0.14), smoothstep(tokR + 1.0, tokR - 1.0, dt));
+  fundo = mix(fundo, vec3(0.28, 0.12, 0.14), (1.-smoothstep(tokR - 1., tokR + 1., dt)));
   fundo = mix(fundo, vec3(0.85, 0.66, 0.3), faixa(dt - tokR, 1.6));
   vec4 o = (c.x >= 0.0 && c.y >= 0.0 && c.x <= size.x && c.y <= size.y) ? aura(c) : vec4(0.0);
   gl_FragColor = vec4(o.rgb + fundo * (1.0 - o.a), 1.0);

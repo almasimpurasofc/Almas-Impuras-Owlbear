@@ -54,7 +54,7 @@ export const HABS = [
   H({ id: 'pal-divina', n: 'Habilidade Divina', b: 'Divina', c: 'Paladino', max: () => 1, k: 'dv', cor: '#ffd77a', dur: (nv, md) => Math.max(1, 3 + md.car), d: 'A habilidade da sua divindade, 3 + mod. de Carisma rodadas, 1 vez por Descanso.' }),
   H({ id: 'pal-magia', n: 'Magia Divina', b: 'Magia div.', c: 'Paladino', min: 2, max: () => 1, k: 'impacto', el: 'dv', cor: '#ffe9a8', d: 'Magia da divindade sem PM (Comum; Incomum no 4º, Sagrada no 7º, Lendária no 10º), 1 vez por Descanso.' }),
   H({ id: 'pal-arma', n: 'Arma Abençoada', cu: 'Arma aben.', c: 'Paladino', tog: 1, k: 'arma', el: 'dv', d: 'Empunhar a arma da divindade (+1 no 3º nível, +2 no 5º, +3 no 7º, +4 no 9º).' }),
-  H({ id: 'kiai', n: 'KIAI', b: 'KIAI', c: 'Samurai', max: (nv, md) => pos(md.sab), rec: 'curto', k: 'impacto', cor: '#ff8a5a', d: 'Errou o ataque: Ação Bônus, +1d4 na jogada. Mod. de Sabedoria vezes por Descanso.' }),
+  H({ id: 'kiai', n: 'Kiai', b: 'Kiai', c: 'Samurai', max: (nv, md) => pos(md.sab), rec: 'curto', k: 'impacto', cor: '#ff8a5a', d: 'Errou o ataque: Ação Bônus, +1d4 na jogada. Mod. de Sabedoria vezes por Descanso.' }),
   H({ id:'ketto', n:'Kettō', b:'Kettō', c:'Samurai', min:3, max:()=>1, rec:'curto', k:'impacto', cor:'#ed7272', d:'Ação Livre. Desafie uma criatura que possa ver ou ouvir. O duelo termina ao perder a consciência, morrer, encerrar o combate ou se um aliado seu causar dano ao desafiado.' }),
   H({ id:'kamae', n:'Kamae no Waza', b:'Kamae', c:'Samurai', min:4, max:(nv,md)=>Math.max(1,md.sab), rec:'curto', k:'transf', cor:'#88d9e6', dur:()=>10, d:'Ação Bônus. Trocar de postura mantém o tempo e não gasta uso. Termina ao cair, ficar incapacitado ou contido.' }),
   H({ id: 'sento', n: 'Sentō no Kata', b: 'Kata', c: 'Samurai', min: 2, max: () => 2, rec: 'curto', k: 'transf', cor: '#e0607a', dur: (nv, md) => Math.max(1, 3 + md.sab), d: 'Kata da Tartaruga (+1 CA), do Falcão (+1 ataque) ou do Tigre (+2 dano), 3 + mod. de Sabedoria rodadas, 2 vezes por Descanso.' }),
@@ -149,6 +149,7 @@ export function sincHab(f) {
     const m = maxDe(f, h), i = rec.findIndex(r => r.hab === h.id);
     if (i < 0) { rec.push({ id: novoId(), hab: h.id, n: h.b || h.n, v: m, m, cor: h.cor || '#d8b25a', lado: 'dir' }); mudou = true; continue; }
     let r = rec[i];
+    if (h.id==='kiai'&&r.n===h.n.toUpperCase()) { rec[i]=r={...r,n:h.n}; mudou=true; }
     // Flechas Rúnicas virou Munições Rúnicas (livro de 18/12): o saldo fica, só o nome muda
     if (h.id === 'flechas-runicas' && r.n === 'Flechas') { r = rec[i] = { ...r, n: h.b }; mudou = true; }
     if (r.m == null || r.m === '' || (r.mAuto !== false && !r.mf && num(r.m) !== m)) {
