@@ -1,0 +1,17 @@
+{
+  "name": "Almas Impuras · Auras",
+  "version": "0.28.0",
+  "manifest_version": 1,
+  "author": "Almas Impuras RPG",
+  "description": "Auras animadas presas aos tokens (elementos e outros efeitos), em círculo ou quadrado na grade. Ficam salvas na cena e toda a mesa vê.",
+  "background_url": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/auras-fundo.html?v=0.28.0",
+  "homepage_url": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/",
+  "icon": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/acao/auras-cor.svg",
+  "action": {
+    "title": "Auras",
+    "icon": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/acao/auras.svg",
+    "popover": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/auras.html?v=0.28.0",
+    "height": 600,
+    "width": 340
+  }
+}

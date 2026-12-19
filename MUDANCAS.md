@@ -4,6 +4,39 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.28.0 — Nova extensão "Almas Impuras · Auras" · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
+
+- **Pedido do autor:** sistema de auras preso aos tokens, numa extensão própria com o botão no canto superior esquerdo do Owlbear. Link: `manifest-auras.json`.
+- **Arquivos:**
+  - `src/auras.js`: catálogo, geometria e shader;
+  - `src/auras-painel.js` + `auras.html`: o popover;
+  - `src/auras-fundo.js` + `auras-fundo.html`: o desenho;
+  - `public/manifest-auras.json` e os ícones `acao/auras.svg` e `acao/auras-cor.svg`;
+  - `vite.config.js`: duas páginas novas.
+- **Painel (identidade carmesim e ouro):**
+  - alvo = tokens selecionados (o mapa e os desenhos ficam de fora);
+  - 8 elementos (Fogo, Água, Terra, Ar, Raio, Trevas, Luz, Gelo) e 5 outros (Cura, Veneno, Escudo arcano, Fúria, Silêncio);
+  - Círculo ou Quadrado;
+  - alcance a partir da borda do token: 1,5 / 3 / 4,5 / 6 m na escala da cena, ou um valor em metros (vira casas, de meia em meia, até 30);
+  - Aplicar/Atualizar e Remover; selecionar um token com aura mostra a aura dele;
+  - a prévia animada usa o mesmo shader em WebGL.
+- **Estado:** fica na metadata do token (`br.almasimpuras/aura`), salvo na cena; todos veem em tempo real.
+- **Desenho:** em cada aparelho, a página de fundo desenha um efeito SkSL local:
+  - `attachedTo` o token, que o leva junto ao mover; camada DRAWING (acima do mapa, abaixo dos personagens); `disableHit`, `locked`;
+  - só é refeito quando a aura ou o tamanho mudam; token escondido só para o mestre;
+  - o quadrado é alinhado à grade: o bloco do token mais n casas para cada lado;
+  - **legibilidade:** preenchimento de 0,15 no centro a 0,28 perto da borda; padrão do efeito só numa faixa de cerca de 1 casa junto da borda; o token fica limpo; borda nítida, pulsante, com um brilho curto por fora.
+- **Validação:**
+  - o shader compila e desenha no Skia (CanvasKit); a prévia das 13 auras e de dois quadrados está em [docs/auras-028.png](docs/auras-028.png);
+  - também compila em WebGL no painel;
+  - `teste/auras.mjs` (dados, geometria do círculo e do quadrado, desenho preso ao token, mover sem refazer, só refazer o que mudou);
+  - bloco Auras no `e2e.cjs` (aplicar em 2 tokens, atualizar com 7,5 m = 5 casas, remover só um, prévia sem erro);
+  - `Tudo certo (274)`.
+- **Visual:** é um padrão novo, à parte dos VFX das magias (não mexe nos desenhos do Codex). O autor avalia na sala.
+- **Falta testar** numa sala real: permissão de jogador para mudar a metadata de token alheio e desempenho com muitas auras no celular.
+
+---
+
 ## 0.27.0 — Invocar Espírito da Natureza I · Codex · main · 2026-12-19
 
 - Cinco animações de mana variável na casa escolhida. Céus ganha um falcão de Ar ou Eletricidade, Planícies um lobo de Fogo ou Terra e Mares uma arraia de Água.

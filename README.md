@@ -10,6 +10,7 @@ São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 |---|---|---|
 | **Almas Impuras** | `https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/manifest.json` | barras, painel, condições, áreas, efeitos, ficha do app |
 | **Almas Impuras · Iniciativa** | `https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/manifest-iniciativa.json` | ordem de iniciativa, rodadas, "Sua vez!" |
+| **Almas Impuras · Auras** | `https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/manifest-auras.json` | auras animadas presas aos tokens (8 elementos e 5 efeitos), em círculo ou quadrado na grade |
 
 1. Na sala, abra **Extensões** (peça de quebra-cabeça) › **Adicionar extensão personalizada** e cole o link.
 2. Ative a extensão na sala. O mestre instala; os jogadores da sala recebem junto.
@@ -105,7 +106,7 @@ Abra **Mais → Efeitos de magias e habilidades** no token. Selecione pelo mapa 
 Use **±** no token para aplicar bônus e penalidades, escolher a duração e controlar as animações. Veja o [guia de uso e testes](docs/MODIFICADORES.md) para conferir a sincronização e as habilidades automatizadas.
 
 ## Atualizar
-1. Suba a versão em `src/comum.js` (`VERSAO`), `public/manifest.json`, `public/manifest-iniciativa.json` (campo `version` e os `?v=`) e `package.json`.
+1. Suba a versão em `src/comum.js` (`VERSAO`), `public/manifest.json`, `public/manifest-iniciativa.json`, `public/manifest-auras.json` (campo `version` e os `?v=`) e `package.json`.
 2. Anote em `MUDANCAS.md` e faça o push no `main`. Em uns minutos o site novo está no ar; quem está na sala recarrega a página para pegar.
 
 ## Desenvolvimento

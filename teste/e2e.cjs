@@ -1212,6 +1212,37 @@ servidor.listen(0, async () => {
     await espera(200);
     confere('jogador sem controle não recebe botão no retrato', await p.locator('.ini-l .av[data-ia]').count() === 0);
     await p.close();
+    /* 0.28.0: extensão Auras — painel no canto superior esquerdo (popover), aplica, atualiza e remove nos selecionados */
+    {
+      const pa = await pagina('/auras.html', { width: 340, height: 600 });
+      const aura = id => pa.evaluate(id => (window.__obr.itens.find(i => i.id === id).metadata || {})['br.almasimpuras/aura'] || null, id);
+      await pa.evaluate(() => {
+        const E = window.__obr, tok = (id, name) => ({ id, name, type: 'IMAGE', layer: 'CHARACTER', visible: true, locked: false, position: { x: 225, y: 225 }, scale: { x: 1, y: 1 },
+          image: { width: 150, height: 150, url: '' }, grid: { dpi: 150, offset: { x: 75, y: 75 } }, metadata: {} });
+        E.itens = [tok('ta', 'Arin'), tok('tb', 'Bea'), { ...tok('m', 'Mapa'), layer: 'MAP' }];
+        E.sel = ['ta', 'tb', 'm']; E.ouv.player.forEach(f => f({ role: 'GM', id: 'eu', selection: E.sel }));
+      });
+      await espera(300);
+      const alvo = await pa.locator('#alvo').innerText();
+      await pa.locator('[data-grupo=outro]').click(); await pa.locator('[data-e=escudo]').click();
+      await pa.locator('[data-f=quadrado]').click(); await pa.locator('[data-n="3"]').click();
+      await pa.locator('#aplicar').click(); await espera(300);
+      const a1 = await aura('ta'), b1 = await aura('tb'), m1 = await pa.evaluate(() => !!window.__obr.itens.find(i => i.id === 'm').metadata['br.almasimpuras/aura']);
+      confere('Auras: aplica nos tokens selecionados (o mapa fica de fora)', /2 tokens/.test(alvo) && a1?.e === 'escudo' && a1.f === 'quadrado' && a1.n === 3 && b1?.e === 'escudo' && !m1, JSON.stringify([alvo, a1, m1]));
+      // um token com aura: o painel mostra a dele; alcance personalizado em metros vira casas
+      await pa.evaluate(() => { const E = window.__obr; E.sel = ['ta']; E.ouv.player.forEach(f => f({ role: 'GM', id: 'eu', selection: E.sel })); });
+      await espera(300);
+      const mostra = await pa.locator('[data-e=escudo]').getAttribute('aria-pressed') === 'true' && await pa.locator('#aplicar').innerText() === 'Atualizar aura';
+      await pa.locator('[data-grupo=el]').click(); await pa.locator('[data-e=gelo]').click();
+      await pa.locator('#casas').fill('7,5'); await pa.locator('#casas').press('Enter'); await pa.locator('#casas').blur();
+      await pa.locator('#aplicar').click(); await espera(300);
+      const a2 = await aura('ta');
+      confere('Auras: atualiza a aura do token (Gelo, 7,5 m = 5 casas) e mostra a atual ao selecionar', mostra && a2?.e === 'gelo' && a2.n === 5 && (await aura('tb'))?.e === 'escudo', JSON.stringify(a2));
+      await pa.locator('#remover').click(); await espera(300);
+      confere('Auras: remove só a do token selecionado', !(await aura('ta')) && (await aura('tb'))?.e === 'escudo');
+      confere('Auras: prévia WebGL compila o mesmo shader do mapa', await pa.evaluate(() => !window.__previaErro));
+      await pa.close();
+    }
   } catch (e) { confere('o teste rodou até o fim', false, e.message); }
   confere('nenhum erro nas páginas', !erros.length, erros.slice(0, 3).join(' | '));
   await b.close(); servidor.close();
