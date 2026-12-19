@@ -4,6 +4,19 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.25.3 — Portal: travessia sem segundo salto e expulsão com a saída ocupada · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
+
+- **Erro (vídeo do autor):** logo depois de atravessar, o token saltava de novo para um canto do mapa.
+  - **Causa:** um segundo aviso do Owlbear chegava antes da mudança, e a travessia era aplicada de novo somando o mesmo deslocamento à posição atual.
+  - **Correção (`portal.js`):** a posição agora é absoluta (o centro do token vai ao centro da casa, `levar`). Enquanto a travessia de um token está a caminho, os avisos dele são ignorados (`indo`).
+- **Saída ocupada (pedido do autor):** a criatura não atravessa e é expulsa de volta para a casa antes do portal, a do lado da entrada. Se essa casa também estiver ocupada, volta para onde estava.
+- **Testes:**
+  - `teste/portal.mjs`: dois avisos seguidos atravessam uma vez só; saída ocupada expulsa a criatura; com a casa de volta também ocupada, ela volta para onde estava;
+  - `node teste/*.mjs` e `npm run e2e`: `Tudo certo (266)`.
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 0.25.2 — Régua fluida e visível para a mesa; ferramenta de áreas mais leve · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
 
 - **Régua visível por padrão (pedido do autor; muda a decisão da 0.10.x de começar com o olho fechado):**

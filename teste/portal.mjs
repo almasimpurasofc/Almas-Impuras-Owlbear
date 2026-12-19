@@ -38,8 +38,9 @@ const t=()=>E.itens.find(i=>i.id==='t').position;
 await rodar();
 // vindo da esquerda (lado da entrada) e solto na casa da entrada → sai à direita da saída
 E.itens[1].position={x:225,y:75};await rodar();
-E.itens[1].position={x:375,y:75};await rodar();
-assert.deepEqual(t(),{x:1125,y:75},'atravessou: '+JSON.stringify(t()));
+E.itens[1].position={x:375,y:75};v(E.itens,E.papel,d);v(E.itens,E.papel,d);await rodar();   // dois avisos antes da mudança chegar
+assert.deepEqual(t(),{x:1125,y:75},'atravessou uma vez só: '+JSON.stringify(t()));
+await rodar();assert.deepEqual(t(),{x:1125,y:75},'não salta de novo');
 // pelo lado errado: não atravessa e avisa
 E.avisos=[];E.itens[1].position={x:375,y:225};await rodar();
 E.itens[1].position={x:375,y:75};await rodar();
@@ -47,8 +48,12 @@ assert.deepEqual(t(),{x:375,y:75});assert.ok(E.avisos.some(a=>/lado da seta/.tes
 // saída ocupada: falha
 E.itens.push(tok('o',1125,75));E.itens[1].position={x:225,y:75};await rodar();
 E.avisos=[];E.itens[1].position={x:375,y:75};await rodar();
-assert.deepEqual(t(),{x:375,y:75});assert.ok(E.avisos.some(a=>/ocupada/.test(a[0])));
-E.itens.pop();
+assert.deepEqual(t(),{x:225,y:75},'expulsa para a casa antes do portal');assert.ok(E.avisos.some(a=>/ocupada/.test(a[0])));
+// a casa antes do portal também ocupada: volta para onde estava
+E.itens.push(tok('o2',225,75));E.itens[1].position={x:225,y:225};await rodar();
+E.itens[1].position={x:375,y:75};await rodar();
+assert.deepEqual(t(),{x:225,y:225},'volta para onde estava');
+E.itens.pop();E.itens.pop();E.itens[1].position={x:375,y:75};await rodar();
 // outro jogador soltou o token: quem soltou faz a mudança, não este cliente
 E.itens[1].position={x:225,y:75};await rodar();
 E.itens[1].position={x:375,y:75};E.itens[1].lastModifiedUserId='j2';await rodar();

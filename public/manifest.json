@@ -1,16 +1,16 @@
 {
   "name": "Almas Impuras",
-  "version": "0.25.2",
+  "version": "0.25.3",
   "manifest_version": 1,
   "author": "Almas Impuras RPG",
   "description": "Barras curvas de vida e mana nas laterais da moldura, painel do personagem e regras de visibilidade para Almas Impuras RPG.",
   "homepage_url": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/",
   "icon": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/icone.svg",
-  "background_url": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/fundo.html?v=0.25.2",
+  "background_url": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/fundo.html?v=0.25.3",
   "action": {
     "title": "Almas Impuras",
     "icon": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/icone.svg",
-    "popover": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/index.html?v=0.25.2",
+    "popover": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/index.html?v=0.25.3",
     "height": 640,
     "width": 380
   }

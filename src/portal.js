@@ -39,8 +39,18 @@ export const casaDe = (p, d) => ({ x: Math.floor(p.x / d), y: Math.floor(p.y / d
 /* Atravessar: um token Médio ou menor solto na casa da entrada, vindo do lado da entrada, sai na casa vizinha
    à saída, no lado escolhido. Quem soltou o token faz a mudança (o mestre, se o Owlbear não disser quem foi). */
 export function vigiarPortais() {
-  const antes = new Map();
+  const antes = new Map(), indo = new Set();
   let fila = Promise.resolve();
+  /* posição absoluta: o centro do token vai para o centro da casa (i, j); nunca soma o deslocamento duas vezes */
+  const levar = (t, i, j, d) => {
+    indo.add(t.id);
+    antes.set(t.id, { x: (i + .5) * d, y: (j + .5) * d });
+    fila = fila.then(() => OBR.scene.items.updateItems([t.id], l => l.forEach(x => {
+      const g = geoToken(x, d);
+      x.position = { x: x.position.x + (i + .5) * d - g.cx, y: x.position.y + (j + .5) * d - g.cy };
+    }))).catch(console.warn).finally(() => indo.delete(t.id));
+  };
+  const livre = (tokens, t, alvo, papel, d) => !tokens.some(o => o.id !== t.id && (o.visible || papel === 'GM') && (() => { const k = blocoToken(o, d); return k.x <= alvo.x && alvo.x < k.x + k.n && k.y <= alvo.y && alvo.y < k.y + k.n; })());
   return function vigiar(itens, papel, d) {
     const portais = [];
     for (const t of itens) for (const e of t.metadata && fichaDe(t)?.efx || [])
@@ -48,6 +58,7 @@ export function vigiarPortais() {
     const tokens = itens.filter(i => ['CHARACTER', 'MOUNT'].includes(i.layer));
     const movidos = [];
     for (const t of tokens) {
+      if (indo.has(t.id)) continue;   // a travessia deste token ainda está a caminho
       const g = geoToken(t, d), a = antes.get(t.id);
       antes.set(t.id, { x: g.cx, y: g.cy });
       if (a && (Math.abs(a.x - g.cx) > .5 || Math.abs(a.y - g.cy) > .5)) movidos.push({ t, a, g });
@@ -65,12 +76,16 @@ export function vigiarPortais() {
         const [L, X] = e.lados, cx = (ent.x + .5) * d, cy = (ent.y + .5) * d;
         if ((a.x - cx) * L[0] + (a.y - cy) * L[1] <= 0) { OBR.notification.show('Portal: entre pelo lado da seta.', 'WARNING'); break; }
         const sai = casaDe(e.pontos[1], d), alvo = { x: sai.x + X[0], y: sai.y + X[1] };
-        const ocupada = tokens.some(o => o.id !== t.id && (o.visible || papel === 'GM') && (() => { const k = blocoToken(o, d); return k.x <= alvo.x && alvo.x < k.x + k.n && k.y <= alvo.y && alvo.y < k.y + k.n; })());
-        if (ocupada) { OBR.notification.show('Portal: a saída está ocupada. A travessia falhou.', 'WARNING'); break; }
         if (papel !== 'GM' && t.locked) break;
-        const dx = (alvo.x + .5) * d - g.cx, dy = (alvo.y + .5) * d - g.cy;
-        antes.set(t.id, { x: g.cx + dx, y: g.cy + dy });
-        fila = fila.then(() => OBR.scene.items.updateItems([t.id], l => l.forEach(x => { x.position = { x: x.position.x + dx, y: x.position.y + dy }; }))).catch(console.warn);
+        if (!livre(tokens, t, alvo, papel, d)) {
+          // saída ocupada: não atravessa e é expulsa de volta para a casa antes do portal (a do lado da entrada)
+          const volta = { x: ent.x + L[0], y: ent.y + L[1] };
+          OBR.notification.show('Portal: a saída está ocupada. A criatura é expulsa de volta.', 'WARNING');
+          if (livre(tokens, t, volta, papel, d)) levar(t, volta.x, volta.y, d);
+          else levar(t, Math.floor(a.x / d), Math.floor(a.y / d), d);
+          break;
+        }
+        levar(t, alvo.x, alvo.y, d);
         break;
       }
     }
