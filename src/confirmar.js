@@ -69,6 +69,7 @@ OBR.onReady(()=>{
     ok.disabled=true;
     enviar('pagar',{ajuste,manual:valorDigitado(),referencia:JSON.stringify(custo)});
   };
+  $('#cm').onchange=()=>enviar('cm',{cm:Number($('#cm').value)});
   lista.onchange=()=>{
     if(lista.value)enviar('escolher',{token:lista.value});
     lista.selectedIndex=0;
@@ -77,11 +78,19 @@ OBR.onReady(()=>{
     if(d.id!==id||d.acao!=='estado')return;
     const mudou=JSON.stringify(custo)!==JSON.stringify(d.custo);
     custo=d.custo;saldo=d.saldo;
+    const trocouCategoria=$('#categoria').hidden===!!d.cm;
+    $('#categoria').hidden=!d.cm;
+    if(d.cm){
+      $('#cm').value=d.cm;
+      const {pv,ca,usos,poder}=d.besta;
+      $('#stats').textContent=pv+' PV · CA '+ca+' · '+usos+(usos===1?' uso':' usos')+' · '+poder;
+    }
+    if(!d.modal&&(mudou||trocouCategoria)&&OBR.popover.setHeight)OBR.popover.setHeight(MIRA,custo?330:d.cm?234:182).catch(console.warn);
     if(mudou){
       ajuste=0;manual=false;
       tela(custo?'#preco':'#mira');
-      if(!d.modal && OBR.popover.setHeight)OBR.popover.setHeight(MIRA,custo?330:182).catch(console.warn);
     }
+    if(d.cm)$('strong').textContent=d.extra;
     if(custo){
       atualizar(d.aviso);
       return;
@@ -96,7 +105,7 @@ OBR.onReady(()=>{
     $('#gear').hidden=!config;
     lista.hidden=!d.lista.length;
     lista.replaceChildren(new Option(d.etapa+' · selecionar na lista',''),...d.lista.map(([uid,nome])=>new Option(nome,uid)));
-    $('strong').textContent=d.n+(d.extra?' · '+d.extra:'');
+    $('strong').textContent=d.cm?d.extra:d.n+(d.extra?' · '+d.extra:'');
     $('#mira p').textContent=d.msg;
     $('#mira p').scrollTop=0;
     $('#ok').disabled=!d.pronto;

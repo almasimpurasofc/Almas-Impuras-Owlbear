@@ -337,3 +337,5 @@ De dia, raios se abrem do centro como uma coroa solar. À noite, um crescente va
 Casa livre visível a até 6 m · Céus, Planícies ou Mares. Concentração, até 1 hora.
 
 Na casa livre, a mana adensa uma silhueta. Asas se estendem no ar, patas firmam o chão ou uma forma aquática ondula. A energia residual se desfaz. Perguntar a besta e depois a mana antes da casa de invocação. O evento já transporta besta e mana. Céus aceita Ar ou Eletricidade, Planícies aceita Fogo ou Terra e Mares aceita Água.
+
+Atualização da etapa 54 em 0.29.0 a pedido do autor. Em casa livre, a silhueta passa a acompanhar uma peça móvel com PV, CA e usos da habilidade. Em miniatura escolhida, a aura elemental acompanha a borda e deixa o centro do retrato livre. Ao fim, remover a peça criada ou restaurar a ficha anterior da miniatura.

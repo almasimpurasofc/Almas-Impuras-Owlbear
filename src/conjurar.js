@@ -1,7 +1,8 @@
 import { vidaAjudante } from './ajudante.js';
 import { AJUDANTE, DANCA, gastarLamina, laminas } from './terra.js';
 import { dirigidos, emFuria } from './automaticos.js';
-import { alcances, exigeOpcao, validaOpcao, envolve, ELEM_ENVOLVER } from './opcoes-magia.js';
+import { cmGaia,cmValida,estatisticas,impedimento,vincular,gravarInvocacao } from './espirito.js';
+import { NATUREZA,alcances, exigeOpcao, validaOpcao, envolve, ELEM_ENVOLVER } from './opcoes-magia.js';
 import { limite, perto, seletiva, alcance, alcance9 } from './limites.js';
 import OBR, { buildPath, buildText, Command } from '@owlbear-rodeo/sdk';
 import { conhecida, grupoDe, custoEscolha } from './escolhas.js';
@@ -122,7 +123,11 @@ export function instalarMira(ctx){
   const dinamica=()=>seletiva(s.n)||alcance(s.n)||s.n==='Guardião do Refúgio'||metrosMira()>0;
   const maximo=()=>limite(s.n,fichaDe(s.de));
   function invalido(t,origem=s.alvos[0]) {
-    if(!visivel(t)||t.layer==='PROP'&&!fichaDe(t))return 'Escolha uma criatura visível.';
+    if(s.n===NATUREZA){
+      const erro=impedimento(t,s.de,ctx.papel(),OBR.player.id);
+      if(erro)return erro;
+    }
+    if(!visivel(t)||s.n!==NATUREZA&&t.layer==='PROP'&&!fichaDe(t))return 'Escolha uma criatura visível.';
     if(s.n===AJUDANTE){
       if(t.id===s.de.id)return 'Escolha o token do ajudante, diferente do conjurador.';
       const pv=vidaAjudante(t);
@@ -138,6 +143,11 @@ export function instalarMira(ctx){
     return '';
   }
   function instrucao(){
+    if(s.n===NATUREZA){
+      if(s.alvos.length)return 'Ficha temporária em '+s.alvos[0].name+'. A original volta ao fim.';
+      if(s.pontos.length)return 'Criar uma miniatura na casa selecionada.';
+      return 'Toque numa casa livre ou em uma miniatura sua a até '+metrosMira()+' m.';
+    }
     if(s.lamina)return 'Lâmina · corte a 1,5 m ou arremesso até 9 m.';
     if(s.prancha)return s.pergunta?'A prancha atingiu uma criatura?':(s.resumo?s.resumo+' · ':'')+'Toque na direção do arremesso (linha de 6 m). Cancelar estilhaça a prancha.';
     if(s.n===AJUDANTE)return 'Escolha o token do ajudante com PV acima de zero a até '+metrosMira().toLocaleString('pt-BR')+' m.';
@@ -157,6 +167,7 @@ export function instalarMira(ctx){
   function pronto(){
     if(!s.de||faltaOpcao()||s.editando)return false;
     if(pontoPendente()||s.alvos.length>maximo())return false;
+    if(s.n===NATUREZA)return s.alvos.length+s.pontos.length===1;
     if(s.n===AJUDANTE)return s.alvos.length===1;
     if(sangue())return s.alvos.length===2;
     if(s.n==='Segredo Viçoso')return s.alvos.length>=2;
@@ -179,17 +190,19 @@ export function instalarMira(ctx){
     const disponivel=t=>{
       if(!s.de)return autorizado(t);
       if(s.tipo==='eu'||!visivel(t))return false;
+      if(s.n===NATUREZA)return !invalido(t);
       if(!dinamica()||pontoPendente()||s.tipo==='area'||s.tipo==='ponto')return true;
       return !invalido(t)&&(s.tipo!=='grupo'||s.alvos.length<maximo()||selecionados.has(t.id));
     };
     const lista=s.tokens.filter(disponivel).map(t=>[t.id,(selecionados.has(t.id)?'✓ ':'')+(t.name||'Sem nome')]);
     const ponto=pontoPendente()||['area','ponto'].includes(s.tipo)||s.tipo==='guia'&&!s.pontos.length;
-    const etapa=!s.de?'Conjurador':s.n===AJUDANTE?'Token do ajudante':sangue()?(s.alvos.length?'Alvo da magia':'Vítima do ataque'):ponto?'Área centrada ou orientada pelo token':'Alvo';
-    const msg=aviso||[s.de?.name,dinamica()?texto:s.resumo||texto,nomes].filter(Boolean).join(' · ');
+    const etapa=!s.de?'Conjurador':s.n===NATUREZA?'Miniatura':s.n===AJUDANTE?'Token do ajudante':sangue()?(s.alvos.length?'Alvo da magia':'Vítima do ataque'):ponto?'Área centrada ou orientada pelo token':'Alvo';
+    const cm=s.n===NATUREZA&&s.op?(s.cm??(s.de?cmGaia(fichaDe(s.de)):1)):null;
+    const msg=aviso||(s.n===NATUREZA?texto:'')||[s.de?.name,dinamica()?texto:s.resumo||texto,nomes].filter(Boolean).join(' · ');
     const extra=[s.op?.acerto===true?'Acertou':s.op?.acerto===false?'Só disparo':'',s.op?.fase,s.op?.besta,s.op?.mana].filter(Boolean).join(' · ');
     const ajuste=[s.r!=null?(s.r?s.r+' rod.':'Instantânea'):'',s.m!=null?s.m+' m':''].filter(Boolean).join(' · ');
     if (!pronto()) s.custo=null;
-    canal.postMessage({acao:'estado',pergunta:!!s.pergunta,rotulo:s.prancha?'Arremessar':'',custo:s.custo,saldo:s.saldo,aviso,modal:s.modal,id:s.id,n:s.n,pronto:pronto(),lista,etapa,extra,antes:faltaOpcao(),config:config(),msg:[ajuste,msg].filter(Boolean).join(' · ')});
+    canal.postMessage({acao:'estado',cm,besta:cm?estatisticas({...s.op,cm}):null,pergunta:!!s.pergunta,rotulo:s.prancha?'Arremessar':'',custo:s.custo,saldo:s.saldo,aviso,modal:s.modal,id:s.id,n:s.n,pronto:pronto(),lista,etapa,extra,antes:faltaOpcao(),config:config(),msg:[ajuste,msg].filter(Boolean).join(' · ')});
   }
   const limpar=async()=>{if(s?.previa){await OBR.scene.local.deleteItems(s.previa);s.previa=null;s.resumo=null;}};
   async function mostrar(aviso){
@@ -316,9 +329,14 @@ export function instalarMira(ctx){
     if(!s.de){
       if(!autorizado(t))return estado('Toque num token com ficha que você possa editar.');
       s.de=t;
+    }else if(s.n===NATUREZA&&visivel(t)){
+      const erro=invalido(t);
+      if(erro){s.pontos=[];s.alvos=[];return mostrar(erro);}
+      s.alvos=[t];s.pontos=[];
     }else if(pontoPendente()||['ponto','area'].includes(s.tipo)||s.tipo==='guia'&&!s.pontos.length){
       const p=ev.pointerPosition;
       if(!centroValido(p))return estado('Escolha um ponto a até '+metrosMira()+' m.');
+      if(s.n===NATUREZA)s.alvos=[];
       if(s.n!=='Portal'||s.pontos.length===2){s.pontos=[];s.lados=[];}
       s.pontos.push(s.tipo==='area'||pontoPendente()?p:{x:(Math.floor(p.x/D())+.5)*D(),y:(Math.floor(p.y/D())+.5)*D()});
       if(s.n==='Portal'){   // lado escolhido deslizando o dedo; sem deslize, o padrão
@@ -460,6 +478,8 @@ export function instalarMira(ctx){
     }
     if(s.m!=null)efeito[tamanho()?'tamanho':'alcance']=s.m;
     const permanente=s.r!=null?r>0:e.cont||r>0;
+    const invoca=e.n===NATUREZA&&permanente;
+    if(invoca)Object.assign(efeito,{cm:s.cm??cmGaia(f),miniatura:!!alvos.length,espirito:alvos[0]});
     const passo=e.n==='Passo Nebuloso',troca=e.n==='Troca de Portais';
     const magia=e.c==='Magia';
     if(magia){
@@ -474,7 +494,7 @@ export function instalarMira(ctx){
       let ok=false,erro='',validandoDestino=false;
       const d=D(),ids=troca?[...new Set([de.id,...alvos])]:[de.id];
       const ocupantes=passo||troca?await OBR.scene.items.getItems(i=>['CHARACTER','MOUNT'].includes(i.layer)||!!fichaDe(i)):[];
-      await OBR.scene.items.updateItems(ids,itens=>{
+      const atualizar=itens=>{
         const t=itens.find(i=>i.id===de.id);
         if(!autorizado(t))return;
         const atual=fichaDe(t),mudancas={};
@@ -496,6 +516,14 @@ export function instalarMira(ctx){
           const gasto=custoEscolha(e.n);
           if(!recurso||recurso.v<gasto)return;
           mudancas.rec=atual.rec.map(b=>b===recurso?{...b,v:b.v-gasto,ajuste:(b.ajuste||0)+1}:b);
+        }
+        if(invoca){
+          const alvo=itens.find(i=>i.id===efeito.espirito);
+          if(efeito.miniatura){
+            erro=invalido(alvo);
+            if(erro)return;
+          }
+          vincular(alvo,t,efeito,atual);
         }
         if(permanente){
           const lista=(atual.efx||[]).filter(x=>x.n!==e.n||(!efeito.dirigido&&!['Presa Jurada',DANCA,AJUDANTE].includes(e.n)));
@@ -528,7 +556,17 @@ export function instalarMira(ctx){
         }
         if(magia||permanente||h){aplica(atual,mudancas,magia?e.n+' · −'+(atual.pm-mudancas.pm)+' PM':e.n,OBR.player.id);t.metadata[META]=atual;}
         ok=true;
-      });
+        return true;
+      };
+      if(invoca){
+        const gasto=calcular(s.custo,pagamento.ajuste,pagamento.manual);
+        if(!gasto||!Number.isFinite(s.saldo)||s.saldo<gasto.final)return estado('Confira o gasto e o saldo de PM.');
+        const falha=await gravarInvocacao(OBR,de,efeito,d,atualizar);
+        if(falha&&!ok){
+          s.custo=null;s.pontos=[];s.alvos=[];
+          return mostrar(erro||falha);
+        }
+      }else await OBR.scene.items.updateItems(ids,itens=>{atualizar(itens);});
       if(!ok && validandoDestino)s.custo=null;
       if(!ok)return estado(erro||'Sem usos disponíveis ou sem permissão. Cancele a seleção.');
     }
@@ -559,6 +597,7 @@ export function instalarMira(ctx){
       s.op=validaOpcao(s.n,d.op);
       return mostrar();
     }
+    if(d.acao==='cm'&&s.n===NATUREZA&&cmValida(d.cm)){s.cm=d.cm;return estado();}
     if(d.acao==='editar'&&config()){s.editando=true;return;}
     if(d.acao==='fechar'){s.editando=false;return estado();}
     if(d.acao==='ajustar'&&config()){

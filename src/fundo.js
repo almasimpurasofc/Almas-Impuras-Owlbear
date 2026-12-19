@@ -1,3 +1,4 @@
+import {observarEspiritos} from './espirito.js';
 import {NATUREZA,continuosNatureza} from './vfx-natureza.js';
 import {VELOZ,velozAtivo} from './vfx-armas.js';
 import {LUFADA,vento} from './vfx-ar.js';
@@ -97,6 +98,10 @@ function planeja(tokens, todos) {
     const pilha = { esq: f.pvt > 0 ? 1 : 0, dir: 0 };
     (f.rec || []).forEach(x => {
       if (!x || x.hab || !(x.m > 0)) return;
+      if(f.besta&&x.id==='besta'){
+        barra('rbesta','dir',x.v,x.m,x.cor,r1,r2,x.v+'/'+x.m);
+        return;
+      }
       const lado = x.lado === 'esq' ? 'esq' : 'dir', ra = r2 + gap + pilha[lado]++ * (fina + gap);
       barra('r' + x.id, lado, x.v, x.m, x.cor || '#d8b25a', ra, ra + fina, '');
     });
@@ -334,6 +339,7 @@ function invalidarLocais() {
 }
 // Efeitos sustentados começam e terminam pela ficha compartilhada. Ao entrar
 // na cena desenhamos o estado atual sem repetir a conjuração para o recém-chegado.
+const vigiarEspiritos=observarEspiritos(OBR,()=>papel);
 const encerrarAjudante=observarAjudante(OBR,()=>papel);
 const formando=new Map();
 // A montagem pode estar ocupada com outra notificação. Confirmar a
@@ -366,6 +372,7 @@ function sustentar(id,controle){
 let anterioresSustentados;
 const sustentado=n=>n===NATUREZA||Object.hasOwn(luz,n)||Object.hasOwn(continuosTrevas,n)||n===VELOZ||n===LAMINA||n===AJUDANTE||ehFissura(n)||Object.hasOwn(continuosTerra,n);
 function vigiarSustentados(itens){
+  vigiarEspiritos(itens);
   const atuais=new Map();
   let visiveis,porId;
   function tocar(t,e,sinal,fim=false,passar){
@@ -385,7 +392,16 @@ function vigiarSustentados(itens){
         continue;
       }
     }
-    atuais.set(id,{tok:t.id,e});
+    let ultimo;
+    if(e.espirito&&e.n===NATUREZA){
+      porId??=new Map(itens.map(i=>[i.id,i]));
+      const alvo=porId.get(e.espirito);
+      if(alvo&&(alvo.visible||papel==='GM')){
+        const {cx,cy,r}=geoToken(alvo,dpi);
+        ultimo={x:cx,y:cy,r};
+      }
+    }
+    atuais.set(id,{tok:t.id,e,ultimo});
     if(!anterioresSustentados||anterioresSustentados.has(id)){
       if(formando.has(id)&&e.n===DANCA&&anterioresSustentados?.get(id)?.e.laminas!==e.laminas){
         formando.get(id).abort();
@@ -405,10 +421,14 @@ function vigiarSustentados(itens){
       if(!ehFissura(e.n))reconcilia();
     });
   }
-  if(anterioresSustentados)for(const [id,{tok,e}] of anterioresSustentados){
+  if(anterioresSustentados)for(const [id,{tok,e,ultimo}] of anterioresSustentados){
     if(atuais.has(id))continue;
     formando.get(id)?.abort();
     formando.delete(id);
+    if(e.n===NATUREZA&&e.espirito){
+      if(ultimo)tocar(itens.find(t=>t.id===tok),{...e,alvos:[],pontos:[ultimo]},undefined,true)?.catch(console.warn);
+      continue;
+    }
     if(e.n!==DANCA&&!ehFissura(e.n))tocar(itens.find(t=>t.id===tok),e,undefined,true)?.catch(console.warn);
   }
   anterioresSustentados=atuais;

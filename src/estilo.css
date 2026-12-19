@@ -488,3 +488,9 @@ html:has(> body.av), body.av { overflow-x: clip; }
 .atseta:hover { color: #fff3c8; }
 @media (pointer: coarse) { .atseta { display: none; } }
 @media (pointer: fine) { .atalhos { cursor: grab; } .atalhos.arrastando { cursor: grabbing; user-select: none; } .atalhos.arrastando button { pointer-events: none; } }
+
+/* A habilidade da besta precisa caber nas duas colunas do menu compacto. */
+.bl[data-r="besta"] { gap: 1px; padding-block: 3px; }
+.bl[data-r="besta"] small { white-space: normal; text-transform: none; letter-spacing: 0; line-height: 10px; flex: none; }
+.bl[data-r="besta"] .mi { margin-top: 0; height: 2px; flex: none; }
+.embed .bl[data-r="besta"] input { min-height: 24px; height: 24px; padding-block: 0; }

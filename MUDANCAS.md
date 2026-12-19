@@ -4,6 +4,15 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.29.0 — Invocar Espírito da Natureza I com ficha de criatura · Codex · main · 2026-12-19
+
+- A casa livre gera uma peça móvel com a animação da besta. Uma miniatura editável recebe uma ficha temporária e uma aura elemental discreta. Ao encerrar, a miniatura recupera a ficha original.
+- A mira mostra a categoria, os PV, a CA e os usos. O nível de Discípulo de Gaia sugere a categoria. O menu da besta tem controles de gasto e reposição de usos. As salvaguardas vêm do conjurador.
+- Zero PV, exclusão do token ou encerramento da magia desfazem o vínculo. A leitura de cenas antigas mantém a animação fixa. Nenhuma mudança nas regras de custo ou nos efeitos da extensão Auras.
+- [Prévia](docs/espirito-029.webp) e [roteiro para testar na mesa](docs/PROGRESSO-VFX.md).
+
+---
+
 ## 0.28.1 — Manifesto das Auras aceito pelo Owlbear · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
 
 - **Erro (print do autor):** ao adicionar `manifest-auras.json`, o Owlbear recusou o manifesto: "description length must be less than or equal to 128 characters long". A descrição tinha mais de 128 caracteres.

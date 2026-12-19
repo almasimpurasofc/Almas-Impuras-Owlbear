@@ -1,3 +1,4 @@
+export const NATUREZA='Invocar Espírito da Natureza I';
 // Capítulo 7. Texto exibido como referência, sem converter alcance de arma em toque.
 export const alcances={
   "Absorção Sanguínea": "9 metros",

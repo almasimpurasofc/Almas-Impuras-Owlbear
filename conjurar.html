@@ -22,8 +22,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #total{width:78px;height:40px;margin:0;text-align:center;font-size:17px;font-weight:700}
 #ajuste{display:block;overflow-wrap:anywhere}
 #aviso{display:block;color:#ffb7af;line-height:1.4}
-#preco{margin-top:9px}#aviso{margin-bottom:5px}</style></head><body><main><strong>Conjurar</strong>
+#cm{width:104px;flex:none}#categoria{gap:9px}#stats{margin-top:1px;font-size:11px}#preco{margin-top:9px}#aviso{margin-bottom:5px}</style></head><body><main><strong>Conjurar</strong>
 <section id="mira"><p aria-live="polite">Escolha o conjurador na cena.</p><select aria-label="Escolher criatura"></select>
+<div id="categoria" hidden><select aria-label="Categoria da magia" id="cm">
+<option value="1">Comum</option><option value="2">Incomum</option><option value="3">Sagrada</option><option value="4">Lendária</option><option value="5">Divina</option>
+</select><small id="stats"></small></div>
 <div><button id="sair">Cancelar</button><button id="voltar">Voltar</button>
 <button id="gear" title="Ajustar conjuração" aria-label="Ajustar conjuração" hidden>
 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2h4l.6 2.6 2.1 1.2 2.5-.7 2 3.5-1.9 1.9v3l1.9 1.9-2 3.5-2.5-.7-2.1 1.2L14 22h-4l-.6-2.6-2.1-1.2-2.5.7-2-3.5 1.9-1.9v-3L2.8 8.6l2-3.5 2.5.7 2.1-1.2Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>

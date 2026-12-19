@@ -586,7 +586,7 @@ servidor.listen(0, async () => {
       await iniciar('Ajudante de Terra');await tocar(0);await tocar(2);
       confere('Ajudante recusa conjurador, zero PV e token sem barra',await custoUI.locator('#ok').isDisabled()&&!(await custoUI.locator('option[value=t2]').count()));
       await pvAj(3);
-      await custoUI.locator('select').selectOption('t2');await espera(160);
+      await custoUI.getByLabel('Escolher criatura').selectOption('t2');await espera(160);
       await abrirGasto();await pvAj(0);
       confere('zero PV na tela de gasto volta à mira sem débito',await custoUI.locator('#ok').isVisible()&&await custoUI.locator('#ok').isDisabled()&&await saldo()===16);
       await pvAj(3);await tocar(1);await fimMira('ok');
@@ -823,8 +823,30 @@ servidor.listen(0, async () => {
     await emite(p,'itens');
     await iniciar('Retorno');await fimMira('ok');
     confere('trajeto de retorno confirmado',(await disparos()).at(-1).mesmaOrigem===true);
-    await iniciar('Invocar Espírito da Natureza I');await fimMira('ok');
+    const anteriorBesta=await ficha(p,'t2');
+    await iniciar('Invocar Espírito da Natureza I');
+    await custoUI.locator('#cm').selectOption('3');await espera(190);await fimMira('ok');
+    const bCeus=await ficha(p,'t2');
+    confere('miniatura com ficha dos Céus na categoria Sagrada',bCeus.pv===26&&bCeus.ca===18&&bCeus.rec[0].n==='Vórtex'&&bCeus.rec[0].v===3);
     confere('besta e mana no evento',(await disparos()).at(-1).besta==='Céus'&&(await disparos()).at(-1).el==='Ar');
+    await p.evaluate(f=>window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f,antesF);
+    await emite(p,'itens');await espera(1050);
+    confere('miniatura recebe a ficha original',JSON.stringify(await ficha(p,'t2'))===JSON.stringify(anteriorBesta));
+    await iniciar('Invocar Espírito da Natureza I');
+    await p.evaluate(()=>{
+      const E=window.__obr;
+      E.modos[E.modoAtivo].onToolClick({}, {pointerPosition:{x:75,y:525}});
+    });
+    await espera(220);await fimMira('ok');await espera(1930);
+    const conj=(await disparos()).at(-1);
+    const criatura=await ficha(p,conj.espirito);
+    confere('casa livre cria um token com barras, CA e animação vinculada',conj.espirito!=='t2'&&criatura.pv===6&&criatura.ca===16&&
+      await p.evaluate(id=>[':pv:n',':rbesta:n',':ca:n'].every(fim=>window.__obr.locais.some(i=>i.id===id+fim))&&
+        window.__obr.locais.some(i=>i.id.endsWith(':natureza')&&i.attachedTo===id),conj.espirito));
+    await p.evaluate(id=>window.__obr.itens.find(t=>t.id===id).metadata['br.almasimpuras/ficha'].pv=0,conj.espirito);
+    await emite(p,'itens');await espera(1100);
+    confere('zero PV encerra a invocação e apaga apenas o token gerado',!(await ficha(p,'t1')).efx.some(e=>e.id===conj.id)&&
+      await p.evaluate(id=>!window.__obr.itens.some(t=>t.id===id),conj.espirito));
     await p.evaluate(f=>window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f,antesF);
     await emite(p,'itens');await espera(350);
     await dadosPM({pm:originalPM.pm,pmm:originalPM.pmm});
@@ -852,7 +874,7 @@ servidor.listen(0, async () => {
     await tocar(1);await tocar(0);
     confere('Guardião exclui o próprio caçador',await mir.locator('#ok').isDisabled());
     await sab(2);
-    await mir.locator('select').selectOption('extra0',{timeout:3000});await espera(170);
+    await mir.getByLabel('Escolher criatura').selectOption('extra0',{timeout:3000});await espera(170);
     await tocar(1);
     confere('lista e mapa compartilham SAB +2',(await mir.locator('#mira p').innerText()).includes('2/2'));
     await sab(0);
@@ -910,7 +932,7 @@ servidor.listen(0, async () => {
     await emite(p,'itens');await espera(450);
     await p.evaluate(()=>window.__obr.falhaMira=true);
     await p.frameLocator('#menu').locator('[data-hu=presa]').click({timeout:3500});
-    const seletor=p.frameLocator('#miraTeste').locator('select');
+    const seletor=p.frameLocator('#miraTeste').getByLabel('Escolher criatura');
     await seletor.selectOption('t2',{timeout:3500});
     await espera(200);await fimMira('ok');
     confere('Presa Jurada pelo botão e lista mesmo sem ferramenta',(await disparos()).at(-1).alvos[0]==='t2');

@@ -1,9 +1,9 @@
 // 54 · Uma única superfície local na casa confirmada. Cada programa só
 // contém a anatomia e o movimento do elemento escolhido na conjuração.
 import {biblioteca} from './vfx.js';
-import {validaOpcao} from './opcoes-magia.js';
+import {NATUREZA,validaOpcao} from './opcoes-magia.js';
 
-export const NATUREZA='Invocar Espírito da Natureza I';
+export {NATUREZA};
 const base=biblioteca+`
 // Ponta afilada, do raio w em a até zero em b.
 float ponta(float2 p,float2 a,float2 b,float w){
@@ -174,11 +174,39 @@ half4 main(float2 coord){
 }`;
 }
 
+// No retrato emprestado, manter o centro transparente e o brilho dentro
+// das barras. A mesma borda é usada durante a formação e a concentração.
+function aura([,cor,lume],ativo){
+  return biblioteca+(ativo?'uniform float2 size; uniform float time;':
+    'uniform float lado; uniform float prog; uniform float fim; uniform float budget;')+`
+half4 main(float2 coord){
+  float2 p=(coord/${ativo?'size':'lado'}-.5)*2.;
+  float r=length(p);
+  if(r<.48||r>.96)return half4(0.);
+  ${ativo?'float t=time,a=1.;':`
+    float t=fim>.5?.78*prog:1.68*(prog-1.);
+    float a=smoothstep(0.,.8,fim>.5?1.-prog:prog);`}
+  float2 u=float2(cos(t*1.3),sin(t*1.3));
+  float2 v=float2(dot(p,u),dot(p,float2(-u.y,u.x)));
+  float anelBesta=r-.818+.16*(1.-a);
+  float vento=.39+.11*sin(t*3.)+.22*abs(v.x);
+  float luz=brilho(anelBesta,.014)*vento+.17*brilho(anelBesta,.056);
+  float ponto=brilho(length(float2(abs(v.x)-.81,v.y)),.036);
+  float rastro=brilho(anelBesta+.029*sin(5.*v.x),.009)*sat(.52+v.x*v.y*2.);
+  float3 c=(float3(${cor})*luz+float3(${lume})*(ponto+.45*rastro))
+    *a*smoothstep(.48,.63,r)*(1.-smoothstep(.87,.96,r));
+  c=clamp(c,0.,1.);
+  return half4(half3(c),half(max(c.x,max(c.y,c.z))));
+}`;
+}
+
 const inicio={};
 export const continuosNatureza={};
 for(const [mana,partes] of Object.entries(elementos)){
   const nome='natureza'+mana;
   inicio[nome]=programa(partes,false);
+  inicio['aura'+nome]=aura(partes,false);
+  continuosNatureza['aura'+nome]=aura(partes,true);
   continuosNatureza[nome]=programa(partes,true);
 }
 
@@ -186,10 +214,11 @@ for(const [mana,partes] of Object.entries(elementos)){
 // uma casa ausente pela posição do conjurador nem inferir a besta.
 function casa(e,mira,d){
   const escolha=validaOpcao(NATUREZA,{besta:e.besta,mana:e.mana??e.el});
-  const ponto=mira.pontos[0];
+  // As invocações da 0.27 continuam presas à casa original.
+  const ponto=e.espirito&&!e.encerrarNatureza?mira.destinos.find(p=>p.id===e.espirito):mira.pontos[0];
   if(!ponto||!escolha)return;
-  const lado=1.68*d;
-  return {nome:'natureza'+escolha.mana,lado,position:{x:ponto.x-lado/2,y:ponto.y-lado/2}};
+  const lado=e.espirito?(e.miniatura?2.24:2.09)*(ponto.r||d/2):1.68*d;
+  return {nome:(e.miniatura?'aura':'')+'natureza'+escolha.mana,tok:ponto.id,lado,position:{x:ponto.x-lado/2,y:ponto.y-lado/2}};
 }
 
 export function janelasNatureza(e,mira,d){
@@ -201,5 +230,5 @@ export function janelasNatureza(e,mira,d){
 
 export function persistirNatureza(out,id,e,mira,d){
   const j=casa(e,mira,d);
-  if(j)out.push({id:id+':natureza',tipo:'aura',sksl:j.nome,uni:[],...j.position,w:j.lado,z:1,camada:'ATTACHMENT'});
+  if(j)out.push({id:id+':natureza',tipo:'aura',tok:j.tok,sksl:j.nome,uni:[],...j.position,w:j.lado,z:1,camada:'ATTACHMENT'});
 }

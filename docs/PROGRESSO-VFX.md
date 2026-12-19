@@ -1,8 +1,27 @@
 # Retomada dos VFX de Almas Impuras
 
-**Ponto de parada em 0.27.0** — A etapa 54 conclui a lista de efeitos aprovada. Aguardar o teste da mesa. Criação continua reservada. Manter este arquivo, CLAUDE.md e MUDANCAS.md em dia.
+**Ponto de parada em 0.29.0** — A etapa 54 ganhou ficha de criatura e dois modos de invocação. Aguardar o teste da mesa. Criação continua reservada. Manter este arquivo, CLAUDE.md e MUDANCAS.md em dia.
 
-## Invocar Espírito da Natureza I · 0.27.0
+## Ficha do espírito · 0.29.0
+
+[Prévia dos dois modos na categoria Sagrada](espirito-029.webp). A prévia usa os desenhos e valores obtidos no simulador, com uma coruja ilustrativa no segundo exemplo. A aura da invocação pertence à extensão principal e funciona sem a extensão Auras.
+
+Escolha a besta, a mana e o conjurador. A mira sugere a categoria com base no nível de Discípulo de Gaia, começando em Comum e avançando nos níveis 3, 5, 7 e 9. Se necessário, escolha manualmente a categoria antes de confirmar os PM. O seletor altera a ficha da besta. O custo continua no painel de gasto.
+
+| Besta | PV em Comum | PV por categoria adicional | CA | Usos |
+| --- | ---: | ---: | --- | --- |
+| Céus | 6 | 10 | 15 + CM | CM |
+| Planícies | 8 | 12 | 14 + CM | Metade da CM, para cima |
+| Mares | 12 | 15 | 13 + CM | Metade da CM, para cima |
+
+CM vale de 1 (Comum) a 5 (Divina). A habilidade vem da mana escolhida. As salvaguardas usam os totais do conjurador no momento da invocação.
+
+1. Toque numa casa livre e confirme. Mova a criatura criada. Confira PV à esquerda, CA no centro e usos à direita. No menu da criatura, use **− Uso** e **＋ Uso** com a quantidade desejada.
+2. Repita com uma miniatura editável, com ou sem ficha. Confira a aura leve, aplique dano e encerre a magia no conjurador. A miniatura mantém a posição e recupera a ficha anterior.
+3. Reduza os PV da criatura a zero. O trecho de encerramento do livro diz “Pontos de Alma”, mas as três fichas só trazem PV. A extensão usa zero PV para esse fim. Verifique também a exclusão da criatura e a expiração em rodadas.
+4. Observe as duas telas na mesa, inclusive ao mover o token. Testes locais usam o SDK simulado. Confirmar as permissões de criação e exclusão do jogador em sala real.
+
+## Invocar Espírito da Natureza I · histórico da 0.27.0
 
 [Prévia animada das cinco combinações](natureza-027.webp). Os desenhos usam os shaders da extensão no Skia. A prévia abrevia a fase ativa.
 
@@ -16,7 +35,7 @@
 
 Na mesa, escolha a besta, a mana e uma casa livre a até 6 m. Confirme os PM e acompanhe a conjuração como mestre e jogador. Mova o conjurador. O espírito permanece na casa selecionada. Entre de novo durante a concentração e confira que a abertura não se repete. Encerre o efeito e verifique se toda a energia se dissipa.
 
-As silhuetas representam os ambientes descritos nas páginas 92–94. A escolha do animal pela mesa continua livre. A extensão preserva a duração da ficha e não cria uma criatura com estatísticas ou iniciativa.
+As silhuetas representam os ambientes descritos nas páginas 92–94. A escolha do animal pela mesa continua livre. As invocações antigas sem vínculo continuam como desenhos fixos. Para usar a nova ficha, conjure novamente.
 
 O teste de dois clientes em Chromium observa a transição e a remoção com o SDK simulado. No Skia, o quadro final da abertura e o primeiro da fase ativa com tempo zero coincidiram nas cinco formas a 84 e 168 pixels. Falta validar em aparelho físico e sala real.
 

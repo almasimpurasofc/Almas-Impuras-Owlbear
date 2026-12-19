@@ -98,7 +98,7 @@ export function totais(f){
   const ca=(v.ca||0)+Math.min(cap,md.des)-Math.min(cap,md.des-delta.des);
   const sv={};
   for(const [k,a] of Object.entries({fo:'con',re:'des',vo:'sab'}))
-    sv[k]=(Number(t.sv?.[k]??d.sv?.[k]??(md[a]-delta[a])))+delta[a]+(v[k]||0);
+    sv[k]=(Number(t.sv?.[k]??d.sv?.[k]??f.besta?.sv?.[k]??(md[a]-delta[a])))+delta[a]+(v[k]||0);
   const ataque={};
   for(const [i,k] of ['bc','bd','bg'].entries()){
     const a=['for','des',d.conj][i], [b,o]=d.ataque?.[i]||[0,0];
