@@ -85,13 +85,27 @@ function desarmar(fila){
   clearTimeout(fila.timer);
   fila.timer=fila.raf=null;
 }
+// Uma resposta atrasada do SDK também bloqueia o pulso de reserva.
+// Amortecer o salto ao retomar, sem enfileirar quadros. Só o tempo
+// perdido em pausas acima de três quadros recebe compensação, limitada
+// a 180 ms por disparo. Uma aba suspensa por muito tempo expira normalmente.
+function progresso(v,agora){
+  const real=agora-v.inicio;
+  if(!v.reserva)return real/v.ms;
+  const delta=agora-v.ultimo;
+  v.ultimo=agora;
+  const limite=Math.max(50,v.passo*2);
+  if(delta>limite)v.atraso=Math.min(180,v.atraso+delta-limite);
+  else v.atraso=Math.max(0,v.atraso-delta*.2);
+  return (real-v.atraso)/v.ms;
+}
 async function quadro(fila){
   desarmar(fila);
   fila.ocupada=true;
   const agora=performance.now(), lote=new Map();
   for(const v of fila.itens){
-    const tempo=(agora-v.inicio)/v.ms;
-    if(tempo>=1){v.encerrar();continue;}
+    const tempo=progresso(v,agora);
+    if(tempo>=1){v.encerrar(undefined,true);continue;}
     if(agora+1<v.proximo)continue;
     // Preserva a cadência em telas de 60/90/120 Hz sem repor quadros perdidos.
     v.proximo+=v.passo;
@@ -128,20 +142,20 @@ async function quadro(fila){
 export function limparVfx(){
   for(const v of vivos)v.encerrar();
 }
-export function reproduzir(local,item,ms,leve,mover,sinal){
-  return reproduzirLote(local,[{item,mover}],ms,leve,sinal);
+export function reproduzir(local,item,ms,leve,mover,sinal,reserva=false){
+  return reproduzirLote(local,[{item,mover,reserva}],ms,leve,sinal);
 }
 
 // Um disparo com vários projéteis entra e sai em lote. Todos partem do
 // mesmo instante, inclusive quando o SDK demora para criar os desenhos.
-export async function reproduzirLote(local,partes,ms,leve,sinal){
+export async function reproduzirLote(local,partes,ms,leve,sinal,sustentar){
   if(!partes.length||sinal?.aborted)return;
   if(partes.length>12)throw Error('Limite de 12 desenhos simultâneos.');
   while(vivos.size+partes.length>12)vivos.values().next().value.encerrar();
   let concluir,encerrou=false;
   const fim=new Promise(resolve=>{concluir=resolve;});
   const grupo=partes.map(({item,mover,fase,reserva})=>({item,mover,fase,reserva,ms,leve,passo:leve?1000/30:passo,encerrar}));
-  function encerrar(erro){
+  function encerrar(erro,completo=false){
     if(encerrou)return;
     encerrou=true;
     const fila=filas.get(local);
@@ -157,7 +171,7 @@ export async function reproduzirLote(local,partes,ms,leve,sinal){
       desarmar(fila);
       filas.delete(local);
     }
-    concluir(erro);
+    concluir({erro,completo});
   }
   for(const v of grupo)vivos.add(v);
   const cancelar=()=>encerrar();
@@ -172,7 +186,8 @@ export async function reproduzirLote(local,partes,ms,leve,sinal){
     }
     const inicio=performance.now();
     for(const v of grupo){
-      v.inicio=inicio;
+      v.inicio=v.ultimo=inicio;
+      v.atraso=0;
       v.proximo=inicio+v.passo;
       fila.itens.add(v);
     }
@@ -180,8 +195,11 @@ export async function reproduzirLote(local,partes,ms,leve,sinal){
     // Uma magia rápida pode chegar durante a espera do modo econômico.
     if(fila.raf==null&&fila.timer!=null&&!leve)desarmar(fila);
     agendar(fila);
-    const erro=await fim;
+    const {erro,completo}=await fim;
     if(erro)throw erro;
+    // Não apagar o último quadro enquanto a fase contínua ainda está
+    // esperando seu addItems. Cancelar/limpar nunca reinicia uma magia.
+    if(completo&&sustentar&&!sinal?.aborted)await sustentar();
   }finally{
     sinal?.removeEventListener('abort',cancelar);
     encerrar();

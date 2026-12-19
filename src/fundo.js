@@ -4,6 +4,7 @@ import {LAMINA,continuosFogo} from './vfx-fogo.js';
 import { planejaMod, shadersMod } from './vfx-modificadores.js';
 import {limparVfx} from './vfx.js';
 import {observarAgua} from './agua-cena.js';
+import {luz,continuosLuz} from './vfx-luz.js';
 import {continuosTrevas} from './vfx-trevas.js';
 import {continuosTerra} from './vfx-terra.js';
 import {acabouAjudante,observarAjudante} from './ajudante.js';
@@ -12,7 +13,7 @@ import {continuosAgua} from './vfx-agua.js';
 import {tornozelos} from './vfx-ar.js';
 import { instalarMira } from './conjurar.js';
 import { POEIRA, continuos, animar } from './animacoes.js';
-import { vigiarPranchas } from './prancha.js';
+import { vigiarPranchas, PRANCHA_N, idPrancha } from './prancha.js';
 import { vigiarPortais } from './portal.js';
 import { ASAS, planejaVoo } from './voo.js';
 import { regua, altura } from './regua.js';
@@ -295,7 +296,7 @@ function constroi(it, fr) {
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
   if (it.tipo === 'aura') {
-    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.w).sksl(shadersMod[it.sksl] || continuosFogo[it.sksl] || continuosTerra[it.sksl] || continuosTrevas[it.sksl] || continuosAgua[it.sksl] || { [VELOZ]:velozAtivo, [LUFADA]:vento, tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.h??it.w).sksl(shadersMod[it.sksl] || continuosFogo[it.sksl] || continuosTerra[it.sksl] || continuosTrevas[it.sksl] || continuosLuz[it.sksl] || continuosAgua[it.sksl] || { [VELOZ]:velozAtivo, [LUFADA]:vento, tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;
@@ -334,16 +335,43 @@ function invalidarLocais() {
 // na cena desenhamos o estado atual sem repetir a conjuração para o recém-chegado.
 const encerrarAjudante=observarAjudante(OBR,()=>papel);
 const formando=new Map();
+// A montagem pode estar ocupada com outra notificação. Confirmar a
+// passagem só depois de aplicar o plano que contém o efeito sustentado.
+const passagens=new Set();
+let cenaAtual;
+// A Prancha é o único desenho que passa para uma peça compartilhada.
+// Se a rede atrasar, conservar a laje até a peça chegar ou o efeito sair.
+function aguardarPlaca(tok,efeito){
+  const id=idPrancha(tok,efeito);
+  function pronta(itens){
+    return itens.some(i=>i.id===id)||!itens.find(i=>i.id===tok)?.metadata?.[META]?.efx?.some(e=>e.id===efeito);
+  }
+  if(cenaAtual&&pronta(cenaAtual))return;
+  return new Promise(ok=>{
+    const desligar=OBR.scene.items.onChange(itens=>{if(pronta(itens))fim();});
+    const prazo=setTimeout(fim,1200);
+    function fim(){clearTimeout(prazo);desligar();ok();}
+    if(!cenaAtual)OBR.scene.items.getItems([id,tok]).then(itens=>{if(pronta(itens))fim();}).catch(fim);
+  });
+}
+function sustentar(id,controle){
+  if(formando.get(id)!==controle||controle.signal.aborted)return;
+  formando.delete(id);
+  return new Promise(ok=>{
+    passagens.add(ok);
+    reconcilia(cenaPendente||cenaAtual);
+  });
+}
 let anterioresSustentados;
-const sustentado=n=>Object.hasOwn(continuosTrevas,n)||n===VELOZ||n===LAMINA||n===AJUDANTE||ehFissura(n)||Object.hasOwn(continuosTerra,n);
+const sustentado=n=>Object.hasOwn(luz,n)||Object.hasOwn(continuosTrevas,n)||n===VELOZ||n===LAMINA||n===AJUDANTE||ehFissura(n)||Object.hasOwn(continuosTerra,n);
 function vigiarSustentados(itens){
   const atuais=new Map();
   let visiveis,porId;
-  function tocar(t,e,sinal,fim=false){
+  function tocar(t,e,sinal,fim=false,passar){
     if(C.efxv===false||!t?.metadata?.[META]||(!t.visible&&papel!=='GM')||visao(t,fichaDe(t),papel,sala)==='nada')return;
     visiveis??=new Map(itens.filter(i=>i.visible||papel==='GM').map(i=>[i.id,i]));
-    const chave=Object.hasOwn(continuosTrevas,e.n)?'encerrarTrevas':e.n===LAMINA?'encerrarFogo':e.n===VELOZ?'encerrarVeloz':'encerrarTerra';
-    return animar(t,{...e,[chave]:fim},visiveis,dpi,C,sinal);
+    const chave=Object.hasOwn(luz,e.n)?'encerrarLuz':Object.hasOwn(continuosTrevas,e.n)?'encerrarTrevas':e.n===LAMINA?'encerrarFogo':e.n===VELOZ?'encerrarVeloz':'encerrarTerra';
+    return animar(t,{...e,[chave]:fim},visiveis,dpi,C,sinal,passar);
   }
   for(const t of itens)for(const e of t.metadata?.[META]?.efx||[]){
     if(!sustentado(e.n))continue;
@@ -365,7 +393,8 @@ function vigiarSustentados(itens){
       continue;
     }
     const controle=new AbortController();
-    const inicio=tocar(t,e,controle.signal);
+    const passar=ehFissura(e.n)?undefined:()=>sustentar(id,controle);
+    const inicio=tocar(t,e,controle.signal,false,passar);
     if(!inicio)continue;
     formando.set(id,controle);
     if(ehFissura(e.n))controle.inicio=performance.now();
@@ -429,7 +458,7 @@ async function reconcilia(itens) {
       cenaPendente = null;
       const personagem = it => it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP';
       const todos = atuais ? atuais.filter(personagem) : await OBR.scene.items.getItems(personagem);
-      if(!atuais){vigiarAgua(todos);vigiarSustentados(todos);}
+      if(!atuais){if(!cenaPendente)cenaAtual=undefined;vigiarAgua(todos);vigiarSustentados(todos);}
       const tokens = todos.filter(ativo);
       const recebidos=sincronizarDestinos(OBR,tokens,papel);
       if(recebidos)await recebidos;
@@ -504,6 +533,8 @@ async function reconcilia(itens) {
     } while (deNovo);
   } catch (e) { invalidarLocais(); console.warn('[Almas Impuras] barras:', e); }
   rodando = false;
+  for(const ok of passagens)ok();
+  passagens.clear();
 }
 function copia(x, n) {
   x.position = n.position; x.zIndex = n.zIndex; x.visible = n.visible;
@@ -682,7 +713,7 @@ OBR.onReady(async () => {
   OBR.player.onChange(async p => { if (p.role !== papel) { papel = p.role; reconcilia(); } ajustaMenu(p.selection); });
   const lerEscala = async () => { try { const e = await OBR.scene.grid.getScale(); escala = { m: e.parsed.multiplier, u: e.parsed.unit, d: e.parsed.digits }; } catch (e) { } };
   const pronta = async ok => {
-    if(!ok){anterioresSustentados=undefined;formando.clear();lerAgua([]);limparVfx();selecaoMenu=undefined;}
+    if(!ok){cenaAtual=undefined;anterioresSustentados=undefined;formando.clear();lerAgua([]);limparVfx();selecaoMenu=undefined;}
     if (ok) {
       dpi = await OBR.scene.grid.getDpi(); await lerEscala(); cena = await OBR.scene.getMetadata(); reconcilia();
       OBR.scene.items.getItems().then(its=>{pranchas(its,papel,dpi);portais(its,papel,dpi);}).catch(()=>{});
@@ -711,7 +742,9 @@ OBR.onReady(async () => {
       if(data.n==='Flecha de Sangue'&&typeof data.ferido==='string')ids.push(data.ferido);
       const ts=ids.length?await OBR.scene.items.getItems([...new Set(ids)]):[];
       const mapa=new Map(ts.filter(x=>x.visible||papel==='GM').map(x=>[x.id,x]));
-      return animar(t,{...data,alvos:ids},mapa,dpi,C).catch(console.warn);
+      const placa=data.n===PRANCHA_N&&data.id&&data.r>0&&!data.fase;
+      return animar(t,{...data,alvos:ids},mapa,dpi,C,undefined,
+        placa?()=>aguardarPlaca(t.id,data.id):undefined).catch(console.warn);
     }
     animar(t,data,new Map(),dpi,C).catch(console.warn);
     tocaEfx(t, data);
@@ -728,6 +761,7 @@ OBR.onReady(async () => {
   OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });
   const pranchas=vigiarPranchas(), portais=vigiarPortais();
   OBR.scene.items.onChange(its => {
+    cenaAtual=its;
     pranchas(its,papel,dpi);
     portais(its,papel,dpi);
     vigiarAgua(its);vigiarSustentados(its);

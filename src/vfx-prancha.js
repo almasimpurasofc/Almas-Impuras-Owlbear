@@ -45,7 +45,7 @@ const erguer=pedra+`
   float4 po=poeira(p-float2(0.,.92),t);
   float grao=particulas((p-float2(0.,.87))*float2(1.,1.43),fase(t,.08,.84),budget);
   po+=float4(.83,.61,.32,1.)*grao;
-  return half4((placa*(1.-sat(po.a))+po)*(1.-smoothstep(.94,1.,t)));
+  return half4(placa*(1.-sat(po.a))+po);
 }`;
 const voo=pedra+`
   float2 q=gira(p,-angulo);

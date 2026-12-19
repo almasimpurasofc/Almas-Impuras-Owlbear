@@ -25,9 +25,10 @@ for(const e of BIBLIOTECA){
   E.ouv.locais=[itens=>{
     if(!itens.length)return;
     quadros++;
-    const propria=['Ar','Água','Terra','Fogo','Eletricidade','Trevas'].includes(e.el)||e.n.startsWith('Envolver Elemento');
+    const propria=['Ar','Água','Terra','Fogo','Eletricidade','Trevas','Luz'].includes(e.el)||e.n.startsWith('Envolver Elemento');
     if(propria&&e.n!=='Lufada de Vento'&&e.c==='Magia'){
       if(e.n==='Lanças de Terra')assert.ok(itens.length<=3);
+      else if(e.n==='Fado')assert.equal(itens.length,3);
       else assert.equal(itens.length,1);
       const [fx]=itens;
       assert.equal(fx.blendMode,e.el==='Ar'?'PLUS':'SRC_OVER');
@@ -112,7 +113,10 @@ for(const n of ['Fado','Equinócio']){
     mapa.set('b',{...t,id:'b',position:{x,y:350}});
     mapa.set('c',{...t,id:'c',position:{x:620,y:350}});
     continuos(plano,t,{efx:[ev]},mapa,100,{},new Map());
-    assert.deepEqual(plano.filter(i=>i.tipo==='aura').map(i=>i.tok),x===650?['b']:[],n);
+    const auras=plano.filter(i=>i.tipo==='aura');
+    assert.deepEqual(auras.filter(i=>i.sksl==='sorteAlvo').map(i=>i.tok),x===650?['b']:[],n);
+    assert.equal(auras.filter(i=>i.sksl===n).length,1);
+    assert.equal(auras.filter(i=>i.sksl==='fioSorte').length,n==='Fado'?2:0);
   }
 }
 import {paraToken} from '../src/app-ficha.js';
@@ -230,3 +234,26 @@ for(const [formando,visivel,quantidade] of [[true,true,0],[false,true,1],[false,
 assert.equal(janela(VELOZ,true).uni.fim,1);
 assert.equal(janela(VELOZ).uni.fim,0);
 console.log('OK · Lufada e Fissura II em oito direções, encantamentos, eletricidade e limpeza');
+
+// A fase lunar vem da escolha enviada pela mesa. Não depende da hora local.
+for(const fase of ['Dia','Noite']){
+  const ev={n:'Equinócio',fase,id:'l',r:10,pontos:[{x:600,y:300}],alvos:['b']};
+  const alvo={...t,id:'b',position:{x:650,y:350}},plano=[];
+  continuos(plano,t,{efx:[ev]},new Map([['b',alvo]]),100,{},new Map());
+  assert.deepEqual(plano.filter(x=>x.tipo==='aura').map(x=>x.sksl),
+    fase==='Noite'?['Equinócio lunar','luaAlvo']:['Equinócio','sorteAlvo']);
+  const oculto=[];
+  continuos(oculto,t,{efx:[ev]},new Map(),100,{},new Map());
+  assert.ok(!oculto.some(x=>x.tok==='b'));
+}
+for(const grau of ['I','II'])for(const ang of [0,45,90,135,180,225,270,315]){
+  const rad=ang*Math.PI/180,n='Redirecionar Ataque '+grau;
+  const alvo={...t,id:'b',position:{x:150+400*Math.cos(rad),y:350+400*Math.sin(rad)}};
+  let fx;
+  E.ouv.locais=[itens=>{if(itens.length)fx=itens[0];}];
+  await animar(t,{n,alvos:['b']},new Map([['b',alvo]]),100,{});
+  const meio={x:fx.width/2+fx.position.x,y:fx.height/2+fx.position.y};
+  for(const k of ['x','y'])assert.ok(Math.abs(meio[k]-(alvo.position[k]+t.position[k])/2)<1e-6);
+  if(ang%90===0)assert.ok(fx.width*fx.height<600*600*.65);
+}
+console.log('OK · Luz solar e lunar, marca oculta e recorte do redirecionamento em oito direções');

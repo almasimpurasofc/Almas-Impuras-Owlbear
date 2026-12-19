@@ -1,6 +1,38 @@
 # Retomada dos VFX de Almas Impuras
 
-**Ponto de parada em 0.25.0** — Trevas 30–50 e Prancha Telúrica implementadas. Aguardar o teste da mesa antes de iniciar Luz 51, Espírito da Sorte. Atualizar este arquivo, CLAUDE.md e MUDANCAS.md a cada entrega.
+**Ponto de parada em 0.26.0** — Luz 51–53 implementada. Aguardar o teste da mesa antes da magia variável 54, Invocar Espírito da Natureza I. Criação continua reservada. Manter este arquivo, CLAUDE.md e MUDANCAS.md em dia.
+
+## Luz e continuidade em 0.26.0
+
+[Prévia animada de Espírito da Sorte, Fado e das duas fases de Equinócio](luz-026.webp). A prévia usa os shaders em Skia, tokens ilustrativos e duração abreviada da fase ativa.
+
+| Teste | Resultado esperado |
+| --- | --- |
+| Espírito da Sorte | Selecione a criatura. A luz ganha asas e pousa no ombro. Mova o alvo e confira o vínculo até o encerramento. |
+| Fado | Selecione até três criaturas. Quatro pétalas abrem e fios alcançam o limite da emanação de 9 m. Só os beneficiários visíveis dentro da área recebem as marcas. Mova o conjurador e teste saída e reentrada. |
+| Equinócio | Repita no mesmo centro com Dia e Noite. Confira a coroa solar e o crescente lunar, a área de 6 m e os três alvos. A fase vem do evento da mesa. |
+| Passagem para o efeito ativo | Verifique os seis Aprimorar, Ataque Guiado, Portal e as duas Transmutações. Compare a visão de mestre e jogador. O último quadro continua na cena até a camada ativa estar montada. Teste encerrar antes do encaixe e abrir a sala com a magia já ativa. |
+| Desempenho | Repita Mãos Flamejantes, Fissura no Ar, Palma I/II, Hudur e Redirecionar I/II na mesma posição, zoom e qualidade. Compare na horizontal e diagonal. O relógio só compensa atrasos significativos, com teto de 180 ms. |
+
+### Diagnóstico e limites das medições
+
+A fila removia a conjuração em `finally` antes da reconciliação que criava o efeito duradouro. O teste novo observa cada alteração local, incluindo o intervalo da troca. A Prancha usa uma peça da cena, então a apresentação aguarda a placa por até 1,2 s adicionais se a rede atrasar. O Ajudante começa a formar o anel ao dissolver o corpo.
+
+A reserva do relógio não resolve atrasos enquanto um envio ao SDK aguarda resposta. A retomada agora amortece o salto sem reproduzir uma fila de quadros antigos. O desenho também pesava em fases distintas. Fissura no Ar avaliava dez fragmentos fora do anel. Em Redirecionar o quadrado do desenho crescia com a distância mesmo em tiros horizontais. A janela agora acompanha a projeção da trajetória e mantém margem para os halos. Palma calcula a distância aos quatro dedos em conjunto. Curvas de tempo comuns aos pixels passam como parâmetros do quadro.
+
+Medição de referência em CPU Skia com 48 pixels por casa, qualidade alta, tempo simulado a 60 Hz. Comparação com 0.25.3 alternando a ordem de desenho das duas versões, duas amostras por quadro sobre fundo opaco. Medianas em ms de desenho local, sem o SDK ou o navegador. São medidas de laboratório. A causa exata de cada pausa no aparelho da gravação continua sem confirmação.
+
+| Magia | 0.25.3 | 0.26.0 |
+| --- | ---: | ---: |
+| Mãos Flamejantes | 7,51 | 6,32 |
+| Fissura no Ar | 6,03 | 5,98 |
+| Redirecionar Ataque I | 12,81 | 6,51 |
+| Redirecionar Ataque II | 32,99 | 17,77 |
+| Thenebris Hudur | 7,83 | 5,97 |
+| Palma de Thenebris I | 3,57 | 2,89 |
+| Palma de Thenebris II | 24,37 | 18,23 |
+
+A comparação corresponde ao tiro horizontal de quatro casas e aos tamanhos padrão das áreas. O percentil 95 da Fissura caiu de 12,42 para 9,23 ms, mas o pior quadro isolado subiu de 14,79 para 16,66 ms. O ganho varia com a direção e a GPU. Houve pequenas diferenças de arredondamento e nas bordas dos halos, até 4 níveis em 255 por canal nas sete sequências testadas e até 2 em Mãos Flamejantes.
 
 ## Trevas e Prancha Telúrica em 0.25.0
 

@@ -101,20 +101,25 @@ const explosao=cone+`
 }`;
 // A chama longa tem duas frentes defasadas e línguas que se curvam
 // quando o fluxo desacelera. O núcleo avança da palma para as pontas.
-const maos=cone+`
+// Carga e envelopes temporais são idênticos para todos os pixels do cone.
+function envelopes(t){
+  const curva=(a,b)=>Math.sin(Math.PI*Math.max(0,Math.min(1,(t-a)/(b-a))));
+  return {x:curva(0,.42),y:curva(.21,.91),z:curva(.21,.77)};
+}
+const maos='uniform float3 envelopes;'+cone+`
   half4 resultado=half4(0.);
   if(borda>0.){
     float u=sai(fase(t,.21,.84)),v=fase(t,.48,1.);
-    float carga=sino(fase(t,0.,.42));
+    float carga=envelopes.x;
     float h=brilho(r,.107)*2.*carga+brilho(r-.19*carga,.017)*carga;
     float curva=a+.106*sin(10.*r-14.*t+a*3.)+.088*sin(16.*r-16.*t-a*5.)*r;
     float pulso=cos(14.*curva+1.7*sin(5.*curva-8.*t));
     float ponta=u*(.81+.135*pulso+.066*cos(28.*curva+6.*t));
-    float fluxo=smoothstep(-.22,.12,r-v*1.29)*sino(fase(t,.21,.91));
+    float fluxo=smoothstep(-.22,.12,r-v*1.29)*envelopes.y;
     float faixa=(1.-smoothstep(ponta-.13,ponta+.015,r));
     float interno=sai(fase(t,.29,.79))*(.68+.18*sin(18.*curva+5.*r-13.*t));
     h+=fluxo*(faixa*(.76+.22*pulso-.36*r)+.71*(1.-smoothstep(interno-.19,interno,r)));
-    h+=.71*brilho(ponta-r,.024)*sino(fase(t,.21,.77));
+    h+=.71*brilho(ponta-r,.024)*envelopes.z;
     h+=1.36*brasas(.5*a+.5,r,v,budget>4.?29.:13.);
     resultado=forja(h,borda);
   }
@@ -193,6 +198,8 @@ export function janelasFogo(e,p,d,cel,area){
   const corpo=area.blk?area.blk.n/2:0;
   const [ox,oy]=area.o||[area.blk.x+corpo,area.blk.y+corpo];
   const ang=(area.ang||0)*Math.PI/180;
-  return [{lado,position:{x:x*d,y:y*d},shader,ms,reserva:shader===maos,
-    uni:{passo:d,alcance:area.R,corpo,origem:{x:ox-x,y:oy-y},eixo:{x:Math.cos(ang),y:Math.sin(ang)}}}];
+  const uni={passo:d,alcance:area.R,corpo,origem:{x:ox-x,y:oy-y},eixo:{x:Math.cos(ang),y:Math.sin(ang)}};
+  if(shader===maos)uni.envelopes=envelopes(0);
+  const mover=shader===maos?(x,t)=>{x.uniforms.find(u=>u.name==='envelopes').value=envelopes(t);}:undefined;
+  return [{lado,position:{x:x*d,y:y*d},shader,ms,reserva:shader===maos,uni,mover}];
 }

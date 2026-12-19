@@ -49,6 +49,40 @@ servidor.listen(0, async () => {
       await pop.locator('[data-a=rodada]').click();await espera(420);
       await replicar();
       confere('rodada encerra os desenhos nos dois clientes',!(await sinais(mestre)).length&&!(await sinais(jogador)).length);
+      // Registrar cada estado observado, incluindo o intervalo entre excluir
+      // uma conjuração local e montar o desenho que permanece na ficha.
+      const observarPassagem=p=>p.evaluate(()=>{
+        const E=window.__obr;
+        const casos=[['Aprimorar Força','forca:trevas',1],['Portal','portas:trevas',2],
+          ['Espírito da Sorte','sorte:luz',1],['Lâmina de Fogo','fogo:fogo',1]];
+        E.passagem=casos.map(()=>({iniciou:false,vazios:0,ativos:0}));
+        E.observa=locais=>casos.forEach(([nome,id,total],i)=>{
+          const a=E.passagem[i], abertos=locais.filter(x=>x.name===nome).length;
+          a.ativos=locais.filter(x=>x.id.startsWith('t2:conj:'+id)).length;
+          if(abertos===total)a.iniciou=true;
+          if(a.iniciou&&a.ativos+abertos<total)a.vazios++;
+        });
+        E.ouv.locais.push(E.observa);
+      });
+      await observarPassagem(mestre);await observarPassagem(jogador);
+      await mestre.evaluate(()=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].efx=[
+        {n:'Aprimorar Força',id:'forca',alvos:['t1'],r:600},
+        {n:'Portal',id:'portas',pontos:[{x:75,y:75},{x:675,y:375}],r:1},
+        {n:'Espírito da Sorte',id:'sorte',alvos:['t1'],r:10},
+        {n:'Lâmina de Fogo',id:'fogo',alvos:['t2'],r:5}
+      ]);
+      await emite(mestre,'itens');await replicar();await espera(1370);
+      for(const p of [mestre,jogador]){
+        const sinais=await p.evaluate(()=>{
+          const E=window.__obr;
+          E.ouv.locais=E.ouv.locais.filter(f=>f!==E.observa);
+          return E.passagem;
+        });
+        confere('abertura contínua em Trevas, Luz e Fogo para '+(p===mestre?'GM':'jogador'),
+          sinais.every((s,i)=>s.iniciou&&!s.vazios&&s.ativos===[1,2,1,1][i]),JSON.stringify(sinais));
+      }
+      await mestre.evaluate(()=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].efx=[]);
+      await emite(mestre,'itens');await replicar();await espera(580);
       const terraAtiva=p=>p.evaluate(()=>window.__obr.locais.filter(i=>i.id.startsWith('t2:conj:')&&i.id.endsWith(':terra')).map(i=>[i.id,i.attachedTo,i.uniforms[0].value].join('/')).sort().join());
       await mestre.evaluate(()=>window.__obr.itens[1].metadata['br.almasimpuras/ficha'].efx=[
         {n:'Dança das Lâminas',k:'arma',id:'dan',r:1,laminas:3},

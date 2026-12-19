@@ -43,7 +43,11 @@ export const ar={
   float rasgo=(1.-smoothstep(.58,1.,u))*smoothstep(.51,.57,t);
   float altura=.94*(1.-u*u);
   c+=1.55*rasgo*corte(r,altura,.045,.033*(1.-u));
-  h+=rasgo*corte(r,altura,.045,.12)+particulas(q,u,budget);
+  h+=rasgo*corte(r,altura,.045,.12);
+  // Todos os estilhaços ficam entre o primeiro e o último raio, mais
+  // a própria largura. Não avaliar os dez fora desse anel móvel.
+  float distQ=length(q),largura=.09*(1.-u)+.016;
+  if(distQ>=sai(u)*.38-largura&&distQ<=sai(u)*.893+largura)h+=particulas(q,u,budget);
   h+=.42*brilho(length(q),.39)*sino(fase(t,.5,.66));
  `+fim],
  'Passos Leves':[1560,prefixo+`

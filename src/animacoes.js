@@ -1,5 +1,6 @@
 // Quadros vetoriais no cliente. Nenhuma trajetória é gravada como item da cena.
 import {armas,janelaArma,VELOZ,persistirVeloz} from './vfx-armas.js';
+import {luz as magiasLuz,janelasLuz,persistirLuz} from './vfx-luz.js';
 import {trevas,janelasTrevas,persistirTrevas} from './vfx-trevas.js';
 import {janelaPrancha} from './vfx-prancha.js';
 import {PRANCHA_N} from './prancha.js';
@@ -15,8 +16,7 @@ import {novoId,fichaDe,nomeAtual} from './comum.js';
 import {setaPortal,ladosValidos} from './portal.js';
 import {geoToken} from './geometria.js';
 import {areaFissura} from './terreno.js';
-import {seletiva} from './limites.js';
-import {blocoToken,tokenNaArea,celulas,contornoCmd,magiaDe} from './areas.js';
+import {celulas,contornoCmd,magiaDe} from './areas.js';
 import {areaConfigurada} from './conjurar.js';
 import {coresEfx,planejaEfx} from './efeitos.js';
 
@@ -110,6 +110,11 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
     const {de,cel,destinos,area}=mira;
     const [cor,luz]=coresEfx(e.el,f.mana);
     const id=origem.id+':conj:'+e.id;
+    if(Object.hasOwn(magiasLuz,e.n)){
+      if(cel.length)out.push({id:id+':chao',x:0,y:0,tipo:'forma',cmd:contornoCmd(cel,d),cor,borda:luz,bw:.016*d,opac:.16,z:.2,camada:'DRAWING'});
+      persistirLuz(out,id,e,mira,d,visiveis,formando?.has(id));
+      continue;
+    }
     if(Object.hasOwn(trevas,e.n)){
       if(cel.length)out.push({id:id+':chao',x:0,y:0,tipo:'forma',cmd:contornoCmd(cel,d),cor,borda:luz,bw:.016*d,opac:.16,z:.2,camada:'DRAWING'});
       if(!formando?.has(id))persistirTrevas(out,id,e,mira,d);
@@ -147,13 +152,7 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
       continue;
     }
     if(e.n===PRANCHA_N)continue;   // a placa é um item da cena que dá para arrastar (prancha.js)
-    // O contorno continua no chão. Só os beneficiários na área recebem a aura.
-    let ativos=destinos;
-    if(seletiva(e.n)&&e.alvos?.length){
-      const casas=new Set(cel.map(c=>c.join(',')));
-      ativos=e.alvos.map(id=>visiveis.get(id)).filter(t=>t&&tokenNaArea(casas,blocoToken(t,d))).map(t=>pos(t,d));
-    }
-    const unicos=new Map(ativos.map(p=>[p.id||p.x+','+p.y,p]));
+    const unicos=new Map(destinos.map(p=>[p.id||p.x+','+p.y,p]));
     let j=0;
     for(const p of unicos.values()){
       const chave=p.id||p.x+','+p.y;
@@ -185,7 +184,7 @@ function quadro(n,k,de,p,d,t,cel,cores,area){
       add(mover([[.21,0],[0,.075],[-.065,.045],[-.1,0],[-.065,-.05],[0,-.075]],x,y,drena?angulo:a,d*.8),'#970c28',.94,'#ff7182',.015,fim);
     }
     if(drena)add(arco(de.x,de.y,d*(.18+.48*impacto)),'#ff5161',.13,'#ffb7aa',.033,impacto*fim);
-  }else if(n==='Espírito da Sorte'||n==='Guardião do Refúgio'){
+  }else if(n==='Guardião do Refúgio'){
     const q=limite(t*1.75),x=de.x+(p.x-de.x+.38*d)*q,y=de.y+(p.y-de.y-.42*d)*q-d*Math.sin(q*Math.PI)*.35;
     add(arco(x,y,.095*d),luz,.95,base,.034,fim);
     for(const s of [-1,1])add(mover([[0,0],[s*.33,-.16],[s*.25,.04],[s*.12,.08]],x,y,s*.5*Math.cos(t*38),d),base,.69,luz,.016,fim);
@@ -263,7 +262,6 @@ function quadro(n,k,de,p,d,t,cel,cores,area){
       if(z<1)continue;
       if(/Flamejante|Ígnea/.test(n))cmd.push(...mover(chama,x,y,-Math.PI/2+.35*Math.sin(t*20+i),z*1.4));
       else if(/Gélido|Congelante|Escorregadio/.test(n))cmd.push(...mover(estilhaço,x,y-t*d*.18,t*5+i,z*1.4));
-      else if(n==='Equinócio'||n==='Fado')cmd.push(...mover([[0,-.46],[.08,-.08],[.34,0],[.08,.08],[0,.46],[-.08,.08],[-.34,0],[-.08,-.08]],x,y,t*4,z));
       else cmd.push(...arco(x,y,z*.32,0,tau,z*.19));
     }
     add(cmd,base,.6,luz,.022,fim);
@@ -298,7 +296,7 @@ function quadro(n,k,de,p,d,t,cel,cores,area){
 
 
 // Uma operação local por quadro, aguardando o SDK. Só o evento inicial passa pela rede.
-export async function animar(t,e,tokens,d,C,sinal){
+export async function animar(t,e,tokens,d,C,sinal,sustentar){
   if(typeof e.n!=='string'||!e.n||C.efxv===false)return;
   if(nomeAtual(e.n)!==e.n)e={...e,n:nomeAtual(e.n)};
   const mira=dados(t,e,tokens,d);
@@ -307,21 +305,23 @@ export async function animar(t,e,tokens,d,C,sinal){
   const deFogo=Object.hasOwn(fogo,e.n);
   const deArma=Object.hasOwn(armas,e.n);
   const deTrevas=Object.hasOwn(trevas,e.n);
-  if(deTrevas||e.n===PRANCHA_N||deFogo||deArma||Object.hasOwn(terra,e.n)){
+  const deLuz=Object.hasOwn(magiasLuz,e.n);
+  if(deLuz||deTrevas||e.n===PRANCHA_N||deFogo||deArma||Object.hasOwn(terra,e.n)){
     const mana=deArma?fichaDe(t)?.mana:null;
-    const itens=deTrevas?janelasTrevas(e,mira,d):
+    const itens=deLuz?janelasLuz(e,mira,d):
+      deTrevas?janelasTrevas(e,mira,d):
       e.n===PRANCHA_N?janelaPrancha(e,t,d,mira.pontos):
       deArma?[janelaArma(e,de,destinos[0],d,mana,coresEfx(e.el,mana))]:
       deFogo?janelasFogo(e,destinos[0],d,cel,area):janelasTerra(e,de,destinos,d,cel,area);
     if(!itens.length)return;
     const partes=itens.map(j=>{
       const b=buildEffect().id(novoId()).name(e.n).effectType('STANDALONE').blendMode('SRC_OVER')
-        .width(j.lado).height(j.lado).position(j.position).layer(j.camada||(area?'DRAWING':'ATTACHMENT'))
+        .width(j.largura??j.lado).height(j.altura??j.lado).position(j.position).layer(j.camada||(area?'DRAWING':'ATTACHMENT'))
         .locked(true).disableHit(true).sksl(j.shader).uniforms(uniformes({prog:0,budget:10,...j.uni}));
       if(j.tok)b.attachedTo(j.tok).disableAttachmentBehavior(['SCALE','ROTATION','COPY','LOCKED']);
       return {item:b.build(),mover:j.mover,fase:j.fase,reserva:j.reserva};
     });
-    return reproduzirLote(OBR.scene.local,partes,itens[0].ms,C.qual==='desempenho',sinal);
+    return reproduzirLote(OBR.scene.local,partes,itens[0].ms,C.qual==='desempenho',sinal,sustentar);
   }
   if(Object.hasOwn(agua,e.n)){
     // Durante a espera há uma só gota, desenhada por continuos().
@@ -344,7 +344,7 @@ export async function animar(t,e,tokens,d,C,sinal){
     const item=buildEffect().id(novoId()).name(e.n).effectType('STANDALONE').blendMode('PLUS')
       .width(lado).height(lado).position(position).layer('ATTACHMENT').locked(true).disableHit(true).sksl(shader)
       .uniforms(Object.entries(uni).map(([name,value])=>({name,value}))).build();
-    return reproduzir(OBR.scene.local,item,ms,C.qual==='desempenho',mover);
+    return reproduzir(OBR.scene.local,item,ms,C.qual==='desempenho',mover,sinal,e.n==='Fissura no Ar');
   }
   const cores=coresEfx(e.el,fichaDe(t)?.mana);
   const quadros=u=>destinos.flatMap(p=>quadro(e.n,e.k,de,p,d,u,cel,cores,area));

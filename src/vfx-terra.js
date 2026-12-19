@@ -64,7 +64,23 @@ half4 main(float2 coord){
   float4 cor=float4(0.);
 `;
 const flash=corpo=>cena+corpo+'return half4(cor);}';
-const ajudante=flash(`
+// Durante a dissolução do corpo o próprio shader já mostra os fragmentos
+// do anel. A troca para o shader contínuo não deixa a silhueta vazia.
+const anelAjudante=`
+half4 anelAjudante(float2 p,float tempo){
+  float r=length(p);
+  if(r<.745||r>.985)return half4(0.);
+  float a=atan(p.y,p.x)*.7957747+tempo*.118;
+  float j=floor(a+.5);
+  float ciclo=tempo*1.58+j*2.513274;
+  float x=fract(a+.5)-.5;
+  float y=r-.863-.031*sin(ciclo);
+  float d=max(abs(y)*13.8,abs(x)*8.4+abs(y)*5.8);
+  float alpha=(1.-smoothstep(.78,1.,d))*(.68+.16*sin(ciclo));
+  float3 tom=mix(float3(.49,.24,.09),float3(.99,.79,.43),smoothstep(-.057,.052,-y-.34*x));
+  return half4(half3(tom*alpha),half(alpha));
+}`;
+const ajudante=anelAjudante+flash(`
   float f=fase(t,.07,.71);
   float abaixa=.09*sino(fase(t,.66,.82));
   float4 corpo=float4(0.);
@@ -88,6 +104,9 @@ const ajudante=flash(`
       float2 centro=float2((grao(j)-.5)*(1.94-u),mix(.86,frente,u)-sino(u)*.47);
       cor=cobre(cor,rocha(gira(p-centro,u*5.)/.091)*sino(u)*(1.-f));
     }
+  }
+  if(fim<.5&&t>.77){
+    cor=cobre(cor,float4(anelAjudante(p/1.29,t-1.))*smoothstep(.77,.94,t));
   }
   float queda=fim>.5?t:fase(t,.65,1.);
   cor=cobre(cor,lascas(p-float2(0.,fim>.5?0.:.48),queda,.84,budget));
@@ -145,22 +164,12 @@ const sustentados={'Armadura de Terra':placas,'Casca Rochosa':crosta,[DANCA]:dan
 // Cinco fragmentos no anel externo. Sem partículas no retrato, nem
 // atualizações por quadro do SDK enquanto o token mantém o vínculo.
 export const continuosTerra={
-  [AJUDANTE]:`
+  [AJUDANTE]:anelAjudante+`
     uniform float time;
     uniform float2 size;
     half4 main(float2 coord){
       float2 p=coord/size*2.-1.;
-      float r=length(p);
-      if(r<.745||r>.985)return half4(0.);
-      float a=atan(p.y,p.x)*.7957747+time*.118;
-      float j=floor(a+.5);
-      float ciclo=time*1.58+j*2.513274;
-      float x=fract(a+.5)-.5;
-      float y=r-.863-.031*sin(ciclo);
-      float d=max(abs(y)*13.8,abs(x)*8.4+abs(y)*5.8);
-      float alpha=(1.-smoothstep(.78,1.,d))*(.68+.16*sin(ciclo));
-      float3 tom=mix(float3(.49,.24,.09),float3(.99,.79,.43),smoothstep(-.057,.052,-y-.34*x));
-      return half4(half3(tom*alpha),half(alpha));
+      return anelAjudante(p,time);
     }`
 };
 export const terra={

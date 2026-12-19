@@ -12,8 +12,10 @@ float haste(float2 p,float2 a,float2 b){
   return length(p-a-v*sat(dot(p-a,v)/max(dot(v,v),.00001)));
 }
 float glifos(float2 p,float r,float a,float n){
-  float x=fract(atan(p.y,p.x+.00001)*.15915494*n+a)-.5;
   float y=length(p)-r;
+  // Tanto o losango como o filete já têm cobertura zero fora da faixa.
+  if(abs(y)>.079)return 0.;
+  float x=fract(atan(p.y,p.x+.00001)*.15915494*n+a)-.5;
   return fio(abs(x)*.23+abs(y)-.05,.015)+fio(x,.04)*fio(y,.078);
 }
 half4 obsidiana(float tinta,float luzV,float ouro,float op){
@@ -30,7 +32,7 @@ uniform float2 eixo;
 uniform float par;
 uniform float escala;
 `;
-const quadro=corpo=>sombra+comum+`
+const quadro=(corpo,preparo='')=>sombra+comum+preparo+`
 uniform float lado;
 uniform float prog;
 uniform float budget;
@@ -186,30 +188,37 @@ for(const grau of ['I','II']){
     float palma=length((q-float2(0.,.11))*float2(1.,1.18))-.38;
     palma=min(palma,haste(q,float2(0.,.16),float2(0.,.54))-.205);
     palma=min(palma,haste(q,float2(-.25,.17),float2(-.6-.12*leque,-.22))-.094);
-    for(int i=0;i<4;i++){
-      float j=float(i)-1.5;
-      float2 b=float2(j*(.184+.109*leque),-.89+.078*j*j+.04*j);
-      float ded=haste(q,float2(.17*j,-.05),b)-(.096+.026*q.y);
-      palma=min(palma,ded);
-    }
+    // A largura é comum aos quatro dedos. Projetar nas falanges em
+    // paralelo e tirar uma única raiz para a menor distância.
+    float4 j=float4(-1.5,-.5,.5,1.5);
+    float4 vx=j*(.014+.109*leque),vy=-.84+.078*j*j+.04*j;
+    float4 dx=q.x-.17*j,dy=float4(q.y+.05);
+    float4 u=clamp((dx*vx+dy*vy)/(vx*vx+vy*vy),0.,1.);
+    dx-=u*vx;
+    dy-=u*vy;
+    float4 d2=dx*dx+dy*dy;
+    float ded=sqrt(min(min(d2.x,d2.y),min(d2.z,d2.w)))-(.096+.026*q.y);
+    palma=min(palma,ded);
     float2 disco=float2(p.x,(p.y+.46)*2.58);
     float anel=length(disco)-.69*abre;
     float mao=mostra*(1.-smoothstep(-.012,.015,palma));
-    float choque=fase(t,.57,.91);
-    tinta=max(mao,.91*abre*(1.-smoothstep(-.08,0.,anel)))+.69*sino(choque)*fio(r,.94);
+
+    tinta=max(mao,.91*abre*(1.-smoothstep(-.08,0.,anel)))+.69*batidas.x*fio(r,.94);
     luzV=abre*(1.-mao)*(1.6*brilho(anel,.032)+.41*brilho(anel,.13));
     luzV+=mostra*(1.47*brilho(palma,.02)+.32*brilho(palma,.074));
-    luzV+=sino(choque)*1.4*brilho(r-.94*sai(choque),.028);
+    luzV+=batidas.x*1.4*brilho(r-.94*batidas.y,.028);
     ${maior?`
       float pulso=fase(t,.67,.99);
-      float fissura=abs(fract(1.43*a+.047*sin(22.*r)+.013*sin(51.*r))-.5);
-      luzV+=sino(choque)*fio(fissura,.059)*fio(r-.58,.46)*(1.-mao);
-      luzV+=sino(pulso)*1.54*brilho(r-.9*sai(pulso),.026);
-      luzV+=recolhe*abre*fio(sin(3.*a+11.*r+22.*t),.28)*fio(r,.96);
+      if(t>.57&&t<.91){
+        float fissura=abs(fract(1.43*a+.047*sin(22.*r)+.013*sin(51.*r))-.5);
+        luzV+=batidas.x*fio(fissura,.059)*fio(r-.58,.46)*(1.-mao);
+      }
+      luzV+=batidas.z*1.54*brilho(r-.9*sai(pulso),.026);
+      if(recolhe>0.)luzV+=recolhe*abre*fio(sin(3.*a+11.*r+22.*t),.28)*fio(r,.96);
       ouro=abre*(1.-mao)*(glifos(disco,.86*abre,t*3.,15.)+glifos(disco,.53*abre,-t*4.,10.));
       ouro+=mostra*(brilho(palma+.038,.012)+glifos(q-float2(0.,.09),.157,-2.*t,6.));
     `:''}
-  `)];
+  `,'uniform float3 batidas;')];
 
   // A reta é recortada nas casas da mira, inclusive nas diagonais.
   trevas['Taqat Thenebris '+grau]=[maior?1830:1220,quadro(`
@@ -244,21 +253,22 @@ for(const grau of ['I','II']){
   `)];
 
   trevas['Redirecionar Ataque '+grau]=[maior?1680:1170,quadro(`
+    p+=recuo;
     float x=dot(p,eixo)+par*.5,y=dot(p,float2(-eixo.y,eixo.x));
     float voo=fase(t,${maior?'.48':'.27'},.86);
     float u=x/par;
     float dobra=${maior?'.34*min(1.,par)*max(0.,1.-abs(u-.37)*3.)':'0.'};
     float d=y+dobra;
-    float abre=sino(fase(t,.0,.73));
+    float abre=batidas.x;
     float entrada=min(.51,par*.17);
     float2 q=float2((x-entrada)*2.17,y);
     float b=length(q)-.48*abre;
     float fioGolpe=smoothstep(entrada-.08,entrada,x)*rastro(u,entrada/par+voo*(.93-entrada/par),${maior?'.54':'.34'})*smoothstep(0.,.13,voo);
     tinta=fioGolpe*fio(d,.124)+abre*(1.-smoothstep(-.045,.012,b));
     luzV=1.65*abre*brilho(b,.041)+fioGolpe*brilho(d,.047)*1.55;
-    luzV+=brilho(x-entrada,.19)*fio(y,.16)*sino(fase(t,.14,.48));
+    luzV+=brilho(x-entrada,.19)*fio(y,.16)*batidas.y;
     ${maior?`
-      float segunda=sino(fase(t,.27,.98));
+      float segunda=batidas.z;
       float2 saida=gira(float2(x-par*.37,y+.34*min(1.,par)),-.49)*float2(2.15,1.);
       float c=length(saida)-.39*segunda;
       tinta+=segunda*(1.-smoothstep(-.045,.012,c));
@@ -267,18 +277,19 @@ for(const grau of ['I','II']){
       ouro+=segunda*glifos(saida,.48*segunda,-3.*t,9.);
       ouro+=1.6*fioGolpe*brilho(d,.021)+sino(fase(t,.21,.52))*fio(length(q),.18);
     `:''}
-  `)];
+  `,'uniform float3 batidas;uniform float2 recuo;')];
 }
 
 trevas['Thenebris Hudur']=[1550,quadro(`
-  float dobra=.94-.69*sai(fase(t,.13,.54))+.76*sai(fase(t,.71,.91));
+  if(r>=1.)return half4(0.);
+  float dobra=batidas.x;
   float d=r-dobra-.034*sin(12.*a+9.*t);
   tinta=.88*fio(r,.97)*smoothstep(.0,.45,t);
   luzV=brilho(d,.021)+.62*brilho(d-.086,.035);
-  luzV+=sino(fase(t,.06,.67))*fio(fract(2.55*a+1.26*r-1.57*t)-.5,.065)*fio(r-.52,.43);
-  ouro=brilho(d,.04)*sino(fase(t,.71,.95));
+  luzV+=batidas.y*fio(fract(2.55*a+1.26*r-1.57*t)-.5,.065)*fio(r-.52,.43);
+  ouro=brilho(d,.04)*batidas.z;
   op*=1.-smoothstep(.91,1.,r);
-`)];
+`,'uniform float3 batidas;')];
 trevas['Espelho Negro']=[1330,quadro(`
   float2 q=gira(p,.24)*float2(1.46,1.);
   float d=length(q)-.49*sai(fase(t,0.,.34))*(1.-smoothstep(.72,.95,t));
@@ -328,7 +339,16 @@ function geometria(e,{de,destinos,cel,area,pontos},d){
   if(n.startsWith('Palma '))return area?[janela(p,2*d*area.R)]:[];
   if(n.startsWith('Redirecionar ')){
     const dist=Math.hypot(de.x-p.x,de.y-p.y)/d;
-    return [janela({x:(de.x+p.x)/2,y:(de.y+p.y)/2},(dist+2)*d,dist+2,Math.max(.01,dist),direcao(de,p))];
+    // A faixa acompanha a projeção do trajeto em cada eixo. Reservar
+    // as duas fendas, a dobra e a penumbra nas duas extremidades.
+    const j=janela({x:(de.x+p.x)/2,y:(de.y+p.y)/2},(dist+2)*d,dist+2,Math.max(.01,dist),direcao(de,p));
+    const margem=(n.endsWith(' II')?1.86:1.54)*d;
+    j.largura=Math.min(j.lado,Math.abs(de.x-p.x)+2*margem);
+    j.altura=Math.min(j.lado,Math.abs(de.y-p.y)+2*margem);
+    const dx=(j.lado-j.largura)/2,dy=(j.lado-j.altura)/2;
+    j.position.x+=dx;j.position.y+=dy;
+    j.uni.recuo={x:dx/d,y:dy/d};
+    return [j];
   }
   if(area?.f==='emanacao')return [janela(de,d*(area.blk.n+2*area.R))];
   if(n==='Ataque Guiado')return pontos.length?[janela(pontos[0],1.65*d,1.65,0,direcao(pontos[0],p))]:[];
@@ -338,10 +358,23 @@ function geometria(e,{de,destinos,cel,area,pontos},d){
   return [janela(p,4*(p.r||d/2))];
 }
 
+// Só dependem do instante, não da posição. Um vetor por quadro substitui
+// as mesmas curvas e senos calculados em cada fragmento no celular.
+const fase=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+const sino=(t,a,b)=>Math.sin(Math.PI*fase(t,a,b));
+const sai=(t,a,b)=>1-(1-fase(t,a,b))**3;
+const palma=t=>({x:sino(t,.57,.91),y:sai(t,.57,.91),z:sino(t,.67,.99)});
+const desvio=t=>({x:sino(t,0,.73),y:sino(t,.14,.48),z:sino(t,.27,.98)});
+const hudur=t=>({x:.94-.69*sai(t,.13,.54)+.76*sai(t,.71,.91),y:sino(t,.06,.67),z:sino(t,.71,.95)});
 export function janelasTrevas(e,dados,d){
   const [ms,shader]=trevas[e.n];
-  return geometria(e,dados,d).map(j=>({...j,shader,ms:e.encerrarTrevas?650:ms,
-    uni:{...j.uni,lado:j.lado,fim:Number(!!e.encerrarTrevas)}}));
+  const curva=e.n.startsWith('Palma ')?palma:e.n.startsWith('Redirecionar ')?desvio:e.n==='Thenebris Hudur'?hudur:null;
+  return geometria(e,dados,d).map(j=>{
+    const uni={...j.uni,lado:j.lado,fim:Number(!!e.encerrarTrevas)};
+    if(curva)uni.batidas=curva(0);
+    const mover=curva?(x,t)=>{x.uniforms.find(u=>u.name==='batidas').value=curva(t);}:undefined;
+    return {...j,shader,ms:e.encerrarTrevas?650:ms,uni,mover,reserva:!!curva};
+  });
 }
 export function persistirTrevas(out,id,e,dados,d){
   if(!Object.hasOwn(continuosTrevas,e.n))return;

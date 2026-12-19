@@ -4,6 +4,16 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.26.0 — Continuidade das conjurações, desempenho e Luz · Codex · main · 2026-12-19
+
+- A abertura aguarda a montagem do desenho persistente. Vale para Trevas, Luz, Golpe Veloz, Lâmina de Fogo e efeitos sustentados de Terra. O Ajudante já mostra os fragmentos no fim da formação e a Prancha espera a peça compartilhada, com limite de segurança. Preservadas a travessia, as setas e a expulsão de Portal.
+- Mãos Flamejantes, Fissura no Ar, Redirecionar Ataque I/II, Thenebris Hudur e Palma de Thenebris I/II ganharam ajustes de cálculo e retomada após atrasos. Não alterar a direção de arte em pedidos de desempenho.
+- Luz ganhou Espírito da Sorte, Fado e Equinócio solar e lunar. A escolha de alvos, a fase, os gastos e a contagem de rodadas continuam com a mesa. Não foi adicionada automação de regras.
+- Passaram 14 arquivos de teste da extensão, 9 testes do Mestre e 268 verificações de ponta a ponta. A simulação de toque cobriu 13 conjurações sustentadas. A Prancha também foi verificada com entrega atrasada.
+- [Prévia, medições, limitações e testes no celular](docs/PROGRESSO-VFX.md). Verificar em sala real com o aparelho do autor.
+
+---
+
 ## 0.25.3 — Portal: travessia sem segundo salto e expulsão com a saída ocupada · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
 
 - **Erro (vídeo do autor):** logo depois de atravessar, o token saltava de novo para um canto do mapa.

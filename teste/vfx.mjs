@@ -188,3 +188,28 @@ assert.ok(!mensagens.some(m=>m.tipo.includes('GET')));
 assert.equal(new Set(enviosTrio[0].dados.updates.map(u=>u.uniforms[0].value)).size,1);
 assert.equal(timers.size+pendentes.size,0);
 console.log('OK · três lanças em lote, um relógio e pausas sem atualizações redundantes');
+
+// Resposta tardia durante o fogo: não consumir a cauda toda no salto.
+// O desenho permanece vivo até a confirmação da camada persistente.
+let confirmar,passagens=0;
+const aguardar=()=>new Promise(ok=>{passagens++;confirmar=ok;});
+const transicao=reproduzirLote(local,[{item:item(99),reserva:true}],1000,false,undefined,aguardar);
+await proxima();
+for(let i=0;i<40;i++)await avancar();
+const base=itens.get(99).uniforms[0].value;
+await avancar(200);
+assert.ok(Math.abs(itens.get(99).uniforms[0].value-base-.05)<1e-6);
+for(let i=0;i<22;i++)await avancar();
+assert.equal(passagens,1);
+assert.ok(itens.has(99));
+confirmar();
+await transicao;
+assert.equal(itens.size,0);
+const controle=new AbortController();
+const cancelado=reproduzirLote(local,[{item:item(100)}],1000,false,controle.signal,aguardar);
+await proxima();
+controle.abort();
+await cancelado;
+assert.equal(passagens,1);
+assert.equal(itens.size+timers.size+pendentes.size,0);
+console.log('OK · recuperação de atrasos, passagem sem quadro vazio e cancelamento');
