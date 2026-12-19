@@ -4,6 +4,38 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.24.3 — Prancha Telúrica: arrastar, arremessar e estilhaçar · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
+
+O autor pediu isto com uma captura de tela.
+- **Arrastar:**
+  - A placa agora é um item da cena (`src/prancha.js`): camada PROP, abaixo dos tokens, presa ao conjurador (`attachedTo`) e desbloqueada.
+  - Arrastar a placa a move sozinha (por exemplo, para baixo do conjurador, que fica "em cima" dela), e ela continua seguindo o token.
+  - Os veios são um segundo item, preso à placa, com `disableHit`.
+  - Quem cuida da placa é quem lançou (`e.por`), ou o mestre se essa pessoa não estiver na sala. `vigiarPranchas` em `fundo.js`:
+    - cria a placa 1,1 s depois da conjuração, para a animação de entrada terminar antes;
+    - solta, prende e esconde a placa conforme o efeito;
+    - apaga a placa quando o efeito acaba.
+  - O desenho local que a 0.24.2 punha em `continuos()` saiu.
+- **✕ do efeito:**
+  - No painel (`data-eftira`), o ✕ não apaga mais o efeito: abre a Conjuração no modo arremesso (`pedir(..., prancha)`, `s.prancha` em `conjurar.js`).
+  - A linha de 6 m sai da placa, onde ela estiver; o botão vira **Arremessar**, sem gasto de PM.
+  - **Cancelar** (ou fechar a mira antes de arremessar) estilhaça a placa onde ela está e encerra o efeito.
+- **Arremesso:**
+  - A placa voa até a última casa da linha (fase `voo` em `animacoes.js`) e a Conjuração pergunta **"A prancha atingiu uma criatura?"**.
+  - **Sim:** estilhaça no fim da linha (fase `estilhaca`) e o efeito acaba.
+  - **Não** (ou fechar a pergunta): a placa fica no campo, solta do token (`e.solta`), e dá para arrastá-la ali.
+  - No início do próximo turno do conjurador (`passaUma` em `iniciativa.js`), a placa volta para o lado dele e torna a segui-lo.
+- **Prancha Telúrica entrou em `proprio`:** a conjuração não pede mais um alvo.
+- **Testes:**
+  - novo `teste/prancha.mjs` (nasce presa, arrasta, arremessa, volta no turno, outro jogador não mexe, some);
+  - `animacoes.mjs` (sem desenho local; voo e estilhaço);
+  - `e2e.cjs` (12 PM, placa presa na camada PROP, arremesso com a pergunta, Sim e Cancelar estilhaçam): `Tudo certo (261)`.
+- **Visual:** a placa, o voo e o estilhaço são formas vetoriais provisórias (padrão de efeitos do Codex: o autor avalia antes de refazer).
+- **Não testado no Owlbear de verdade:** a permissão de jogador para criar e mover itens da cena depende das configurações da sala.
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 0.24.2 — Envolver Elemento de 1 hora, Prancha Telúrica e uma arma animada por portador · Claude (Opus, sessão claude.ai/code) · main · 2026-12-18
 
 - **Pedido do autor (páginas por imagem):**

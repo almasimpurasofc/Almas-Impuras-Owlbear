@@ -593,6 +593,47 @@ servidor.listen(0, async () => {
     await fimMira('ok');
     const esquerda=(await disparos()).at(-1)?.area;
     confere('Lufada de Vento para a direita e para a esquerda, com 3 m de largura',direita?.W===2&&esquerda?.W===2&&Math.abs(direita.ang)<90&&Math.abs(esquerda.ang)>90&&await saldo()===10,JSON.stringify([direita,esquerda]));
+    // 0.24.3: Prancha Telúrica — placa na cena presa ao conjurador; ✕ abre o arremesso; não atingiu = fica no campo; atingiu ou cancelar = estilhaça
+    {
+      const pmAntes=await p.evaluate(()=>{const f=window.__obr.itens[0].metadata['br.almasimpuras/ficha'];return {pm:f.pm,pmm:f.pmm};});
+      await dadosPM({pm:40,pmm:40});
+      await iniciar('Prancha Telúrica');await fimMira('ok');await espera(1500);
+      const pr=()=>p.evaluate(()=>{const E=window.__obr,f=E.itens[0].metadata['br.almasimpuras/ficha'],e=(f.efx||[]).find(x=>x.n==='Prancha Telúrica');
+        const placa=e&&E.itens.find(i=>i.metadata?.['br.almasimpuras/prancha']?.efx===e.id&&!i.id.endsWith(':veios'));
+        return {e,placa,tok:E.itens[0].id,pm:f.pm};});
+      let x=await pr();
+      confere('Prancha Telúrica: 12 PM e placa na cena presa ao conjurador, abaixo dos tokens',x.pm===28&&x.placa?.attachedTo===x.tok&&x.placa.layer==='PROP'&&!x.placa.locked,JSON.stringify(x.placa&&{a:x.placa.attachedTo,l:x.placa.layer}));
+      const arremesso=async eid=>{
+        await p.evaluate(([tok,eid])=>{const c=new BroadcastChannel('br.almasimpuras/conjurar/sala/eu');c.postMessage({acao:'iniciar',n:'Prancha Telúrica',origem:tok,prancha:eid});c.close();},[x.tok,eid]);
+        await p.waitForSelector('#miraTeste',{state:'attached',timeout:3500});await espera(250);
+      };
+      await arremesso(x.e.id);
+      const rot=await custoUI.locator('#ok').innerText();
+      await p.evaluate(pl=>{const E=window.__obr;E.modos[E.modoAtivo].onToolClick({}, {pointerPosition:{x:pl.position.x+600,y:pl.position.y}});},x.placa);await espera(150);
+      await clicarOk();await espera(250);
+      const pergunta=await custoUI.locator('#antes').isVisible();
+      await custoUI.getByRole('button',{name:'Não · fica no campo',exact:true}).evaluate(b=>b.click());
+      await p.waitForSelector('#miraTeste',{state:'detached',timeout:2500});await espera(400);
+      x=await pr();
+      confere('arremesso em linha de 6 m pergunta se atingiu; não = placa fica no campo, solta do token',rot==='Arremessar'&&pergunta&&x.e?.solta&&!x.e.voando&&!x.placa.attachedTo&&x.placa.visible&&
+        Math.abs(x.placa.position.x-x.e.solta.x)<1&&(await disparos()).some(d=>d.fase==='voo'),JSON.stringify(x.e));
+      await arremesso(x.e.id);
+      await p.evaluate(pl=>{const E=window.__obr;E.modos[E.modoAtivo].onToolClick({}, {pointerPosition:{x:pl.position.x,y:pl.position.y+600}});},x.placa);await espera(150);
+      await clicarOk();await espera(250);
+      await custoUI.getByRole('button',{name:'Sim · estilhaça',exact:true}).evaluate(b=>b.click());
+      await p.waitForSelector('#miraTeste',{state:'detached',timeout:2500});await espera(400);
+      x=await pr();
+      confere('atingiu: a prancha se estilhaça no fim da linha e o efeito acaba',!x.e&&!x.placa&&(await disparos()).at(-1)?.fase==='estilhaca'&&
+        await p.evaluate(()=>!window.__obr.itens.some(i=>i.metadata?.['br.almasimpuras/prancha'])));
+      await dadosPM({pm:40,pmm:40});
+      await iniciar('Prancha Telúrica');await fimMira('ok');await espera(1500);
+      x=await pr();await arremesso(x.e.id);await fimMira('sair');await espera(400);
+      const y=await pr();
+      confere('cancelar o arremesso estilhaça a prancha onde ela está',!y.e&&!y.placa&&(await disparos()).at(-1)?.fase==='estilhaca'&&
+        Math.abs((await disparos()).at(-1).pontos[0].x-x.placa.position.x)<1);
+
+      await dadosPM(pmAntes);
+    }
     // os efeitos contínuos destas três ficam fora dos testes seguintes (poeira da Fissura, contagem de efeitos)
     await p.evaluate(a=>{JSON.parse(a).forEach((e,i)=>{const f=window.__obr.itens[i].metadata['br.almasimpuras/ficha'];if(f)f.efx=e||[];});},efxAntes);
     await emite(p,'itens');await espera(300);

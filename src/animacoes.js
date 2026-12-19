@@ -134,14 +134,7 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
       if(cel.length)persistirVento(out,id,cel,d,area);
       continue;
     }
-    if(e.n==='Prancha Telúrica'){
-      // placa de pedra de 1,5 × 3 m flutuando ao lado do conjurador (segue o token)
-      const r=de.r||d/2,x0=r*1.08,cor0='#6a5236',rocha='#a8875c';
-      out.push({id:id+':sombra',tok:origem.id,x:de.x,y:de.y,tipo:'forma',cmd:pol([[x0+d*.12,-d*.82],[x0+d*1.04,-d*.82],[x0+d*1.04,d*1.18],[x0+d*.12,d*1.18]]),cor:'#000000',opac:.22,borda:'#000000',bw:0,z:.9});
-      out.push({id:id+':prancha',tok:origem.id,x:de.x,y:de.y,tipo:'forma',cmd:pol([[x0,-d],[x0+d*.92,-d*.96],[x0+d*.94,d],[x0+d*.04,d*.97]]),cor:cor0,opac:.88,borda:rocha,bw:d*.035,z:1});
-      out.push({id:id+':veios',tok:origem.id,x:de.x,y:de.y,tipo:'forma',cmd:[...pol([[x0+d*.2,-d*.6],[x0+d*.46,-d*.2],[x0+d*.38,d*.3],[x0+d*.66,d*.72]],false),...pol([[x0+d*.7,-d*.78],[x0+d*.56,-d*.3]],false)],cor:cor0,opac:0,borda:'#e0c48e',bw:d*.02,z:1.1});
-      continue;
-    }
+    if(e.n==='Prancha Telúrica')continue;   // a placa é um item da cena que dá para arrastar (prancha.js)
     // O contorno continua no chão. Só os beneficiários na área recebem a aura.
     let ativos=destinos;
     if(seletiva(e.n)&&e.alvos?.length){
@@ -330,6 +323,34 @@ function quadro(n,k,de,p,d,t,cel,cores,area){
   return partes;
 }
 
+/* Prancha Telúrica: voo (pontos [início, fim]) e estilhaço (pontos [onde quebra]) */
+const pontoPrancha=e=>Array.isArray(e.pontos)&&e.pontos.length>=(e.fase==='voo'?2:1)&&e.pontos.every(ponto);
+const placa=[[-.46,-1],[.46,-.96],[.48,1],[-.42,.97]];
+const giro=(pts,x,y,a,r)=>pts.map(([u,v])=>[x+r*(u*Math.cos(a)-v*Math.sin(a)),y+r*(u*Math.sin(a)+v*Math.cos(a))]);
+function quadroPrancha(e,d,t){
+  const partes=[],add=(cmd,cor,preenchimento,borda,esp=.019,op=1)=>partes.push({cmd,cor,preenchimento,borda,esp:esp*d,op});
+  const pedra='#6a5236',veio='#e0c48e',lasca='#7a5b3a';
+  const quebra=(p,u)=>{
+    // a placa se parte em lascas que voam para fora e caem, com um anel de poeira
+    const q=limite(u),fim=1-limite((u-.6)/.4);
+    add(arco(p.x,p.y,d*(.3+1.3*q),0,tau,d*(.18+.8*q)),'#8a6a44',.18*fim,'#c9a46a',.03,fim);
+    for(let j=0;j<11;j++){
+      const a=j*tau/11+j*.37,r=d*(.15+1.25*q*(.6+.4*Math.sin(j*2.7)**2)),cai=d*.5*q*q;
+      add(mover(estilhaço,p.x+r*Math.cos(a),p.y+r*Math.sin(a)*.8+cai,a+q*6*(j%2?1:-1),d*(.9-.35*q)),lasca,.95,'#c9a46a',.012,fim);
+    }
+  };
+  if(e.fase==='voo'){
+    const [a,b]=e.pontos,q=limite(t/.72),x=a.x+(b.x-a.x)*q,y=a.y+(b.y-a.y)*q,ang=Math.atan2(b.y-a.y,b.x-a.x);
+    const fim=1-limite((t-.86)/.14);
+    for(let j=1;j<=5;j++){
+      const k=Math.max(0,q-j*.06),px=a.x+(b.x-a.x)*k,py=a.y+(b.y-a.y)*k;
+      add(arco(px,py,d*(.18+.05*j),0,tau,d*(.12+.04*j)),'#8a6a44',.22*(1-j/6),'#c9a46a',.01,fim*(1-j/6)*(q<1?1:1-limite((t-.72)/.14)));
+    }
+    add(pol(giro(placa,x,y,ang+Math.PI/2+Math.sin(q*Math.PI)*.35,d)),pedra,.9,veio,.03,fim);
+  }else quebra(e.pontos[0],t/.8);
+  return partes;
+}
+
 // Uma operação local por quadro, aguardando o SDK. Só o evento inicial passa pela rede.
 export async function animar(t,e,tokens,d,C,sinal){
   if(typeof e.n!=='string'||!e.n||C.efxv===false)return;
@@ -376,7 +397,8 @@ export async function animar(t,e,tokens,d,C,sinal){
     return reproduzir(OBR.scene.local,item,ms,C.qual==='desempenho',mover);
   }
   const cores=coresEfx(e.el,fichaDe(t)?.mana);
-  const quadros=u=>destinos.flatMap(p=>quadro(e.n,e.k,de,p,d,u,cel,cores,area));
+  const fase=e.n==='Prancha Telúrica'&&(e.fase==='voo'||e.fase==='estilhaca')&&pontoPrancha(e);
+  const quadros=fase?u=>quadroPrancha(e,d,u):u=>destinos.flatMap(p=>quadro(e.n,e.k,de,p,d,u,cel,cores,area));
   const id=novoId(),cmd=part=>part.cmd.length?part.cmd:[[Command.MOVE,0,0],[Command.LINE,0,0]];
   const lista=quadros(.01).map((v,i)=>buildPath().id(id+':'+i).name(e.n).locked(true).disableHit(true).layer('ATTACHMENT')
     .commands(cmd(v)).strokeColor(v.borda).strokeWidth(v.esp).strokeOpacity(v.op).fillColor(v.cor).fillOpacity(v.preenchimento*v.op).build());

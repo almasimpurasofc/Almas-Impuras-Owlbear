@@ -54,7 +54,8 @@ function passaUma(f0, nome, fins,turno=false) {
     fins.push(`Asas Demoníacas (${nome})`);
   }
   if (su.fim) fins.push(`Surto Elemental (${nome})`);
-  const efx = (f.efx || []).map(e => e.r > 0 ? { ...e, r: e.r - 1, fim: e.r === 1 } : e);
+  // Prancha Telúrica lançada que não atingiu ninguém: volta ao conjurador no início do turno dele
+  const efx = (f.efx || []).map(e => e.n === 'Prancha Telúrica' && e.solta && !e.voando ? (({ solta, ...r }) => r)(e) : e).map(e => e.r > 0 ? { ...e, r: e.r - 1, fim: e.r === 1 } : e);
   efx.filter(e => e.fim).forEach(e => fins.push(`${e.n} (${nome})`));
   const r=atualizar(f,{cond,surto:su.surto,efx:efx.filter(e=>!e.fim),temporarios:rodar(f,fins,nome,turno)});
   if(f.temporarios.length!==r.temporarios.length||f.efx?.length!==r.efx.length&&f.efx?.some(e=>e.hab))r.hist=[{t:Date.now(),txt:'Fim de modificador',m:[]} ,...(f.hist||[])].slice(0,15);

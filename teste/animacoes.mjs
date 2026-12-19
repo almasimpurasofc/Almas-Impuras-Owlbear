@@ -54,7 +54,7 @@ for(const e of BIBLIOTECA){
       assert.equal(plano[0].tok,'b');
       continue;
     }
-    if(e.n==='Prancha Telúrica'){assert.ok(plano.some(i=>i.tipo==='forma'&&i.tok==='a'));continue;}   // placa desenhada ao lado do conjurador
+    if(e.n==='Prancha Telúrica'){assert.equal(plano.length,0);continue;}   // 0.24.3: a placa é um item da cena (prancha.js)
     if(/^Fissura I/.test(e.n))assert.ok(plano.length>0&&plano.every(i=>i.sksl==='poeira'&&i.w===100&&i.x%100===0&&i.y%100===0));
     assert.ok(plano.some(i=>i.tipo==='aura' && Number.isFinite(i.x) && Number.isFinite(i.y)),e.n);
   }
@@ -111,7 +111,13 @@ assert.deepEqual(['Envolver Elemento I','Envolver Elemento II','Prancha Telúric
 {
   const plano=[];
   continuos(plano,t,{efx:[{id:'pr',n:'Prancha Telúrica',k:'invoca',el:'Terra',r:600}]},mapa,100,{},new Map());
-  assert.ok(plano.some(i=>i.id.endsWith(':prancha')&&i.tipo==='forma'&&i.tok==='a'),'prancha');
+  assert.equal(plano.length,0,'prancha sem desenho local');
+  // 0.24.3: voo até o fim da linha e estilhaço
+  for(const [fase,pontos] of [['voo',[{x:300,y:350},{x:900,y:350}]],['estilhaca',[{x:900,y:350}]]]){
+    let max=0;E.ouv.locais=[it=>{if(it.length)max=Math.max(max,it.length);}];
+    await animar(t,{n:'Prancha Telúrica',k:'invoca',el:'Terra',fase,pontos,alvos:[]},mapa,100,{});
+    assert.ok(max>=(fase==='voo'?4:10),fase+' '+max);
+  }
   const armas=[];
   continuos(armas,t,{efx:[{id:'a1',n:'Lâmina de Fogo',k:'arma',el:'Fogo',r:5,alvos:['a']},{id:'a2',n:'Envolver Elemento I',k:'arma',el:'Terra',r:600,alvos:['a']}]},new Map([['a',t]]),100,{},new Map());
   assert.ok(!armas.some(i=>i.id.includes(':conj:a1'))&&armas.some(i=>i.id.includes(':conj:a2')),'uma arma por portador: '+armas.map(i=>i.id).join());

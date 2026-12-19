@@ -847,7 +847,10 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       }
       return OBR.broadcast.sendMessage(EFX, { tok: tokId, k: e.k, el: e.el, n: e.n || tipoDe(e.k).n, mana: f0.mana }, { destination: 'ALL' });
     }
-    if (b.dataset.eftira) { const id = b.dataset.eftira; return salva(f => ({ efx: (f.efx || []).filter(x => x.id !== id) }), 'Tirou efeito'); }
+    if (b.dataset.eftira) { const id = b.dataset.eftira;
+      /* Prancha Telúrica: o ✕ abre a Conjuração para arremessar a placa (cancelar a estilhaça) */
+      if ((f0.efx || []).some(x => x.id === id && x.n === 'Prancha Telúrica') && podeEditar(item, f0, papel, eu)) return pedir('Prancha Telúrica', tokId, '', av ? MODAL : '', '', id);
+      return salva(f => ({ efx: (f.efx || []).filter(x => x.id !== id) }), 'Tirou efeito'); }
     if (b.dataset.efr) { const [id, d] = b.dataset.efr.split(':'); return salva(f => ({ efx: (f.efx || []).map(x => x.id === id && x.n!=='Presa Jurada' ? { ...x, r: Math.max(0, num(x.r) + +d) } : x) }), 'Rodadas do efeito'); }
     if (b.dataset.dauto) return mudaDuracao(b.dataset.dauto, 0);
     if (b.dataset.mauto && podeEditar(item, f0, papel, eu)) {

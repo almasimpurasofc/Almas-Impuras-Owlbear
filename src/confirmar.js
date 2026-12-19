@@ -7,7 +7,7 @@ OBR.onReady(()=>{
   const enviar=(acao,extras={})=>canal.postMessage({acao,id,...extras});
   const $=sel=>document.querySelector(sel);
   const lista=$('select'),form=$('form'),alc=$('#alc'),dur=$('#dur');
-  let config,antes;
+  let config,antes,pergunta=false;
   function tela(sel){
     for(const k of ['#mira','form','#antes','#preco'])$(k).hidden=k!==sel;
   }
@@ -87,7 +87,12 @@ OBR.onReady(()=>{
       return;
     }
     config=d.config;
-    $('#ok').textContent=config?'Gasto de PM':'Confirmar';
+    if(d.pergunta){
+      if(!pergunta)passo('A prancha atingiu uma criatura?',[['Não · fica no campo',()=>enviar('atingiu',{sim:false})],['Sim · estilhaça',()=>enviar('atingiu',{sim:true})]]);
+      pergunta=true;$('strong').textContent=d.n;return;
+    }
+    if(pergunta){pergunta=false;tela('#mira');}
+    $('#ok').textContent=d.rotulo||(config?'Gasto de PM':'Confirmar');
     $('#gear').hidden=!config;
     lista.hidden=!d.lista.length;
     lista.replaceChildren(new Option(d.etapa+' · selecionar na lista',''),...d.lista.map(([uid,nome])=>new Option(nome,uid)));

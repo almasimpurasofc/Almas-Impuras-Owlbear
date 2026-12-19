@@ -11,13 +11,14 @@ import { geoToken } from './geometria.js';
 import { efeitoDe, EFX } from './efeitos.js';
 import { disponiveis, rodadasEfeito, durDe, visual, nomeEfx } from './habilidades.js';
 import { MIRA, canalMira } from './mira.js';
+import { PRANCHA_N, idPrancha, pranchaDe, aoLado } from './prancha.js';
 import { dadosCusto, calcular } from './custo.js';
 const FERR_MIRA=MIRA+'/mapa';
 
 const opcionais={'Olhar do Campeão':{k:'fraco',el:'Neutro'},'Segredo Viçoso':{k:'cura',el:'Criação'}};
 const podeUsar=(f,n)=>n==='Olhar do Campeão'?f.app?.orig==='Campeão':n!=='Segredo Viçoso'||f.app?.segredosGaia?.includes(n);
 const locais=['Invocar Espírito da Natureza I','Passo Nebuloso','Portal'];
-const proprio=['Casca Rochosa','Dança das Lâminas','Escudo Pétreo','Golpe Veloz','Passos Leves','Transmutação Bestial I','Transmutação Bestial II'];
+const proprio=['Prancha Telúrica','Casca Rochosa','Dança das Lâminas','Escudo Pétreo','Golpe Veloz','Passos Leves','Transmutação Bestial I','Transmutação Bestial II'];
 const coletivos=['Lanças de Terra','Troca de Portais','Guardião do Refúgio','Estrategista','Grito de Guerra','Fado','Equinócio'];
 const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Munições Rúnicas|Flechas Rúnicas|Indulgência e Julgamento|Ataque com Escudo|Inferioridade|Cura Acelerada|Passos do Vento|Precisão Elétrica|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Golpe Pesado|Impacto Elemental|Canalização Divina|Égide|KIAI/;
 function destino(e){
@@ -81,9 +82,16 @@ export function instalarMira(ctx){
   const metrosMira=()=>s.lamina?9:!tamanho()&&s.m || alcance(s.n) ||
     (sangue()?1.5:s.n===AJUDANTE?7.5:['Arremessar Rocha','Cacos de Gelo'].includes(s.n)?15:['Absorção Sanguínea','Bênção de Aqua','Deteriorar Ferimento','Estouro Gélido','Chão Escorregadio','Nuvem de Neblina'].includes(s.n)?9:0) || (s.n==='Fissura no Ar'?15:
     s.n==='Invocar Espírito da Natureza I'?6:s.n==='Retorno'&&s.op?.mesmaOrigem?9:0);
-  const areaAtual=()=>areaConfigurada(s.n,s.de,s.pontos[0],D(),tamanho()?s.m:null,s.op);
+  /* arremesso da Prancha Telúrica: linha de 6 m saindo da placa, para o lado tocado */
+  function areaPrancha(p){
+    if(!p||!s.placa)return;
+    const d=D(),blk={x:Math.floor(s.placa.x/d),y:Math.floor(s.placa.y/d),n:1};
+    const ang=45*Math.round(Math.atan2(p.y/d-blk.y-.5,p.x/d-blk.x-.5)*4/Math.PI);
+    return {f:'reta',R:4,ang,o:saida(blk,ang)};
+  }
+  const areaAtual=()=>s.prancha?areaPrancha(s.pontos[0]):areaConfigurada(s.n,s.de,s.pontos[0],D(),tamanho()?s.m:null,s.op);
   function config(){
-    if(s.lamina)return null;
+    if(s.lamina||s.prancha)return null;
     const e=efeitoDe(s.n);
     if(e?.c!=='Magia')return null;
     const baseR=s.de&&e.cont?rodadasEfeito(fichaDe(s.de),e)||e.r:e.r;
@@ -93,7 +101,7 @@ export function instalarMira(ctx){
   const pontoPendente=()=>s.n==='Equinócio'&&!s.pontos.length;
   function centroValido(p){
     const metros=metrosMira();
-    if(!metros||tamanho())return true;
+    if(s.prancha||!metros||tamanho())return true;
     if(s.n==='Chão Escorregadio'||s.n==='Estouro Gélido'){
       const [x,y,w]=areaConfigurada(s.n,s.de,p,D()).box;
       return perto(blocoToken(s.de,D()),{x:x+Math.floor(w/2),y:y+Math.floor(w/2),n:1},metros);
@@ -130,6 +138,7 @@ export function instalarMira(ctx){
   }
   function instrucao(){
     if(s.lamina)return 'Lâmina · corte a 1,5 m ou arremesso até 9 m.';
+    if(s.prancha)return s.pergunta?'A prancha atingiu uma criatura?':(s.resumo?s.resumo+' · ':'')+'Toque na direção do arremesso (linha de 6 m). Cancelar estilhaça a prancha.';
     if(s.n===AJUDANTE)return 'Escolha o token do ajudante com PV acima de zero a até '+metrosMira().toLocaleString('pt-BR')+' m.';
     if(s.n==='Armadura de Terra')return 'Toque · escolha uma criatura sem armadura.';
     if(sangue())return !s.alvos.length?'1/2 · Escolha a vítima do ataque.':s.alvos.length===1?'2/2 · A mesma vítima ou alvo a até '+metrosMira()+' m dela.':'Ataque → magia';
@@ -179,7 +188,7 @@ export function instalarMira(ctx){
     const extra=[s.op?.acerto===true?'Acertou':s.op?.acerto===false?'Só disparo':'',s.op?.fase,s.op?.besta,s.op?.mana].filter(Boolean).join(' · ');
     const ajuste=[s.r!=null?(s.r?s.r+' rod.':'Instantânea'):'',s.m!=null?s.m+' m':''].filter(Boolean).join(' · ');
     if (!pronto()) s.custo=null;
-    canal.postMessage({acao:'estado',custo:s.custo,saldo:s.saldo,aviso,modal:s.modal,id:s.id,n:s.n,pronto:pronto(),lista,etapa,extra,antes:faltaOpcao(),config:config(),msg:[ajuste,msg].filter(Boolean).join(' · ')});
+    canal.postMessage({acao:'estado',pergunta:!!s.pergunta,rotulo:s.prancha?'Arremessar':'',custo:s.custo,saldo:s.saldo,aviso,modal:s.modal,id:s.id,n:s.n,pronto:pronto(),lista,etapa,extra,antes:faltaOpcao(),config:config(),msg:[ajuste,msg].filter(Boolean).join(' · ')});
   }
   const limpar=async()=>{if(s?.previa){await OBR.scene.local.deleteItems(s.previa);s.previa=null;s.resumo=null;}};
   async function mostrar(aviso){
@@ -234,6 +243,8 @@ export function instalarMira(ctx){
   }
   async function fechar(restaurar=true){
     if(!s)return;
+    if(s.prancha&&!s.lancada)await estilhacarPrancha(s).catch(console.warn);
+    else if(s.prancha&&s.pergunta)return respostaPrancha(false);
     const {antes,modo,ferramenta,modal}=s;
     await limpar().catch(console.warn);
     s=null;
@@ -260,6 +271,11 @@ export function instalarMira(ctx){
       if(!saldo){s=null;return OBR.notification.show('Esta dança já terminou.','WARNING');}
       Object.assign(s,{lamina:d.lamina,saldoLaminas:saldo,tipo:'alvo'});
     }
+    if(d.prancha){
+      if(e.n!==PRANCHA_N||!t||!pranchaDe(fichaDe(t),d.prancha)){s=null;return OBR.notification.show('Esta prancha já se desfez.','WARNING');}
+      const [placa]=await OBR.scene.items.getItems([idPrancha(t.id,d.prancha)]);
+      Object.assign(s,{prancha:d.prancha,tipo:'area',placa:placa?{x:placa.position.x,y:placa.position.y}:aoLado(t,D())});
+    }
     const painel={id:MIRA,url:pagina('conjurar.html?id='+s.id),width:286,height:182};
     // A lista funciona ainda que o cliente não consiga ativar a ferramenta.
     try {
@@ -282,7 +298,7 @@ export function instalarMira(ctx){
     await mostrar();
   }
   async function toque(ev){
-    if(!s||s.custo||faltaOpcao()||s.editando)return;
+    if(!s||s.custo||s.pergunta||faltaOpcao()||s.editando)return;
     const id=visivel(ev.target)?ev.target.id:ev.target?.attachedTo||ev.target?.id;
     let t=id?await ler(id):null;
     if(!visivel(t)&&ev.pointerPosition){
@@ -338,6 +354,55 @@ export function instalarMira(ctx){
       await OBR.broadcast.sendMessage(EFX,evento,{destination:'ALL'});
     }finally{await fechar();}
   }
+  /* Prancha: arremesso confirmado → voa até o fim da linha e pergunta se atingiu alguém */
+  async function lancarPrancha(de){
+    const d=D(),a=areaPrancha(s.pontos[0]),cel=a?celulas(a):[];
+    if(!cel.length)return estado('Toque na direção do arremesso.');
+    const dist=([i,j])=>Math.hypot(i+.5-a.o[0],j+.5-a.o[1]);
+    const ult=cel.reduce((m,c)=>dist(c)>dist(m)?c:m,cel[0]);
+    const fim={x:(ult[0]+.5)*d,y:(ult[1]+.5)*d},id=s.prancha;
+    let ok=false;
+    await OBR.scene.items.updateItems([de.id],itens=>{
+      const atual=itens[0],f=fichaDe(atual);
+      if(!autorizado(atual)||!pranchaDe(f,id))return;
+      aplica(f,{efx:f.efx.map(e=>e.id===id?{...e,solta:fim,voando:true}:e)},PRANCHA_N+' · arremesso',OBR.player.id);
+      atual.metadata[META]=f;ok=true;
+    });
+    if(!ok){await fechar();return OBR.notification.show('Esta prancha já se desfez.','WARNING');}
+    s.lancada=true;s.pergunta={fim};
+    await limpar();
+    OBR.broadcast.sendMessage(EFX,{n:PRANCHA_N,tok:de.id,mira:true,el:'Terra',fase:'voo',pontos:[s.placa,fim]},{destination:'ALL'}).catch(console.warn);
+    estado();
+  }
+  /* atingiu: estilhaça no fim da linha e o efeito acaba; não: a placa fica no campo até o próximo turno */
+  async function respostaPrancha(sim){
+    const {fim}=s.pergunta,id=s.prancha,tok=s.de.id;
+    await OBR.scene.items.updateItems([tok],itens=>{
+      const atual=itens[0],f=fichaDe(atual);
+      if(!f||!pranchaDe(f,id))return;
+      const efx=sim?f.efx.filter(e=>e.id!==id):f.efx.map(e=>e.id===id?(({voando,...r})=>r)(e):e);
+      aplica(f,{efx},PRANCHA_N+(sim?' · estilhaçou':' · no campo'),OBR.player.id);
+      atual.metadata[META]=f;
+    }).catch(console.warn);
+    if(sim)OBR.broadcast.sendMessage(EFX,{n:PRANCHA_N,tok,mira:true,el:'Terra',fase:'estilhaca',pontos:[fim]},{destination:'ALL'}).catch(console.warn);
+    s.prancha=null;
+    await fechar();
+  }
+  /* cancelar antes do arremesso: a placa se estilhaça onde estiver */
+  async function estilhacarPrancha(atual){
+    const id=atual.prancha,tok=atual.de?.id;
+    if(!id||!tok)return;
+    const [placa]=await OBR.scene.items.getItems([idPrancha(tok,id)]).catch(()=>[]);
+    const onde=placa?{x:placa.position.x,y:placa.position.y}:atual.placa;
+    let ok=false;
+    await OBR.scene.items.updateItems([tok],itens=>{
+      const t=itens[0],f=fichaDe(t);
+      if(!f||!pranchaDe(f,id))return;
+      aplica(f,{efx:f.efx.filter(e=>e.id!==id)},PRANCHA_N+' · estilhaçou',OBR.player.id);
+      t.metadata[META]=f;ok=true;
+    }).catch(console.warn);
+    if(ok&&onde)OBR.broadcast.sendMessage(EFX,{n:PRANCHA_N,tok,mira:true,el:'Terra',fase:'estilhaca',pontos:[onde]},{destination:'ALL'}).catch(console.warn);
+  }
   async function confirmar(pagamento){
     if (!!s.custo !== !!pagamento) return;
     if(!pronto())return estado();
@@ -362,6 +427,7 @@ export function instalarMira(ctx){
       }
     }
     if(s.lamina)return usarLamina(de);
+    if(s.prancha)return lancarPrancha(de);
     const f=fichaDe(de), h=s.hab&&disponiveis(f).find(x=>x.id===s.hab);
     const grupo=grupoDe(s.n);
     if(!conhecida(f,s.n)||(grupo&&f.app&&!f.app.monstro&&h?.id!==grupo))return estado('Escolha essa habilidade no app da Ficha e sincronize o token.');
@@ -377,7 +443,7 @@ export function instalarMira(ctx){
     if(s.n==='Segredo Viçoso')efeito.dado=1+Math.floor(Math.random()*4);
     if(e.n===DANCA)efeito.laminas=3;
     if(sangue()){efeito.ferido=alvos[0];efeito.alvos=[alvos[1]];}
-    if(e.n==='Deteriorar Ferimento')efeito.por=OBR.player.id;
+    if(e.n==='Deteriorar Ferimento'||e.n===PRANCHA_N)efeito.por=OBR.player.id;
     if(s.op){
       Object.assign(efeito,s.op);
       if(s.op.fase)efeito.el=s.op.fase==='Dia'?'Luz':'Trevas';
@@ -475,6 +541,11 @@ export function instalarMira(ctx){
       if(d.acao==='sair')return fechar();
       return estado();
     }
+    if(s.pergunta){
+      if(d.acao==='atingiu')return respostaPrancha(!!d.sim);
+      if(d.acao==='sair')return respostaPrancha(false);
+      return estado();
+    }
     if(d.acao==='opcao'&&faltaOpcao()){
       s.op=validaOpcao(s.n,d.op);
       return mostrar();
@@ -505,7 +576,7 @@ export function instalarMira(ctx){
       if(s.alvos.length)s.alvos.pop();
       else if(s.pontos.length)s.pontos.pop();
       else if(exigeOpcao(s.n)&&s.op)s.op=null;
-      else if(!s.hab&&!s.lamina)s.de=null;
+      else if(!s.hab&&!s.lamina&&!s.prancha)s.de=null;
       await mostrar();
     }else estado();
   });

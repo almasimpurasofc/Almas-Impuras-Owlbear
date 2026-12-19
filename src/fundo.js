@@ -11,6 +11,7 @@ import {continuosAgua} from './vfx-agua.js';
 import {tornozelos} from './vfx-ar.js';
 import { instalarMira } from './conjurar.js';
 import { POEIRA, continuos, animar } from './animacoes.js';
+import { vigiarPranchas } from './prancha.js';
 import { ASAS, planejaVoo } from './voo.js';
 import { regua, altura } from './regua.js';
 import { terreno, naPoeira, comPoeira } from './terreno.js';
@@ -682,6 +683,7 @@ OBR.onReady(async () => {
     if(!ok){anterioresSustentados=undefined;formando.clear();lerAgua([]);limparVfx();selecaoMenu=undefined;}
     if (ok) {
       dpi = await OBR.scene.grid.getDpi(); await lerEscala(); cena = await OBR.scene.getMetadata(); reconcilia();
+      OBR.scene.items.getItems().then(its=>pranchas(its,papel,dpi)).catch(()=>{});
       if (papel === 'GM' && cena[AREAS]) OBR.scene.setMetadata({ [AREAS]: undefined }).catch(() => { });   // áreas da 0.3 (metadata) saem
     }
     else { clearTimeout(esperaCena); esperaCena=ultimaCena=cenaPendente=null; anims.forEach(parar => parar()); ajustaPulso([]); invalidarLocais(); mostrado.clear(); ultimo.clear(); }
@@ -722,7 +724,9 @@ OBR.onReady(async () => {
   ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala });
   OBR.scene.onReadyChange(pronta);
   OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });
+  const pranchas=vigiarPranchas();
   OBR.scene.items.onChange(its => {
+    pranchas(its,papel,dpi);
     vigiarAgua(its);vigiarSustentados(its);
     Sinc.olha(its.filter(ativo));
     corrigeAreas(its);
