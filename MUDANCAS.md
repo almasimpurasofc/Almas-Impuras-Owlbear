@@ -4,6 +4,17 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.25.0 — Trevas, Prancha Telúrica e continuidade de Mãos Flamejantes · Codex · main · 2026-12-19
+
+- As 23 magias de Trevas receberam efeitos próprios em `src/vfx-trevas.js`. Doze têm abertura, movimento sustentado e encerramento pela ficha compartilhada. O observador que entra depois vê a fase ativa. Os três pares de ataques têm coreografias distintas mesmo em desempenho.
+- Espelho Negro usa a mira de ponto a até 9 m. A mesa resolve o desvio. Conservados os eventos e os saldos de PM.
+- A formação, o voo e o estilhaço da Prancha Telúrica usam `src/vfx-prancha.js`. A peça persistente continua em `src/prancha.js` com as decisões da 0.24.5.
+- Mãos Flamejantes conserva o shader, o cone, as partículas e os 1.620 ms. Um worker local só durante a conjuração acorda a fila se os temporizadores do iframe atrasarem. Continua havendo um único lote em trânsito. O encerramento libera o worker.
+- Validação local concluída com os 13 arquivos de teste, 263 verificações na mesa simulada, 9 testes do Mestre e 38 shaders no Skia. Comparação de 98 quadros de Mãos Flamejantes sem diferenças de pixels.
+- Conferir as duas prévias e o roteiro em [Progresso dos VFX](docs/PROGRESSO-VFX.md). Compilar com `npm run build`, executar os arquivos `teste/*.mjs` individualmente e rodar `npm run e2e`. Falta medir no aparelho da gravação e em uma sala real com jogadores.
+
+---
+
 ## 0.24.5 — Prancha Telúrica que não atinge ninguém fica parada · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
 
 - **Decisão do autor:** isto resolve a pendência da 0.24.4. Se a prancha não atingir uma criatura, ela só fica parada onde caiu e não volta mais ao conjurador no início do turno dele.

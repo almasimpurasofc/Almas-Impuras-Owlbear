@@ -25,8 +25,8 @@ for(const e of BIBLIOTECA){
   E.ouv.locais=[itens=>{
     if(!itens.length)return;
     quadros++;
-    const propria=['Ar','Água','Terra','Fogo','Eletricidade'].includes(e.el)||e.n.startsWith('Envolver Elemento');
-    if(propria&&e.n!=='Lufada de Vento'&&e.n!=='Prancha Telúrica'&&e.c==='Magia'){
+    const propria=['Ar','Água','Terra','Fogo','Eletricidade','Trevas'].includes(e.el)||e.n.startsWith('Envolver Elemento');
+    if(propria&&e.n!=='Lufada de Vento'&&e.c==='Magia'){
       if(e.n==='Lanças de Terra')assert.ok(itens.length<=3);
       else assert.equal(itens.length,1);
       const [fx]=itens;
@@ -60,20 +60,51 @@ for(const e of BIBLIOTECA){
   }
 }
 console.log(BIBLIOTECA.length+' efeitos verificados.');
-// Versões I e II: nomes novos, áreas em círculo, versão II com mais traços, nome antigo ainda anima.
+// Versões I e II: nomes novos, áreas em círculo, versão II com coreografia própria, nome antigo ainda anima.
 assert.deepEqual([magiaDe('Palma de Thenebris I'),magiaDe('Palma de Thenebris II')].map(m=>[m.f,m.t,m.al]),[['circulo',1.5,12],['circulo',3,12]]);
 assert.equal(magiaDe('Palma de Thenebris').n,'Palma de Thenebris I');
 assert.deepEqual(['Palma de Thenebris I','Palma de Thenebris II','Redirecionar Ataque I','Redirecionar Ataque II'].map(n=>BIBLIOTECA.find(e=>e.n===n).pm),[8,12,8,12]);
 assert.ok(!BIBLIOTECA.some(e=>e.n==='Palma de Thenebris'||e.n==='Redirecionar Ataque'));
 const partes={};
-for(const n of ['Palma de Thenebris I','Palma de Thenebris II','Redirecionar Ataque I','Redirecionar Ataque II','Palma de Thenebris','Redirecionar Ataque']){
-  let max=0,nome='';
-  E.ouv.locais=[itens=>{if(itens.length){max=Math.max(max,itens.length);nome=itens[0].name;}}];
-  await animar(t,{n,k:'impacto',el:'Trevas',id:'v',alvos:magiaDe(n)?[]:['b'],pontos:[{x:600,y:300}]},mapa,100,{});
-  partes[n]=[max,nome];
+for(const nome of ['Palma de Thenebris','Redirecionar Ataque','Taqat Thenebris']){
+  for(const sufixo of [' I',' II',...(nome==='Taqat Thenebris'?[]:[''])]){
+    const n=nome+sufixo;
+    const lista=[];
+    E.ouv.locais=[itens=>{if(itens.length)lista.push(itens[0]);}];
+    await animar(t,{n,k:'impacto',el:'Trevas',id:'v',alvos:magiaDe(n)?[]:['b'],pontos:[{x:600,y:300}]},mapa,100,{qual:'desempenho'});
+    const {name,sksl,width}=lista[0];
+    assert.ok(sksl&&lista.length>20);
+    partes[n]={name,sksl,width,quadros:lista.length};
+  }
+  const um=partes[nome+' I'],dois=partes[nome+' II'];
+  assert.notEqual(um.sksl,dois.sksl);
+  assert.ok(um.quadros<dois.quadros);
+  assert.equal(dois.width,um.width*(nome.startsWith('Palma')?2:1));
+  if(partes[nome])assert.deepEqual(partes[nome],um);
 }
-assert.ok(partes['Palma de Thenebris II'][0]>partes['Palma de Thenebris I'][0]&&partes['Redirecionar Ataque II'][0]>partes['Redirecionar Ataque I'][0],JSON.stringify(partes));
-assert.deepEqual([partes['Palma de Thenebris'],partes['Redirecionar Ataque']],[partes['Palma de Thenebris I'],partes['Redirecionar Ataque I']]);
+const escuras=BIBLIOTECA.filter(e=>e.el==='Trevas'&&e.c==='Magia');
+assert.equal(escuras.length,23);
+for(const e of escuras.filter(e=>e.cont)){
+  const pontos=[{x:50,y:150},{x:150,y:550}];
+  const ev={...e,id:'ex',alvos:e.n==='Portal'?[]:['b'],pontos};
+  const plano=(formando,visiveis=mapa)=>{
+    const out=[];
+    continuos(out,t,{efx:[ev]},visiveis,100,{},new Map(),formando);
+    return out.filter(i=>i.tipo==='aura');
+  };
+  assert.equal(plano(new Set(['a:conj:ex'])).length,0);
+  const itens=plano();
+  assert.equal(itens.length,e.n==='Portal'?2:1);
+  assert.ok(itens.every(i=>i.sksl===e.n));
+  if(e.n==='Portal')assert.deepEqual(itens.map(i=>({x:i.x+i.w/2,y:i.y+i.w/2})),pontos);
+  if(e.n==='Ataque Guiado')assert.equal(itens[0].x+itens[0].w/2,pontos[0].x);
+  if(e.n.startsWith('Aprimorar'))assert.equal(plano(undefined,new Map()).length,0);
+  let fim;
+  E.ouv.locais=[it=>{if(it.length)fim=it[0];}];
+  await animar(t,{...ev,encerrarTrevas:true},mapa,100,{});
+  assert.equal(fim.uniforms.find(u=>u.name==='fim').value,1);
+  assert.equal(E.locais.length,0);
+}
 for(const n of ['Fado','Equinócio']){
   const ev={...BIBLIOTECA.find(e=>e.n===n),id:'seletiva',alvos:['b'],pontos:[{x:600,y:300}]};
   for(const x of [650,1900,650]){
@@ -114,9 +145,12 @@ assert.deepEqual(['Envolver Elemento I','Envolver Elemento II','Prancha Telúric
   assert.equal(plano.length,0,'prancha sem desenho local');
   // 0.24.3: voo até o fim da linha e estilhaço
   for(const [fase,pontos] of [['voo',[{x:300,y:350},{x:900,y:350}]],['estilhaca',[{x:900,y:350}]]]){
-    let max=0;E.ouv.locais=[it=>{if(it.length)max=Math.max(max,it.length);}];
+    const quadros=[];E.ouv.locais=[it=>{if(it.length)quadros.push(it);}];
     await animar(t,{n:'Prancha Telúrica',k:'invoca',el:'Terra',fase,pontos,alvos:[]},mapa,100,{});
-    assert.ok(max>=(fase==='voo'?4:10),fase+' '+max);
+    assert.ok(quadros.length>30&&quadros.every(q=>q.length===1&&q[0].type==='EFFECT'&&q[0].layer==='PROP'));
+    const x=q=>q[0].position.x+q[0].width/2;
+    assert.equal(x(quadros[0]),pontos[0].x);
+    assert.ok(Math.abs(x(quadros.at(-1))-900)<1);
   }
   const armas=[];
   continuos(armas,t,{efx:[{id:'a1',n:'Lâmina de Fogo',k:'arma',el:'Fogo',r:5,alvos:['a']},{id:'a2',n:'Envolver Elemento I',k:'arma',el:'Terra',r:600,alvos:['a']}]},new Map([['a',t]]),100,{},new Map());

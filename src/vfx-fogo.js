@@ -193,6 +193,6 @@ export function janelasFogo(e,p,d,cel,area){
   const corpo=area.blk?area.blk.n/2:0;
   const [ox,oy]=area.o||[area.blk.x+corpo,area.blk.y+corpo];
   const ang=(area.ang||0)*Math.PI/180;
-  return [{lado,position:{x:x*d,y:y*d},shader,ms,
+  return [{lado,position:{x:x*d,y:y*d},shader,ms,reserva:shader===maos,
     uni:{passo:d,alcance:area.R,corpo,origem:{x:ox-x,y:oy-y},eixo:{x:Math.cos(ang),y:Math.sin(ang)}}}];
 }

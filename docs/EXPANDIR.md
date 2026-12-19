@@ -77,3 +77,7 @@ SVG só com `path`, sem atributo repetido (com `circle` o ícone pode aparecer v
 
 ### VFX de magias
 Consultar [o progresso](PROGRESSO-VFX.md) e [as decisões por magia](DIRECAO-VFX.md) antes de iniciar outro elemento. O repertório em efeitos.js continua identificando cada magia. A seleção de shaders por nome fica em animacoes.js. Os efeitos de Ar e Água usam vfx.js e os respectivos vfx-ar.js e vfx-agua.js. A observação de dano pertence a agua-cena.js. Atualizar os testes de tempo de vida, o simulador e os registros de progresso junto com o código.
+
+Em Trevas, registrar a abertura em `trevas` e usar `mantidos` para gerar também a fase ativa e o encerramento. A geometria em `src/vfx-trevas.js` recebe os pontos da mira e os destinos visíveis do cliente. `vigiarSustentados` em `src/fundo.js` evita reproduzir a abertura novamente ao receber o evento de conjuração. A Prancha Telúrica tem um objeto compartilhado em `src/prancha.js`. Manter os desenhos transitórios em `src/vfx-prancha.js`.
+
+Para Mãos Flamejantes, `reserva` ativa o worker temporário em `src/pulso-vfx.js`. O worker só avisa a fila de reprodução existente. Testar a ausência de rAF e de timers do iframe, a espera por respostas do SDK e o encerramento com `node teste/vfx.mjs`.

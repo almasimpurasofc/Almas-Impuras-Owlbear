@@ -1,6 +1,26 @@
 # Retomada dos VFX de Almas Impuras
 
-**Ponto de parada em 0.24.0** — Eletricidade 28–29 implementada. Aguardar avaliação da mesa antes de começar Trevas 30, Aprimorar Carisma. Atualizar este arquivo, CLAUDE.md e MUDANCAS.md a cada entrega.
+**Ponto de parada em 0.25.0** — Trevas 30–50 e Prancha Telúrica implementadas. Aguardar o teste da mesa antes de iniciar Luz 51, Espírito da Sorte. Atualizar este arquivo, CLAUDE.md e MUDANCAS.md a cada entrega.
+
+## Trevas e Prancha Telúrica em 0.25.0
+
+[Comparação animada dos graus I e II e da Prancha Telúrica](trevas-025.webp) · [Atributos, transformações, fendas e distorções](trevas-paineis-025.webp)
+
+As prévias usam os shaders do projeto em Skia e tokens de exemplo. A segunda encurta a espera dos efeitos sustentados e repete os instantâneos. O PDF Alta Qualidade anexado tem 61 magias no capítulo 7, contando os graus separadamente. Prancha Telúrica aparece no corpo do capítulo. Os três perfis de besta pertencem à mesma invocação. A Tabela 7–1 traz Retorno, que aparece com o título “Quando Retorno” na descrição. Mantidos os nomes do catálogo.
+
+| Teste na mesa | Resultado esperado |
+| --- | --- |
+| Mãos Flamejantes | No celular, repita o cone de 4,5 m na vertical e na diagonal com o mesmo zoom da gravação. Observe a passagem da chama aberta para as brasas, em especial o último meio segundo. Compare a cada conjuração, com e sem outras animações. |
+| Prancha Telúrica | Arraste a placa e use o ✕. A linha parte do conjurador e a placa sai do lugar em que estava. Confirme acerto, erro e cancelamento em tentativas separadas. A placa só fica no campo se errar. |
+| Palma de Thenebris | Compare os raios de 1,5 m e 3 m. No II, os dedos se abrem entre dois aros. Um impacto produz fendas e duas ondas. |
+| Redirecionar Ataque | Use o mesmo alvo nos dois graus. O II prende o golpe entre arcos, abre uma segunda fenda e dobra o trajeto. A mesa decide o acerto. |
+| Taqat Thenebris | Mire a mesma reta de 6 m. O I corta e se fecha atrás da ponta. O II comprime duas correntes e implode de volta. Repetir no modo de desempenho. |
+| Aprimorar, Confundir Mente e Transmutação Bestial | Mova o beneficiário, entre como observador, oculte e revele o token e encerre o efeito. As formas acompanham a criatura enquanto estiver visível. |
+| Ataque Guiado, Portal e Espelho Negro | A fenda se orienta para a criatura. As duas portas abrem nas casas escolhidas. O espelho aparece em uma casa a até 9 m, mesmo vazia. |
+| Passo Nebuloso, Troca de Portais e Portal do Destino | Verifique origem e destino da névoa, os discos sob as duas criaturas e a abertura sobre o aliado, respectivamente. |
+| Explosão Distorcida e Thenebris Hudur | Confira o deslocamento das dobras com o conjurador e a contração instantânea da emanação de Hudur. |
+
+A queda da gravação entre 8,6 e 9,2 s motivou o pulso de reserva de Mãos Flamejantes. A simulação em Chromium suspendeu temporizadores do iframe durante 560 ms. A fila continuou avançando com o worker. O teste não mede a GPU do celular nem identifica a causa exata na sala real. Preservar integralmente o desenho restaurado na 0.22.2.
 
 **Modificadores temporários em 0.17.0** — [Animações, elementos e indicadores](MODIFICADORES.md) usam o estado do token e o relógio local do renderizador. Esta entrega mantém a sequência das magias no ponto indicado acima.
 

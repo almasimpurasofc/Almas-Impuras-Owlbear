@@ -576,6 +576,15 @@ servidor.listen(0, async () => {
     await p.evaluate(v=>window.__obr.itens[1].position=v,onde);await emite(p,'itens');await espera(380);
     await fimMira('ok');
     confere('palma sobre o círculo confirmado',(await disparos())[1]?.area?.f==='circulo' && (await disparos())[1]?.area?.R===1 && await p.evaluate(()=>window.__obr.locais.some(x=>x.name==='Palma de Thenebris I')));
+    await iniciar('Espelho Negro');
+    await p.evaluate(()=>{
+      const E=window.__obr;
+      E.modos[E.modoAtivo].onToolClick({},{pointerPosition:{x:375,y:370}});
+    });
+    await espera(100);await fimMira('ok');
+    const espelho=(await disparos()).at(-1);
+    confere('Espelho Negro abre na casa livre confirmada',espelho.n==='Espelho Negro'&&!espelho.alvos.length&&espelho.pontos.length===1&&
+      await p.evaluate(p=>window.__obr.locais.some(i=>i.name==='Espelho Negro'&&i.position.x+i.width/2===p.x&&i.position.y+i.height/2===p.y),espelho.pontos[0]));
     // 0.23.3: Envolver Elemento com a mana primordial (Terra) sem perguntar; Fissura II em cone; Lufada de Vento para os dois lados
     const efxAntes=await p.evaluate(()=>JSON.stringify(window.__obr.itens.map(i=>i.metadata['br.almasimpuras/ficha']?.efx||null)));
     await dadosPM({pm:40,pmm:40});

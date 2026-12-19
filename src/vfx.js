@@ -47,6 +47,27 @@ half4 luz(float halo,float nucleo){
 // para os patches, evitando buscar o shader inteiro a cada quadro.
 const vivos=new Set(), filas=new Map();
 const passo=1000/60;
+// Alguns celulares suspendem tanto o rAF como os timers encadeados do
+// iframe. Um pulso independente pode acordar a MESMA fila se ela atrasar.
+function proteger(fila){
+  if(fila.pulso || typeof Worker==='undefined')return;
+  try{
+    const pulso=new Worker(new URL('./pulso-vfx.js',import.meta.url));
+    fila.pulso=pulso;
+    function armar(){
+      if(fila.pulso!==pulso)return;
+      const prazo=Math.min(...Array.from(fila.itens,v=>v.proximo));
+      pulso.postMessage(Math.max(passo,prazo-performance.now()+2));
+    }
+    pulso.onmessage=()=>{
+      if(fila.pulso!==pulso)return;
+      if(!fila.ocupada&&Array.from(fila.itens).some(v=>v.proximo<=performance.now()))quadro(fila);
+      armar();
+    };
+    pulso.onerror=()=>pulso.terminate();
+    armar();
+  }catch{ /* Sem Worker, ficam o rAF e o timer normais. */ }
+}
 function agendar(fila){
   if(fila.ocupada||fila.timer!=null||!fila.itens.size)return;
   const espera=Math.min(...Array.from(fila.itens,v=>v.proximo))-performance.now();
@@ -54,7 +75,7 @@ function agendar(fila){
   // atual. Esperar outro rAF aqui ampliaria a pausa no quadro mais caro.
   if(espera<=0)return void quadro(fila);
   const raf=typeof requestAnimationFrame==='function'&&espera<=passo+1;
-  const tocar=()=>quadro(fila);
+  const tocar=()=>{if(!fila.ocupada&&fila.itens.size)quadro(fila);};
   if(raf)fila.raf=requestAnimationFrame(tocar);
   // O iframe de fundo do Owlbear pode nunca receber requestAnimationFrame.
   fila.timer=setTimeout(tocar,raf?Math.max(espera+2,4):Math.max(espera,1));
@@ -119,7 +140,7 @@ export async function reproduzirLote(local,partes,ms,leve,sinal){
   while(vivos.size+partes.length>12)vivos.values().next().value.encerrar();
   let concluir,encerrou=false;
   const fim=new Promise(resolve=>{concluir=resolve;});
-  const grupo=partes.map(({item,mover,fase})=>({item,mover,fase,ms,leve,passo:leve?1000/30:passo,encerrar}));
+  const grupo=partes.map(({item,mover,fase,reserva})=>({item,mover,fase,reserva,ms,leve,passo:leve?1000/30:passo,encerrar}));
   function encerrar(erro){
     if(encerrou)return;
     encerrou=true;
@@ -127,6 +148,10 @@ export async function reproduzirLote(local,partes,ms,leve,sinal){
     for(const v of grupo){
       vivos.delete(v);
       fila?.itens.delete(v);
+    }
+    if(fila?.pulso&&!Array.from(fila.itens).some(v=>v.reserva)){
+      fila.pulso.terminate();
+      fila.pulso=null;
     }
     if(fila&&!fila.itens.size){
       desarmar(fila);
@@ -151,6 +176,7 @@ export async function reproduzirLote(local,partes,ms,leve,sinal){
       v.proximo=inicio+v.passo;
       fila.itens.add(v);
     }
+    if(grupo.some(v=>v.reserva))proteger(fila);
     // Uma magia rápida pode chegar durante a espera do modo econômico.
     if(fila.raf==null&&fila.timer!=null&&!leve)desarmar(fila);
     agendar(fila);

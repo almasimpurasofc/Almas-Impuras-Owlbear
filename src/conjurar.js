@@ -17,7 +17,7 @@ const FERR_MIRA=MIRA+'/mapa';
 
 const opcionais={'Olhar do Campeão':{k:'fraco',el:'Neutro'},'Segredo Viçoso':{k:'cura',el:'Criação'}};
 const podeUsar=(f,n)=>n==='Olhar do Campeão'?f.app?.orig==='Campeão':n!=='Segredo Viçoso'||f.app?.segredosGaia?.includes(n);
-const locais=['Invocar Espírito da Natureza I','Passo Nebuloso','Portal'];
+const locais=['Espelho Negro','Invocar Espírito da Natureza I','Passo Nebuloso','Portal'];
 const proprio=['Prancha Telúrica','Casca Rochosa','Dança das Lâminas','Escudo Pétreo','Golpe Veloz','Passos Leves','Transmutação Bestial I','Transmutação Bestial II'];
 const coletivos=['Lanças de Terra','Troca de Portais','Guardião do Refúgio','Estrategista','Grito de Guerra','Fado','Equinócio'];
 const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Munições Rúnicas|Flechas Rúnicas|Indulgência e Julgamento|Ataque com Escudo|Inferioridade|Cura Acelerada|Passos do Vento|Precisão Elétrica|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Golpe Pesado|Impacto Elemental|Canalização Divina|Égide|KIAI/;
@@ -80,7 +80,7 @@ export function instalarMira(ctx){
   const tamanho=()=>{const a=magiaDe(s.n);return !!a&&!a.al;};
   const sangue=()=>s.n==='Flecha de Sangue';
   const metrosMira=()=>s.lamina?9:!tamanho()&&s.m || alcance(s.n) ||
-    (sangue()?1.5:s.n===AJUDANTE?7.5:['Arremessar Rocha','Cacos de Gelo'].includes(s.n)?15:['Absorção Sanguínea','Bênção de Aqua','Deteriorar Ferimento','Estouro Gélido','Chão Escorregadio','Nuvem de Neblina'].includes(s.n)?9:0) || (s.n==='Fissura no Ar'?15:
+    (sangue()?1.5:s.n===AJUDANTE?7.5:['Arremessar Rocha','Cacos de Gelo'].includes(s.n)?15:['Absorção Sanguínea','Bênção de Aqua','Deteriorar Ferimento','Espelho Negro','Estouro Gélido','Chão Escorregadio','Nuvem de Neblina'].includes(s.n)?9:0) || (s.n==='Fissura no Ar'?15:
     s.n==='Invocar Espírito da Natureza I'?6:s.n==='Retorno'&&s.op?.mesmaOrigem?9:0);
   /* arremesso da Prancha Telúrica: linha reta de 6 m a partir da posição do conjurador (livro novo), para o lado tocado */
   function areaPrancha(p){

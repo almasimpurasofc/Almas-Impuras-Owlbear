@@ -2,7 +2,7 @@
 
 As decisões específicas abaixo prevalecem sobre as propostas originais. Consultar o texto completo da edição Alta Qualidade antes de implementar. As páginas são as impressas. A mesa resolve acertos, dano, salvaguardas e jogadas com dados físicos. Mostrar chegada e dissipação sem simular o resultado. Quando a origem não estiver disponível, usar apenas o ponto confirmado.
 
-A versão 0.13.0 entrega os recursos comuns, ajustes por conjuração, coleta das opções 03, 53 e 54 e os quatro efeitos de Ar. Ar aprovado em 0.13.1. Água implementada em 0.14.0. Terra implementada em 0.18.0 a pedido do autor. Fogo implementado em 0.22.0. Eletricidade e as novas magias de Ar, Terra e Envolver Elemento foram implementadas em 0.24.0. Aguardar avaliação de Eletricidade antes de Trevas. Implementar um elemento por vez e aguardar novo teste após cada etapa. Criação fica reservada. Revés, Sopro de Ventus e outras menções sem verbete ficam fora desta versão.
+A versão 0.13.0 entrega os recursos comuns, ajustes por conjuração, coleta das opções 03, 53 e 54 e os quatro efeitos de Ar. Ar aprovado em 0.13.1. Água implementada em 0.14.0. Terra implementada em 0.18.0 a pedido do autor. Fogo implementado em 0.22.0. Eletricidade e as novas magias de Ar, Terra e Envolver Elemento foram implementadas em 0.24.0. Trevas 30–50 e Prancha Telúrica implementadas na 0.25.0. Aguardar avaliação antes de Luz 51. Implementar um elemento por vez e aguardar novo teste após cada etapa. Criação fica reservada. Revés, Sopro de Ventus e outras menções sem verbete ficam fora desta versão.
 
 ## 01 · Fissura no Ar · Ar · p. 92
 
@@ -142,6 +142,10 @@ Conjurador → um a três inimigos a até 15 m. Instantânea.
 
 Três hastes se moldam ao redor do conjurador, travam a mira e disparam em cadência. Cada ponta se fragmenta no destino indicado, inclusive nos repetidos.
 
+## Prancha Telúrica · Terra · p. 96
+
+Pessoal · placa de 1,5 m × 3 m · até 1 hora. A rocha sobe ao lado do conjurador, solta poeira e revela os veios da placa arrastável. O arremesso leva a placa da posição atual ao fim da linha de 6 m medida a partir do conjurador. Ao confirmar acerto, os oito blocos se separam. Cancelar o arremesso parte a placa na posição em que estava. Se errar, a placa permanece onde caiu.
+
 ## 24 · Estouro Flamejante · Fogo · p. 90
 
 Corpo do conjurador · emanação de 1,5 m. Instantânea.
@@ -249,7 +253,7 @@ Alcance de 12 m. Instantânea. A direção abaixo atualiza o desenho provisório
 - **I · raio de 1,5 m.** Um portal simples se abre acima do círculo. A palma escura despenca de uma vez, comprime a sombra e recua.
 - **II · raio de 3 m.** Dois aros com runas douradas se encaixam em sentidos opostos. Primeiro os dedos atravessam a fenda e se abrem em leque. A mão inteira acelera para um único impacto. Fendas irradiam sob os dedos, duas ondas correm pelo chão e o portal recolhe a sombra em espiral.
 
-## 41 · Passo Nebuloso Básico · Trevas · p. 95
+## 41 · Passo Nebuloso · Trevas · p. 95
 
 Pessoal → casa livre visível a até 6 m. Instantânea.
 

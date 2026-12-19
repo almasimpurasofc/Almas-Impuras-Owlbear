@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {reproduzir,limparVfx} from '../src/vfx.js';
+import {reproduzir,reproduzirLote,limparVfx} from '../src/vfx.js';
 import {ar,janelaAr} from '../src/vfx-ar.js';
 import {validaOpcao} from '../src/opcoes-magia.js';
 
@@ -62,6 +62,29 @@ while(timers.size){
 await oculto;
 assert.ok(lotes-antes>=68&&lotes-antes<=71);
 assert.equal(itens.size,0);
+
+// Se os dois agendadores do iframe pararem, o pulso de reserva acorda
+// a fila. Não pode duplicar o envio nem sobreviver à animação.
+let pulso;
+globalThis.Worker=class{
+  constructor(){pulso=this;}
+  postMessage(ms){this.ms=ms;}
+  terminate(){this.desligado=true;}
+};
+const protegido=reproduzirLote(local,[{item:item(43),reserva:true}],1620,false);
+await proxima();
+const progresso=[];
+while(!pulso.desligado&&progresso.length<110){
+  hora+=pulso.ms;
+  pulso.onmessage();
+  await proxima();
+  if(itens.has(43))progresso.push(itens.get(43).uniforms[0].value);
+}
+assert.ok(pulso.desligado);
+await protegido;
+assert.ok(progresso.length>=80&&progresso.every((v,i)=>v>(progresso[i-1]||0)));
+assert.equal(pendentes.size+timers.size+itens.size,0);
+delete globalThis.Worker;
 
 // Um SDK lento não acumula envios. Avança pelo tempo real.
 let liberar;
@@ -139,7 +162,6 @@ for(const {dados} of envios){
 assert.equal(mensagens.filter(m=>m.tipo.endsWith('DELETE_ITEMS')).length,2);
 console.log('OK · SDK envia somente posição e parâmetros em lote, sem reler o shader');
 
-import {reproduzirLote} from '../src/vfx.js';
 import {janelasTerra} from '../src/vfx-terra.js';
 const js=janelasTerra({n:'Lanças de Terra'},{x:80,y:90,r:50},[{x:500,y:250}],100);
 const partes=js.map((j,k)=>({
