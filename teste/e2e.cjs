@@ -617,6 +617,8 @@ servidor.listen(0, async () => {
       x=await pr();
       confere('arremesso em linha de 6 m pergunta se atingiu; não = placa fica no campo, solta do token',rot==='Arremessar'&&pergunta&&x.e?.solta&&!x.e.voando&&!x.placa.attachedTo&&x.placa.visible&&
         Math.abs(x.placa.position.x-x.e.solta.x)<1&&(await disparos()).some(d=>d.fase==='voo'),JSON.stringify(x.e));
+      const lin=await p.evaluate(()=>{const E=window.__obr,t=E.itens[0];return {t:t.position,dpi:E.dpi};});
+      confere('a linha de 6 m sai da posição do conjurador (livro novo): fim a 4 casas dele',Math.abs(x.e.solta.y-lin.t.y)<lin.dpi&&x.e.solta.x>lin.t.x+3*lin.dpi&&x.e.solta.x<lin.t.x+5*lin.dpi,JSON.stringify([x.e.solta,lin]));
       await arremesso(x.e.id);
       await p.evaluate(pl=>{const E=window.__obr;E.modos[E.modoAtivo].onToolClick({}, {pointerPosition:{x:pl.position.x,y:pl.position.y+600}});},x.placa);await espera(150);
       await clicarOk();await espera(250);

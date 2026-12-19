@@ -82,11 +82,11 @@ export function instalarMira(ctx){
   const metrosMira=()=>s.lamina?9:!tamanho()&&s.m || alcance(s.n) ||
     (sangue()?1.5:s.n===AJUDANTE?7.5:['Arremessar Rocha','Cacos de Gelo'].includes(s.n)?15:['Absorção Sanguínea','Bênção de Aqua','Deteriorar Ferimento','Estouro Gélido','Chão Escorregadio','Nuvem de Neblina'].includes(s.n)?9:0) || (s.n==='Fissura no Ar'?15:
     s.n==='Invocar Espírito da Natureza I'?6:s.n==='Retorno'&&s.op?.mesmaOrigem?9:0);
-  /* arremesso da Prancha Telúrica: linha de 6 m saindo da placa, para o lado tocado */
+  /* arremesso da Prancha Telúrica: linha reta de 6 m a partir da posição do conjurador (livro novo), para o lado tocado */
   function areaPrancha(p){
-    if(!p||!s.placa)return;
-    const d=D(),blk={x:Math.floor(s.placa.x/d),y:Math.floor(s.placa.y/d),n:1};
-    const ang=45*Math.round(Math.atan2(p.y/d-blk.y-.5,p.x/d-blk.x-.5)*4/Math.PI);
+    if(!p||!s.de)return;
+    const d=D(),blk=blocoToken(s.de,d);
+    const ang=45*Math.round(Math.atan2(p.y/d-blk.y-blk.n/2,p.x/d-blk.x-blk.n/2)*4/Math.PI);
     return {f:'reta',R:4,ang,o:saida(blk,ang)};
   }
   const areaAtual=()=>s.prancha?areaPrancha(s.pontos[0]):areaConfigurada(s.n,s.de,s.pontos[0],D(),tamanho()?s.m:null,s.op);

@@ -4,6 +4,20 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.24.4 — Prancha Telúrica pelo texto novo do livro · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
+
+- **Pedido do autor:** o PDF "Alta Qualidade" do livro (p. 97) trouxe uma descrição nova; conferi o que muda na mecânica.
+- **Mudou na extensão:** o arremesso agora é "em uma linha reta de 6 m **a partir de sua posição**" (antes era a partir da placa). `areaPrancha` (`conjurar.js`) usa o bloco do conjurador; a placa voa de onde estiver até o fim dessa linha.
+- **Mudanças do livro que a extensão não automatiza (ficam com a mesa):**
+  - quem está sobre a placa desce para um quadrado livre quando ela se estilhaça;
+  - o deslocamento flutuante de 12 m em cima da placa (antes era a Ação de Movimento);
+  - o empurrão de 3 m na direção do arremesso, e nenhum empurrão no sucesso.
+- **Para o autor decidir:** o texto novo não diz mais que a prancha volta ao conjurador no início do próximo turno se não atingir ninguém (e tirou "ignora aliados"). Mantive o comportamento da 0.24.3 (fica no campo e volta no próximo turno) até o autor confirmar.
+- **Testes:** `node teste/*.mjs`; `e2e.cjs` com a verificação nova (o fim da linha fica a 4 casas do conjurador): `Tudo certo (262)`.
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 0.24.3 — Prancha Telúrica: arrastar, arremessar e estilhaçar · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
 
 O autor pediu isto com uma captura de tela.
