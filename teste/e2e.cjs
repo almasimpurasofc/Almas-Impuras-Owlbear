@@ -645,6 +645,31 @@ servidor.listen(0, async () => {
 
       await dadosPM(pmAntes);
     }
+    // 0.25.1: Portal — deslizar escolhe o lado da entrada e da saída, setas na prévia e no efeito, token solto na entrada sai do outro lado
+    {
+      const pmAntes=await p.evaluate(()=>{const f=window.__obr.itens[0].metadata['br.almasimpuras/ficha'];return {pm:f.pm,pmm:f.pmm};});
+      await dadosPM({pm:40,pmm:40});
+      const g=await p.evaluate(()=>{const E=window.__obr,t=E.itens[0],d=E.dpi;return {cx:Math.floor(t.position.x/d),cy:Math.floor(t.position.y/d),d,pos1:t&&E.itens[1].position,s1:E.itens[1].scale};});
+      const cel=(i,j)=>({x:(i+.5)*g.d,y:(j+.5)*g.d});
+      await p.evaluate(()=>{const c=new BroadcastChannel('br.almasimpuras/conjurar/sala/eu');c.postMessage({acao:'iniciar',n:'Portal'});c.close();});
+      await p.waitForSelector('#miraTeste',{state:'attached',timeout:3500});await espera(250);await tocar(0);
+      const deslize=(a,dx,dy)=>p.evaluate(([a,dx,dy])=>{const E=window.__obr,m=E.modos[E.modoAtivo];
+        m.onToolDragStart({}, {pointerPosition:a});m.onToolDragMove({}, {pointerPosition:{x:a.x+dx/2,y:a.y+dy/2}});m.onToolDragMove({}, {pointerPosition:{x:a.x+dx,y:a.y+dy}});m.onToolDragEnd({}, {pointerPosition:{x:a.x+dx,y:a.y+dy}});},[a,dx,dy]);
+      await deslize(cel(g.cx+1,g.cy),-70,4);await espera(250);
+      await deslize(cel(g.cx+4,g.cy),80,-6);await espera(300);
+      const previa=await p.evaluate(()=>{const it=window.__obr.locais.find(i=>i.name==='Prévia · Portal');return it?it.commands.filter(c=>c[0]===5).length:0;});
+      await fimMira('ok');await espera(1500);
+      const ult=(await disparos()).at(-1);
+      const setas=await p.evaluate(()=>window.__obr.locais.filter(i=>/:seta[01]$/.test(i.id)).length);
+      confere('Portal: deslizar escolhe o lado da entrada e o da saída, com setas na prévia e no efeito',ult?.n==='Portal'&&JSON.stringify(ult.lados)==='[[-1,0],[1,0]]'&&previa>=4&&setas===2,JSON.stringify({lados:ult?.lados,previa,setas}));
+      // token solto na entrada, vindo do lado da seta, sai na casa à direita da saída
+      const mover=async(i,j)=>{await p.evaluate(([x,y])=>{const t=window.__obr.itens[1];t.position={x,y};},[(i+.5)*g.d,(j+.5)*g.d]);await emite(p,'itens');await espera(350);};
+      await mover(g.cx,g.cy+1);await mover(g.cx+1,g.cy);
+      const fim=await p.evaluate(()=>window.__obr.itens[1].position);
+      confere('token solto no portal de entrada sai no quadrado vizinho à saída',Math.abs(fim.x-cel(g.cx+5,g.cy).x)<1&&Math.abs(fim.y-cel(g.cx+5,g.cy).y)<1,JSON.stringify([fim,cel(g.cx+5,g.cy),g.s1]));
+      await p.evaluate(v=>{window.__obr.itens[1].position=v;},g.pos1);await emite(p,'itens');await espera(300);
+      await dadosPM(pmAntes);
+    }
     // os efeitos contínuos destas três ficam fora dos testes seguintes (poeira da Fissura, contagem de efeitos)
     await p.evaluate(a=>{JSON.parse(a).forEach((e,i)=>{const f=window.__obr.itens[i].metadata['br.almasimpuras/ficha'];if(f)f.efx=e||[];});},efxAntes);
     await emite(p,'itens');await espera(300);

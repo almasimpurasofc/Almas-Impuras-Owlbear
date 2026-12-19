@@ -12,6 +12,7 @@ import {ar,janelaAr,LUFADA,persistirVento} from './vfx-ar.js';
 import {reproduzir,reproduzirLote} from './vfx.js';
 import OBR,{buildPath,buildEffect,Command} from '@owlbear-rodeo/sdk';
 import {novoId,fichaDe,nomeAtual} from './comum.js';
+import {setaPortal,ladosValidos} from './portal.js';
 import {geoToken} from './geometria.js';
 import {areaFissura} from './terreno.js';
 import {seletiva} from './limites.js';
@@ -112,6 +113,9 @@ export function continuos(out,origem,f,visiveis,d,C,indices,formando){
     if(Object.hasOwn(trevas,e.n)){
       if(cel.length)out.push({id:id+':chao',x:0,y:0,tipo:'forma',cmd:contornoCmd(cel,d),cor,borda:luz,bw:.016*d,opac:.16,z:.2,camada:'DRAWING'});
       if(!formando?.has(id))persistirTrevas(out,id,e,mira,d);
+      // Portal (0.25.1): setas do lado de entrada e do lado de saída escolhidos na mira
+      if(e.n==='Portal'&&ladosValidos(e.lados)&&e.pontos?.length===2)e.lados.forEach((l,i)=>out.push({id:id+':seta'+i,x:0,y:0,tipo:'forma',
+        cmd:setaPortal(e.pontos[i],l,i===1,d),cor:i?'#e9b8ff':'#ffd98a',opac:.8,borda:'#1a0830',bw:d*.018,z:1.3}));
       continue;
     }
     if(Object.hasOwn(agua,e.n)){

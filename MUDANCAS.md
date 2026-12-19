@@ -4,6 +4,26 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.25.1 — Portal: lados por deslize, setas e travessia · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
+
+- **Pedido do autor, escolher os lados na mira (`conjurar.js`, modo da mira):**
+  - Para cada portal, o jogador põe o dedo na casa e desliza para o lado da entrada e depois para o lado da saída (`onToolDragStart/Move/End`); são só os quatro lados da casa.
+  - A seta acompanha o dedo na prévia.
+  - Um toque sem deslize também funciona: a entrada fica voltada para o conjurador e a saída mantém a direção.
+  - O efeito guarda `e.lados = [[dx,dy] da entrada, [dx,dy] da saída]` junto com `e.pontos`.
+- **Setas durante o efeito:** `continuos()` desenha duas setas (`:seta0` entrando, `:seta1` saindo) por cima dos portais da 0.25.0. Os shaders e o desenho do Codex não mudaram.
+- **Travessia (`src/portal.js`, `vigiarPortais` em `fundo.js`):**
+  - Um token Médio ou menor (1 casa) solto na casa do portal de entrada sai na casa vizinha ao portal de saída, no lado escolhido.
+  - Como no livro: só entra pelo lado da seta (senão, aviso) e, se a saída estiver ocupada, a travessia falha (aviso).
+  - Quem soltou o token (`lastModifiedUserId`) faz a mudança; sem essa informação, o mestre.
+- **Testes:**
+  - novo `teste/portal.mjs` (lados, setas, travessia, lado errado, saída ocupada, outro jogador);
+  - `e2e.cjs` (deslize na mira, setas na prévia e no efeito, token atravessa): `Tudo certo (265)`.
+- **Não testado:** num aparelho de toque real com o Owlbear, conferir se o arrasto da ferramenta da mira chega como deslize (no PC, arrastar com o mouse).
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 0.25.0 — Trevas, Prancha Telúrica e continuidade de Mãos Flamejantes · Codex · main · 2026-12-19
 
 - As 23 magias de Trevas receberam efeitos próprios em `src/vfx-trevas.js`. Doze têm abertura, movimento sustentado e encerramento pela ficha compartilhada. O observador que entra depois vê a fase ativa. Os três pares de ataques têm coreografias distintas mesmo em desempenho.

@@ -12,6 +12,7 @@ import { efeitoDe, EFX } from './efeitos.js';
 import { disponiveis, rodadasEfeito, durDe, visual, nomeEfx } from './habilidades.js';
 import { MIRA, canalMira } from './mira.js';
 import { PRANCHA_N, idPrancha, pranchaDe, aoLado } from './prancha.js';
+import { ladoDe, ladoPadrao, setaPortal } from './portal.js';
 import { dadosCusto, calcular } from './custo.js';
 const FERR_MIRA=MIRA+'/mapa';
 
@@ -170,7 +171,7 @@ export function instalarMira(ctx){
       s.n==='Passo Nebuloso'?'Escolha uma casa livre e visível a até '+(s.m??6)+' m.':
       s.tipo==='eu'?'Confirme o efeito no próprio conjurador.':
       s.tipo==='area'?'Toque na área ou direção e confirme.':
-      s.tipo==='ponto'?s.n==='Portal'?'Escolha a entrada e a saída.':'Toque na casa de destino.':
+      s.tipo==='ponto'?s.n==='Portal'?(s.pontos.length%2===0?'Entrada: ponha o dedo na casa e deslize para o lado da entrada.':'Saída: ponha o dedo na casa e deslize para o lado da saída.'):'Toque na casa de destino.':
       s.tipo==='guia'&&!s.pontos.length?'Escolha uma casa e depois uma criatura.':
       s.tipo==='grupo'?'Toque nos alvos. Repita para desmarcar.':'Toque no alvo e confirme.');
     const nomes=s.alvos.map(t=>t.name||'Alvo').join(', ');
@@ -235,6 +236,8 @@ export function instalarMira(ctx){
       };
       for(const t of marcados){const g=geoToken(t,d);marcar(g.cx,g.cy,g.r*1.04);}
       if(!a)for(const p of s.pontos)marcar(p.x,p.y,d*.4);
+      if(s.n==='Portal')s.pontos.forEach((p,i)=>{const l=(s.arrasto?.i===i&&s.arrasto.lado)||s.lados?.[i];if(l)cmd.push(...setaPortal(p,l,i===1,d));});
+      if(s.arrasto?.lado&&s.arrasto.i===s.pontos.length)cmd.push(...setaPortal(s.arrasto.c,s.arrasto.lado,s.arrasto.i===1,d));
       await OBR.scene.local.addItems([...extras,buildPath().id(s.id).name('Prévia · '+s.n).layer('TEXT').locked(true).disableHit(true)
         .commands(cmd).strokeColor('#ffdf87').strokeWidth(d*.035).fillColor('#f7be4a').fillOpacity(.15).build()]);
       s.previa=[s.id,...extras.map(t=>t.id)];
@@ -316,8 +319,13 @@ export function instalarMira(ctx){
     }else if(pontoPendente()||['ponto','area'].includes(s.tipo)||s.tipo==='guia'&&!s.pontos.length){
       const p=ev.pointerPosition;
       if(!centroValido(p))return estado('Escolha um ponto a até '+metrosMira()+' m.');
-      if(s.n!=='Portal'||s.pontos.length===2)s.pontos=[];
+      if(s.n!=='Portal'||s.pontos.length===2){s.pontos=[];s.lados=[];}
       s.pontos.push(s.tipo==='area'||pontoPendente()?p:{x:(Math.floor(p.x/D())+.5)*D(),y:(Math.floor(p.y/D())+.5)*D()});
+      if(s.n==='Portal'){   // lado escolhido deslizando o dedo; sem deslize, o padrão
+        const i=s.pontos.length-1,c=s.pontos[i],g=geoToken(s.de,D());
+        s.lados=(s.lados||[]).slice(0,i);
+        s.lados[i]=ev.lado||ladoPadrao(i,c,{x:g.cx,y:g.cy},s.lados);
+      }
     }else if(s.tipo!=='eu'){
       if(!visivel(t))return estado('Toque em uma criatura visível.');
       if(dinamica()&&invalido(t))return estado(invalido(t));
@@ -439,6 +447,7 @@ export function instalarMira(ctx){
     const pontos=s.pontos, area=areaAtual();
     const r=opcionais[s.n]?1:s.r??(e.n==='Presa Jurada'?0:(h&&durDe(f,h))||(e.cont?(rodadasEfeito(f,e)||e.r||0):0));
     const efeito={id:novoId(),n:e.n,k:e.k,el:e.el,r,alvos,pontos,area,hab:s.hab};
+    if(e.n==='Portal'&&s.lados?.length===2)efeito.lados=s.lados.slice(0,2);
     if(opcionais[s.n]||(h&&Object.hasOwn(dirigidos,e.n)))efeito.dirigido=true;
     if(s.n==='Segredo Viçoso')efeito.dado=1+Math.floor(Math.random()*4);
     if(e.n===DANCA)efeito.laminas=3;
@@ -574,7 +583,7 @@ export function instalarMira(ctx){
     if(d.acao==='ok')return confirmar();
     if(d.acao==='voltar'){
       if(s.alvos.length)s.alvos.pop();
-      else if(s.pontos.length)s.pontos.pop();
+      else if(s.pontos.length){s.pontos.pop();s.lados=(s.lados||[]).slice(0,s.pontos.length);}
       else if(exigeOpcao(s.n)&&s.op)s.op=null;
       else if(!s.hab&&!s.lamina&&!s.prancha)s.de=null;
       await mostrar();
@@ -618,6 +627,24 @@ export function instalarMira(ctx){
   OBR.scene.onReadyChange(()=>agendar(()=>fechar(false)));
   return OBR.tool.createMode({id:MIRA,icons:[{icon:pagina('acao/area.svg'),label:'Confirmar conjuração',filter:{activeTools:[FERR_MIRA]}}],cursors:[{cursor:'crosshair'}],
     onToolClick(c,e){agendar(()=>toque(e));return false;},
+    /* Portal: o dedo na casa e o deslize para o lado da entrada (ou da saída); a seta acompanha o dedo */
+    onToolDragStart(c,e){
+      if(!s?.de||s.n!=='Portal'||s.custo||!e.pointerPosition)return;
+      const p=e.pointerPosition,d=D();
+      s.arrasto={p,c:{x:(Math.floor(p.x/d)+.5)*d,y:(Math.floor(p.y/d)+.5)*d},i:s.pontos.length===2?0:s.pontos.length,lado:null};
+    },
+    onToolDragMove(c,e){
+      const a=s?.arrasto;if(!a||!e.pointerPosition)return;
+      const dx=e.pointerPosition.x-a.p.x,dy=e.pointerPosition.y-a.p.y;
+      const lado=Math.hypot(dx,dy)>D()*.25?ladoDe(dx,dy):null;
+      if(String(lado)!==String(a.lado)){a.lado=lado;const atual=s;agendar(()=>s===atual&&s.arrasto===a&&mostrar());}
+    },
+    onToolDragEnd(c,e){
+      const a=s?.arrasto;if(!a)return;
+      s.arrasto=null;
+      agendar(()=>toque({pointerPosition:a.p,lado:a.lado}));
+    },
+    onToolDragCancel(){if(s?.arrasto){s.arrasto=null;agendar(()=>s&&mostrar());}},
     onDeactivate(){const atual=s;agendar(()=>s===atual&&fechar(false));},
     onKeyDown(c,e){if(e.key==='Escape')agendar(()=>fechar());if(e.key==='Enter')agendar(()=>s&&confirmar());}
   });
