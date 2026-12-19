@@ -4,6 +4,18 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.24.5 — Prancha Telúrica que não atinge ninguém fica parada · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
+
+- **Decisão do autor:** isto resolve a pendência da 0.24.4. Se a prancha não atingir uma criatura, ela só fica parada onde caiu e não volta mais ao conjurador no início do turno dele.
+  - Saiu a volta automática em `passaUma` (`iniciativa.js`).
+  - A placa continua no campo, solta, e dá para arrastá-la; o efeito continua até acabar a duração ou até o ✕ (novo arremesso ou estilhaço).
+- **Testes:**
+  - `teste/prancha.mjs`: no próximo turno, a placa continua solta e no mesmo lugar;
+  - `node teste/*.mjs` e `e2e.cjs`: `Tudo certo (262)`.
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 0.24.4 — Prancha Telúrica pelo texto novo do livro · Claude (Opus, sessão claude.ai/code) · main · 2026-12-19
 
 - **Pedido do autor:** o PDF "Alta Qualidade" do livro (p. 97) trouxe uma descrição nova; conferi o que muda na mecânica.

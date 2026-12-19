@@ -2,7 +2,7 @@
    presa ao conjurador. Arrastar a placa a move sozinha (por exemplo, para baixo do conjurador) e ela continua
    seguindo o token. O ✕ do efeito abre a Conjuração para o arremesso em linha de 6 m (conjurar.js).
    Estado no efeito do conjurador: e.solta = {x,y} (placa parada no campo, fora do token) e e.voando (no ar,
-   esperando a resposta "Atingiu uma criatura?"). No início do próximo turno do conjurador a placa volta. */
+   esperando a resposta "Atingiu uma criatura?"). Se não atingiu, a placa fica parada onde caiu (0.24.5, decisão do autor). */
 import OBR, { buildPath, Command } from '@owlbear-rodeo/sdk';
 import { ID, META, fichaDe, podeEditar } from './comum.js';
 import { geoToken } from './geometria.js';

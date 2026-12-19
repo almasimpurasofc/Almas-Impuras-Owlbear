@@ -46,10 +46,13 @@ assert.equal(placa().visible,true);assert.equal(veios().visible,true);
 placa().position={x:900,y:300};await rodar();
 assert.deepEqual(placa().position,{x:900,y:300},'no campo dá para arrastar');
 
-// início do próximo turno do conjurador: a placa volta e torna a seguir o token
+// 0.24.5: não atingiu ninguém → a placa fica parada onde caiu, mesmo no próximo turno do conjurador
 await M.comecaTurno('a');
-assert.ok(!ficha().efx[0].solta&&ficha().efx[0].r===599);
+assert.ok(ficha().efx[0].solta&&ficha().efx[0].r===599);
 await rodar();
+assert.equal(placa().attachedTo,undefined);assert.deepEqual(placa().position,{x:900,y:300});
+// (sem solta, por exemplo numa ficha antiga, ela volta a seguir o conjurador)
+muda(f=>delete f.efx[0].solta);await rodar();
 assert.equal(placa().attachedTo,'a');assert.deepEqual(placa().position,M.aoLado(E.itens[0],150));
 
 // outro jogador não mexe na placa de quem lançou
@@ -60,4 +63,4 @@ E.eu='j1';muda(f=>delete f.efx[0].solta);
 // efeito encerrado (estilhaçou ou acabou a duração): placa e veios saem da cena
 muda(f=>f.efx=[]);await rodar();
 assert.ok(!placa()&&!veios(),'saiu da cena');
-console.log('OK · Prancha Telúrica: nasce presa, arrasta, arremessa, volta no turno e some');
+console.log('OK · Prancha Telúrica: nasce presa, arrasta, arremessa, fica parada onde caiu e some');

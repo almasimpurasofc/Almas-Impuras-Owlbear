@@ -374,7 +374,7 @@ export function instalarMira(ctx){
     OBR.broadcast.sendMessage(EFX,{n:PRANCHA_N,tok:de.id,mira:true,el:'Terra',fase:'voo',pontos:[s.placa,fim]},{destination:'ALL'}).catch(console.warn);
     estado();
   }
-  /* atingiu: estilhaça no fim da linha e o efeito acaba; não: a placa fica no campo até o próximo turno */
+  /* atingiu: estilhaça no fim da linha e o efeito acaba; não: a placa fica parada onde caiu (0.24.5) */
   async function respostaPrancha(sim){
     const {fim}=s.pergunta,id=s.prancha,tok=s.de.id;
     await OBR.scene.items.updateItems([tok],itens=>{
