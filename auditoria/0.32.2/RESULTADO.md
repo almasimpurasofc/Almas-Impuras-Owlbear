@@ -2,7 +2,9 @@
 
 20 de dezembro de 2026 · Referência 0.32.2 · [Auditoria original](README.md) · [Como repetir os testes](REPRODUZIR.md)
 
-**Em validação, sem publicação.** A branch `codex/otimizacoes-owlbear-0322` contém apenas mudanças da extensão e os testes e registros correspondentes. A versão da mesa continua em `main`. A validação em celular físico e sala real com conexões independentes segue pendente.
+**Registro anterior à publicação.** A [investigação da Palma II](PALMA-II.md) foi concluída e o autor autorizou a publicação da 0.32.3. As observações de produção e pendências abaixo registram o estado da candidata na data do ensaio.
+
+**Na etapa de validação.** A branch `codex/otimizacoes-owlbear-0322` contém apenas mudanças da extensão e os testes e registros correspondentes. A versão da mesa continua em `main`. A validação em celular físico e sala real com conexões independentes segue pendente.
 
 ## O que mudou
 

@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.32.3 · Otimizações e investigação da Palma de Thenebris II · Codex · main · 2026-12-20
+
+- Publicação autorizada pelo autor após a investigação. Incorporadas as otimizações A1–A3, B1–B3, B5, C1–C3 e C5 da candidata `4e571b6`. Atualizados os três manifestos e o número de versão do projeto. Nenhuma alteração no aplicativo da Ficha.
+- [Investigação da Palma II](auditoria/0.32.2/PALMA-II.md). Picos em momentos variáveis nas duas versões. Desenho e parâmetros iguais ao backup. Mantidos os efeitos e o ritmo. A causa exata do intervalo original de 51,9 ms permanece indeterminada.
+- Compilações de produção e teste, 21 suítes, 4.096 comparações de sincronização, regras, sequências e cinco capturas conferidas. Os 103 arquivos de teste equivalem aos da candidata que passou em 301 verificações, descontando versão, nomes de arquivos gerados e identificador de montagem. Conferidos os três manifestos locais. Celular físico e sala real com vários jogadores continuam pendentes.
+- Retorno. Tag `backup/antes-otimizacoes-0.32.2-20261220` em `c4099b8`, equivalente em produção à versão anterior `19a8cb7`. Ver [instruções e métricas](auditoria/0.32.2/RESULTADO.md).
+
 ## 0.32.2 · Otimizações · Codex · codex/otimizacoes-owlbear-0322 · 2026-12-20
 
 - Preparação. Backup remoto `backup/antes-otimizacoes-0.32.2-20261220` em `c4099b8`, com os mesmos fontes de produção de `19a8cb7` e a auditoria. Cópia integral do histórico verificada com `git bundle verify`.

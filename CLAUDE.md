@@ -102,3 +102,6 @@ Nos campos ajustáveis preservar `enterkeyhint="done"` e o teclado de texto para
 
 ### 0.32.2 · Auras
 O alcance das auras é sempre 1,5 m por casa, qualquer que seja a unidade nativa da sala. Preservar o campo n em casas, inclusive meias casas personalizadas. Não converter de novo o valor de auras salvas.
+
+### 0.32.3 · Otimização e Palma de Thenebris II
+Ler auditoria/0.32.2/PALMA-II.md antes de alterar o efeito. O simulador mede notificações locais. O ensaio separado do Skia usa CPU. Preservar os parâmetros de desenho e a sincronização descrita em MUDANCAS.md.
