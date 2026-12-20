@@ -11,6 +11,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 - B1 e B2. Uma ficha por item da lista e mapas sem vetores intermediários. Ignorar antes da consulta apenas o aviso de mira sustentada já descartado. Sem cache de permissões nem fusão de leituras da cena. Compilação, 18 suítes e comparações de regras e sequências passaram. Validação em sala real pendente.
 - C1. Foco textual unitário reconhece o nome legado. Formato de foco desconhecido bloqueia o cálculo. Modificador sem valores continua registrado e pode ser encerrado, sem gerar bônus nem animação. Sondas sintéticas, build e 19 suítes passaram. Nenhuma ficha real foi migrada.
 - C2. A extensão pula a reconstrução de condições e contadores inalterados, mantendo o merge por recurso. Sem alterar filas, envios ou o app. Build e 19 suítes passaram. Comparação de 4.096 casos com a tag e nova suíte de sincronização passaram, incluindo edições simultâneas simuladas, eco antigo, falha e nova tentativa. Rede real pendente.
+- B3, C3 e C5. Relógios curtos encerrados na saída da cena, descarte do worker com erro e mapa interno reaproveitado só depois de cada quadro. Nova tentativa única de apagar um efeito local identificado após falha. Áreas continuam no ciclo existente, com erro registrado no console. Testes de 100 ciclos e falhas, compilação, regras, sequências e 427 renderizações passaram. Sem alteração nos shaders ou repetição de ações compartilhadas.
 
 ## 0.32.2 · Auditoria final · Codex · codex/auditoria-0.32.2 · 2026-12-20
 

@@ -46,6 +46,7 @@ half4 luz(float halo,float nucleo){
 // Um relógio por cliente. O SDK aceita os próprios itens locais como base
 // para os patches, evitando buscar o shader inteiro a cada quadro.
 const vivos=new Set(), filas=new Map();
+let cenaVfx=0;
 const passo=1000/60;
 function menorPrazo(itens){
   let prazo=Infinity;
@@ -75,9 +76,15 @@ function proteger(fila){
       }
       armar();
     };
-    pulso.onerror=()=>pulso.terminate();
+    pulso.onerror=()=>{
+      if(fila.pulso===pulso)fila.pulso=null;
+      pulso.terminate();
+    };
     armar();
-  }catch{ /* Sem Worker, ficam o rAF e o timer normais. */ }
+  }catch{
+    fila.pulso?.terminate();
+    fila.pulso=null; // Permanecem o rAF e o timer normais.
+  }
 }
 function agendar(fila){
   if(fila.ocupada||fila.timer!=null||!fila.itens.size)return;
@@ -113,7 +120,8 @@ function progresso(v,agora){
 async function quadro(fila){
   desarmar(fila);
   fila.ocupada=true;
-  const agora=performance.now(), lote=new Map();
+  // Uso exclusivo até o SDK concluir o quadro. Os itens enviados continuam independentes.
+  const agora=performance.now(), lote=fila.lote;
   for(const v of fila.itens){
     const tempo=progresso(v,agora);
     if(tempo>=1){v.encerrar(undefined,true);continue;}
@@ -146,11 +154,13 @@ async function quadro(fila){
   }catch(erro){
     for(const v of lote.values())v.encerrar(erro);
   }finally{
+    lote.clear();
     fila.ocupada=false;
     agendar(fila);
   }
 }
 export function limparVfx(){
+  cenaVfx++;
   for(const v of vivos)v.encerrar();
 }
 export function reproduzir(local,item,ms,leve,mover,sinal,reserva=false){
@@ -163,6 +173,7 @@ export async function reproduzirLote(local,partes,ms,leve,sinal,sustentar){
   if(!partes.length||sinal?.aborted)return;
   if(partes.length>12)throw Error('Limite de 12 desenhos simultâneos.');
   while(vivos.size+partes.length>12)vivos.values().next().value.encerrar();
+  const cena=cenaVfx;
   let concluir,encerrou=false;
   const fim=new Promise(resolve=>{concluir=resolve;});
   const grupo=partes.map(({item,mover,fase,reserva})=>({item,mover,fase,reserva,ms,leve,passo:leve?1000/30:passo,encerrar}));
@@ -192,7 +203,7 @@ export async function reproduzirLote(local,partes,ms,leve,sinal,sustentar){
     if(encerrou)return;
     let fila=filas.get(local);
     if(!fila){
-      fila={local,itens:new Set()};
+      fila={local,itens:new Set(),lote:new Map()};
       filas.set(local,fila);
     }
     const inicio=performance.now();
@@ -214,6 +225,18 @@ export async function reproduzirLote(local,partes,ms,leve,sinal,sustentar){
   }finally{
     sinal?.removeEventListener('abort',cancelar);
     encerrar();
-    await local.deleteItems(grupo.map(v=>v.item.id)).catch(()=>{});
+    const ids=grupo.map(v=>v.item.id);
+    try{await local.deleteItems(ids);}
+    catch{
+      // Somente desenhos efêmeros locais. Nunca repetir disparo, débito ou escrita da cena.
+      if(cena===cenaVfx&&local.getItems)try{
+        const presentes=await local.getItems(ids);
+        if(cena===cenaVfx){
+          const restos=presentes.filter(x=>x.type==='EFFECT'&&grupo.some(({item})=>
+            item.id===x.id&&item.type===x.type&&item.name===x.name&&item.sksl===x.sksl));
+          if(restos.length)await local.deleteItems(restos.map(x=>x.id));
+        }
+      }catch(erro){console.warn(erro);}
+    }
   }
 }

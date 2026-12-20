@@ -262,9 +262,22 @@ function quadroLocal(ids, aplicar, rapido) {
   });
 }
 
+// Só a cena que abriu esses relógios pode continuar a atualizá-los.
+let cicloCena=0;
+const curtos=new Set();
+function fecharRelogios(){
+  cicloCena++;
+  for(const timer of curtos)clearInterval(timer);
+  curtos.clear();
+  ativosFlut.clear();
+  for(const timer of auraAnim.values())clearInterval(timer);
+  auraAnim.clear();
+  saindo.clear();
+}
 const ativosFlut = new Map();   // token → quantos estão subindo agora (para empilhar)
 async function aviso(t, txt, cor, extra = 0, grande = false) {
   if (!C.flut) return;
+  const ciclo=cicloCena;
   const g = geoToken(t, dpi), fs = g.r * (grande ? 0.34 : 0.28) * C.texto, w = fs * 8, h = fs * 1.4;
   const n = (ativosFlut.get(t.id) || 0); ativosFlut.set(t.id, n + 1);
   const id = `${ID}/f${++nFlut}`, y0 = g.cy - g.r * 1.62 - Math.max(extra,n) * h * 0.95;
@@ -273,16 +286,24 @@ async function aviso(t, txt, cor, extra = 0, grande = false) {
     .plainText(txt).textType('PLAIN').width(w).height(h).fontSize(fs).fontWeight(800).textAlign('CENTER').textAlignVertical('MIDDLE')
     .fillColor(cor).strokeColor('#000000').strokeOpacity(0.9).strokeWidth(Math.max(1, fs * 0.12)).padding(0)
     .position({ x: g.cx - w / 2, y: y0 - h / 2 }).build();
+  let tm;
   const fim = () => {
+    if(ciclo!==cicloCena)return;
+    curtos.delete(tm);
     const n=ativosFlut.get(t.id);
     if(n>1)ativosFlut.set(t.id,n-1);else ativosFlut.delete(t.id);
     retirar(id);
   };
   try { await sobrepor(it); } catch (e) { return fim(); }
-  if (C.qual === 'desempenho') return setTimeout(fim, 1300);
+  if(ciclo!==cicloCena)return;
+  if (C.qual === 'desempenho') {
+    tm=setTimeout(fim,1300);
+    curtos.add(tm);
+    return tm;
+  }
   const dur = C.qual === 'alta' ? 1500 : 1100, passo = toque.matches ? 100 : C.qual === 'alta' ? 40 : 100, t0 = performance.now(), sobe = g.r * 0.5;
   let ocupado = false;
-  const tm = setInterval(async () => {
+  tm = setInterval(async () => {
     if (ocupado) return;
     ocupado = true;
     const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 2), o = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
@@ -290,6 +311,7 @@ async function aviso(t, txt, cor, extra = 0, grande = false) {
     ocupado = false;
     if (k >= 1) { clearInterval(tm); fim(); }
   }, passo);
+  curtos.add(tm);
 }
 
 /* ---------- transforma o plano em itens do Owlbear ---------- */
@@ -607,14 +629,17 @@ async function tocaEfx(t, d) {
   const R = g.r * 1.7, id = `${ID}/fxi:${t.id}:${Date.now()}`;
   const it = comum(buildEffect(), { tok: t.id, id, x: g.cx - R, y: g.cy - R, z: 0.4 }).effectType('STANDALONE').width(2 * R).height(2 * R)
     .sksl(shaderDe(d.k) === 'divina' ? DIVINA_SKSL : EFX_SKSL).uniforms(uniformesEfx(d.k, cores, 0, g.r / R, 1)).build();
+  const ciclo=cicloCena;
   it.metadata = {};   // fora do plano (reconcilia não apaga)
   try { await OBR.scene.local.addItems([it]); } catch (e) { return; }
+  if(ciclo!==cicloCena)return;
   const t0 = performance.now(), passo = C.qual === 'alta' ? 40 : 80;
   const tm = setInterval(() => {
     const k = limita((performance.now() - t0) / DUR_INST, 0, 1);
     OBR.scene.local.updateItems([id], l => l.forEach(x => { x.uniforms = x.uniforms.map(u => u.name === 'prog' ? { ...u, value: k } : u); }), k < 1).catch(() => { });
-    if (k >= 1) { clearInterval(tm); OBR.scene.local.deleteItems([id]).catch(() => { }); }
+    if (k >= 1) { clearInterval(tm); curtos.delete(tm); OBR.scene.local.deleteItems([id]).catch(() => { }); }
   }, passo);
+  curtos.add(tm);
 }
 
 /* aura do Surto: nasce da borda (ativ 0 → 1) e, ao encerrar, recolhe antes de sumir */
@@ -755,7 +780,7 @@ OBR.onReady(async () => {
   OBR.player.onChange(async p => { if (p.role !== papel) { papel = p.role; reconcilia(); } ajustaMenu(p.selection); });
   const lerEscala = async () => { try { const e = await OBR.scene.grid.getScale(); escala = { m: e.parsed.multiplier, u: e.parsed.unit, d: e.parsed.digits }; } catch (e) { } };
   const pronta = async ok => {
-    if(!ok){cenaAtual=undefined;anterioresSustentados=undefined;formando.clear();lerAgua([]);limparVfx();selecaoMenu=undefined;}
+    if(!ok){cenaAtual=undefined;anterioresSustentados=undefined;formando.clear();lerAgua([]);fecharRelogios();limparVfx();selecaoMenu=undefined;}
     if (ok) {
       dpi = await OBR.scene.grid.getDpi(); await lerEscala(); cena = await OBR.scene.getMetadata(); reconcilia();
       OBR.scene.items.getItems().then(its=>{pranchas(its,papel,dpi);portais(its,papel,dpi);}).catch(()=>{});
@@ -795,7 +820,7 @@ OBR.onReady(async () => {
   /* áreas temporárias: quem pôs (ou o mestre) tira da cena quando o tempo acaba */
   setInterval(async () => {
     const agora = Date.now(), fim = areaItens.filter(i => { const m = i.metadata[AREA]; return m.ate && m.ate < agora && (m.por === OBR.player.id || papel === 'GM'); });
-    if (fim.length) OBR.scene.items.deleteItems(fim.map(i => i.id)).catch(() => { });
+    if (fim.length) OBR.scene.items.deleteItems(fim.map(i => i.id)).catch(console.warn);
   }, 5000);
   regua({terreno:()=>mapaTerreno,dpi:()=>dpi,blocos:()=>blocosRegua, podeMover:t=>podeEditar(t,fichaDe(t),papel,OBR.player.id)});
   instalarMira({papel:()=>papel,dpi:()=>dpi});
