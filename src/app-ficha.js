@@ -124,33 +124,39 @@ export function doToken(x, f, base) {
   const y = JSON.parse(JSON.stringify(x)), g = y.f = y.f || {}, ss = y.ss = y.ss || {};
   g.pv = String(f.pv); g.pvt = f.pvt ? String(f.pvt) : ''; g.pm = String(f.pm);
   for (const k of ['pvm','pmm','ca']) if (f[k] != null) g[k] = String(f[k]);
-  const ant = ss.cond || [];
-  ss.cond = (f.cond || []).map(c => { const d = CONDICOES.find(k => k.id === c.id) || { n: c.id }, a = ant.find(k => norm(k.n) === norm(d.n)); return { n: d.n, d: (a && a.d) || '', r: c.r || 0, ...(c.id==='exaustao'?{v:c.v||1}:{}) }; })
-    .concat(ant.filter(a => !CONDICOES.some(d => norm(d.n) === norm(a.n))));   // condições inventadas na ficha ficam
-  const recursos = f.rec || [];
-  ss.cont = (ss.cont || []).map(c => {
-    if (c.hab) {
-      const r = recursos.find(k => k.hab === c.hab);
-      return r ? { ...c, v: r.v, ...(r.mf || r.mAuto === true ? { max: r.m, mf: r.mf ? 1 : 0 } : {}) } : c;
+  // Preservar o campo da conta sem reconstruí-lo se a mesa não o alterou.
+  const antes = base && JSON.parse(base), depois = base && JSON.parse(assinar(f));
+  const igual = i => JSON.stringify(antes[i]) === JSON.stringify(depois[i]);
+  if (base && igual(5)) ss.cond = x.ss?.cond;
+  else {
+    const ant = ss.cond || [];
+    ss.cond = (f.cond || []).map(c => { const d = CONDICOES.find(k => k.id === c.id) || { n: c.id }, a = ant.find(k => norm(k.n) === norm(d.n)); return { n: d.n, d: (a && a.d) || '', r: c.r || 0, ...(c.id==='exaustao'?{v:c.v||1}:{}) }; })
+      .concat(ant.filter(a => !CONDICOES.some(d => norm(d.n) === norm(a.n))));   // condições inventadas na ficha ficam
+  }
+  const manterCont = base && igual(6) && igual(7);
+  if (manterCont) ss.cont = x.ss?.cont;
+  else {
+    const recursos = f.rec || [];
+    ss.cont = (ss.cont || []).map(c => {
+      if (c.hab) {
+        const r = recursos.find(k => k.hab === c.hab);
+        return r ? { ...c, v: r.v, ...(r.mf || r.mAuto === true ? { max: r.m, mf: r.mf ? 1 : 0 } : {}) } : c;
+      }
+      const r = [...recursos, ...(f.cont || [])].find(k => !k.hab && norm(k.n) === norm(c.n));
+      return r ? { ...c, v: r.v } : c;
+    });
+    // Fichas antigas podem ainda não ter o contador criado pelo app.
+    for (const r of recursos) {
+      if (r.hab && r.hab!=='asas-demoniacas' && !r.ap && !ss.cont.some(c => c.hab === r.hab))
+        ss.cont.push({ hab: r.hab, n: r.n, v: r.v, max: r.m, ...(r.mf ? { mf: 1 } : {}) });
     }
-    const r = [...recursos, ...(f.cont || [])].find(k => !k.hab && norm(k.n) === norm(c.n));
-    return r ? { ...c, v: r.v } : c;
-  });
-  // Fichas antigas podem ainda não ter o contador criado pelo app.
-  for (const r of recursos) {
-    if (r.hab && r.hab!=='asas-demoniacas' && !r.ap && !ss.cont.some(c => c.hab === r.hab))
-      ss.cont.push({ hab: r.hab, n: r.n, v: r.v, max: r.m, ...(r.mf ? { mf: 1 } : {}) });
   }
   if (base) {
-    const antes = JSON.parse(base), depois = JSON.parse(assinatura(f));
-    const igual = i => JSON.stringify(antes[i]) === JSON.stringify(depois[i]);
     ['pv','pvm','pvt','pm','pmm'].forEach((k,i) => {
       if (igual(i)) g[k] = x.f?.[k];
     });
     if (igual(8)) g.ca = x.f?.ca;
-    if (igual(5)) ss.cond = x.ss?.cond;
-    if (igual(6) && igual(7)) ss.cont = x.ss?.cont;
-    else {
+    if (!manterCont) {
       // Um gasto não deve repor outro recurso alterado na conta durante o envio.
       const porChave = a => new Map([...a[6], ...a[7]].map(r => [
         r.length > 2 ? 'h:' + r[0] : 'n:' + norm(r[0]), JSON.stringify(r)
