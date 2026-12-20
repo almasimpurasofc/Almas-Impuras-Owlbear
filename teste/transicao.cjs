@@ -19,6 +19,76 @@ servidor.listen(0,'127.0.0.1', async () => {
   try {
 
     const assert = require('node:assert/strict');
+    // Alterar apenas a Cabaça no painel do jogador, depois mudar cinco
+    // barras ao mesmo tempo, incluindo PV temporários.
+    {
+      const p=await pagina('/teste/mesa.html?sel=t1&papel=PLAYER&toque=1',{width:390,height:820});
+      await p.evaluate(()=>{
+        const E=window.__obr,t=E.itens[0];
+        t.name='Hoshi Kagemoto';
+        Object.assign(t.metadata['br.almasimpuras/ficha'],{
+          pv:35,pvm:35,pvt:0,pm:7,pmm:28,ca:16,
+          rec:[{id:'cabaca',n:'Cabaça',v:4,m:4,cor:'#20d8c7',lado:'dir'}]
+        });
+        E.ouv.itens.forEach(fn=>fn(structuredClone(E.itens)));
+      });
+      await espera(1050);
+      const caixa=p.frameLocator('#menu').locator('.bl[data-r=cabaca]');
+      const editar=async(k,valor)=>{
+        const campo=caixa.locator('[data-rk='+k+']');
+        await campo.tap({timeout:3000});
+        await p.keyboard.type(valor);
+        await p.keyboard.press('Enter');
+        await espera(1050);
+      };
+      const ler=()=>p.evaluate(()=>{
+        const E=window.__obr,f=E.itens[0].metadata['br.almasimpuras/ficha'];
+        const arcos=E.locais.filter(i=>i.id.startsWith('t1:')&&i.id.endsWith(':f'));
+        return {saldo:[f.rec[0].v,f.rec[0].m],anexos:arcos.every(i=>i.attachedTo==='t1'),
+          niveis:Object.fromEntries(arcos.map(i=>[i.id.split(':')[1],i.uniforms.find(u=>u.name==='nivel').value]))};
+      });
+      const final=x=>({x,y:x,z:0});
+      const conferir=async(v,m)=>{
+        const dados=await ler();
+        console.log('Cabaça',JSON.stringify(dados));
+        assert.deepEqual(dados,{saldo:[v,m],anexos:true,niveis:{pv:final(1),pm:final(.25),rcabaca:final(v/m)}});
+        assert.equal(await caixa.locator('.mi i').evaluate(i=>parseFloat(i.style.width)),100*v/m);
+      };
+      await conferir(4,4);
+      await p.evaluate(()=>{
+        const E=window.__obr;
+        E.filtrarQuadro=(lote,rapido)=>{
+          const arco=lote.find(i=>i.id==='t1:rcabaca:f');
+          if(!arco)return;
+          if(!rapido&&arco.uniforms.find(u=>u.name==='nivel').value.x===.5)E.filtrarQuadro=null;
+          return false; // descartar os rápidos e o primeiro envio normal sem lançar erro
+        };
+      });
+      await editar('v','-2');await conferir(2,4);
+      await editar('v','0');await conferir(0,4);
+      await editar('v','+4');await conferir(4,4);
+      await editar('m','8');await conferir(4,8);
+      await p.evaluate(()=>{
+        const E=window.__obr,f=E.itens[0].metadata['br.almasimpuras/ficha'];
+        f.rec.push({id:'outro',n:'Reserva',v:4,m:4,lado:'esq'});
+        f.pvt=14;
+        E.ouv.itens.forEach(fn=>fn(structuredClone(E.itens)));
+      });
+      await espera(850);
+      await p.evaluate(()=>{
+        const E=window.__obr,f=E.itens[0].metadata['br.almasimpuras/ficha'];
+        Object.assign(f,{pv:21,pm:14,pvt:7});
+        f.rec[0].v=2;f.rec[1].v=3;
+        E.ouv.itens.forEach(fn=>fn(structuredClone(E.itens)));
+      });
+      await espera(1050);
+      const cinco=await ler();
+      console.log('Cinco barras',JSON.stringify(cinco));
+      assert.deepEqual(cinco,{saldo:[2,8],anexos:true,niveis:{
+        pv:final(.6),pm:final(.5),pvt:final(.2),rcabaca:final(.25),routro:final(.75)
+      }});
+      await p.close();
+    }
     for (const toque of [1,0]) {
       const p=await pagina('/teste/mesa.html?sel=t1&toque='+toque,{width:390,height:820});
       const dados=await p.evaluate(async()=>{

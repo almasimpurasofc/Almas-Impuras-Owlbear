@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.32.5 · Sincronização visual de todas as barras · Codex · 2026-12-20
+
+- Relato do autor com PV 35/35, PM 7/28 e Cabaça 2/4. Em uma cópia da 0.32.3, ao descartar os quadros de atualização, o painel confirmava 2/4 e o arco local permanecia em 4/4. O teste também revelou que perder o último envio sem retornar erro podia deixar o arco cheio mesmo na primeira correção da branch. Simulação do sintoma, sem diagnóstico direto do aparelho.
+- `src/fundo.js` incorpora a correção de transição abaixo. Depois do último quadro, confere de uma vez somente os arcos concluídos pelo ID local. Se o nível ou rastro ainda divergir, reaplica os parâmetros visuais uma vez. Descarta leituras antigas após outra edição, remoção ou mudança de cena. Nenhuma leitura periódica, alteração nos valores da ficha ou repetição de dano, cura ou gasto. Sem mudanças no visual, posicionamento, regras ou no app da ficha.
+- `teste/transicao.cjs` edita a Cabaça como jogador pelo painel de toque, inclusive saldo zero, reposição e mudança de máximo. Em seguida confere PV, PM, PV temporários e recursos nas duas laterais simultaneamente. Testes adicionais com os três perfis gráficos, SDK 3.1.0 com transporte simulado e leituras atrasadas como mestre e jogador. No Skia por CPU, a amostra de 1.000 pontos encontrou 49,9% na Cabaça e 24,9% na mana.
+- Compilação de produção, 21 suítes Node e 301 verificações de ponta a ponta aprovadas. Em 24 tokens com 18 transições, todas concluídas e zero envios em repouso tanto em velocidade normal quanto com CPU 4 vezes mais lenta no simulador.
+- Sem acesso à sala real ou ao aparelho físico. Publicação autorizada pelo autor após aprovação nos testes. Base para retorno em `93f843a` (0.32.3). O ajuste de movimento da 0.32.4 permanece revertido.
+
 ## Correção de barras · Codex · codex/barras-0325 · 2026-12-20
 
 - Base 0.32.3 (`93f843a`). Captura com PV 17/24 e PM 19/52, mas arcos quase cheios. Reproduzida a divergência ao simular uma falha no primeiro envio ou descartar as atualizações rápidas. A captura sozinha não determina a causa na sala real.

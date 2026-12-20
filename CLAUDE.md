@@ -114,3 +114,6 @@ A orientação de arraste da entrada anterior foi revertida junto com a 0.32.4. 
 
 ### Barras de PV, PM e recursos · 2026-12-20
 Após `npm run teste`, executar `node teste/transicao.cjs`. Validar o último quadro em envio normal e confirmar a transição somente depois de concluir a chamada ao SDK. Se falhar, repetir apenas o desenho local, nunca o comando que mudou a ficha. O retorno de um quadro anterior não deve encerrar a animação atual.
+
+### 0.32.5 · Barras do token · Codex · 2026-12-20
+Base em 0.32.3, sem o ajuste de movimento da 0.32.4. Conferir também o caso da Cabaça em `teste/transicao.cjs`. Para PV, PM, PV temporários e recursos, `conferirBarras` lê por ID apenas o lote finalizado, uma vez. Uma resposta atrasada perde validade quando muda o desenho registrado ou há outra animação. Manter essa leitura fora do relógio de animação, sem varrer a cena e sem repetir comandos. Em testes de repouso, distinguir os números flutuantes dos arcos.

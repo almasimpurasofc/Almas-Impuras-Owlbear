@@ -674,6 +674,25 @@ function anima(p){
   if(relogio===null)relogio=setTimeout(moverBarras,0);
   return true;
 }
+// Um envio pode terminar sem erro e o arco continuar no nível anterior.
+// Conferir em lote apenas os IDs que acabaram, sem travar as demais barras.
+async function conferirBarras(finais){
+  const esperados=new Map(finais.map(i=>[i.id,i]));
+  const locais=await OBR.scene.local.getItems([...esperados.keys()]);
+  const divergentes=locais.filter(it=>{
+    const alvo=esperados.get(it.id);
+    // Uma nova edição, troca de cena ou remoção invalida esta leitura.
+    if(!alvo||desenhos.get(it.id)!==alvo||anims.has(it.id))return false;
+    const atual=it.uniforms?.find(u=>u.name==='nivel')?.value;
+    const fim=alvo.uniforms.find(u=>u.name==='nivel').value;
+    return !atual||Math.abs(atual.x-fim.x)>1e-6||atual.z!==0;
+  });
+  if(!divergentes.length)return;
+  // Uma só correção, sem mover o anexo ou repetir a ação na ficha.
+  await OBR.scene.local.updateItems(divergentes,itens=>{
+    for(const it of itens)it.uniforms=esperados.get(it.id).uniforms;
+  },false);
+}
 async function moverBarras(){
   const inicio=performance.now(), ids=[...anims.keys()], ciclo=cicloCena;
   // O quadro definitivo usa o mesmo envio normal que os números. Se o
@@ -702,6 +721,7 @@ async function moverBarras(){
       }
     },rapido);
     // Não confirmar um envio recusado nem apagar uma transição mais nova.
+    const finais=[];
     for(const {a,fr,u,fim} of enviados){
       const id=a.p.id;
       if(anims.get(id)!==a)continue;
@@ -709,8 +729,12 @@ async function moverBarras(){
       a.primeiro=false;
       a.repetir=false;
       mostrado.set(id,fr);
-      if(fim)anims.delete(id);
+      if(fim){
+        anims.delete(id);
+        finais.push(desenhos.get(id));
+      }
     }
+    if(finais.length)conferirBarras(finais).catch(e=>console.warn('[Almas Impuras] fim das barras',e));
   }catch(e){
     if(ciclo!==cicloCena)return;
     for(const {a} of enviados){
