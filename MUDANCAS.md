@@ -4,6 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.32.2 · Auditoria final · Codex · codex/auditoria-0.32.2 · 2026-12-20
+
+- Etapa 0. Tag de backup `backup/antes-auditoria-0.32.2-20261220` em `19a8cb7`. [Linha de base](auditoria/0.32.2/REPRODUZIR.md) com cinco telas, 427 amostras de 61 magias, perfis de carga e resultados de mana, PV, CA, bônus e CD. Build, 18 suítes Node e 301 verificações em Chromium passaram. Na repetição, variaram 18 pixels da borda do bloqueio de PM.
+- Etapa 1. [Relatório para aprovação](auditoria/0.32.2/README.md). Os 7 PM viram 11 dentro do foco se o elemento diverge da mana primordial. Fora do foco continuam 7. Dois formatos inválidos reproduziram exceções. A versão auditada permanece intacta.
+- Pendências. Aguardar aprovação antes de otimizar. Verificação em celular físico, sala real e comparação após mudanças ainda pendentes. Sem alteração no app da Ficha, no pacote distribuído ou na publicação.
+
 ## 0.32.2 · Auras em metros · Codex · main · 2026-12-20
 
 - O painel de Auras agora usa 1,5 m por casa nos quatro atalhos, na edição e ao reabrir a aura. A unidade da cena não altera o alcance. A extensão não muda a grade da sala. Os valores gravados continuam em casas e o desenho continua medido a partir da borda do token.

@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import {writeFileSync,readFileSync,existsSync} from 'node:fs';
+import {ajustes,calcular,dadosCusto} from '../../../src/custo.js';
+import {BIBLIOTECA,efeitoDe} from '../../../src/efeitos.js';
+import {FICHA_PADRAO,aplica,dano,nomeAtual} from '../../../src/comum.js';
+import {paraToken,doToken} from '../../../src/app-ficha.js';
+import {totais,incluir,visuais} from '../../../src/modificadores.js';
+import {niveis} from '../../../src/habilidades.js';
+const arq=process.argv[2]+'/dados/regras.json';
+const magias=BIBLIOTECA.filter(e=>e.c==='Magia');
+const tabela=magias.map(e=>{
+ const gastos=(foco,mana)=>ajustes.map(a=>calcular(dadosCusto(e,{app:{foco:foco?[e.n]:[]},mana:[mana]},{mana:'Ar'}),a)?.final);
+ return {nome:e.n,base:e.pm,fora:gastos(false,'Terra'),mesma:gastos(true,e.el||'Ar'),diferente:gastos(true,e.el==='Terra'?'Fogo':'Terra')};
+});
+assert.equal(tabela.length,61);
+const sete=tabela.find(t=>t.nome==='Estouro Flamejante');
+assert.deepEqual(sete.diferente,[11,14,17,20,22,9,6,3,0]);
+assert.equal(sete.fora[0],7);assert.equal(sete.mesma[0],7);
+const gasto=dadosCusto(efeitoDe(sete.nome),{app:{foco:[sete.nome]},mana:['Terra']});
+for(const m of [0,7,11,15])assert.equal(calcular(gasto,0,m).final,m);
+for(const m of [-1,1.5,NaN,'2',Infinity])assert.equal(calcular(gasto,0,m),null);
+assert.equal(nomeAtual('Palma de Thenebris'),'Palma de Thenebris I');
+const x={id:'a',cls:[{n:'Berserker',l:2},{n:'Elementar',l:5}],
+ f:{for:'17',con:'12',des:'13',int:'14',sab:'10',car:'11',pv:'22',pvm:'23',pm:'6',pmm:'10',pvt:'3',ca:'14'}};
+const f={...FICHA_PADRAO(),...paraToken(x)};
+const estados={};
+function medir(k,g){
+ const t=totais(g),v=visuais(g);
+ estados[k]={pv:g.pv,pvm:g.pvm,ca:g.ca,cd:t.cd,for:t.atr.for,modFor:t.md.for,bc:t.ataque.bc,bg:t.ataque.bg,sv:t.sv,positivo:v.positivo,negativo:v.negativo};
+}
+medir('base',f);
+const m=structuredClone(f);
+const usar=(n,valores,r=2)=>aplica(m,{temporarios:incluir(m.temporarios,{id:n,n,valores,r})},n);
+usar('Escudo',{ca:2});usar('ESCUDO',{ca:2},10);
+assert.equal(m.temporarios.length,1);assert.equal(m.temporarios[0].r,10);
+usar('Sorte',{ca:1,des:1,for:2,con:2,int:2});
+medir('soma',m);
+assert.deepEqual([m.ca,m.pvm,totais(m).cd,totais(m).atr.for],[18,30,estados.base.cd+1,19]);
+usar('Fraqueza',{for:-2});medir('opostos',m);
+assert.ok(estados.opostos.negativo&&estados.opostos.positivo);
+m.pv=30;aplica(m,{temporarios:[]},'Fim');assert.equal(m.pv,23);medir('fim',m);
+const b=structuredClone(f);
+aplica(b,{efx:[{hab:'furia',n:'Fúria Incontrolável',id:'furia',r:4}]},'Fúria');
+medir('furia',b);assert.deepEqual([b.pv,b.pvm,b.ca],[36,37,12]);
+aplica(b,dano(b,10),'Dano');assert.equal(doToken(x,b).f.pv,'15');
+aplica(b,{efx:[]},'Fim');medir('fimFuria',b);assert.equal(b.cond[0].v,1);
+const sur={...f,surto:{r:5}};medir('surto',sur);
+assert.equal(niveis(sur).elementar,5);
+assert.equal(estados.surto.bg,estados.base.bg+2);assert.equal(estados.surto.cd,estados.base.cd+1);
+const res={ajustes,estados,tabela};
+if(existsSync(arq))assert.deepEqual(res,JSON.parse(readFileSync(arq,'utf8')));
+else writeFileSync(arq,JSON.stringify(res,null,2));
+console.table(estados);

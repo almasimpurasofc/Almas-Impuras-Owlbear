@@ -1,0 +1,490 @@
+[
+  {
+    "nome": "Absorção Sanguínea",
+    "elemento": "Água",
+    "quadros": 89,
+    "ms": 1483.33,
+    "pico": 1,
+    "sha256": "366008aeac09a4555558c2e0c13797cfeff2fd83042a35fc9d429b805ae3168b"
+  },
+  {
+    "nome": "Ajudante de Terra",
+    "elemento": "Terra",
+    "quadros": 111,
+    "ms": 1850,
+    "pico": 1,
+    "sha256": "a3a51789e0bb7e9394012f8c5e0cb9a2817369a5f95b18b8aa6400cbbcb9bf1b"
+  },
+  {
+    "nome": "Aprimorar Carisma",
+    "elemento": "Trevas",
+    "quadros": 62,
+    "ms": 1033.33,
+    "pico": 1,
+    "sha256": "565fc4afeb65a246075c10d0875b8e26da880c97a27c4e0056d628b33dfa011b"
+  },
+  {
+    "nome": "Aprimorar Constituição",
+    "elemento": "Trevas",
+    "quadros": 62,
+    "ms": 1033.33,
+    "pico": 1,
+    "sha256": "a66b1198748ec24256161c7062b259501df247638b830f1c80bea94161bcde02"
+  },
+  {
+    "nome": "Aprimorar Destreza",
+    "elemento": "Trevas",
+    "quadros": 62,
+    "ms": 1033.33,
+    "pico": 1,
+    "sha256": "8227fe4c6673b8f20578efc0908c1909566ca70bbb3c93cb425c4cf733e24b99"
+  },
+  {
+    "nome": "Aprimorar Força",
+    "elemento": "Trevas",
+    "quadros": 62,
+    "ms": 1033.33,
+    "pico": 1,
+    "sha256": "6d8e519b50b075085c684915b8b12a7a86a7c8b9a0feab97a1ed2d3ea674e327"
+  },
+  {
+    "nome": "Aprimorar Inteligência",
+    "elemento": "Trevas",
+    "quadros": 62,
+    "ms": 1033.33,
+    "pico": 1,
+    "sha256": "e9558808b100791f07103051b220fd776ce1a35dd0ebddb5883473d660b1d8fa"
+  },
+  {
+    "nome": "Aprimorar Sabedoria",
+    "elemento": "Trevas",
+    "quadros": 62,
+    "ms": 1033.33,
+    "pico": 1,
+    "sha256": "79a75c8fa99422f885f63c522f856ecf5567cff1eafc64bc8b2c311b98b81da2"
+  },
+  {
+    "nome": "Armadura de Terra",
+    "elemento": "Terra",
+    "quadros": 81,
+    "ms": 1350,
+    "pico": 1,
+    "sha256": "b9be4fdb32f7b39aeda06cb5f5dd89d2f6eca7432a27310cd2fe1422214f9998"
+  },
+  {
+    "nome": "Arremessar Rocha",
+    "elemento": "Terra",
+    "quadros": 95,
+    "ms": 1583.33,
+    "pico": 1,
+    "sha256": "be4beab21b8a49bf0a624e551a804cf8e1fe3387c8d3eaaed0ce4c4b92f60988"
+  },
+  {
+    "nome": "Ataque Guiado",
+    "elemento": "Trevas",
+    "quadros": 62,
+    "ms": 1033.33,
+    "pico": 1,
+    "sha256": "0ca157aa386c54d855680241bdb453e6c14a8625e48ab5e5f6a740adc2e6b07e"
+  },
+  {
+    "nome": "Bênção de Aqua",
+    "elemento": "Água",
+    "quadros": 99,
+    "ms": 1650,
+    "pico": 1,
+    "sha256": "fb63b91f79aae4bbcd0ad7a14c8117a6b2876a5cebe3f1e2bd893104b840fc1d"
+  },
+  {
+    "nome": "Cacos de Gelo",
+    "elemento": "Água",
+    "quadros": 84,
+    "ms": 1400,
+    "pico": 1,
+    "sha256": "81cc1477bf48ffd9b1e0c6874cd70501493cd1fd2ca885749230cb4c078f7a14"
+  },
+  {
+    "nome": "Casca Rochosa",
+    "elemento": "Terra",
+    "quadros": 81,
+    "ms": 1350,
+    "pico": 1,
+    "sha256": "86ca6b25d27aaf7cee8a7776c1a79621ec07e2a3105f08ef375e7299032d843f"
+  },
+  {
+    "nome": "Chão Escorregadio",
+    "elemento": "Água",
+    "quadros": 87,
+    "ms": 1450,
+    "pico": 1,
+    "sha256": "8579f2c23ad8503ca5288e3e87c67e75105c326b0f296c322871ea61b4b038c0"
+  },
+  {
+    "nome": "Confundir Mente",
+    "elemento": "Trevas",
+    "quadros": 62,
+    "ms": 1033.33,
+    "pico": 1,
+    "sha256": "8aa66eccb01f673d4c63e50906efb483e7c743f7e59a57fba0ae7969a0d92c1a"
+  },
+  {
+    "nome": "Dança das Lâminas",
+    "elemento": "Terra",
+    "quadros": 75,
+    "ms": 1250,
+    "pico": 1,
+    "sha256": "2fa530dfb73d94688a78d2343828b14f45ed8ac48be490c6221e6231d422c06a"
+  },
+  {
+    "nome": "Deteriorar Ferimento",
+    "elemento": "Água",
+    "quadros": 78,
+    "ms": 1300,
+    "pico": 1,
+    "sha256": "c305c5f45fbf9ff167e130ebbd61e4782256eb8719388f0f02dedd550835a786"
+  },
+  {
+    "nome": "Espírito da Sorte",
+    "elemento": "Luz",
+    "quadros": 72,
+    "ms": 1200,
+    "pico": 1,
+    "sha256": "5a8f381622a97ee4bd74b546b68028343760e24d563f9f5bad64453989e127aa"
+  },
+  {
+    "nome": "Envolver Elemento I",
+    "elemento": "",
+    "quadros": 78,
+    "ms": 1300,
+    "pico": 1,
+    "sha256": "70882af27080237f5d3f6bcfca0babd4400ba3e04cc3f93a7ab6ea74235965fb"
+  },
+  {
+    "nome": "Envolver Elemento II",
+    "elemento": "",
+    "quadros": 93,
+    "ms": 1550,
+    "pico": 1,
+    "sha256": "4315423e96cdb295db5d7ff7cce6e28f9332d7dcf67f476abd8b8d9b8b880177"
+  },
+  {
+    "nome": "Equinócio",
+    "elemento": "Luz",
+    "quadros": 93,
+    "ms": 1550,
+    "pico": 1,
+    "sha256": "3637fbd39ed9d6d7d07d03ec58b17462542d79179a6969ee14ffa69ddeed4a99"
+  },
+  {
+    "nome": "Escudo Pétreo",
+    "elemento": "Terra",
+    "quadros": 47,
+    "ms": 783.33,
+    "pico": 1,
+    "sha256": "fcecd2d8ce56e8b3e476e1ba4df5d107b5870bae70140633ce2fd31ca6c0f727"
+  },
+  {
+    "nome": "Espelho Negro",
+    "elemento": "Trevas",
+    "quadros": 80,
+    "ms": 1333.33,
+    "pico": 1,
+    "sha256": "03db7a26740eadd0864d28e311c235a5c426686d51ac07a6b726e697136af51a"
+  },
+  {
+    "nome": "Estouro Flamejante",
+    "elemento": "Fogo",
+    "quadros": 81,
+    "ms": 1350,
+    "pico": 1,
+    "sha256": "e0e3f0d7e88a123b1e90813411aa530706541daae3d3fe0becfd99cf55b39896"
+  },
+  {
+    "nome": "Estouro Gélido",
+    "elemento": "Água",
+    "quadros": 70,
+    "ms": 1166.67,
+    "pico": 1,
+    "sha256": "11895759232677e0dc1437b3f773e6055155e2e887fc0218a499965c8920c9ba"
+  },
+  {
+    "nome": "Explosão Distorcida",
+    "elemento": "Trevas",
+    "quadros": 62,
+    "ms": 1033.33,
+    "pico": 1,
+    "sha256": "1133bb8bffd12523d52c7802da3141e658da712ac84f3e686c1b9586b427e7c7"
+  },
+  {
+    "nome": "Explosão Ígnea",
+    "elemento": "Fogo",
+    "quadros": 68,
+    "ms": 1133.33,
+    "pico": 1,
+    "sha256": "7f7ae4433e221937cf1b8df9469eb0b6187dc00375cd8b667eb8cc8a50ac784d"
+  },
+  {
+    "nome": "Fado",
+    "elemento": "Luz",
+    "quadros": 89,
+    "ms": 1483.33,
+    "pico": 3,
+    "sha256": "820c20fc86c7ee5c6e5465c3d776c1d878ebc1c73a9f79229a5cd637ebe42c37"
+  },
+  {
+    "nome": "Fissura I",
+    "elemento": "Terra",
+    "quadros": 77,
+    "ms": 1283.33,
+    "pico": 1,
+    "sha256": "28f1dedf1ae0240e2be48e8aa081a793029289c39b3face4e6cabb1f3d3babd2"
+  },
+  {
+    "nome": "Fissura II",
+    "elemento": "Terra",
+    "quadros": 77,
+    "ms": 1283.33,
+    "pico": 1,
+    "sha256": "2b7a867104dee7877b2caa2aba79437ea38980c56d816e072c278e1335bc652c"
+  },
+  {
+    "nome": "Flecha de Sangue",
+    "elemento": "Água",
+    "quadros": 73,
+    "ms": 1216.67,
+    "pico": 1,
+    "sha256": "c5c5c984a31cad4f4503406d435807766a9067e46be12cb276c3bd7ee197ebdd"
+  },
+  {
+    "nome": "Flecha Gélida",
+    "elemento": "Água",
+    "quadros": 87,
+    "ms": 1450,
+    "pico": 1,
+    "sha256": "8d85c18654e1f27c401c86b8128fdbc2fcf623fe2c817a9185e7a243f1e89ecc"
+  },
+  {
+    "nome": "Fissura no Ar",
+    "elemento": "Ar",
+    "quadros": 71,
+    "ms": 1183.33,
+    "pico": 1,
+    "sha256": "461c3bd4d36978747a69ed0c18842b1026174a73189d7eae0f20b2c93d1d5258"
+  },
+  {
+    "nome": "Golpe Elétrico",
+    "elemento": "Eletricidade",
+    "quadros": 75,
+    "ms": 1250,
+    "pico": 1,
+    "sha256": "8376378b0b13d92614795800a73b03d18ec3a3b7bcf76e49fa943de7920b3bde"
+  },
+  {
+    "nome": "Golpe Veloz",
+    "elemento": "Eletricidade",
+    "quadros": 56,
+    "ms": 933.33,
+    "pico": 1,
+    "sha256": "9a83d44398cec6f1dd34f50e1779bb744850d87f5b41f7e8cb5dcf8d96c9fc71"
+  },
+  {
+    "nome": "Invocar Espírito da Natureza I",
+    "elemento": "",
+    "quadros": 101,
+    "ms": 1683.33,
+    "pico": 1,
+    "sha256": "039661e3b7ba3dfe5ac695bfefcfc0823be00df73acd5f376fff510e08b23b30"
+  },
+  {
+    "nome": "Lanças de Terra",
+    "elemento": "Terra",
+    "quadros": 105,
+    "ms": 1750,
+    "pico": 3,
+    "sha256": "abcb4239d7ad73511d0ab60a8378fc46ae5c80c56435f37d198b6d3bec8f9377"
+  },
+  {
+    "nome": "Lufada de Vento",
+    "elemento": "Ar",
+    "quadros": 41,
+    "ms": 1600,
+    "pico": 11,
+    "sha256": "9d89e174734700a0414d0604775080755a3517ec184f87b35f647fb3c2fbd23d"
+  },
+  {
+    "nome": "Lâmina de Fogo",
+    "elemento": "Fogo",
+    "quadros": 53,
+    "ms": 883.33,
+    "pico": 1,
+    "sha256": "3e4a8e7f022e940b6b3f8490c72a4d7267455ab2b1df695d5d9968b4f9669dd9"
+  },
+  {
+    "nome": "Mãos Flamejantes",
+    "elemento": "Fogo",
+    "quadros": 98,
+    "ms": 1633.33,
+    "pico": 1,
+    "sha256": "ec94d7364727419d5d74df923c3ed7c9552e77fdccfc976c09a3cb8709129710"
+  },
+  {
+    "nome": "Névoa Congelante",
+    "elemento": "Água",
+    "quadros": 87,
+    "ms": 1450,
+    "pico": 1,
+    "sha256": "f8cd6ce5dea173f7365fdf3d160d978345a8021d7da69ca7349ae733eb08d0a6"
+  },
+  {
+    "nome": "Nuvem de Neblina",
+    "elemento": "Água",
+    "quadros": 87,
+    "ms": 1450,
+    "pico": 1,
+    "sha256": "ae55ca8a1b16656792156bc05a417e0288fee9eb051a4ae2dd5b423706ac1e92"
+  },
+  {
+    "nome": "Palma de Thenebris I",
+    "elemento": "Trevas",
+    "quadros": 88,
+    "ms": 1466.67,
+    "pico": 1,
+    "sha256": "c555900ea2945b70e32706341073c3c506a64af351a6731797d249f129dc9bb8"
+  },
+  {
+    "nome": "Palma de Thenebris II",
+    "elemento": "Trevas",
+    "quadros": 126,
+    "ms": 2100,
+    "pico": 1,
+    "sha256": "f5e70d6b3e84c643328a127de27d02069329863942514cc470091dbe00b92ee4"
+  },
+  {
+    "nome": "Passo Nebuloso",
+    "elemento": "Trevas",
+    "quadros": 77,
+    "ms": 1283.33,
+    "pico": 1,
+    "sha256": "e2a345c0f80a3cd3e4e0ceeeb6b86867cc50a7391ad20114ee21176241ec2604"
+  },
+  {
+    "nome": "Passos Leves",
+    "elemento": "Ar",
+    "quadros": 94,
+    "ms": 1566.67,
+    "pico": 1,
+    "sha256": "d073a112969677a9bd7a036977a3ac19793b7967eb5680616a883ff376f40a81"
+  },
+  {
+    "nome": "Portal",
+    "elemento": "Trevas",
+    "quadros": 62,
+    "ms": 1033.33,
+    "pico": 1,
+    "sha256": "5ae33765c606816c3be9095b7a973c1cbecc1be45725a46c85181bb3cfbc84f3"
+  },
+  {
+    "nome": "Portal do Destino",
+    "elemento": "Trevas",
+    "quadros": 83,
+    "ms": 1383.33,
+    "pico": 1,
+    "sha256": "751e760ed00900fb1f9cde6a6beee260b19c6ae5ddec7372f2d3adf29cd48228"
+  },
+  {
+    "nome": "Redirecionar Ataque I",
+    "elemento": "Trevas",
+    "quadros": 71,
+    "ms": 1183.33,
+    "pico": 1,
+    "sha256": "67da18637c0b3090eb60e92adda89ccb7120df031b31ecd34c16dd83b77e6ad2"
+  },
+  {
+    "nome": "Redirecionar Ataque II",
+    "elemento": "Trevas",
+    "quadros": 101,
+    "ms": 1683.33,
+    "pico": 1,
+    "sha256": "7c5047a20484876fefd796b8c0beb7d7a022db5e1e885b0104085c01b50e116b"
+  },
+  {
+    "nome": "Prancha Telúrica",
+    "elemento": "Terra",
+    "quadros": 73,
+    "ms": 1216.67,
+    "pico": 1,
+    "sha256": "67bfbcf2ff13acfb8755a98e2885e66b5d78b784af0bd164c3d3ed2c0f6e622d"
+  },
+  {
+    "nome": "Retorno",
+    "elemento": "Ar",
+    "quadros": 81,
+    "ms": 1350,
+    "pico": 1,
+    "sha256": "9f9f1356fbd26b4c1af5f501c89745eaf8546e5b104bdeddedd0aa776c0ddfa4"
+  },
+  {
+    "nome": "Sede Carmesim",
+    "elemento": "Água",
+    "quadros": 78,
+    "ms": 1300,
+    "pico": 1,
+    "sha256": "64db0efaca0f26269292eb1b5cf1bb2eb534eff6944d528650285d1ab8c2aba5"
+  },
+  {
+    "nome": "Taqat Thenebris I",
+    "elemento": "Trevas",
+    "quadros": 74,
+    "ms": 1233.33,
+    "pico": 1,
+    "sha256": "9e0b1c1f6415325a43fb33af976a63155d61a0b38d49957f2c09fb27e8684315"
+  },
+  {
+    "nome": "Taqat Thenebris II",
+    "elemento": "Trevas",
+    "quadros": 110,
+    "ms": 1833.33,
+    "pico": 1,
+    "sha256": "b69ecde48097bc56a5227de7db0edb2fcc3414108942322dc0db3ea625be0b2e"
+  },
+  {
+    "nome": "Thenebris Hudur",
+    "elemento": "Trevas",
+    "quadros": 93,
+    "ms": 1550,
+    "pico": 1,
+    "sha256": "a84f5d334609ca6c8ea81be8a9176ad21d907fb73979d0cd9e055fc10967afc0"
+  },
+  {
+    "nome": "Transmutação Bestial I",
+    "elemento": "Trevas",
+    "quadros": 62,
+    "ms": 1033.33,
+    "pico": 1,
+    "sha256": "9e5b022fde2d94602afe4ce940a1852892586e8ca61c0295d1aee3a14979e9ae"
+  },
+  {
+    "nome": "Transmutação Bestial II",
+    "elemento": "Trevas",
+    "quadros": 62,
+    "ms": 1033.33,
+    "pico": 1,
+    "sha256": "149c8a413dba9b340630936d2064f2cbe4f76a3de845dc00796df333cfa1effa"
+  },
+  {
+    "nome": "Troca de Portais",
+    "elemento": "Trevas",
+    "quadros": 75,
+    "ms": 1250,
+    "pico": 1,
+    "sha256": "c64b0d17c0f3149f3f96815b69795601e238462665481a094f2d6b06ec1475ba"
+  },
+  {
+    "nome": "Volí Tyfónas",
+    "elemento": "Ar",
+    "quadros": 91,
+    "ms": 1516.67,
+    "pico": 1,
+    "sha256": "1e47f871a149ead084e5c91a43cee840f3f461dbed524103e453f739ede422a9"
+  }
+]

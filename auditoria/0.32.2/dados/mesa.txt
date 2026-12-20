@@ -1,0 +1,304 @@
+✓ 86 modules transformed.
+✓ built in 1.17s
+✓ aura e setas iguais para mestre e jogador sem controle
+✓ rodada encerra os desenhos nos dois clientes
+✓ abertura contínua em Trevas, Luz, Fogo e Natureza para GM — [{"iniciou":true,"vazios":0,"ativos":1},{"iniciou":true,"vazios":0,"ativos":2},{"iniciou":true,"vazios":0,"ativos":1},{"iniciou":true,"vazios":0,"ativos":1},{"iniciou":true,"vazios":0,"ativos":1}]
+✓ abertura contínua em Trevas, Luz, Fogo e Natureza para jogador — [{"iniciou":true,"vazios":0,"ativos":1},{"iniciou":true,"vazios":0,"ativos":2},{"iniciou":true,"vazios":0,"ativos":1},{"iniciou":true,"vazios":0,"ativos":1},{"iniciou":true,"vazios":0,"ativos":1}]
+✓ dispensa do espírito em GM
+✓ dispensa do espírito em jogador
+✓ órbita e escudo em dois clientes sem duplicar botão
+✓ saldo compartilhado atualiza a órbita
+✓ uma rodada encerra escudo e dança nos dois clientes
+✓ Lâmina de Fogo acompanha o portador uma vez em cada cliente
+✓ o fim da rodada apaga a lâmina em ambos os clientes
+✓ a dissipação da lâmina não deixa resíduos
+✓ um Golpe Veloz e oito casas da Lufada em ambos os clientes
+✓ o fim de Golpe Veloz e Lufada retira os efeitos nos dois clientes
+✓ o mesmo token do ajudante recebe um único anel em cada cliente
+✓ jogador não vê o anel do token oculto
+✓ revelar restaura o anel
+✓ o fim pelo PV chega ao observador
+✓ Fúria no botão do token — [31,31,16]
+✓ Fim de Fúria pelo painel
+✓ Força até o descanso
+✓ Descanso retira aumento
+✓ −2 Força recalcula o modificador
+✓ PM máximos
+✓ Fim ao avançar a rodada
+✓ Cura em outro token — [4,[{"id":"t1:ex","n":"Cura Acelerada","fonte":"t1:Cura Acelerada","origem":"t1","r":3,"visual":{"k":"dv-aqua"},"valores":{"regen":1}}]]
+✓ Retirada a partir da origem
+✓ painel de modificadores cabe na largura
+✓ atalho de CA, minuto e animação
+✓ oito elementos e Nenhum
+✓ troca para runas de Água sem duplicar aura
+✓ desligar só o visual
+✓ seta independente da animação
+✓ duas setas com bônus e penalidade de CA
+✓ fim da penalidade remove a seta correspondente
+✓ fontes independentes
+✓ encerrar uma fonte mantém a outra
+✓ CA original ao encerrar
+✓ Cura no próprio token sem elemento
+✓ Barreira e Cura usam uma única superfície
+✓ encerrar a Cura mantém a Barreira
+✓ encerrar a Barreira libera a superfície
+✓ vazio, sinal isolado e Escape não alteram o token
+✓ edição direta de PV aplica -5 sem apagar
+✓ sair confirma uma vez e limita ao máximo
+✓ campos de ajuste usam o teclado padrão sem botões flutuantes
+✓ teclado de toque, sinal e confirmação
+✓ IME insertLineBreak confirma uma vez e sai do campo
+✓ IME insertParagraph confirma uma vez e sai do campo
+✓ Enter numérico confirma PV
+✓ zero explícito substitui PM
+✓ barra extra mantém o campo e sua largura
+✓ barra extra aceita ajuste
+✓ ajuste usa o saldo atualizado enquanto se digitava
+✓ dano mantém trecho perdido e número flutuante no toque
+✓ barra de vida tem quadros intermediários
+✓ escudo e rastro no próprio desenho, sem trilho separado
+✓ arcos compactos e mais quadros no toque — 17 quadros distintos
+✓ toques de mana no mesmo ciclo mantêm quatro entradas no histórico
+✓ consumo rápido de mana volta a zero
+✓ dano e cura rápidos preservam os campos e o saldo nos dois painéis
+✓ sem leituras globais nem resíduos, com desenhos locais reutilizados
+✓ chegar a zero mostra morte no menu e mapa
+✓ curar retira a morte do menu e mapa
+✓ GM sem conta vê sincronização
+✓ outro jogador não pode sincronizar nem desvincular
+✓ autor do vínculo vê sincronização
+✓ vínculo antigo recebe o Foco sem repor PV ou PM
+✓ pedido manual recebe ficha e preserva autoria
+✓ mesa atualiza ficha
+✓ quantidade com alvo de toque de pelo menos 44 px
+✓ toques simples alteram uma unidade
+✓ CA e quatro gastos até zero durante resposta lenta — [0,19,{"nome":"Ana","pv":"25","pvm":"45","pm":"0","pmm":"10","ca":"19"}]
+✓ segurar repete e soltar interrompe
+✓ barras de PV e PM no token
+✓ sem ferramenta Alvos e com Áreas de magia
+✓ 1 diagonais = 1,5 m
+✓ onToolUp apaga a régua sem espera
+✓ 2 diagonais = 4,5 m
+✓ onToolDragEnd apaga a régua sem espera
+✓ 3 diagonais = 6 m
+✓ onToolDragCancel apaga a régua sem espera
+✓ 4 diagonais = 9 m
+✓ onDeactivate apaga a régua sem espera
+✓ linha acompanha até movimentos dentro de uma casa
+✓ régua começa visível para a mesa e some ao soltar
+✓ olho aberto transmite só a medição
+✓ régua dos outros desliza entre os sinais e termina no ponto certo — [-375,103.5,225]
+✓ duas réguas remotas independentes e uma local
+✓ olho fechado retira a linha pública e ignora pacote atrasado
+✓ prévia segue o dedo e conta duas diagonais
+✓ Mover e medir também compartilha
+✓ cancelar apaga a medição pública
+✓ cancelar preserva origem
+✓ soltar move na grade e apaga a medida
+✓ volta com toque
+✓ 61 magias e painel fechado para seleção
+✓ cancelamento sem disparo
+✓ gasto de PM com oito opções cabe na tela
+✓ recusa custo inválido ou acima do saldo ·
+✓ recusa custo inválido ou acima do saldo · -1
+✓ recusa custo inválido ou acima do saldo · 1.5
+✓ recusa custo inválido ou acima do saldo · 2,3
+✓ recusa custo inválido ou acima do saldo · 1e1
+✓ recusa custo inválido ou acima do saldo · +2
+✓ recusa custo inválido ou acima do saldo · abc
+✓ recusa custo inválido ou acima do saldo · 15
+✓ 5 PM equivale a −28,57% da base 7, mesmo no Foco
+✓ saldo caiu enquanto digitava
+✓ saldo recuperado preserva edição
+✓ 7 PM com foco vira 11, depois +25% vira 14 sem débito prévio
+✓ cancelar no custo preserva PM e animações
+✓ revalida o saldo ao pagar, sem efeito
+✓ mudar a mana exige nova confirmação sem gasto
+✓ −100% permite conjurar com PM zero
+✓ débito manual exato no Foco
+✓ zero digitado não debita PM
+✓ formação aparece uma vez
+✓ três gumes em órbita
+✓ Dança cria três lâminas e debita uma vez
+✓ cancelar mantém lâminas e PM
+✓ lâmina fora de alcance perde a confirmação
+✓ arremesso confirmado sem novo gasto
+✓ lâmina a 1,5 m usa o corte
+✓ última lâmina encerra e retira o botão
+✓ encerrar durante a mira impede o lançamento
+✓ Ajudante recusa conjurador, zero PV e token sem barra
+✓ zero PV na tela de gasto volta à mira sem débito
+✓ formação do Ajudante presa ao token
+✓ Ajudante acompanha o token mesmo após sair do alcance
+✓ ocultar o ajudante não encerra a magia
+✓ Ajudante continua com 1 PV
+✓ zero PV encerra Ajudante sem apagar token ou devolver mana
+✓ curar não reativa Ajudante
+✓ apagar durante a formação encerra e limpa o efeito
+✓ três lanças descontam uma vez
+✓ lanças no alvo confirmado
+✓ área com tipo, metros e contagem
+✓ prévia acompanha saída da área
+✓ palma sobre o círculo confirmado
+✓ Espelho Negro abre na casa livre confirmada
+✓ Envolver Elemento não pergunta o elemento de quem tem mana primordial
+✓ Envolver Elemento conjura e desconta 5 PM
+✓ Fissura II em cone de 4,5 m com 9 PM
+✓ Lufada de Vento para a direita e para a esquerda, com 3 m de largura — [{"f":"reta","R":4,"W":2,"ang":0,"o":[2,1.5],"lado":-1},{"f":"reta","R":4,"W":2,"ang":-180,"o":[1,1.5],"lado":-1}]
+✓ Prancha Telúrica: 12 PM e placa na cena presa ao conjurador, abaixo dos tokens — {"a":"t1","l":"PROP"}
+✓ arremesso em linha de 6 m pergunta se atingiu; não = placa fica no campo, solta do token — {"id":"vvwxhra","n":"Prancha Telúrica","k":"invoca","el":"Terra","r":600,"alvos":[],"pontos":[],"hab":"","por":"eu","solta":{"x":825,"y":225}}
+✓ a linha de 6 m sai da posição do conjurador (livro novo): fim a 4 casas dele — [{"x":825,"y":225},{"t":{"x":170,"y":170},"dpi":150}]
+✓ atingiu: a prancha se estilhaça no fim da linha e o efeito acaba
+✓ cancelar o arremesso estilhaça a prancha onde ela está
+✓ Portal: deslizar escolhe o lado da entrada e o da saída, com setas na prévia e no efeito — {"lados":[[-1,0],[1,0]],"previa":5,"setas":2}
+✓ token solto no portal de entrada sai no quadrado vizinho à saída — [{"x":975,"y":225},{"x":975,"y":225},{"x":1,"y":1}]
+✓ Passo não entra em casa ocupada
+✓ Passo move após confirmar
+✓ Troca simultânea
+✓ dois teletransportes e área esgotam o saldo exato
+✓ poeira começa pelas primeiras casas
+✓ Fissura cega na linha
+✓ custo de duas casas difíceis — 3 m  ·  Custo 6 m
+✓ sair da poeira retira Cego
+✓ voltar à poeira reaplica Cego
+✓ poeira alcança as quatro casas
+✓ encerrar Fissura retira Cego
+✓ mira compacta com engrenagem cabe em 286 × 182
+✓ ajustes cabem no painel
+✓ diminuir alcance invalida o alvo
+✓ ajustes cabem no painel
+✓ alcance e rodadas no evento e duração no token
+✓ próxima conjuração volta ao padrão
+✓ cacos sem acerto presumido
+✓ flecha com acerto manual
+✓ a primeira vítima não basta
+✓ segunda vítima distante não vale
+✓ Flecha permite repetir a vítima
+✓ ajustes cabem no painel
+✓ segunda criatura e alcance ajustado
+✓ gelo dura no quadrado confirmado
+✓ uma gota no alvo
+✓ ganhar PV temporários conserva a gota
+✓ espinhos uma vez e demais efeitos intactos
+✓ gotas independentes sem dano automático
+✓ trajeto de retorno confirmado
+✓ miniatura com ficha dos Céus na categoria Sagrada
+✓ besta e mana no evento
+✓ miniatura recebe a ficha original
+✓ casa livre cria um token com barras, CA e animação vinculada
+✓ zero PV encerra a invocação e apaga apenas o token gerado
+✓ Grito de Guerra rejeita alvo distante
+✓ Estrategista rejeita alvo distante
+✓ Resposta Tática rejeita alvo distante
+✓ Lanças de Terra rejeita alvo distante
+✓ SAB +1 bloqueia excedente
+✓ Guardião exclui o próprio caçador
+✓ lista e mapa compartilham SAB +2
+✓ SAB zero retira seleção
+✓ apenas outra criatura recebe Guardião
+✓ Noite antes da área
+✓ Equinócio bloqueia o quarto alvo
+✓ Fado bloqueia o quarto alvo
+✓ Samurai 4 oferece duas posturas na seção da classe
+✓ Cartão de postura cabe em 345 px
+✓ Pedra gasta o último uso e concede PV temporários
+✓ Troca sem saldo mantém duração, retira Pedra e aplica CA
+✓ Cancelar o desafio mantém o uso
+✓ Kettō confirmado atinge somente o adversário e coexiste com a postura
+✓ Postura e dois selos em ambos os clientes
+✓ Ocultar o desafiado esconde o selo dele
+✓ Encerrar a iniciativa remove apenas o duelo
+✓ Queda do adversário encerra Kettō
+✓ Sem resíduos de VFX depois de encerrar
+✓ somente opções aprendidas de foco-caca
+✓ abrir escolhas preserva foco
+✓ Preparo consome dois pontos
+✓ somente opções aprendidas de dobras
+✓ cancelar Dobra Mirada preserva dados
+✓ somente opções aprendidas de dobras
+✓ Dobra Mirada consome um dado no alvo
+✓ escolha retirada antes de confirmar não gasta foco
+✓ cancelamento preserva o uso
+✓ Presa Jurada pelo botão e lista mesmo sem ferramenta
+✓ magias contínuas descontam PM com o efeito no histórico
+✓ quatro efeitos no alvo, saldos e durações independentes
+✓ rótulos cabem na própria casa
+✓ dano tira 1 do PV temporário primeiro
+✓ campo não perde o que se digita
+✓ Próxima rodada acaba a condição de 1 rodada
+✓ sem raça não recebe Asas Demoníacas
+✓ Asas Demoníacas automáticas, sem decolagem forçada
+✓ pousar preserva o minuto obrigatório
+✓ desativar as Asas Demoníacas
+✓ botão do menu desativa as asas
+✓ asas ainda presentes na décima rodada
+✓ expiração tira asas e altura, sem devolver o uso
+✓ ordem do painel avançado do token — rec efx hab cond voo mana bib mods app perm hist
+✓ roda do mouse move os atalhos
+✓ seta volta os atalhos
+✓ arrastar com o mouse move os atalhos sem abrir seção
+✓ aba Favoritos mostra só a estrela marcada
+✓ busca filtra a lista de Efeitos e Magias
+✓ filtro de mana
+✓ efeito criado aparece no filtro Criados por mim
+✓ efeito criado contínuo vai para o token
+✓ Descanso recupera Asas Demoníacas
+✓ botão de usos sem bloco duplicado
+✓ só a barra manual no mapa
+✓ gastou o último uso
+✓ subir ativa ar sem gastar Surto
+✓ altitude digitada e asas presas ao token
+✓ voo ascendente mostra distância e custo — 4,5 m  ·  Custo 7,5 m
+✓ descer sem adicional
+✓ troca de plumagem
+✓ pousar mantém o efeito sem altitude
+✓ desativar remove as asas
+✓ seção própria do Paladino
+✓ usos visíveis no celular
+✓ total e saldo manuais
+✓ limita saldo ao reduzir total
+✓ descanso recupera total manual
+✓ restaura total automático
+✓ Surto e Divina calculados pela ficha
+✓ Entrar em Surto usa duração, desconta uso e recupera PM
+✓ sem usos não reativa nem ganha PM
+✓ atalho abre uma seção e fecha a outra
+✓ atalho usa duração manual
+✓ voltar ao automático preserva duração em andamento
+✓ Mestre configura mana e continua vendo PM
+✓ pulsa nas duas barras sem cobrir o token
+✓ só Morrendo muda o retrato
+✓ pulso para ao recuperar PV e PM
+✓ Só a barra: jogador não vê números
+✓ editores veem a própria mana, sem PM do NPC na cena e nos painéis
+✓ Só GM oculta inclusive do editor, independente dos NPCs
+✓ Estável por inteiro
+✓ Só GM oculta resultados contra a morte
+✓ área com nome, quem está nela e enfeite — e0,n,q
+✓ importar pelo link do app
+✓ Personagens filtra monstros
+✓ NPCs sem personagens ou monstros
+✓ Monstros filtra personagens
+✓ vínculo de monstro marcado no token
+✓ iniciativa: todos entram e a rodada sobe
+✓ iniciativa: a rodada conta as condições
+✓ iniciativa: só o retrato remove, com dado por linha e fechar no cabeçalho
+✓ iniciativa: número e ações visíveis a 300 px
+✓ iniciativa: número e ações visíveis a 260 px
+✓ iniciativa: número e ações visíveis a 480 px
+✓ retrato remove só da iniciativa e a vez passa ao próximo
+✓ jogador sem controle não recebe botão no retrato
+✓ Auras: uma casa vale 1,5 m na grade 5ft
+✓ Auras: aplica nos tokens selecionados (o mapa fica de fora) — ["2 tokens\nSem aura",{"e":"escudo","f":"quadrado","n":3,"por":"eu","at":1797747521260},false]
+✓ Auras: ao reabrir três casas exibem 4,5 m (5ft)
+✓ Auras: atualiza a aura do token (Gelo, 7,5 m = 5 casas) e mostra a atual ao selecionar — {"e":"gelo","f":"quadrado","n":5,"por":"eu","at":1797747522280}
+✓ Auras: remove só a do token selecionado
+✓ Auras: prévia WebGL compila o mesmo shader do mapa
+✓ Auras: uma casa vale 1,5 m na grade 1.5m
+✓ Auras: aplica nos tokens selecionados (o mapa fica de fora) — ["2 tokens\nSem aura",{"e":"escudo","f":"quadrado","n":3,"por":"eu","at":1797747525376},false]
+✓ Auras: ao reabrir três casas exibem 4,5 m (1.5m)
+✓ Auras: atualiza a aura do token (Gelo, 7,5 m = 5 casas) e mostra a atual ao selecionar — {"e":"gelo","f":"quadrado","n":5,"por":"eu","at":1797747526229}
+✓ Auras: remove só a do token selecionado
+✓ Auras: prévia WebGL compila o mesmo shader do mapa
+✓ nenhum erro nas páginas
+Tudo certo (301).

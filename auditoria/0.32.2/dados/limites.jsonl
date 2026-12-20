@@ -1,0 +1,6 @@
+{"caso":"semFicha","retorno":null}
+{"caso":"semVinculo","retorno":{"acrescimo":false,"subtotal":7,"final":7}}
+{"caso":"focoTexto","erro":"f.app?.foco?.some is not a function"}
+{"caso":"modSemValores","erro":"Cannot convert undefined or null to object"}
+{"caso":"palmaAntiga","retorno":"Palma de Thenebris I"}
+{"caso":"redirecionarAntiga","retorno":"Redirecionar Ataque I"}

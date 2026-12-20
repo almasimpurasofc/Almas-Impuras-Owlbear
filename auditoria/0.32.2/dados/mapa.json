@@ -1,0 +1,4995 @@
+{
+  "fontes": [
+    {
+      "n": "acoes.js",
+      "linhas": 7,
+      "chamadas": {}
+    },
+    {
+      "n": "agua-cena.js",
+      "linhas": 40,
+      "chamadas": {}
+    },
+    {
+      "n": "ajudante.js",
+      "linhas": 37,
+      "chamadas": {
+        "obr.scene.items.getItems": 1,
+        "obr.scene.items.updateItems": 1
+      }
+    },
+    {
+      "n": "ajuste.js",
+      "linhas": 49,
+      "chamadas": {}
+    },
+    {
+      "n": "animacoes.js",
+      "linhas": 348,
+      "chamadas": {
+        "OBR.scene.local.addItems": 1,
+        "OBR.scene.local.updateItems": 1,
+        "setTimeout": 1,
+        "OBR.scene.local.deleteItems": 1
+      }
+    },
+    {
+      "n": "app-ficha.js",
+      "linhas": 277,
+      "chamadas": {}
+    },
+    {
+      "n": "app-pagina.js",
+      "linhas": 148,
+      "chamadas": {
+        "OBR.player.getRole": 2,
+        "OBR.scene.items.getItems": 2,
+        "OBR.scene.items.updateItems": 3,
+        "OBR.modal.close": 1,
+        "OBR.broadcast.sendMessage": 1,
+        "setTimeout": 2,
+        "OBR.onReady": 1,
+        "OBR.player.getId": 1,
+        "OBR.player.onChange": 1,
+        "OBR.scene.items.onChange": 1
+      }
+    },
+    {
+      "n": "areas.js",
+      "linhas": 309,
+      "chamadas": {}
+    },
+    {
+      "n": "aura.js",
+      "linhas": 107,
+      "chamadas": {}
+    },
+    {
+      "n": "auras-fundo.js",
+      "linhas": 80,
+      "chamadas": {
+        "obr.scene.items.getItems": 1,
+        "obr.scene.local.getItems": 1,
+        "OBR.onReady": 1,
+        "OBR.player.getRole": 1,
+        "OBR.scene.grid.getDpi": 1,
+        "OBR.scene.onReadyChange": 1,
+        "OBR.scene.items.onChange": 1,
+        "OBR.scene.grid.onChange": 1,
+        "OBR.player.onChange": 1,
+        "OBR.scene.isReady": 1
+      }
+    },
+    {
+      "n": "auras-painel.js",
+      "linhas": 176,
+      "chamadas": {
+        "obr.scene.items.getItems": 1,
+        "obr.scene.items.updateItems": 1,
+        "obr.player.onChange": 1,
+        "obr.scene.items.onChange": 1,
+        "requestAnimationFrame": 1,
+        "OBR.onReady": 1
+      }
+    },
+    {
+      "n": "auras.js",
+      "linhas": 109,
+      "chamadas": {}
+    },
+    {
+      "n": "automaticos.js",
+      "linhas": 43,
+      "chamadas": {}
+    },
+    {
+      "n": "barras.js",
+      "linhas": 95,
+      "chamadas": {}
+    },
+    {
+      "n": "beneficiarios.js",
+      "linhas": 70,
+      "chamadas": {
+        "obr.scene.items.updateItems": 1
+      }
+    },
+    {
+      "n": "combate.js",
+      "linhas": 80,
+      "chamadas": {}
+    },
+    {
+      "n": "comum.js",
+      "linhas": 156,
+      "chamadas": {}
+    },
+    {
+      "n": "condicoes.js",
+      "linhas": 38,
+      "chamadas": {}
+    },
+    {
+      "n": "confirmar.js",
+      "linhas": 138,
+      "chamadas": {
+        "OBR.onReady": 1,
+        "OBR.popover.setHeight(MIRA,custo?330:d.cm?234:182).catch": 1,
+        "OBR.popover.setHeight": 1
+      }
+    },
+    {
+      "n": "conjurar.js",
+      "linhas": 696,
+      "chamadas": {
+        "OBR.notification.show": 8,
+        "OBR.scene.items.getItems": 9,
+        "OBR.scene.local.deleteItems": 1,
+        "OBR.scene.local.addItems": 1,
+        "OBR.tool.activateTool(antes).catch": 1,
+        "OBR.tool.activateTool": 2,
+        "OBR.tool.activateMode(antes,modo).catch": 1,
+        "OBR.tool.activateMode": 1,
+        "OBR.tool.remove(FERR_MIRA).catch": 1,
+        "OBR.tool.remove": 1,
+        "OBR.popover.open": 1,
+        "OBR.modal.open": 1,
+        "OBR.tool.getActiveTool": 1,
+        "OBR.tool.getActiveToolMode().catch": 1,
+        "OBR.tool.getActiveToolMode": 1,
+        "OBR.tool.create": 1,
+        "OBR.scene.items.updateItems": 5,
+        "OBR.broadcast.sendMessage": 5,
+        "OBR.scene.items.getItems([idPrancha(tok,id)]).catch": 1,
+        "OBR.scene.items.onChange": 1,
+        "OBR.scene.onReadyChange": 1,
+        "OBR.tool.createMode": 1
+      }
+    },
+    {
+      "n": "custo.js",
+      "linhas": 18,
+      "chamadas": {}
+    },
+    {
+      "n": "divina.js",
+      "linhas": 157,
+      "chamadas": {}
+    },
+    {
+      "n": "duelos.js",
+      "linhas": 24,
+      "chamadas": {
+        "OBR.scene.items.updateItems": 1
+      }
+    },
+    {
+      "n": "efeitos.js",
+      "linhas": 232,
+      "chamadas": {}
+    },
+    {
+      "n": "escolhas.js",
+      "linhas": 44,
+      "chamadas": {}
+    },
+    {
+      "n": "espirito.js",
+      "linhas": 153,
+      "chamadas": {
+        "obr.scene.items.getItems": 1,
+        "obr.scene.items.updateItems": 2,
+        "api.getItems": 2,
+        "api.updateItems": 1
+      }
+    },
+    {
+      "n": "ferida.js",
+      "linhas": 121,
+      "chamadas": {}
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "linhas": 295,
+      "chamadas": {
+        "OBR.scene.items.getItems": 3,
+        "OBR.scene.items.deleteItems": 2,
+        "OBR.scene.local.deleteItems": 1,
+        "OBR.scene.local.addItems([a, l, t]).catch": 1,
+        "OBR.scene.local.addItems": 1,
+        "OBR.scene.local.updateItems": 1,
+        "OBR.player.getSelection": 1,
+        "OBR.scene.items.onChange": 1,
+        "OBR.player.onChange": 1,
+        "OBR.scene.items.addItems": 1,
+        "OBR.notification.show": 2,
+        "OBR.tool.create": 1,
+        "OBR.tool.createMode": 1,
+        "OBR.tool.createAction": 1
+      }
+    },
+    {
+      "n": "fundo.js",
+      "linhas": 823,
+      "chamadas": {
+        "OBR.scene.local.updateItems": 3,
+        "OBR.scene.local.addItems": 3,
+        "OBR.scene.local.deleteItems([id]).catch": 2,
+        "OBR.scene.local.deleteItems": 4,
+        "setTimeout": 7,
+        "setInterval": 5,
+        "OBR.scene.items.onChange": 2,
+        "OBR.scene.items.getItems([id,tok]).then": 1,
+        "OBR.scene.items.getItems": 7,
+        "OBR.party.getPlayers": 1,
+        "OBR.scene.items.updateItems": 3,
+        "OBR.broadcast.sendMessage": 1,
+        "OBR.scene.isReady": 2,
+        "OBR.scene.local.getItems": 1,
+        "OBR.contextMenu.create": 2,
+        "OBR.player.getSelection": 1,
+        "OBR.notification.show": 1,
+        "OBR.onReady": 1,
+        "OBR.player.getRole": 1,
+        "OBR.room.getMetadata": 1,
+        "OBR.room.onMetadataChange": 1,
+        "OBR.player.onChange": 1,
+        "OBR.scene.grid.getScale": 1,
+        "OBR.scene.grid.getDpi": 1,
+        "OBR.scene.getMetadata": 1,
+        "OBR.scene.items.getItems().then": 1,
+        "OBR.scene.setMetadata({ [AREAS]: undefined }).catch": 1,
+        "OBR.scene.setMetadata": 1,
+        "OBR.scene.onMetadataChange": 1,
+        "OBR.broadcast.onMessage": 2,
+        "OBR.scene.items.deleteItems(fim.map(i => i.id)).catch": 1,
+        "OBR.scene.items.deleteItems": 1,
+        "OBR.scene.onReadyChange": 1,
+        "OBR.scene.grid.onChange": 1
+      }
+    },
+    {
+      "n": "geometria.js",
+      "linhas": 68,
+      "chamadas": {}
+    },
+    {
+      "n": "habilidades.js",
+      "linhas": 176,
+      "chamadas": {}
+    },
+    {
+      "n": "iniciativa-fundo.js",
+      "linhas": 81,
+      "chamadas": {
+        "OBR.scene.items.getItems": 1,
+        "OBR.scene.local.getItems": 1,
+        "OBR.scene.local.deleteItems": 1,
+        "OBR.scene.local.addItems": 1,
+        "OBR.onReady": 1,
+        "OBR.player.getRole": 1,
+        "OBR.player.getId": 1,
+        "OBR.scene.grid.getDpi": 1,
+        "OBR.scene.getMetadata": 1,
+        "OBR.scene.onReadyChange": 1,
+        "OBR.scene.onMetadataChange": 1,
+        "OBR.scene.items.onChange": 1,
+        "OBR.scene.grid.onChange": 1,
+        "OBR.player.onChange": 1,
+        "OBR.scene.isReady": 1
+      }
+    },
+    {
+      "n": "iniciativa.js",
+      "linhas": 203,
+      "chamadas": {
+        "OBR.scene.getMetadata": 3,
+        "OBR.scene.setMetadata": 1,
+        "OBR.scene.items.getItems": 7,
+        "OBR.scene.items.updateItems": 3,
+        "OBR.scene.items.deleteItems": 1,
+        "OBR.broadcast.sendMessage": 1,
+        "OBR.action.close": 1,
+        "OBR.popover.close": 1,
+        "OBR.player.getSelection": 1,
+        "OBR.notification.show": 1,
+        "OBR.player.getRole": 1,
+        "OBR.player.getId": 1,
+        "OBR.player.onChange": 1,
+        "OBR.scene.onMetadataChange": 1,
+        "setTimeout": 1,
+        "OBR.scene.items.onChange": 1,
+        "OBR.scene.onReadyChange": 1,
+        "OBR.scene.isReady": 1,
+        "OBR.contextMenu.create": 1
+      }
+    },
+    {
+      "n": "limites.js",
+      "linhas": 19,
+      "chamadas": {}
+    },
+    {
+      "n": "mira.js",
+      "linhas": 13,
+      "chamadas": {
+        "OBR.modal.close": 1,
+        "OBR.action.close": 1
+      }
+    },
+    {
+      "n": "modificadores.js",
+      "linhas": 215,
+      "chamadas": {}
+    },
+    {
+      "n": "opcoes-magia.js",
+      "linhas": 80,
+      "chamadas": {}
+    },
+    {
+      "n": "painel-menu.js",
+      "linhas": 22,
+      "chamadas": {
+        "OBR.onReady": 1
+      }
+    },
+    {
+      "n": "painel-modificadores.js",
+      "linhas": 105,
+      "chamadas": {}
+    },
+    {
+      "n": "painel.js",
+      "linhas": 1087,
+      "chamadas": {
+        "OBR.scene.items.updateItems": 2,
+        "OBR.notification.show": 12,
+        "OBR.scene.getMetadata": 4,
+        "OBR.scene.setMetadata": 3,
+        "OBR.broadcast.sendMessage": 7,
+        "OBR.scene.items.getItems": 3,
+        "setTimeout": 7,
+        "OBR.viewport.getHeight": 1,
+        "OBR.modal.open": 1,
+        "requestAnimationFrame": 1,
+        "OBR.scene.getMetadata().then": 1,
+        "OBR.modal.close": 1,
+        "OBR.player.getId": 1,
+        "OBR.player.getName": 1,
+        "OBR.player.getRole": 1,
+        "OBR.room.getMetadata": 1,
+        "OBR.party.getPlayers": 1,
+        "OBR.room.onMetadataChange": 1,
+        "OBR.party.onChange": 1,
+        "OBR.player.onChange": 1,
+        "OBR.scene.onMetadataChange": 1,
+        "OBR.scene.grid.getDpi": 1,
+        "OBR.scene.grid.onChange": 1,
+        "OBR.scene.items.onChange": 1,
+        "OBR.player.getSelection": 1
+      }
+    },
+    {
+      "n": "portal.js",
+      "linhas": 95,
+      "chamadas": {
+        "OBR.scene.items.updateItems": 1,
+        "OBR.notification.show": 2
+      }
+    },
+    {
+      "n": "prancha.js",
+      "linhas": 100,
+      "chamadas": {
+        "OBR.party.getPlayers": 1,
+        "OBR.scene.items.deleteItems(sobras).catch": 1,
+        "OBR.scene.items.deleteItems": 1,
+        "setTimeout": 1,
+        "OBR.scene.items.getItems().then(i => vigiar(i, papel, d)).catch": 1,
+        "OBR.scene.items.getItems().then": 1,
+        "OBR.scene.items.getItems": 1,
+        "OBR.scene.items.addItems(novos).catch": 1,
+        "OBR.scene.items.addItems": 1,
+        "OBR.scene.items.updateItems": 1
+      }
+    },
+    {
+      "n": "principal.js",
+      "linhas": 284,
+      "chamadas": {
+        "OBR.scene.isReady": 2,
+        "OBR.room.getMetadata": 3,
+        "OBR.scene.items.getItems": 4,
+        "OBR.player.getSelection": 3,
+        "OBR.party.getPlayers": 1,
+        "OBR.tool.activateTool": 1,
+        "OBR.tool.activateMode": 1,
+        "OBR.scene.grid.getDpi": 2,
+        "OBR.scene.items.updateItems": 3,
+        "OBR.scene.items.deleteItems": 2,
+        "OBR.player.getRole": 3,
+        "OBR.room.setMetadata": 1,
+        "OBR.notification.show": 3,
+        "OBR.scene.setMetadata": 1,
+        "OBR.onReady": 1,
+        "OBR.player.getId": 1,
+        "OBR.player.onChange": 1,
+        "OBR.scene.items.onChange": 1,
+        "OBR.room.onMetadataChange": 1,
+        "OBR.scene.onReadyChange": 1,
+        "OBR.party.onChange": 1
+      }
+    },
+    {
+      "n": "pulso-vfx.js",
+      "linhas": 4,
+      "chamadas": {
+        "setTimeout": 1
+      }
+    },
+    {
+      "n": "regua.js",
+      "linhas": 263,
+      "chamadas": {
+        "OBR.scene.local.deleteItems": 1,
+        "OBR.scene.local.addItems": 1,
+        "OBR.scene.local.updateItems": 1,
+        "OBR.broadcast.sendMessage": 1,
+        "OBR.broadcast.onMessage": 1,
+        "OBR.tool.createAction": 1,
+        "OBR.interaction.startItemInteraction([token]).then": 1,
+        "OBR.interaction.startItemInteraction": 1,
+        "OBR.scene.items.updateItems": 1,
+        "OBR.notification.show": 1,
+        "OBR.tool.create": 1,
+        "OBR.tool.createMode": 2,
+        "OBR.scene.onReadyChange": 1
+      }
+    },
+    {
+      "n": "relogio-worker.js",
+      "linhas": 4,
+      "chamadas": {
+        "setTimeout": 1
+      }
+    },
+    {
+      "n": "relogio.js",
+      "linhas": 23,
+      "chamadas": {
+        "setTimeout": 1
+      }
+    },
+    {
+      "n": "rolar.js",
+      "linhas": 33,
+      "chamadas": {}
+    },
+    {
+      "n": "samurai.js",
+      "linhas": 48,
+      "chamadas": {}
+    },
+    {
+      "n": "sinc.js",
+      "linhas": 176,
+      "chamadas": {
+        "setTimeout": 2,
+        "OBR.scene.items.updateItems": 2,
+        "OBR.scene.isReady": 2,
+        "OBR.scene.items.getItems": 3,
+        "OBR.scene.onReadyChange": 1,
+        "OBR.broadcast.onMessage": 1,
+        "OBR.player.getConnectionId": 1,
+        "OBR.player.getRole": 1,
+        "OBR.party.getPlayers": 1,
+        "setInterval": 1
+      }
+    },
+    {
+      "n": "terra.js",
+      "linhas": 12,
+      "chamadas": {}
+    },
+    {
+      "n": "terreno.js",
+      "linhas": 61,
+      "chamadas": {}
+    },
+    {
+      "n": "vfx-agua.js",
+      "linhas": 318,
+      "chamadas": {}
+    },
+    {
+      "n": "vfx-ar.js",
+      "linhas": 208,
+      "chamadas": {}
+    },
+    {
+      "n": "vfx-armas.js",
+      "linhas": 195,
+      "chamadas": {}
+    },
+    {
+      "n": "vfx-bordas.js",
+      "linhas": 105,
+      "chamadas": {}
+    },
+    {
+      "n": "vfx-classes.js",
+      "linhas": 441,
+      "chamadas": {}
+    },
+    {
+      "n": "vfx-fogo.js",
+      "linhas": 206,
+      "chamadas": {}
+    },
+    {
+      "n": "vfx-luz.js",
+      "linhas": 163,
+      "chamadas": {}
+    },
+    {
+      "n": "vfx-modificadores.js",
+      "linhas": 231,
+      "chamadas": {}
+    },
+    {
+      "n": "vfx-natureza.js",
+      "linhas": 235,
+      "chamadas": {}
+    },
+    {
+      "n": "vfx-prancha.js",
+      "linhas": 91,
+      "chamadas": {}
+    },
+    {
+      "n": "vfx-samurai.js",
+      "linhas": 96,
+      "chamadas": {}
+    },
+    {
+      "n": "vfx-terra.js",
+      "linhas": 372,
+      "chamadas": {}
+    },
+    {
+      "n": "vfx-trevas.js",
+      "linhas": 386,
+      "chamadas": {}
+    },
+    {
+      "n": "vfx.js",
+      "linhas": 209,
+      "chamadas": {
+        "requestAnimationFrame": 1,
+        "setTimeout": 1,
+        "fila.local.updateItems": 1
+      }
+    },
+    {
+      "n": "voo.js",
+      "linhas": 67,
+      "chamadas": {}
+    }
+  ],
+  "grandes": [
+    {
+      "n": "painel.js",
+      "nome": "criaPainel",
+      "a": 57,
+      "b": 1086,
+      "linhas": 1030,
+      "bytes": 84818
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "instalarMira",
+      "a": 64,
+      "b": 695,
+      "linhas": 632,
+      "bytes": 34503
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "nome": "ferramentaAreas",
+      "a": 64,
+      "b": 294,
+      "linhas": 231,
+      "bytes": 14297
+    },
+    {
+      "n": "regua.js",
+      "nome": "regua",
+      "a": 81,
+      "b": 262,
+      "linhas": 182,
+      "bytes": 7393
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 749,
+      "b": 928,
+      "linhas": 180,
+      "bytes": 15834
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "confirmar",
+      "a": 435,
+      "b": 586,
+      "linhas": 152,
+      "bytes": 8023
+    },
+    {
+      "n": "confirmar.js",
+      "nome": "callback",
+      "a": 5,
+      "b": 137,
+      "linhas": 133,
+      "bytes": 6519
+    },
+    {
+      "n": "fundo.js",
+      "nome": "reconcilia",
+      "a": 491,
+      "b": 590,
+      "linhas": 100,
+      "bytes": 5267
+    },
+    {
+      "n": "animacoes.js",
+      "nome": "quadro",
+      "a": 172,
+      "b": 268,
+      "linhas": 97,
+      "bytes": 5296
+    },
+    {
+      "n": "auras-painel.js",
+      "nome": "criaPainel",
+      "a": 14,
+      "b": 110,
+      "linhas": 97,
+      "bytes": 5087
+    },
+    {
+      "n": "fundo.js",
+      "nome": "planeja",
+      "a": 59,
+      "b": 155,
+      "linhas": 97,
+      "bytes": 5950
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "criaIniciativa",
+      "a": 103,
+      "b": 193,
+      "linhas": 91,
+      "bytes": 7698
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 745,
+      "b": 822,
+      "linhas": 78,
+      "bytes": 4672
+    },
+    {
+      "n": "animacoes.js",
+      "nome": "animar",
+      "a": 272,
+      "b": 347,
+      "linhas": 76,
+      "bytes": 4558
+    },
+    {
+      "n": "vfx-modificadores.js",
+      "nome": "compor",
+      "a": 66,
+      "b": 139,
+      "linhas": 74,
+      "bytes": 2929
+    },
+    {
+      "n": "animacoes.js",
+      "nome": "continuos",
+      "a": 98,
+      "b": 170,
+      "linhas": 73,
+      "bytes": 3511
+    },
+    {
+      "n": "vfx-terra.js",
+      "nome": "janelasTerra",
+      "a": 293,
+      "b": 363,
+      "linhas": 71,
+      "bytes": 2601
+    },
+    {
+      "n": "app-ficha.js",
+      "nome": "paraToken",
+      "a": 50,
+      "b": 117,
+      "linhas": 68,
+      "bytes": 4916
+    },
+    {
+      "n": "painel.js",
+      "nome": "avancado",
+      "a": 475,
+      "b": 541,
+      "linhas": 67,
+      "bytes": 13025
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "atualizar",
+      "a": 502,
+      "b": 565,
+      "linhas": 64,
+      "bytes": 3333
+    },
+    {
+      "n": "fundo.js",
+      "nome": "vigiarSustentados",
+      "a": 396,
+      "b": 457,
+      "linhas": 62,
+      "bytes": 2501
+    },
+    {
+      "n": "auras-painel.js",
+      "nome": "criaPrevia",
+      "a": 113,
+      "b": 173,
+      "linhas": 61,
+      "bytes": 3403
+    },
+    {
+      "n": "prancha.js",
+      "nome": "vigiarPranchas",
+      "a": 39,
+      "b": 99,
+      "linhas": 61,
+      "bytes": 3137
+    },
+    {
+      "n": "vfx.js",
+      "nome": "reproduzirLote",
+      "a": 151,
+      "b": 208,
+      "linhas": 58,
+      "bytes": 1975
+    },
+    {
+      "n": "prancha.js",
+      "nome": "vigiar",
+      "a": 42,
+      "b": 98,
+      "linhas": 57,
+      "bytes": 3005
+    },
+    {
+      "n": "painel-modificadores.js",
+      "nome": "painelMod",
+      "a": 22,
+      "b": 75,
+      "linhas": 54,
+      "bytes": 4732
+    },
+    {
+      "n": "portal.js",
+      "nome": "vigiarPortais",
+      "a": 41,
+      "b": 94,
+      "linhas": 54,
+      "bytes": 2976
+    },
+    {
+      "n": "auras-fundo.js",
+      "nome": "criaDesenhista",
+      "a": 11,
+      "b": 63,
+      "linhas": 53,
+      "bytes": 2605
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "mostrar",
+      "a": 211,
+      "b": 262,
+      "linhas": 52,
+      "bytes": 3129
+    },
+    {
+      "n": "espirito.js",
+      "nome": "observarEspiritos",
+      "a": 72,
+      "b": 122,
+      "linhas": 51,
+      "bytes": 1981
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "nome": "monta",
+      "a": 92,
+      "b": 142,
+      "linhas": 51,
+      "bytes": 3554
+    },
+    {
+      "n": "modificadores.js",
+      "nome": "atualizar",
+      "a": 123,
+      "b": 173,
+      "linhas": 51,
+      "bytes": 2097
+    },
+    {
+      "n": "painel.js",
+      "nome": "inicia",
+      "a": 1034,
+      "b": 1083,
+      "linhas": 50,
+      "bytes": 3207
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 203,
+      "b": 252,
+      "linhas": 50,
+      "bytes": 3547
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "toque",
+      "a": 319,
+      "b": 367,
+      "linhas": 49,
+      "bytes": 2414
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "callback",
+      "a": 587,
+      "b": 635,
+      "linhas": 49,
+      "bytes": 1881
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "callback",
+      "a": 587,
+      "b": 635,
+      "linhas": 49,
+      "bytes": 1863
+    },
+    {
+      "n": "principal.js",
+      "nome": "magias",
+      "a": 149,
+      "b": 195,
+      "linhas": 47,
+      "bytes": 5706
+    },
+    {
+      "n": "app-ficha.js",
+      "nome": "doToken",
+      "a": 122,
+      "b": 167,
+      "linhas": 46,
+      "bytes": 2309
+    },
+    {
+      "n": "prancha.js",
+      "nome": "callback",
+      "a": 53,
+      "b": 97,
+      "linhas": 45,
+      "bytes": 2422
+    },
+    {
+      "n": "painel.js",
+      "nome": "usaHab",
+      "a": 146,
+      "b": 189,
+      "linhas": 44,
+      "bytes": 2775
+    },
+    {
+      "n": "app-pagina.js",
+      "nome": "callback",
+      "a": 87,
+      "b": 127,
+      "linhas": 41,
+      "bytes": 3036
+    },
+    {
+      "n": "modificadores.js",
+      "nome": "dadosFicha",
+      "a": 13,
+      "b": 53,
+      "linhas": 41,
+      "bytes": 2008
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "iniciar",
+      "a": 279,
+      "b": 318,
+      "linhas": 40,
+      "bytes": 2119
+    },
+    {
+      "n": "portal.js",
+      "nome": "vigiar",
+      "a": 54,
+      "b": 93,
+      "linhas": 40,
+      "bytes": 2096
+    },
+    {
+      "n": "vfx.js",
+      "nome": "quadro",
+      "a": 102,
+      "b": 141,
+      "linhas": 40,
+      "bytes": 1389
+    },
+    {
+      "n": "ajuste.js",
+      "nome": "editarBarras",
+      "a": 10,
+      "b": 48,
+      "linhas": 39,
+      "bytes": 1316
+    },
+    {
+      "n": "areas.js",
+      "nome": "celulas",
+      "a": 110,
+      "b": 148,
+      "linhas": 39,
+      "bytes": 2455
+    },
+    {
+      "n": "confirmar.js",
+      "nome": "callback",
+      "a": 77,
+      "b": 115,
+      "linhas": 39,
+      "bytes": 1609
+    },
+    {
+      "n": "painel.js",
+      "nome": "atualizarVitais",
+      "a": 561,
+      "b": 599,
+      "linhas": 39,
+      "bytes": 1582
+    },
+    {
+      "n": "modificadores.js",
+      "nome": "totais",
+      "a": 82,
+      "b": 119,
+      "linhas": 38,
+      "bytes": 1845
+    },
+    {
+      "n": "vfx-armas.js",
+      "nome": "envolver",
+      "a": 36,
+      "b": 72,
+      "linhas": 37,
+      "bytes": 1643
+    },
+    {
+      "n": "painel.js",
+      "nome": "habSec",
+      "a": 340,
+      "b": 375,
+      "linhas": 36,
+      "bytes": 5102
+    },
+    {
+      "n": "painel.js",
+      "nome": "desenha",
+      "a": 660,
+      "b": 695,
+      "linhas": 36,
+      "bytes": 2723
+    },
+    {
+      "n": "vfx-ar.js",
+      "nome": "janelaAr",
+      "a": 142,
+      "b": 177,
+      "linhas": 36,
+      "bytes": 1501
+    },
+    {
+      "n": "vfx-natureza.js",
+      "nome": "programa",
+      "a": 140,
+      "b": 175,
+      "linhas": 36,
+      "bytes": 1343
+    },
+    {
+      "n": "vfx-trevas.js",
+      "nome": "geometria",
+      "a": 324,
+      "b": 359,
+      "linhas": 36,
+      "bytes": 1671
+    },
+    {
+      "n": "agua-cena.js",
+      "nome": "observarAgua",
+      "a": 5,
+      "b": 39,
+      "linhas": 35,
+      "bytes": 1250
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 955,
+      "b": 989,
+      "linhas": 35,
+      "bytes": 1376
+    },
+    {
+      "n": "regua.js",
+      "nome": "renderizador",
+      "a": 45,
+      "b": 79,
+      "linhas": 35,
+      "bytes": 1232
+    },
+    {
+      "n": "app-pagina.js",
+      "nome": "desenha",
+      "a": 49,
+      "b": 82,
+      "linhas": 34,
+      "bytes": 4368
+    },
+    {
+      "n": "areas.js",
+      "nome": "planejaAreas",
+      "a": 275,
+      "b": 308,
+      "linhas": 34,
+      "bytes": 2552
+    },
+    {
+      "n": "fundo.js",
+      "nome": "constroi",
+      "a": 301,
+      "b": 334,
+      "linhas": 34,
+      "bytes": 2586
+    },
+    {
+      "n": "vfx-classes.js",
+      "nome": "programaClasse",
+      "a": 318,
+      "b": 351,
+      "linhas": 34,
+      "bytes": 1263
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "callback",
+      "a": 638,
+      "b": 670,
+      "linhas": 33,
+      "bytes": 1053
+    },
+    {
+      "n": "iniciativa-fundo.js",
+      "nome": "pintar",
+      "a": 28,
+      "b": 60,
+      "linhas": 33,
+      "bytes": 2538
+    },
+    {
+      "n": "agua-cena.js",
+      "nome": "ler",
+      "a": 7,
+      "b": 38,
+      "linhas": 32,
+      "bytes": 1193
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "callback",
+      "a": 139,
+      "b": 170,
+      "linhas": 32,
+      "bytes": 2721
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 991,
+      "b": 1022,
+      "linhas": 32,
+      "bytes": 2939
+    },
+    {
+      "n": "vfx-agua.js",
+      "nome": "janelaAgua",
+      "a": 270,
+      "b": 301,
+      "linhas": 32,
+      "bytes": 1223
+    },
+    {
+      "n": "regua.js",
+      "nome": "mostra",
+      "a": 48,
+      "b": 78,
+      "linhas": 31,
+      "bytes": 1079
+    },
+    {
+      "n": "sinc.js",
+      "nome": "receber",
+      "a": 47,
+      "b": 77,
+      "linhas": 31,
+      "bytes": 1372
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "nome": "rodaPrevia",
+      "a": 32,
+      "b": 61,
+      "linhas": 30,
+      "bytes": 2527
+    },
+    {
+      "n": "painel.js",
+      "nome": "biblioteca",
+      "a": 432,
+      "b": 461,
+      "linhas": 30,
+      "bytes": 3633
+    },
+    {
+      "n": "espirito.js",
+      "nome": "revisar",
+      "a": 75,
+      "b": 103,
+      "linhas": 29,
+      "bytes": 1084
+    },
+    {
+      "n": "principal.js",
+      "nome": "ajustes",
+      "a": 90,
+      "b": 118,
+      "linhas": 29,
+      "bytes": 5085
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "estado",
+      "a": 182,
+      "b": 209,
+      "linhas": 28,
+      "bytes": 2408
+    },
+    {
+      "n": "fundo.js",
+      "nome": "aviso",
+      "a": 265,
+      "b": 292,
+      "linhas": 28,
+      "bytes": 1778
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "desenha",
+      "a": 110,
+      "b": 137,
+      "linhas": 28,
+      "bytes": 3149
+    },
+    {
+      "n": "painel-modificadores.js",
+      "nome": "acaoMod",
+      "a": 77,
+      "b": 104,
+      "linhas": 28,
+      "bytes": 1781
+    },
+    {
+      "n": "sinc.js",
+      "nome": "grava",
+      "a": 79,
+      "b": 106,
+      "linhas": 28,
+      "bytes": 876
+    },
+    {
+      "n": "espirito.js",
+      "nome": "gravarInvocacao",
+      "a": 126,
+      "b": 152,
+      "linhas": 27,
+      "bytes": 885
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "nome": "mostra",
+      "a": 147,
+      "b": 173,
+      "linhas": 27,
+      "bytes": 1884
+    },
+    {
+      "n": "fundo.js",
+      "nome": "moverBarras",
+      "a": 649,
+      "b": 675,
+      "linhas": 27,
+      "bytes": 982
+    },
+    {
+      "n": "principal.js",
+      "nome": "lista",
+      "a": 47,
+      "b": 73,
+      "linhas": 27,
+      "bytes": 1689
+    },
+    {
+      "n": "beneficiarios.js",
+      "nome": "receber",
+      "a": 25,
+      "b": 50,
+      "linhas": 26,
+      "bytes": 910
+    },
+    {
+      "n": "combate.js",
+      "nome": "planejaCond",
+      "a": 15,
+      "b": 40,
+      "linhas": 26,
+      "bytes": 1801
+    },
+    {
+      "n": "modificadores.js",
+      "nome": "visuais",
+      "a": 189,
+      "b": 214,
+      "linhas": 26,
+      "bytes": 1366
+    },
+    {
+      "n": "animacoes.js",
+      "nome": "dados",
+      "a": 38,
+      "b": 62,
+      "linhas": 25,
+      "bytes": 1633
+    },
+    {
+      "n": "painel.js",
+      "nome": "opcoesHab",
+      "a": 290,
+      "b": 314,
+      "linhas": 25,
+      "bytes": 1539
+    },
+    {
+      "n": "sinc.js",
+      "nome": "olha",
+      "a": 119,
+      "b": 142,
+      "linhas": 24,
+      "bytes": 989
+    },
+    {
+      "n": "combate.js",
+      "nome": "liga",
+      "a": 43,
+      "b": 65,
+      "linhas": 23,
+      "bytes": 1802
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "instrucao",
+      "a": 147,
+      "b": 169,
+      "linhas": 23,
+      "bytes": 2014
+    },
+    {
+      "n": "vfx-natureza.js",
+      "nome": "aura",
+      "a": 179,
+      "b": 201,
+      "linhas": 23,
+      "bytes": 1012
+    },
+    {
+      "n": "vfx-samurai.js",
+      "nome": "programa",
+      "a": 57,
+      "b": 79,
+      "linhas": 23,
+      "bytes": 839
+    },
+    {
+      "n": "ajudante.js",
+      "nome": "observarAjudante",
+      "a": 15,
+      "b": 36,
+      "linhas": 22,
+      "bytes": 870
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "areaConfigurada",
+      "a": 42,
+      "b": 63,
+      "linhas": 22,
+      "bytes": 1120
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "nome": "onToolClick",
+      "a": 252,
+      "b": 273,
+      "linhas": 22,
+      "bytes": 1288
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 161,
+      "b": 182,
+      "linhas": 22,
+      "bytes": 1107
+    },
+    {
+      "n": "principal.js",
+      "nome": "mestre",
+      "a": 122,
+      "b": 143,
+      "linhas": 22,
+      "bytes": 2577
+    },
+    {
+      "n": "voo.js",
+      "nome": "planejaVoo",
+      "a": 45,
+      "b": 66,
+      "linhas": 22,
+      "bytes": 1175
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "invalido",
+      "a": 126,
+      "b": 146,
+      "linhas": 21,
+      "bytes": 1152
+    },
+    {
+      "n": "habilidades.js",
+      "nome": "sincHab",
+      "a": 144,
+      "b": 164,
+      "linhas": 21,
+      "bytes": 1100
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "comecaTurno",
+      "a": 79,
+      "b": 99,
+      "linhas": 21,
+      "bytes": 1176
+    },
+    {
+      "n": "terreno.js",
+      "nome": "terreno",
+      "a": 13,
+      "b": 33,
+      "linhas": 21,
+      "bytes": 896
+    },
+    {
+      "n": "vfx-modificadores.js",
+      "nome": "planejaMod",
+      "a": 210,
+      "b": 230,
+      "linhas": 21,
+      "bytes": 952
+    },
+    {
+      "n": "areas.js",
+      "nome": "contornoCmd",
+      "a": 151,
+      "b": 170,
+      "linhas": 20,
+      "bytes": 1089
+    },
+    {
+      "n": "auras-painel.js",
+      "nome": "desenha",
+      "a": 21,
+      "b": 40,
+      "linhas": 20,
+      "bytes": 1697
+    },
+    {
+      "n": "auras-painel.js",
+      "nome": "quadro",
+      "a": 151,
+      "b": 170,
+      "linhas": 20,
+      "bytes": 863
+    },
+    {
+      "n": "vfx-luz.js",
+      "nome": "programa",
+      "a": 100,
+      "b": 119,
+      "linhas": 20,
+      "bytes": 775
+    },
+    {
+      "n": "vfx-terra.js",
+      "nome": "callback",
+      "a": 331,
+      "b": 350,
+      "linhas": 20,
+      "bytes": 716
+    },
+    {
+      "n": "ajudante.js",
+      "nome": "encerrar",
+      "a": 17,
+      "b": 35,
+      "linhas": 19,
+      "bytes": 791
+    },
+    {
+      "n": "beneficiarios.js",
+      "nome": "fontes",
+      "a": 6,
+      "b": 24,
+      "linhas": 19,
+      "bytes": 649
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "centroValido",
+      "a": 105,
+      "b": 123,
+      "linhas": 19,
+      "bytes": 814
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "lancarPrancha",
+      "a": 387,
+      "b": 405,
+      "linhas": 19,
+      "bytes": 978
+    },
+    {
+      "n": "fundo.js",
+      "nome": "consumirGota",
+      "a": 462,
+      "b": 480,
+      "linhas": 19,
+      "bytes": 745
+    },
+    {
+      "n": "fundo.js",
+      "nome": "ajustaPulso",
+      "a": 679,
+      "b": 697,
+      "linhas": 19,
+      "bytes": 640
+    },
+    {
+      "n": "iniciativa-fundo.js",
+      "nome": "callback",
+      "a": 62,
+      "b": 80,
+      "linhas": 19,
+      "bytes": 780
+    },
+    {
+      "n": "painel.js",
+      "nome": "posDano",
+      "a": 103,
+      "b": 121,
+      "linhas": 19,
+      "bytes": 1083
+    },
+    {
+      "n": "regua.js",
+      "nome": "finalizar",
+      "a": 198,
+      "b": 216,
+      "linhas": 19,
+      "bytes": 597
+    },
+    {
+      "n": "sinc.js",
+      "nome": "liga",
+      "a": 157,
+      "b": 175,
+      "linhas": 19,
+      "bytes": 855
+    },
+    {
+      "n": "vfx-armas.js",
+      "nome": "janelaArma",
+      "a": 176,
+      "b": 194,
+      "linhas": 19,
+      "bytes": 659
+    },
+    {
+      "n": "vfx-fogo.js",
+      "nome": "janelasFogo",
+      "a": 187,
+      "b": 205,
+      "linhas": 19,
+      "bytes": 899
+    },
+    {
+      "n": "vfx.js",
+      "nome": "proteger",
+      "a": 52,
+      "b": 70,
+      "linhas": 19,
+      "bytes": 656
+    },
+    {
+      "n": "auras-fundo.js",
+      "nome": "aplica",
+      "a": 34,
+      "b": 51,
+      "linhas": 18,
+      "bytes": 860
+    },
+    {
+      "n": "beneficiarios.js",
+      "nome": "sincronizarDestinos",
+      "a": 52,
+      "b": 69,
+      "linhas": 18,
+      "bytes": 600
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "usarLamina",
+      "a": 368,
+      "b": 385,
+      "linhas": 18,
+      "bytes": 786
+    },
+    {
+      "n": "espirito.js",
+      "nome": "vigiar",
+      "a": 104,
+      "b": 121,
+      "linhas": 18,
+      "bytes": 717
+    },
+    {
+      "n": "fundo.js",
+      "nome": "sobrepor",
+      "a": 203,
+      "b": 220,
+      "linhas": 18,
+      "bytes": 483
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 652,
+      "b": 669,
+      "linhas": 18,
+      "bytes": 616
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 773,
+      "b": 790,
+      "linhas": 18,
+      "bytes": 993
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 802,
+      "b": 819,
+      "linhas": 18,
+      "bytes": 575
+    },
+    {
+      "n": "geometria.js",
+      "nome": "arcoBarra",
+      "a": 50,
+      "b": 67,
+      "linhas": 18,
+      "bytes": 483
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 937,
+      "b": 954,
+      "linhas": 18,
+      "bytes": 928
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 1064,
+      "b": 1081,
+      "linhas": 18,
+      "bytes": 996
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 260,
+      "b": 277,
+      "linhas": 18,
+      "bytes": 952
+    },
+    {
+      "n": "terreno.js",
+      "nome": "extraTerreno",
+      "a": 43,
+      "b": 60,
+      "linhas": 18,
+      "bytes": 836
+    },
+    {
+      "n": "vfx-agua.js",
+      "nome": "campo",
+      "a": 215,
+      "b": 232,
+      "linhas": 18,
+      "bytes": 789
+    },
+    {
+      "n": "vfx-classes.js",
+      "nome": "trajeto",
+      "a": 407,
+      "b": 424,
+      "linhas": 18,
+      "bytes": 771
+    },
+    {
+      "n": "vfx.js",
+      "nome": "encerrar",
+      "a": 158,
+      "b": 175,
+      "linhas": 18,
+      "bytes": 408
+    },
+    {
+      "n": "areas.js",
+      "nome": "ajustaArea",
+      "a": 208,
+      "b": 224,
+      "linhas": 17,
+      "bytes": 957
+    },
+    {
+      "n": "auras-painel.js",
+      "nome": "leSelecao",
+      "a": 42,
+      "b": 58,
+      "linhas": 17,
+      "bytes": 726
+    },
+    {
+      "n": "comum.js",
+      "nome": "CFG_PADRAO",
+      "a": 100,
+      "b": 116,
+      "linhas": 17,
+      "bytes": 979
+    },
+    {
+      "n": "confirmar.js",
+      "nome": "atualizar",
+      "a": 40,
+      "b": 56,
+      "linhas": 17,
+      "bytes": 988
+    },
+    {
+      "n": "duelos.js",
+      "nome": "reverDuelos",
+      "a": 7,
+      "b": 23,
+      "linhas": 17,
+      "bytes": 645
+    },
+    {
+      "n": "fundo.js",
+      "nome": "enviarQuadros",
+      "a": 232,
+      "b": 248,
+      "linhas": 17,
+      "bytes": 520
+    },
+    {
+      "n": "painel-menu.js",
+      "nome": "callback",
+      "a": 5,
+      "b": 21,
+      "linhas": 17,
+      "bytes": 954
+    },
+    {
+      "n": "painel.js",
+      "nome": "blocos",
+      "a": 213,
+      "b": 229,
+      "linhas": 17,
+      "bytes": 2234
+    },
+    {
+      "n": "painel.js",
+      "nome": "linha",
+      "a": 348,
+      "b": 364,
+      "linhas": 17,
+      "bytes": 2286
+    },
+    {
+      "n": "regua.js",
+      "nome": "anima",
+      "a": 125,
+      "b": 141,
+      "linhas": 17,
+      "bytes": 434
+    },
+    {
+      "n": "regua.js",
+      "nome": "callback",
+      "a": 142,
+      "b": 158,
+      "linhas": 17,
+      "bytes": 678
+    },
+    {
+      "n": "app-ficha.js",
+      "nome": "gravaConta",
+      "a": 261,
+      "b": 276,
+      "linhas": 16,
+      "bytes": 1082
+    },
+    {
+      "n": "aura.js",
+      "nome": "planejaAura",
+      "a": 80,
+      "b": 95,
+      "linhas": 16,
+      "bytes": 1180
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "fechar",
+      "a": 263,
+      "b": 278,
+      "linhas": 16,
+      "bytes": 628
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 204,
+      "b": 219,
+      "linhas": 16,
+      "bytes": 444
+    },
+    {
+      "n": "fundo.js",
+      "nome": "tocaEfx",
+      "a": 600,
+      "b": 615,
+      "linhas": 16,
+      "bytes": 1089
+    },
+    {
+      "n": "geometria.js",
+      "nome": "geoToken",
+      "a": 28,
+      "b": 43,
+      "linhas": 16,
+      "bytes": 874
+    },
+    {
+      "n": "regua.js",
+      "nome": "iniciarPasso",
+      "a": 182,
+      "b": 197,
+      "linhas": 16,
+      "bytes": 723
+    },
+    {
+      "n": "regua.js",
+      "nome": "mover",
+      "a": 224,
+      "b": 239,
+      "linhas": 16,
+      "bytes": 625
+    },
+    {
+      "n": "sinc.js",
+      "nome": "escuta",
+      "a": 15,
+      "b": 30,
+      "linhas": 16,
+      "bytes": 534
+    },
+    {
+      "n": "vfx-luz.js",
+      "nome": "persistirLuz",
+      "a": 147,
+      "b": 162,
+      "linhas": 16,
+      "bytes": 725
+    },
+    {
+      "n": "app-pagina.js",
+      "nome": "aplica",
+      "a": 33,
+      "b": 47,
+      "linhas": 15,
+      "bytes": 890
+    },
+    {
+      "n": "auras-fundo.js",
+      "nome": "callback",
+      "a": 65,
+      "b": 79,
+      "linhas": 15,
+      "bytes": 558
+    },
+    {
+      "n": "iniciativa-fundo.js",
+      "nome": "rotulo",
+      "a": 13,
+      "b": 27,
+      "linhas": 15,
+      "bytes": 416
+    },
+    {
+      "n": "painel.js",
+      "nome": "doPers",
+      "a": 38,
+      "b": 52,
+      "linhas": 15,
+      "bytes": 627
+    },
+    {
+      "n": "painel.js",
+      "nome": "salva",
+      "a": 66,
+      "b": 80,
+      "linhas": 15,
+      "bytes": 548
+    },
+    {
+      "n": "painel.js",
+      "nome": "gravar",
+      "a": 81,
+      "b": 95,
+      "linhas": 15,
+      "bytes": 647
+    },
+    {
+      "n": "regua.js",
+      "nome": "desenho",
+      "a": 27,
+      "b": 41,
+      "linhas": 15,
+      "bytes": 1259
+    },
+    {
+      "n": "vfx-classes.js",
+      "nome": "janelasClasse",
+      "a": 426,
+      "b": 440,
+      "linhas": 15,
+      "bytes": 658
+    },
+    {
+      "n": "vfx-luz.js",
+      "nome": "geometria",
+      "a": 125,
+      "b": 139,
+      "linhas": 15,
+      "bytes": 527
+    },
+    {
+      "n": "vfx-prancha.js",
+      "nome": "janelaPrancha",
+      "a": 76,
+      "b": 90,
+      "linhas": 15,
+      "bytes": 578
+    },
+    {
+      "n": "app-ficha.js",
+      "nome": "firebase",
+      "a": 181,
+      "b": 194,
+      "linhas": 14,
+      "bytes": 742
+    },
+    {
+      "n": "app-ficha.js",
+      "nome": "token",
+      "a": 219,
+      "b": 232,
+      "linhas": 14,
+      "bytes": 872
+    },
+    {
+      "n": "areas.js",
+      "nome": "enfeiteArea",
+      "a": 260,
+      "b": 273,
+      "linhas": 14,
+      "bytes": 764
+    },
+    {
+      "n": "auras-fundo.js",
+      "nome": "planos",
+      "a": 15,
+      "b": 28,
+      "linhas": 14,
+      "bytes": 516
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "estilhacarPrancha",
+      "a": 421,
+      "b": 434,
+      "linhas": 14,
+      "bytes": 690
+    },
+    {
+      "n": "fundo.js",
+      "nome": "barra",
+      "a": 86,
+      "b": 99,
+      "linhas": 14,
+      "bytes": 915
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 683,
+      "b": 696,
+      "linhas": 14,
+      "bytes": 407
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "passaUma",
+      "a": 50,
+      "b": 63,
+      "linhas": 14,
+      "bytes": 792
+    },
+    {
+      "n": "painel.js",
+      "nome": "rapido",
+      "a": 256,
+      "b": 269,
+      "linhas": 14,
+      "bytes": 707
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 728,
+      "b": 741,
+      "linhas": 14,
+      "bytes": 434
+    },
+    {
+      "n": "sinc.js",
+      "nome": "aplica",
+      "a": 32,
+      "b": 45,
+      "linhas": 14,
+      "bytes": 613
+    },
+    {
+      "n": "sinc.js",
+      "nome": "callback",
+      "a": 54,
+      "b": 67,
+      "linhas": 14,
+      "bytes": 720
+    },
+    {
+      "n": "vfx-agua.js",
+      "nome": "persistirAgua",
+      "a": 304,
+      "b": 317,
+      "linhas": 14,
+      "bytes": 516
+    },
+    {
+      "n": "vfx-ar.js",
+      "nome": "centro",
+      "a": 148,
+      "b": 161,
+      "linhas": 14,
+      "bytes": 427
+    },
+    {
+      "n": "app-pagina.js",
+      "nome": "callback",
+      "a": 101,
+      "b": 113,
+      "linhas": 13,
+      "bytes": 642
+    },
+    {
+      "n": "auras-painel.js",
+      "nome": "muda",
+      "a": 59,
+      "b": 71,
+      "linhas": 13,
+      "bytes": 360
+    },
+    {
+      "n": "auras.js",
+      "nome": "planoAura",
+      "a": 46,
+      "b": 58,
+      "linhas": 13,
+      "bytes": 693
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "respostaPrancha",
+      "a": 407,
+      "b": 419,
+      "linhas": 13,
+      "bytes": 625
+    },
+    {
+      "n": "ferida.js",
+      "nome": "planejaMorte",
+      "a": 94,
+      "b": 106,
+      "linhas": 13,
+      "bytes": 1348
+    },
+    {
+      "n": "fundo.js",
+      "nome": "flutua",
+      "a": 160,
+      "b": 172,
+      "linhas": 13,
+      "bytes": 849
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 205,
+      "b": 217,
+      "linhas": 13,
+      "bytes": 350
+    },
+    {
+      "n": "fundo.js",
+      "nome": "aguardarPlaca",
+      "a": 373,
+      "b": 385,
+      "linhas": 13,
+      "bytes": 532
+    },
+    {
+      "n": "fundo.js",
+      "nome": "anima",
+      "a": 636,
+      "b": 648,
+      "linhas": 13,
+      "bytes": 389
+    },
+    {
+      "n": "painel.js",
+      "nome": "filtraBib",
+      "a": 462,
+      "b": 474,
+      "linhas": 13,
+      "bytes": 846
+    },
+    {
+      "n": "painel.js",
+      "nome": "estrutura",
+      "a": 548,
+      "b": 560,
+      "linhas": 13,
+      "bytes": 425
+    },
+    {
+      "n": "principal.js",
+      "nome": "rolagemTokens",
+      "a": 31,
+      "b": 43,
+      "linhas": 13,
+      "bytes": 1428
+    },
+    {
+      "n": "principal.js",
+      "nome": "previa",
+      "a": 77,
+      "b": 89,
+      "linhas": 13,
+      "bytes": 1926
+    },
+    {
+      "n": "regua.js",
+      "nome": "passo",
+      "a": 127,
+      "b": 139,
+      "linhas": 13,
+      "bytes": 357
+    },
+    {
+      "n": "regua.js",
+      "nome": "botaoOlho",
+      "a": 159,
+      "b": 171,
+      "linhas": 13,
+      "bytes": 475
+    },
+    {
+      "n": "vfx.js",
+      "nome": "callback",
+      "a": 121,
+      "b": 133,
+      "linhas": 13,
+      "bytes": 615
+    },
+    {
+      "n": "app-ficha.js",
+      "nome": "leTexto",
+      "a": 31,
+      "b": 42,
+      "linhas": 12,
+      "bytes": 757
+    },
+    {
+      "n": "combate.js",
+      "nome": "callback",
+      "a": 28,
+      "b": 39,
+      "linhas": 12,
+      "bytes": 934
+    },
+    {
+      "n": "combate.js",
+      "nome": "planejaVinculos",
+      "a": 68,
+      "b": 79,
+      "linhas": 12,
+      "bytes": 484
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "destino",
+      "a": 27,
+      "b": 38,
+      "linhas": 12,
+      "bytes": 515
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "pronto",
+      "a": 170,
+      "b": 181,
+      "linhas": 12,
+      "bytes": 581
+    },
+    {
+      "n": "ferida.js",
+      "nome": "planejaFerida",
+      "a": 109,
+      "b": 120,
+      "linhas": 12,
+      "bytes": 690
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "callback",
+      "a": 84,
+      "b": 95,
+      "linhas": 12,
+      "bytes": 725
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "callback",
+      "a": 84,
+      "b": 95,
+      "linhas": 12,
+      "bytes": 709
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "inicia",
+      "a": 179,
+      "b": 190,
+      "linhas": 12,
+      "bytes": 820
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 977,
+      "b": 988,
+      "linhas": 12,
+      "bytes": 407
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 977,
+      "b": 988,
+      "linhas": 12,
+      "bytes": 375
+    },
+    {
+      "n": "rolar.js",
+      "nome": "rolaExp",
+      "a": 7,
+      "b": 18,
+      "linhas": 12,
+      "bytes": 741
+    },
+    {
+      "n": "samurai.js",
+      "nome": "ajustarSamurai",
+      "a": 20,
+      "b": 31,
+      "linhas": 12,
+      "bytes": 594
+    },
+    {
+      "n": "vfx-trevas.js",
+      "nome": "quadro",
+      "a": 35,
+      "b": 46,
+      "linhas": 12,
+      "bytes": 353
+    },
+    {
+      "n": "vfx.js",
+      "nome": "agendar",
+      "a": 71,
+      "b": 82,
+      "linhas": 12,
+      "bytes": 676
+    },
+    {
+      "n": "app-ficha.js",
+      "nome": "callback",
+      "a": 182,
+      "b": 192,
+      "linhas": 11,
+      "bytes": 612
+    },
+    {
+      "n": "app-pagina.js",
+      "nome": "callback",
+      "a": 137,
+      "b": 147,
+      "linhas": 11,
+      "bytes": 508
+    },
+    {
+      "n": "areas.js",
+      "nome": "callback",
+      "a": 262,
+      "b": 272,
+      "linhas": 11,
+      "bytes": 646
+    },
+    {
+      "n": "auras-painel.js",
+      "nome": "inicia",
+      "a": 98,
+      "b": 108,
+      "linhas": 11,
+      "bytes": 366
+    },
+    {
+      "n": "beneficiarios.js",
+      "nome": "callback",
+      "a": 58,
+      "b": 68,
+      "linhas": 11,
+      "bytes": 230
+    },
+    {
+      "n": "comum.js",
+      "nome": "FICHA_PADRAO",
+      "a": 31,
+      "b": 41,
+      "linhas": 11,
+      "bytes": 681
+    },
+    {
+      "n": "confirmar.js",
+      "nome": "preparar",
+      "a": 22,
+      "b": 32,
+      "linhas": 11,
+      "bytes": 1000
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "faltaOpcao",
+      "a": 72,
+      "b": 82,
+      "linhas": 11,
+      "bytes": 326
+    },
+    {
+      "n": "escolhas.js",
+      "nome": "ativas",
+      "a": 9,
+      "b": 19,
+      "linhas": 11,
+      "bytes": 487
+    },
+    {
+      "n": "espirito.js",
+      "nome": "fichaBesta",
+      "a": 25,
+      "b": 35,
+      "linhas": 11,
+      "bytes": 486
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "nome": "grava",
+      "a": 175,
+      "b": 185,
+      "linhas": 11,
+      "bytes": 543
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "nome": "mostraLivre",
+      "a": 188,
+      "b": 198,
+      "linhas": 11,
+      "bytes": 782
+    },
+    {
+      "n": "fundo.js",
+      "nome": "animaAura",
+      "a": 619,
+      "b": 629,
+      "linhas": 11,
+      "bytes": 574
+    },
+    {
+      "n": "fundo.js",
+      "nome": "ajustaMenu",
+      "a": 714,
+      "b": 724,
+      "linhas": 11,
+      "bytes": 514
+    },
+    {
+      "n": "fundo.js",
+      "nome": "menus",
+      "a": 725,
+      "b": 735,
+      "linhas": 11,
+      "bytes": 683
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "alternaTokens",
+      "a": 37,
+      "b": 47,
+      "linhas": 11,
+      "bytes": 340
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "callback",
+      "a": 146,
+      "b": 156,
+      "linhas": 11,
+      "bytes": 1004
+    },
+    {
+      "n": "modificadores.js",
+      "nome": "incluir",
+      "a": 68,
+      "b": 78,
+      "linhas": 11,
+      "bytes": 320
+    },
+    {
+      "n": "painel.js",
+      "nome": "campoRodadas",
+      "a": 271,
+      "b": 281,
+      "linhas": 11,
+      "bytes": 726
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 697,
+      "b": 707,
+      "linhas": 11,
+      "bytes": 651
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 961,
+      "b": 971,
+      "linhas": 11,
+      "bytes": 345
+    },
+    {
+      "n": "prancha.js",
+      "nome": "constroi",
+      "a": 26,
+      "b": 36,
+      "linhas": 11,
+      "bytes": 835
+    },
+    {
+      "n": "sinc.js",
+      "nome": "callback",
+      "a": 34,
+      "b": 44,
+      "linhas": 11,
+      "bytes": 494
+    },
+    {
+      "n": "sinc.js",
+      "nome": "callback",
+      "a": 34,
+      "b": 44,
+      "linhas": 11,
+      "bytes": 473
+    },
+    {
+      "n": "automaticos.js",
+      "nome": "automaticos",
+      "a": 16,
+      "b": 25,
+      "linhas": 10,
+      "bytes": 420
+    },
+    {
+      "n": "automaticos.js",
+      "nome": "condicoesAuto",
+      "a": 26,
+      "b": 35,
+      "linhas": 10,
+      "bytes": 495
+    },
+    {
+      "n": "barras.js",
+      "nome": "desenhoBarra",
+      "a": 79,
+      "b": 88,
+      "linhas": 10,
+      "bytes": 399
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "callback",
+      "a": 371,
+      "b": 380,
+      "linhas": 10,
+      "bytes": 449
+    },
+    {
+      "n": "escolhas.js",
+      "nome": "escolhasDaFicha",
+      "a": 20,
+      "b": 29,
+      "linhas": 10,
+      "bytes": 497
+    },
+    {
+      "n": "fundo.js",
+      "nome": "gastos",
+      "a": 180,
+      "b": 189,
+      "linhas": 10,
+      "bytes": 595
+    },
+    {
+      "n": "fundo.js",
+      "nome": "vigiarAgua",
+      "a": 481,
+      "b": 490,
+      "linhas": 10,
+      "bytes": 457
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 563,
+      "b": 572,
+      "linhas": 10,
+      "bytes": 461
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "linha",
+      "a": 117,
+      "b": 126,
+      "linhas": 10,
+      "bytes": 1048
+    },
+    {
+      "n": "modificadores.js",
+      "nome": "baseDoToken",
+      "a": 55,
+      "b": 64,
+      "linhas": 10,
+      "bytes": 343
+    },
+    {
+      "n": "modificadores.js",
+      "nome": "rodar",
+      "a": 175,
+      "b": 184,
+      "linhas": 10,
+      "bytes": 346
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 42,
+      "b": 51,
+      "linhas": 10,
+      "bytes": 423
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 84,
+      "b": 93,
+      "linhas": 10,
+      "bytes": 459
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 84,
+      "b": 93,
+      "linhas": 10,
+      "bytes": 443
+    },
+    {
+      "n": "painel.js",
+      "nome": "duelosVisiveis",
+      "a": 190,
+      "b": 199,
+      "linhas": 10,
+      "bytes": 525
+    },
+    {
+      "n": "painel.js",
+      "nome": "habLinha",
+      "a": 201,
+      "b": 210,
+      "linhas": 10,
+      "bytes": 1309
+    },
+    {
+      "n": "painel.js",
+      "nome": "secoesClasse",
+      "a": 330,
+      "b": 339,
+      "linhas": 10,
+      "bytes": 507
+    },
+    {
+      "n": "painel.js",
+      "nome": "puxaPrefs",
+      "a": 414,
+      "b": 423,
+      "linhas": 10,
+      "bytes": 428
+    },
+    {
+      "n": "regua.js",
+      "nome": "medir",
+      "a": 16,
+      "b": 25,
+      "linhas": 10,
+      "bytes": 420
+    },
+    {
+      "n": "regua.js",
+      "nome": "compartilhar",
+      "a": 99,
+      "b": 108,
+      "linhas": 10,
+      "bytes": 274
+    },
+    {
+      "n": "relogio.js",
+      "nome": "depois",
+      "a": 13,
+      "b": 22,
+      "linhas": 10,
+      "bytes": 358
+    },
+    {
+      "n": "samurai.js",
+      "nome": "descricaoPostura",
+      "a": 38,
+      "b": 47,
+      "linhas": 10,
+      "bytes": 843
+    },
+    {
+      "n": "sinc.js",
+      "nome": "callback",
+      "a": 159,
+      "b": 168,
+      "linhas": 10,
+      "bytes": 499
+    },
+    {
+      "n": "vfx-trevas.js",
+      "nome": "janelasTrevas",
+      "a": 369,
+      "b": 378,
+      "linhas": 10,
+      "bytes": 481
+    },
+    {
+      "n": "vfx.js",
+      "nome": "progresso",
+      "a": 92,
+      "b": 101,
+      "linhas": 10,
+      "bytes": 295
+    },
+    {
+      "n": "ajuste.js",
+      "nome": "callback",
+      "a": 39,
+      "b": 47,
+      "linhas": 9,
+      "bytes": 255
+    },
+    {
+      "n": "app-pagina.js",
+      "nome": "callback",
+      "a": 36,
+      "b": 44,
+      "linhas": 9,
+      "bytes": 529
+    },
+    {
+      "n": "app-pagina.js",
+      "nome": "callback",
+      "a": 36,
+      "b": 44,
+      "linhas": 9,
+      "bytes": 512
+    },
+    {
+      "n": "areas.js",
+      "nome": "relativa",
+      "a": 177,
+      "b": 185,
+      "linhas": 9,
+      "bytes": 471
+    },
+    {
+      "n": "auras-painel.js",
+      "nome": "callback",
+      "a": 79,
+      "b": 87,
+      "linhas": 9,
+      "bytes": 451
+    },
+    {
+      "n": "comum.js",
+      "nome": "alturaMenu",
+      "a": 88,
+      "b": 96,
+      "linhas": 9,
+      "bytes": 710
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "nome": "solta",
+      "a": 225,
+      "b": 233,
+      "linhas": 9,
+      "bytes": 337
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 109,
+      "b": 117,
+      "linhas": 9,
+      "bytes": 353
+    },
+    {
+      "n": "fundo.js",
+      "nome": "menuPainel",
+      "a": 704,
+      "b": 712,
+      "linhas": 9,
+      "bytes": 335
+    },
+    {
+      "n": "fundo.js",
+      "nome": "pronta",
+      "a": 754,
+      "b": 762,
+      "linhas": 9,
+      "bytes": 681
+    },
+    {
+      "n": "geometria.js",
+      "nome": "curva",
+      "a": 53,
+      "b": 61,
+      "linhas": 9,
+      "bytes": 238
+    },
+    {
+      "n": "habilidades.js",
+      "nome": "totaisFicha",
+      "a": 81,
+      "b": 89,
+      "linhas": 9,
+      "bytes": 376
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "callback",
+      "a": 38,
+      "b": 46,
+      "linhas": 9,
+      "bytes": 311
+    },
+    {
+      "n": "painel.js",
+      "nome": "morte",
+      "a": 242,
+      "b": 250,
+      "linhas": 9,
+      "bytes": 860
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 501,
+      "b": 509,
+      "linhas": 9,
+      "bytes": 1309
+    },
+    {
+      "n": "relogio.js",
+      "nome": "worker",
+      "a": 4,
+      "b": 12,
+      "linhas": 9,
+      "bytes": 238
+    },
+    {
+      "n": "samurai.js",
+      "nome": "adotar",
+      "a": 10,
+      "b": 18,
+      "linhas": 9,
+      "bytes": 438
+    },
+    {
+      "n": "sinc.js",
+      "nome": "puxa",
+      "a": 144,
+      "b": 152,
+      "linhas": 9,
+      "bytes": 221
+    },
+    {
+      "n": "vfx-agua.js",
+      "nome": "vestigio",
+      "a": 248,
+      "b": 256,
+      "linhas": 9,
+      "bytes": 216
+    },
+    {
+      "n": "vfx-agua.js",
+      "nome": "janelaCampo",
+      "a": 260,
+      "b": 268,
+      "linhas": 9,
+      "bytes": 380
+    },
+    {
+      "n": "vfx-terra.js",
+      "nome": "criar",
+      "a": 297,
+      "b": 305,
+      "linhas": 9,
+      "bytes": 289
+    },
+    {
+      "n": "animacoes.js",
+      "nome": "callback",
+      "a": 218,
+      "b": 225,
+      "linhas": 8,
+      "bytes": 294
+    },
+    {
+      "n": "app-ficha.js",
+      "nome": "callback",
+      "a": 131,
+      "b": 138,
+      "linhas": 8,
+      "bytes": 319
+    },
+    {
+      "n": "app-ficha.js",
+      "nome": "entra",
+      "a": 195,
+      "b": 202,
+      "linhas": 8,
+      "bytes": 264
+    },
+    {
+      "n": "app-ficha.js",
+      "nome": "observarConta",
+      "a": 211,
+      "b": 218,
+      "linhas": 8,
+      "bytes": 422
+    },
+    {
+      "n": "app-ficha.js",
+      "nome": "leConta",
+      "a": 235,
+      "b": 242,
+      "linhas": 8,
+      "bytes": 426
+    },
+    {
+      "n": "app-ficha.js",
+      "nome": "lePrefs",
+      "a": 244,
+      "b": 251,
+      "linhas": 8,
+      "bytes": 356
+    },
+    {
+      "n": "areas.js",
+      "nome": "dentroPoli",
+      "a": 100,
+      "b": 107,
+      "linhas": 8,
+      "bytes": 233
+    },
+    {
+      "n": "areas.js",
+      "nome": "constroiArea",
+      "a": 194,
+      "b": 201,
+      "linhas": 8,
+      "bytes": 545
+    },
+    {
+      "n": "confirmar.js",
+      "nome": "passo",
+      "a": 14,
+      "b": 21,
+      "linhas": 8,
+      "bytes": 234
+    },
+    {
+      "n": "confirmar.js",
+      "nome": "callback",
+      "a": 118,
+      "b": 125,
+      "linhas": 8,
+      "bytes": 383
+    },
+    {
+      "n": "confirmar.js",
+      "nome": "callback",
+      "a": 128,
+      "b": 135,
+      "linhas": 8,
+      "bytes": 345
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "config",
+      "a": 96,
+      "b": 103,
+      "linhas": 8,
+      "bytes": 472
+    },
+    {
+      "n": "efeitos.js",
+      "nome": "planejaEfx",
+      "a": 224,
+      "b": 231,
+      "linhas": 8,
+      "bytes": 448
+    },
+    {
+      "n": "escolhas.js",
+      "nome": "conhecida",
+      "a": 36,
+      "b": 43,
+      "linhas": 8,
+      "bytes": 262
+    },
+    {
+      "n": "espirito.js",
+      "nome": "ocupada",
+      "a": 43,
+      "b": 50,
+      "linhas": 8,
+      "bytes": 264
+    },
+    {
+      "n": "espirito.js",
+      "nome": "callback",
+      "a": 94,
+      "b": 101,
+      "linhas": 8,
+      "bytes": 252
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "nome": "atualiza",
+      "a": 73,
+      "b": 80,
+      "linhas": 8,
+      "bytes": 322
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "nome": "aperta",
+      "a": 211,
+      "b": 218,
+      "linhas": 8,
+      "bytes": 522
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 284,
+      "b": 291,
+      "linhas": 8,
+      "bytes": 450
+    },
+    {
+      "n": "fundo.js",
+      "nome": "assinatura",
+      "a": 341,
+      "b": 348,
+      "linhas": 8,
+      "bytes": 250
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 471,
+      "b": 478,
+      "linhas": 8,
+      "bytes": 289
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 764,
+      "b": 771,
+      "linhas": 8,
+      "bytes": 398
+    },
+    {
+      "n": "geometria.js",
+      "nome": "anel",
+      "a": 11,
+      "b": 18,
+      "linhas": 8,
+      "bytes": 385
+    },
+    {
+      "n": "habilidades.js",
+      "nome": "modsBase",
+      "a": 104,
+      "b": 111,
+      "linhas": 8,
+      "bytes": 215
+    },
+    {
+      "n": "iniciativa-fundo.js",
+      "nome": "pronta",
+      "a": 66,
+      "b": 73,
+      "linhas": 8,
+      "bytes": 230
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "contaRodada",
+      "a": 68,
+      "b": 75,
+      "linhas": 8,
+      "bytes": 569
+    },
+    {
+      "n": "opcoes-magia.js",
+      "nome": "validaOpcao",
+      "a": 72,
+      "b": 79,
+      "linhas": 8,
+      "bytes": 561
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 191,
+      "b": 198,
+      "linhas": 8,
+      "bytes": 484
+    },
+    {
+      "n": "painel.js",
+      "nome": "faixa",
+      "a": 232,
+      "b": 239,
+      "linhas": 8,
+      "bytes": 1538
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 929,
+      "b": 936,
+      "linhas": 8,
+      "bytes": 508
+    },
+    {
+      "n": "portal.js",
+      "nome": "levar",
+      "a": 45,
+      "b": 52,
+      "linhas": 8,
+      "bytes": 365
+    },
+    {
+      "n": "prancha.js",
+      "nome": "callback",
+      "a": 88,
+      "b": 95,
+      "linhas": 8,
+      "bytes": 418
+    },
+    {
+      "n": "prancha.js",
+      "nome": "callback",
+      "a": 88,
+      "b": 95,
+      "linhas": 8,
+      "bytes": 402
+    },
+    {
+      "n": "principal.js",
+      "nome": "abas",
+      "a": 20,
+      "b": 27,
+      "linhas": 8,
+      "bytes": 361
+    },
+    {
+      "n": "regua.js",
+      "nome": "ponto",
+      "a": 172,
+      "b": 179,
+      "linhas": 8,
+      "bytes": 396
+    },
+    {
+      "n": "vfx-ar.js",
+      "nome": "persistirVento",
+      "a": 200,
+      "b": 207,
+      "linhas": 8,
+      "bytes": 313
+    },
+    {
+      "n": "vfx-classes.js",
+      "nome": "persistirClasse",
+      "a": 360,
+      "b": 367,
+      "linhas": 8,
+      "bytes": 280
+    },
+    {
+      "n": "vfx-natureza.js",
+      "nome": "casa",
+      "a": 215,
+      "b": 222,
+      "linhas": 8,
+      "bytes": 469
+    },
+    {
+      "n": "animacoes.js",
+      "nome": "callback",
+      "a": 292,
+      "b": 298,
+      "linhas": 7,
+      "bytes": 511
+    },
+    {
+      "n": "app-ficha.js",
+      "nome": "gravaPrefs",
+      "a": 252,
+      "b": 258,
+      "linhas": 7,
+      "bytes": 344
+    },
+    {
+      "n": "areas.js",
+      "nome": "caixaRet",
+      "a": 93,
+      "b": 99,
+      "linhas": 7,
+      "bytes": 324
+    },
+    {
+      "n": "areas.js",
+      "nome": "recalcula",
+      "a": 187,
+      "b": 193,
+      "linhas": 7,
+      "bytes": 428
+    },
+    {
+      "n": "auras.js",
+      "nome": "auraDe",
+      "a": 32,
+      "b": 38,
+      "linhas": 7,
+      "bytes": 307
+    },
+    {
+      "n": "automaticos.js",
+      "nome": "encerrar",
+      "a": 36,
+      "b": 42,
+      "linhas": 7,
+      "bytes": 334
+    },
+    {
+      "n": "comum.js",
+      "nome": "aplica",
+      "a": 125,
+      "b": 131,
+      "linhas": 7,
+      "bytes": 311
+    },
+    {
+      "n": "condicoes.js",
+      "nome": "passaRodada",
+      "a": 31,
+      "b": 37,
+      "linhas": 7,
+      "bytes": 212
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "disponivel",
+      "a": 193,
+      "b": 199,
+      "linhas": 7,
+      "bytes": 321
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "callback",
+      "a": 241,
+      "b": 247,
+      "linhas": 7,
+      "bytes": 480
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "callback",
+      "a": 409,
+      "b": 415,
+      "linhas": 7,
+      "bytes": 301
+    },
+    {
+      "n": "custo.js",
+      "nome": "dadosCusto",
+      "a": 4,
+      "b": 10,
+      "linhas": 7,
+      "bytes": 320
+    },
+    {
+      "n": "custo.js",
+      "nome": "calcular",
+      "a": 11,
+      "b": 17,
+      "linhas": 7,
+      "bytes": 433
+    },
+    {
+      "n": "espirito.js",
+      "nome": "impedimento",
+      "a": 36,
+      "b": 42,
+      "linhas": 7,
+      "bytes": 383
+    },
+    {
+      "n": "espirito.js",
+      "nome": "vincular",
+      "a": 60,
+      "b": 66,
+      "linhas": 7,
+      "bytes": 253
+    },
+    {
+      "n": "ferida.js",
+      "nome": "rolaMorte",
+      "a": 87,
+      "b": 93,
+      "linhas": 7,
+      "bytes": 507
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "nome": "onToolMove",
+      "a": 245,
+      "b": 251,
+      "linhas": 7,
+      "bytes": 281
+    },
+    {
+      "n": "fundo.js",
+      "nome": "copia",
+      "a": 591,
+      "b": 597,
+      "linhas": 7,
+      "bytes": 315
+    },
+    {
+      "n": "habilidades.js",
+      "nome": "limiteAuto",
+      "a": 121,
+      "b": 127,
+      "linhas": 7,
+      "bytes": 314
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "mudaIni",
+      "a": 27,
+      "b": 33,
+      "linhas": 7,
+      "bytes": 227
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "menuIniciativa",
+      "a": 196,
+      "b": 202,
+      "linhas": 7,
+      "bytes": 396
+    },
+    {
+      "n": "limites.js",
+      "nome": "limite",
+      "a": 8,
+      "b": 14,
+      "linhas": 7,
+      "bytes": 270
+    },
+    {
+      "n": "painel-modificadores.js",
+      "nome": "tempo",
+      "a": 15,
+      "b": 21,
+      "linhas": 7,
+      "bytes": 219
+    },
+    {
+      "n": "painel.js",
+      "nome": "concLinha",
+      "a": 130,
+      "b": 136,
+      "linhas": 7,
+      "bytes": 575
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 182,
+      "b": 188,
+      "linhas": 7,
+      "bytes": 294
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 203,
+      "b": 209,
+      "linhas": 7,
+      "bytes": 1176
+    },
+    {
+      "n": "painel.js",
+      "nome": "mudaDuracao",
+      "a": 282,
+      "b": 288,
+      "linhas": 7,
+      "bytes": 318
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 301,
+      "b": 307,
+      "linhas": 7,
+      "bytes": 437
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 821,
+      "b": 827,
+      "linhas": 7,
+      "bytes": 266
+    },
+    {
+      "n": "portal.js",
+      "nome": "seta",
+      "a": 25,
+      "b": 31,
+      "linhas": 7,
+      "bytes": 528
+    },
+    {
+      "n": "regua.js",
+      "nome": "transmitir",
+      "a": 92,
+      "b": 98,
+      "linhas": 7,
+      "bytes": 234
+    },
+    {
+      "n": "vfx-samurai.js",
+      "nome": "janelasSamurai",
+      "a": 85,
+      "b": 91,
+      "linhas": 7,
+      "bytes": 254
+    },
+    {
+      "n": "vfx-terra.js",
+      "nome": "persistirTerra",
+      "a": 365,
+      "b": 371,
+      "linhas": 7,
+      "bytes": 303
+    },
+    {
+      "n": "vfx-trevas.js",
+      "nome": "persistirTrevas",
+      "a": 379,
+      "b": 385,
+      "linhas": 7,
+      "bytes": 314
+    },
+    {
+      "n": "ajudante.js",
+      "nome": "callback",
+      "a": 28,
+      "b": 33,
+      "linhas": 6,
+      "bytes": 249
+    },
+    {
+      "n": "ajuste.js",
+      "nome": "ajuste",
+      "a": 3,
+      "b": 8,
+      "linhas": 6,
+      "bytes": 229
+    },
+    {
+      "n": "app-pagina.js",
+      "nome": "importar",
+      "a": 17,
+      "b": 22,
+      "linhas": 6,
+      "bytes": 235
+    },
+    {
+      "n": "app-pagina.js",
+      "nome": "callback",
+      "a": 114,
+      "b": 119,
+      "linhas": 6,
+      "bytes": 259
+    },
+    {
+      "n": "app-pagina.js",
+      "nome": "callback",
+      "a": 129,
+      "b": 134,
+      "linhas": 6,
+      "bytes": 337
+    },
+    {
+      "n": "areas.js",
+      "nome": "metrosCelula",
+      "a": 67,
+      "b": 72,
+      "linhas": 6,
+      "bytes": 214
+    },
+    {
+      "n": "auras-painel.js",
+      "nome": "callback",
+      "a": 88,
+      "b": 93,
+      "linhas": 6,
+      "bytes": 302
+    },
+    {
+      "n": "comum.js",
+      "nome": "veCa",
+      "a": 60,
+      "b": 65,
+      "linhas": 6,
+      "bytes": 246
+    },
+    {
+      "n": "comum.js",
+      "nome": "podeVincular",
+      "a": 150,
+      "b": 155,
+      "linhas": 6,
+      "bytes": 212
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "areaPrancha",
+      "a": 89,
+      "b": 94,
+      "linhas": 6,
+      "bytes": 210
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "callback",
+      "a": 394,
+      "b": 399,
+      "linhas": 6,
+      "bytes": 261
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "callback",
+      "a": 427,
+      "b": 432,
+      "linhas": 6,
+      "bytes": 206
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "onToolDragMove",
+      "a": 680,
+      "b": 685,
+      "linhas": 6,
+      "bytes": 317
+    },
+    {
+      "n": "espirito.js",
+      "nome": "peca",
+      "a": 51,
+      "b": 56,
+      "linhas": 6,
+      "bytes": 350
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "nome": "move",
+      "a": 219,
+      "b": 224,
+      "linhas": 6,
+      "bytes": 224
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "nome": "onToolDoubleClick",
+      "a": 274,
+      "b": 279,
+      "linhas": 6,
+      "bytes": 266
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 379,
+      "b": 384,
+      "linhas": 6,
+      "bytes": 283
+    },
+    {
+      "n": "fundo.js",
+      "nome": "tocar",
+      "a": 400,
+      "b": 405,
+      "linhas": 6,
+      "bytes": 490
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 554,
+      "b": 559,
+      "linhas": 6,
+      "bytes": 282
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 566,
+      "b": 571,
+      "linhas": 6,
+      "bytes": 229
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "callback",
+      "a": 171,
+      "b": 176,
+      "linhas": 6,
+      "bytes": 313
+    },
+    {
+      "n": "painel-modificadores.js",
+      "nome": "mudar",
+      "a": 98,
+      "b": 103,
+      "linhas": 6,
+      "bytes": 321
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 333,
+      "b": 338,
+      "linhas": 6,
+      "bytes": 341
+    },
+    {
+      "n": "painel.js",
+      "nome": "cartaoEf",
+      "a": 426,
+      "b": 431,
+      "linhas": 6,
+      "bytes": 547
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 633,
+      "b": 638,
+      "linhas": 6,
+      "bytes": 272
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 644,
+      "b": 649,
+      "linhas": 6,
+      "bytes": 212
+    },
+    {
+      "n": "painel.js",
+      "nome": "abreSec",
+      "a": 653,
+      "b": 658,
+      "linhas": 6,
+      "bytes": 220
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 866,
+      "b": 871,
+      "linhas": 6,
+      "bytes": 308
+    },
+    {
+      "n": "prancha.js",
+      "nome": "cuido",
+      "a": 55,
+      "b": 60,
+      "linhas": 6,
+      "bytes": 214
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 253,
+      "b": 258,
+      "linhas": 6,
+      "bytes": 883
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 266,
+      "b": 271,
+      "linhas": 6,
+      "bytes": 286
+    },
+    {
+      "n": "terra.js",
+      "nome": "gastarLamina",
+      "a": 6,
+      "b": 11,
+      "linhas": 6,
+      "bytes": 205
+    },
+    {
+      "n": "terreno.js",
+      "nome": "areaFissura",
+      "a": 6,
+      "b": 11,
+      "linhas": 6,
+      "bytes": 404
+    },
+    {
+      "n": "vfx-trevas.js",
+      "nome": "callback",
+      "a": 372,
+      "b": 377,
+      "linhas": 6,
+      "bytes": 285
+    },
+    {
+      "n": "app-pagina.js",
+      "nome": "callback",
+      "a": 141,
+      "b": 145,
+      "linhas": 5,
+      "bytes": 227
+    },
+    {
+      "n": "areas.js",
+      "nome": "rotuloForma",
+      "a": 60,
+      "b": 64,
+      "linhas": 5,
+      "bytes": 514
+    },
+    {
+      "n": "areas.js",
+      "nome": "saida",
+      "a": 87,
+      "b": 91,
+      "linhas": 5,
+      "bytes": 325
+    },
+    {
+      "n": "areas.js",
+      "nome": "precisaAjuste",
+      "a": 203,
+      "b": 207,
+      "linhas": 5,
+      "bytes": 315
+    },
+    {
+      "n": "auras-fundo.js",
+      "nome": "constroi",
+      "a": 29,
+      "b": 33,
+      "linhas": 5,
+      "bytes": 402
+    },
+    {
+      "n": "auras-fundo.js",
+      "nome": "limpa",
+      "a": 53,
+      "b": 57,
+      "linhas": 5,
+      "bytes": 230
+    },
+    {
+      "n": "auras-painel.js",
+      "nome": "aplicar",
+      "a": 72,
+      "b": 76,
+      "linhas": 5,
+      "bytes": 247
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "onToolDragStart",
+      "a": 675,
+      "b": 679,
+      "linhas": 5,
+      "bytes": 244
+    },
+    {
+      "n": "efeitos.js",
+      "nome": "callback",
+      "a": 226,
+      "b": 230,
+      "linhas": 5,
+      "bytes": 356
+    },
+    {
+      "n": "espirito.js",
+      "nome": "estatisticas",
+      "a": 20,
+      "b": 24,
+      "linhas": 5,
+      "bytes": 245
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 128,
+      "b": 132,
+      "linhas": 5,
+      "bytes": 397
+    },
+    {
+      "n": "fundo.js",
+      "nome": "usosDe",
+      "a": 174,
+      "b": 178,
+      "linhas": 5,
+      "bytes": 205
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 538,
+      "b": 542,
+      "linhas": 5,
+      "bytes": 213
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 610,
+      "b": 614,
+      "linhas": 5,
+      "bytes": 328
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 623,
+      "b": 627,
+      "linhas": 5,
+      "bytes": 372
+    },
+    {
+      "n": "habilidades.js",
+      "nome": "niveis",
+      "a": 72,
+      "b": 76,
+      "linhas": 5,
+      "bytes": 285
+    },
+    {
+      "n": "habilidades.js",
+      "nome": "visual",
+      "a": 130,
+      "b": 134,
+      "linhas": 5,
+      "bytes": 217
+    },
+    {
+      "n": "iniciativa.js",
+      "nome": "ordena",
+      "a": 22,
+      "b": 26,
+      "linhas": 5,
+      "bytes": 246
+    },
+    {
+      "n": "modificadores.js",
+      "nome": "callback",
+      "a": 109,
+      "b": 113,
+      "linhas": 5,
+      "bytes": 252
+    },
+    {
+      "n": "painel-modificadores.js",
+      "nome": "linha",
+      "a": 26,
+      "b": 30,
+      "linhas": 5,
+      "bytes": 579
+    },
+    {
+      "n": "painel.js",
+      "nome": "anuncia",
+      "a": 123,
+      "b": 127,
+      "linhas": 5,
+      "bytes": 275
+    },
+    {
+      "n": "painel.js",
+      "nome": "rolagens",
+      "a": 138,
+      "b": 142,
+      "linhas": 5,
+      "bytes": 308
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 309,
+      "b": 313,
+      "linhas": 5,
+      "bytes": 284
+    },
+    {
+      "n": "painel.js",
+      "nome": "eximio",
+      "a": 325,
+      "b": 329,
+      "linhas": 5,
+      "bytes": 714
+    },
+    {
+      "n": "painel.js",
+      "nome": "extra",
+      "a": 343,
+      "b": 347,
+      "linhas": 5,
+      "bytes": 1004
+    },
+    {
+      "n": "painel.js",
+      "nome": "permiteDesfazer",
+      "a": 378,
+      "b": 382,
+      "linhas": 5,
+      "bytes": 217
+    },
+    {
+      "n": "painel.js",
+      "nome": "historico",
+      "a": 386,
+      "b": 390,
+      "linhas": 5,
+      "bytes": 570
+    },
+    {
+      "n": "painel.js",
+      "nome": "janela",
+      "a": 603,
+      "b": 607,
+      "linhas": 5,
+      "bytes": 209
+    },
+    {
+      "n": "painel.js",
+      "nome": "ordena",
+      "a": 615,
+      "b": 619,
+      "linhas": 5,
+      "bytes": 273
+    },
+    {
+      "n": "painel.js",
+      "nome": "atalhos",
+      "a": 620,
+      "b": 624,
+      "linhas": 5,
+      "bytes": 660
+    },
+    {
+      "n": "painel.js",
+      "nome": "setasAtalhos",
+      "a": 627,
+      "b": 631,
+      "linhas": 5,
+      "bytes": 212
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 709,
+      "b": 713,
+      "linhas": 5,
+      "bytes": 322
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 61,
+      "b": 65,
+      "linhas": 5,
+      "bytes": 206
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 211,
+      "b": 215,
+      "linhas": 5,
+      "bytes": 221
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 211,
+      "b": 215,
+      "linhas": 5,
+      "bytes": 206
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 279,
+      "b": 283,
+      "linhas": 5,
+      "bytes": 226
+    },
+    {
+      "n": "vfx-terra.js",
+      "nome": "pos",
+      "a": 323,
+      "b": 327,
+      "linhas": 5,
+      "bytes": 202
+    },
+    {
+      "n": "combate.js",
+      "nome": "sel",
+      "a": 33,
+      "b": 36,
+      "linhas": 4,
+      "bytes": 354
+    },
+    {
+      "n": "condicoes.js",
+      "nome": "aplicaCond",
+      "a": 24,
+      "b": 27,
+      "linhas": 4,
+      "bytes": 232
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "nome": "callback",
+      "a": 55,
+      "b": 58,
+      "linhas": 4,
+      "bytes": 252
+    },
+    {
+      "n": "ferramenta-areas.js",
+      "nome": "callback",
+      "a": 55,
+      "b": 58,
+      "linhas": 4,
+      "bytes": 236
+    },
+    {
+      "n": "fundo.js",
+      "nome": "onClick",
+      "a": 730,
+      "b": 733,
+      "linhas": 4,
+      "bytes": 277
+    },
+    {
+      "n": "fundo.js",
+      "nome": "corrigeAreas",
+      "a": 739,
+      "b": 742,
+      "linhas": 4,
+      "bytes": 286
+    },
+    {
+      "n": "fundo.js",
+      "nome": "callback",
+      "a": 792,
+      "b": 795,
+      "linhas": 4,
+      "bytes": 261
+    },
+    {
+      "n": "modificadores.js",
+      "nome": "callback",
+      "a": 46,
+      "b": 49,
+      "linhas": 4,
+      "bytes": 256
+    },
+    {
+      "n": "painel.js",
+      "nome": "fimConc",
+      "a": 97,
+      "b": 100,
+      "linhas": 4,
+      "bytes": 279
+    },
+    {
+      "n": "portal.js",
+      "nome": "setaPortal",
+      "a": 33,
+      "b": 36,
+      "linhas": 4,
+      "bytes": 211
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 186,
+      "b": 189,
+      "linhas": 4,
+      "bytes": 1176
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "metrosMira",
+      "a": 85,
+      "b": 87,
+      "linhas": 3,
+      "bytes": 405
+    },
+    {
+      "n": "fundo.js",
+      "nome": "comum",
+      "a": 295,
+      "b": 297,
+      "linhas": 3,
+      "bytes": 322
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 107,
+      "b": 109,
+      "linhas": 3,
+      "bytes": 783
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 220,
+      "b": 222,
+      "linhas": 3,
+      "bytes": 370
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 220,
+      "b": 222,
+      "linhas": 3,
+      "bytes": 354
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 220,
+      "b": 222,
+      "linhas": 3,
+      "bytes": 331
+    },
+    {
+      "n": "animacoes.js",
+      "nome": "callback",
+      "a": 332,
+      "b": 333,
+      "linhas": 2,
+      "bytes": 225
+    },
+    {
+      "n": "habilidades.js",
+      "nome": "divDe",
+      "a": 27,
+      "b": 28,
+      "linhas": 2,
+      "bytes": 247
+    },
+    {
+      "n": "painel.js",
+      "nome": "fra",
+      "a": 216,
+      "b": 217,
+      "linhas": 2,
+      "bytes": 305
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 435,
+      "b": 436,
+      "linhas": 2,
+      "bytes": 342
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 438,
+      "b": 439,
+      "linhas": 2,
+      "bytes": 393
+    },
+    {
+      "n": "app-ficha.js",
+      "nome": "assinar",
+      "a": 120,
+      "b": 120,
+      "linhas": 1,
+      "bytes": 269
+    },
+    {
+      "n": "app-pagina.js",
+      "nome": "callback",
+      "a": 100,
+      "b": 100,
+      "linhas": 1,
+      "bytes": 267
+    },
+    {
+      "n": "app-pagina.js",
+      "nome": "callback",
+      "a": 120,
+      "b": 120,
+      "linhas": 1,
+      "bytes": 201
+    },
+    {
+      "n": "areas.js",
+      "nome": "nomeArea",
+      "a": 174,
+      "b": 174,
+      "linhas": 1,
+      "bytes": 227
+    },
+    {
+      "n": "areas.js",
+      "nome": "d",
+      "a": 254,
+      "b": 254,
+      "linhas": 1,
+      "bytes": 225
+    },
+    {
+      "n": "conjurar.js",
+      "nome": "agendar",
+      "a": 67,
+      "b": 67,
+      "linhas": 1,
+      "bytes": 216
+    },
+    {
+      "n": "painel.js",
+      "nome": "n",
+      "a": 215,
+      "b": 215,
+      "linhas": 1,
+      "bytes": 216
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 225,
+      "b": 225,
+      "linhas": 1,
+      "bytes": 249
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 234,
+      "b": 234,
+      "linhas": 1,
+      "bytes": 291
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 482,
+      "b": 482,
+      "linhas": 1,
+      "bytes": 1005
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 483,
+      "b": 483,
+      "linhas": 1,
+      "bytes": 694
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 490,
+      "b": 490,
+      "linhas": 1,
+      "bytes": 519
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 492,
+      "b": 492,
+      "linhas": 1,
+      "bytes": 368
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 500,
+      "b": 500,
+      "linhas": 1,
+      "bytes": 263
+    },
+    {
+      "n": "painel.js",
+      "nome": "callback",
+      "a": 511,
+      "b": 511,
+      "linhas": 1,
+      "bytes": 241
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 71,
+      "b": 71,
+      "linhas": 1,
+      "bytes": 248
+    },
+    {
+      "n": "principal.js",
+      "nome": "sel",
+      "a": 124,
+      "b": 124,
+      "linhas": 1,
+      "bytes": 290
+    },
+    {
+      "n": "principal.js",
+      "nome": "selPm",
+      "a": 125,
+      "b": 125,
+      "linhas": 1,
+      "bytes": 261
+    },
+    {
+      "n": "principal.js",
+      "nome": "selCa",
+      "a": 126,
+      "b": 126,
+      "linhas": 1,
+      "bytes": 288
+    },
+    {
+      "n": "principal.js",
+      "nome": "botao",
+      "a": 180,
+      "b": 180,
+      "linhas": 1,
+      "bytes": 266
+    },
+    {
+      "n": "principal.js",
+      "nome": "grupo",
+      "a": 181,
+      "b": 181,
+      "linhas": 1,
+      "bytes": 318
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 181,
+      "b": 181,
+      "linhas": 1,
+      "bytes": 266
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 188,
+      "b": 188,
+      "linhas": 1,
+      "bytes": 208
+    },
+    {
+      "n": "principal.js",
+      "nome": "callback",
+      "a": 192,
+      "b": 192,
+      "linhas": 1,
+      "bytes": 821
+    }
+  ],
+  "dup": [
+    [
+      {
+        "n": "app-pagina.js",
+        "nome": "esc",
+        "a": 7,
+        "b": 7,
+        "linhas": 1,
+        "bytes": 118
+      },
+      {
+        "n": "iniciativa.js",
+        "nome": "esc",
+        "a": 17,
+        "b": 17,
+        "linhas": 1,
+        "bytes": 118
+      },
+      {
+        "n": "painel.js",
+        "nome": "esc",
+        "a": 28,
+        "b": 28,
+        "linhas": 1,
+        "bytes": 118
+      },
+      {
+        "n": "principal.js",
+        "nome": "esc",
+        "a": 17,
+        "b": 17,
+        "linhas": 1,
+        "bytes": 118
+      }
+    ],
+    [
+      {
+        "n": "principal.js",
+        "nome": "botao",
+        "a": 180,
+        "b": 180,
+        "linhas": 1,
+        "bytes": 266
+      },
+      {
+        "n": "principal.js",
+        "nome": "callback",
+        "a": 181,
+        "b": 181,
+        "linhas": 1,
+        "bytes": 266
+      }
+    ]
+  ],
+  "semImport": [
+    "acoes.js:ACOES",
+    "ajuste.js:ajuste",
+    "app-ficha.js:FB",
+    "app-ficha.js:monstro",
+    "app-pagina.js:JANELA_APP",
+    "areas.js:OPC_PADRAO",
+    "areas.js:formaDe",
+    "areas.js:arredonda",
+    "areas.js:recalcula",
+    "auras-fundo.js:criaDesenhista",
+    "auras-painel.js:criaPainel",
+    "beneficiarios.js:fontes",
+    "beneficiarios.js:receber",
+    "combate.js:circ",
+    "comum.js:NOMES_ANTIGOS",
+    "comum.js:SITE",
+    "comum.js:CORES_CONT",
+    "conjurar.js:areaDe",
+    "espirito.js:INV",
+    "espirito.js:PRE",
+    "espirito.js:fichaBesta",
+    "espirito.js:ocupada",
+    "espirito.js:peca",
+    "geometria.js:arcoBarra",
+    "habilidades.js:HABS",
+    "iniciativa.js:JANELA_INI",
+    "iniciativa.js:tokenOk",
+    "iniciativa.js:mudaIni",
+    "iniciativa.js:rolaToken",
+    "iniciativa.js:alternaTokens",
+    "iniciativa.js:comecaTurno",
+    "iniciativa.js:criaIniciativa",
+    "modificadores.js:mod",
+    "painel.js:MODAL",
+    "portal.js:PORTAL",
+    "portal.js:casaDe",
+    "prancha.js:PRANCHA",
+    "prancha.js:idVeios",
+    "prancha.js:formaPrancha",
+    "prancha.js:formaVeios",
+    "regua.js:medir",
+    "rolar.js:d",
+    "rolar.js:rolaExp",
+    "vfx-classes.js:nomesClasse",
+    "vfx-terra.js:disparo"
+  ],
+  "pacote": [
+    {
+      "n": "assets/fundo-CZvRp6Bn.js",
+      "bytes": 197796,
+      "gzip": 74709
+    },
+    {
+      "n": "assets/comum-BweWMPux.js",
+      "bytes": 79569,
+      "gzip": 21742
+    },
+    {
+      "n": "assets/painel-BZMOJXjA.js",
+      "bytes": 72865,
+      "gzip": 26448
+    },
+    {
+      "n": "fontes/montserrat-latin-ext.woff2",
+      "bytes": 70688,
+      "gzip": 70731
+    },
+    {
+      "n": "logo.webp",
+      "bytes": 63240,
+      "gzip": 63269
+    },
+    {
+      "n": "assets/app-ficha-SJCcwx5X.js",
+      "bytes": 46963,
+      "gzip": 17166
+    },
+    {
+      "n": "fontes/montserrat-latin.woff2",
+      "bytes": 37956,
+      "gzip": 37989
+    },
+    {
+      "n": "assets/estilo-29RzKSlg.css",
+      "bytes": 34223,
+      "gzip": 7666
+    },
+    {
+      "n": "espirito.png",
+      "bytes": 28614,
+      "gzip": 28498
+    },
+    {
+      "n": "assets/index-DOZY9ayt.js",
+      "bytes": 22034,
+      "gzip": 8385
+    },
+    {
+      "n": "cond/cego.png",
+      "bytes": 21242,
+      "gzip": 21270
+    },
+    {
+      "n": "cond/morrendo.png",
+      "bytes": 21180,
+      "gzip": 21208
+    },
+    {
+      "n": "cond/agarrado.png",
+      "bytes": 21136,
+      "gzip": 21164
+    },
+    {
+      "n": "cond/caido.png",
+      "bytes": 21047,
+      "gzip": 21075
+    },
+    {
+      "n": "cond/surdo.png",
+      "bytes": 21038,
+      "gzip": 21066
+    },
+    {
+      "n": "cond/amedrontado.png",
+      "bytes": 20873,
+      "gzip": 20901
+    },
+    {
+      "n": "cond/confuso.png",
+      "bytes": 20855,
+      "gzip": 20883
+    },
+    {
+      "n": "cond/envenenado.png",
+      "bytes": 20657,
+      "gzip": 20685
+    },
+    {
+      "n": "cond/inconsciente.png",
+      "bytes": 20601,
+      "gzip": 20629
+    },
+    {
+      "n": "cond/exaustao.png",
+      "bytes": 20498,
+      "gzip": 20526
+    },
+    {
+      "n": "cond/contido.png",
+      "bytes": 20287,
+      "gzip": 20315
+    },
+    {
+      "n": "cond/sangramento.png",
+      "bytes": 19321,
+      "gzip": 19349
+    },
+    {
+      "n": "cond/incapacitado.png",
+      "bytes": 18783,
+      "gzip": 18811
+    },
+    {
+      "n": "assets/ferida-BmmVVlrO.js",
+      "bytes": 17247,
+      "gzip": 8047
+    },
+    {
+      "n": "fontes/marcellus-400-latin.woff2",
+      "bytes": 14552,
+      "gzip": 14575
+    },
+    {
+      "n": "assets/areas-CT8SxC_T.js",
+      "bytes": 13309,
+      "gzip": 5804
+    },
+    {
+      "n": "assets/ferramenta-areas-DwD_Ursr.js",
+      "bytes": 10534,
+      "gzip": 4686
+    },
+    {
+      "n": "assets/iniciativa-BORD4IxN.js",
+      "bytes": 9254,
+      "gzip": 4259
+    },
+    {
+      "n": "assets/app-Bq6nvv0Q.js",
+      "bytes": 9022,
+      "gzip": 4066
+    },
+    {
+      "n": "fontes/marcellus-400-latin-ext.woff2",
+      "bytes": 8912,
+      "gzip": 8935
+    },
+    {
+      "n": "assets/auras-qbUn0ZON.js",
+      "bytes": 6617,
+      "gzip": 3264
+    },
+    {
+      "n": "assets/aura-34-5CIbE.js",
+      "bytes": 6307,
+      "gzip": 3090
+    },
+    {
+      "n": "auras.html",
+      "bytes": 5441,
+      "gzip": 2095
+    },
+    {
+      "n": "assets/conjurar-D7xJtyLQ.js",
+      "bytes": 5023,
+      "gzip": 2546
+    },
+    {
+      "n": "assets/vfx-bordas-CDVRz8dx.js",
+      "bytes": 4657,
+      "gzip": 1835
+    },
+    {
+      "n": "conjurar.html",
+      "bytes": 4458,
+      "gzip": 1956
+    },
+    {
+      "n": "index.html",
+      "bytes": 4297,
+      "gzip": 1765
+    },
+    {
+      "n": "assets/opcoes-magia-CZkvl5JK.js",
+      "bytes": 3605,
+      "gzip": 1474
+    },
+    {
+      "n": "assets/auras-D87WGqUD.js",
+      "bytes": 3354,
+      "gzip": 1787
+    },
+    {
+      "n": "fontes.css",
+      "bytes": 3092,
+      "gzip": 392
+    },
+    {
+      "n": "assets/iniciativa-fundo-92PtyM_y.js",
+      "bytes": 2792,
+      "gzip": 1587
+    },
+    {
+      "n": "assets/auras-fundo-B48tc9gx.js",
+      "bytes": 2212,
+      "gzip": 1226
+    },
+    {
+      "n": "painel.html",
+      "bytes": 1329,
+      "gzip": 591
+    },
+    {
+      "n": "assets/painel-Bco3JB_m.js",
+      "bytes": 991,
+      "gzip": 544
+    },
+    {
+      "n": "fundo.html",
+      "bytes": 985,
+      "gzip": 364
+    },
+    {
+      "n": "app.html",
+      "bytes": 924,
+      "gzip": 490
+    },
+    {
+      "n": "iniciativa.html",
+      "bytes": 921,
+      "gzip": 414
+    },
+    {
+      "n": "manifest-iniciativa.json",
+      "bytes": 832,
+      "gzip": 351
+    },
+    {
+      "n": "cond/surdo.svg",
+      "bytes": 791,
+      "gzip": 371
+    },
+    {
+      "n": "manifest-auras.json",
+      "bytes": 785,
+      "gzip": 346
+    },
+    {
+      "n": "cond/amedrontado.svg",
+      "bytes": 773,
+      "gzip": 382
+    },
+    {
+      "n": "manifest.json",
+      "bytes": 771,
+      "gzip": 318
+    },
+    {
+      "n": "cond/cego.svg",
+      "bytes": 715,
+      "gzip": 357
+    },
+    {
+      "n": "cond/contido.svg",
+      "bytes": 707,
+      "gzip": 351
+    },
+    {
+      "n": "iniciativa-fundo.html",
+      "bytes": 692,
+      "gzip": 313
+    },
+    {
+      "n": "cond/morrendo.svg",
+      "bytes": 688,
+      "gzip": 358
+    },
+    {
+      "n": "cond/caido.svg",
+      "bytes": 682,
+      "gzip": 348
+    },
+    {
+      "n": "cond/envenenado.svg",
+      "bytes": 680,
+      "gzip": 362
+    },
+    {
+      "n": "cond/agarrado.svg",
+      "bytes": 650,
+      "gzip": 345
+    },
+    {
+      "n": "cond/incapacitado.svg",
+      "bytes": 629,
+      "gzip": 313
+    },
+    {
+      "n": "cond/exaustao.svg",
+      "bytes": 619,
+      "gzip": 351
+    },
+    {
+      "n": "acao/auras-cor.svg",
+      "bytes": 596,
+      "gzip": 306
+    },
+    {
+      "n": "acao/area.svg",
+      "bytes": 583,
+      "gzip": 231
+    },
+    {
+      "n": "cond/confuso.svg",
+      "bytes": 582,
+      "gzip": 340
+    },
+    {
+      "n": "cond/sangramento.svg",
+      "bytes": 559,
+      "gzip": 332
+    },
+    {
+      "n": "assets/duelos-jEfmiH7-.js",
+      "bytes": 546,
+      "gzip": 371
+    },
+    {
+      "n": "cond/inconsciente.svg",
+      "bytes": 543,
+      "gzip": 330
+    },
+    {
+      "n": "auras-fundo.html",
+      "bytes": 527,
+      "gzip": 279
+    },
+    {
+      "n": "acao/alvo.svg",
+      "bytes": 465,
+      "gzip": 202
+    },
+    {
+      "n": "acao/magia.svg",
+      "bytes": 446,
+      "gzip": 197
+    },
+    {
+      "n": "acao/concentracao.svg",
+      "bytes": 436,
+      "gzip": 219
+    },
+    {
+      "n": "acao/auras.svg",
+      "bytes": 435,
+      "gzip": 234
+    },
+    {
+      "n": "icone.svg",
+      "bytes": 420,
+      "gzip": 243
+    },
+    {
+      "n": "acao/livre.svg",
+      "bytes": 412,
+      "gzip": 221
+    },
+    {
+      "n": "acao/cura.svg",
+      "bytes": 374,
+      "gzip": 210
+    },
+    {
+      "n": "acao/circulo.svg",
+      "bytes": 370,
+      "gzip": 196
+    },
+    {
+      "n": "acao/iniciativa-cor.svg",
+      "bytes": 368,
+      "gzip": 220
+    },
+    {
+      "n": "acao/agarrao.svg",
+      "bytes": 364,
+      "gzip": 173
+    },
+    {
+      "n": "assets/iniciativa-BOWjkA0z.js",
+      "bytes": 346,
+      "gzip": 260
+    },
+    {
+      "n": "assets/mira-D392efZS.js",
+      "bytes": 344,
+      "gzip": 261
+    },
+    {
+      "n": "acao/explosao.svg",
+      "bytes": 340,
+      "gzip": 222
+    },
+    {
+      "n": "acao/iniciativa.svg",
+      "bytes": 313,
+      "gzip": 191
+    },
+    {
+      "n": "acao/caminhar.svg",
+      "bytes": 294,
+      "gzip": 210
+    },
+    {
+      "n": "acao/emanacao.svg",
+      "bytes": 281,
+      "gzip": 188
+    },
+    {
+      "n": "acao/quadrado.svg",
+      "bytes": 278,
+      "gzip": 194
+    },
+    {
+      "n": "acao/reta.svg",
+      "bytes": 272,
+      "gzip": 193
+    },
+    {
+      "n": "acao/cone.svg",
+      "bytes": 256,
+      "gzip": 195
+    },
+    {
+      "n": "acao/retangulo.svg",
+      "bytes": 250,
+      "gzip": 184
+    },
+    {
+      "n": "acao/protecao.svg",
+      "bytes": 235,
+      "gzip": 185
+    },
+    {
+      "n": "acao/regua.svg",
+      "bytes": 230,
+      "gzip": 186
+    },
+    {
+      "n": "acao/ataque.svg",
+      "bytes": 228,
+      "gzip": 180
+    },
+    {
+      "n": "acao/fortalecimento.svg",
+      "bytes": 217,
+      "gzip": 166
+    },
+    {
+      "n": "acao/enfraquecimento.svg",
+      "bytes": 216,
+      "gzip": 167
+    },
+    {
+      "n": "acao/limpar.svg",
+      "bytes": 211,
+      "gzip": 168
+    },
+    {
+      "n": "acao/olho.svg",
+      "bytes": 211,
+      "gzip": 172
+    },
+    {
+      "n": "acao/olho-fechado.svg",
+      "bytes": 209,
+      "gzip": 169
+    },
+    {
+      "n": "assets/relogio-worker-DyyiolNV.js",
+      "bytes": 101,
+      "gzip": 110
+    },
+    {
+      "n": "assets/pulso-vfx-D5nP74Zq.js",
+      "bytes": 98,
+      "gzip": 108
+    }
+  ]
+}
