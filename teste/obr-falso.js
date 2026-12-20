@@ -24,6 +24,8 @@ function api(chave, evento) {
       if (chave==='locais' && typeof f?.[0]==='object') E.lotesDiretos=(E.lotesDiretos||0)+1;
       const alvo = Array.isArray(f) && f.length && typeof f[0] === 'object' ? f.map(i => i.id) : f;
       const sel = filtra(E[chave], alvo), rascunho = copia(sel); fn(rascunho);
+      // Permite simular a perda ou a recusa de quadros sem tocar na cena compartilhada.
+      if (chave === 'locais' && E.filtrarQuadro?.(rascunho, rapido) === false) return;
       rascunho.forEach(d => { const i = E[chave].findIndex(x => x.id === d.id); if (i >= 0) E[chave][i] = { ...d, lastModified: new Date().toISOString() }; });
       if (chave === 'locais') E.atual++;
       emite(evento, copia(E[chave]));

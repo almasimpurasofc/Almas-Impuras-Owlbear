@@ -111,3 +111,6 @@ Em `src/fundo.js`, o Owlbear já transporta anexos pela posição. A assinatura 
 
 ### Versão ativa · retorno à 0.32.3
 A orientação de arraste da entrada anterior foi revertida junto com a 0.32.4. O teste movimento.cjs e o auxiliar moverToken pertencem somente à versão revertida. O simulador não reproduziu a piora informada pelo autor na mesa real.
+
+### Barras de PV, PM e recursos · 2026-12-20
+Após `npm run teste`, executar `node teste/transicao.cjs`. Validar o último quadro em envio normal e confirmar a transição somente depois de concluir a chamada ao SDK. Se falhar, repetir apenas o desenho local, nunca o comando que mudou a ficha. O retorno de um quadro anterior não deve encerrar a animação atual.

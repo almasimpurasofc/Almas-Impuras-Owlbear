@@ -675,9 +675,17 @@ function anima(p){
   return true;
 }
 async function moverBarras(){
-  const inicio=performance.now(), ids=[...anims.keys()];
+  const inicio=performance.now(), ids=[...anims.keys()], ciclo=cicloCena;
+  // O quadro definitivo usa o mesmo envio normal que os números. Se o
+  // prazo vencer dentro da fila de toque, concluir no próximo lote normal.
+  const rapido=ids.every(id=>{
+    const a=anims.get(id);
+    return !a.repetir && inicio-a.inicio<a.dur;
+  });
+  const enviados=[];
   try{
     if(ids.length)await quadroLocal(ids,itens=>{
+      if(ciclo!==cicloCena)return;
       const agora=performance.now();
       for(const x of itens){
         const a=anims.get(x.id);
@@ -688,15 +696,35 @@ async function moverBarras(){
         u.push(nivel(fr,k===1?fr:de,a.rastro ? .85*(1-k) : 0));
         if(a.primeiro){
           x.position=base.position;x.width=base.width;x.height=base.height;
-          desenhos.set(x.id,base);a.primeiro=false;
         }
         x.uniforms=u;
-        mostrado.set(x.id,fr);
-        if(k===1)anims.delete(x.id);
+        enviados.push({a,fr,u,fim:k===1&&!rapido});
       }
-    },true);
-  }catch(e){invalidarLocais();console.warn('[Almas Impuras] transição',e);}
-  finally{
+    },rapido);
+    // Não confirmar um envio recusado nem apagar uma transição mais nova.
+    for(const {a,fr,u,fim} of enviados){
+      const id=a.p.id;
+      if(anims.get(id)!==a)continue;
+      if(a.primeiro||fim)desenhos.set(id,{...a.base,uniforms:u});
+      a.primeiro=false;
+      a.repetir=false;
+      mostrado.set(id,fr);
+      if(fim)anims.delete(id);
+    }
+  }catch(e){
+    if(ciclo!==cicloCena)return;
+    for(const {a} of enviados){
+      const id=a.p.id;
+      if(anims.get(id)!==a)continue;
+      // Uma tentativa local. Não repetir o dano, a cura ou o gasto de mana.
+      if(!a.repetir){a.repetir=true;continue;}
+      anims.delete(id);
+      mostrado.delete(id);
+      vistos.set(id,null);
+    }
+    if(!enviados.length)invalidarLocais();
+    console.warn('[Almas Impuras] transição',e);
+  }finally{
     const passo=toque.matches?1:C.qual==='alta'?33:50;
     relogio=anims.size?setTimeout(moverBarras,Math.max(1,passo-(performance.now()-inicio))):null;
   }

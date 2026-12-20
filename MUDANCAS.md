@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## Correção de barras · Codex · codex/barras-0325 · 2026-12-20
+
+- Base 0.32.3 (`93f843a`). Captura com PV 17/24 e PM 19/52, mas arcos quase cheios. Reproduzida a divergência ao simular uma falha no primeiro envio ou descartar as atualizações rápidas. A captura sozinha não determina a causa na sala real.
+- Em `src/fundo.js`, o último quadro de cada barra agora usa a atualização normal. Só após o retorno do SDK são registrados o progresso e o término da transição. Uma falha permite uma nova tentativa local. Após dois erros consecutivos, o próximo evento revalida o desenho. Um retorno atrasado não encerra uma animação mais nova. Mantidos o shader, a curva, as durações, o rastro, o posicionamento, as permissões e os valores compartilhados. Nenhum comando de combate é repetido.
+- Teste reproduzível com `npm run teste` e `node teste/transicao.cjs`. A simulação em `teste/obr-falso.js` permite recusar o primeiro ou último quadro e descartar envios rápidos. Conferidos PV, PM, recurso extra, CA, alterações sucessivas e saldo zero com toque e mouse. Também verificados os três perfis gráficos, o processamento de alterações locais pelo SDK 3.1.0 com transporte simulado e o desenho em Skia por CPU (70,9% e 36,5% por amostragem). A execução de carga com 24 tokens terminou as 18 transições sem envios em repouso. Compilação de produção, 21 suítes Node e 301 verificações de ponta a ponta aprovadas.
+- Não foi possível testar em um celular físico ou na sala do autor. A otimização de movimento da versão revertida 0.32.4 continua fora desta correção.
+
 ## Retorno à 0.32.3 · Codex · main · 2026-12-20
 
 - O autor relatou piora acentuada após a publicação da 0.32.4 e pediu a reversão. Restaurados o código, os testes, os manifestos e a versão do pacote do backup `backup/antes-movimento-0.32.3-20261220` (`aa2948e`). Nenhuma mudança no aplicativo da Ficha.
