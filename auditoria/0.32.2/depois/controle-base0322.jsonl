@@ -1,0 +1,13 @@
+{"vez":1,"n":"Mãos Flamejantes","dt":1633.0999999996275,"envios":97,"residuos":0,"amostras":98,"hz":59.906126482206545,"p95":17.700000000186265,"max":19.40000000037253}
+{"vez":1,"n":"Lanças de Terra","dt":1753.4000000003725,"envios":104,"residuos":0,"amostras":105,"hz":59.9250936329588,"p95":17.299999999813735,"max":19.600000000558794}
+{"vez":1,"n":"Palma de Thenebris I","dt":1465.2999999998137,"envios":87,"residuos":0,"amostras":88,"hz":59.892606361023205,"p95":17.799999999813735,"max":20.700000000186265}
+{"vez":1,"n":"Palma de Thenebris II","dt":2103.2000000001863,"envios":125,"residuos":0,"amostras":126,"hz":59.943413417739016,"p95":17.59999999962747,"max":18.799999999813735}
+{"vez":1,"n":"Redirecionar Ataque I","dt":1179.7999999998137,"envios":70,"residuos":0,"amostras":71,"hz":59.9058622165169,"p95":17.600000000558794,"max":20}
+{"vez":1,"n":"Redirecionar Ataque II","dt":1686.699999999255,"envios":100,"residuos":0,"amostras":101,"hz":59.92688919520864,"p95":17.700000000186265,"max":18.799999999813735}
+{"vez":2,"n":"Mãos Flamejantes","dt":1637.4000000003725,"envios":97,"residuos":0,"amostras":98,"hz":59.90982644677075,"p95":18.40000000037253,"max":22.100000000558794}
+{"vez":2,"n":"Lanças de Terra","dt":1743.6000000005588,"envios":104,"residuos":0,"amostras":105,"hz":59.92164093110298,"p95":17.90000000037253,"max":19.200000000186265}
+{"vez":2,"n":"Palma de Thenebris I","dt":1470,"envios":87,"residuos":0,"amostras":88,"hz":59.929737549111145,"p95":18.699999999254942,"max":19.5}
+{"vez":2,"n":"Palma de Thenebris II","dt":2099.7000000001863,"envios":125,"residuos":0,"amostras":126,"hz":59.90893841361131,"p95":20.299999999813735,"max":21.09999999962747}
+{"vez":2,"n":"Redirecionar Ataque I","dt":1176.7999999998137,"envios":70,"residuos":0,"amostras":71,"hz":59.89048596852426,"p95":17.40000000037253,"max":19.09999999962747}
+{"vez":2,"n":"Redirecionar Ataque II","dt":1686.2000000001863,"envios":100,"residuos":0,"amostras":101,"hz":59.93048064243468,"p95":17.299999999813735,"max":19.699999999254942}
+{"antes":3541348,"depois":3853000,"erros":[]}

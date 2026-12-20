@@ -1,0 +1,6 @@
+{"caso":"semFicha","retorno":null}
+{"caso":"semVinculo","retorno":{"acrescimo":false,"subtotal":7,"final":7}}
+{"caso":"focoTexto","retorno":{"base":7,"foco":true,"primordial":"","elementos":["Fogo"]}}
+{"caso":"modSemValores","retorno":10}
+{"caso":"palmaAntiga","retorno":"Palma de Thenebris I"}
+{"caso":"redirecionarAntiga","retorno":"Redirecionar Ataque I"}

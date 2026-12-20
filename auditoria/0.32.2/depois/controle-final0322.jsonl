@@ -1,0 +1,13 @@
+{"vez":1,"n":"Mãos Flamejantes","dt":1626.9000000003725,"envios":97,"residuos":0,"amostras":98,"hz":59.91722774722199,"p95":17.5,"max":22.100000000558794}
+{"vez":1,"n":"Lanças de Terra","dt":1753.2000000001863,"envios":104,"residuos":0,"amostras":105,"hz":59.93545412635123,"p95":17,"max":19.5}
+{"vez":1,"n":"Palma de Thenebris I","dt":1467.7000000001863,"envios":87,"residuos":0,"amostras":88,"hz":59.99172527926412,"p95":17.5,"max":18.700000000186265}
+{"vez":1,"n":"Palma de Thenebris II","dt":2097.7000000001863,"envios":123,"residuos":0,"amostras":124,"hz":58.964525407478426,"p95":17.299999999813735,"max":51.90000000037253}
+{"vez":1,"n":"Redirecionar Ataque I","dt":1176.1000000005588,"envios":70,"residuos":0,"amostras":71,"hz":59.87511761180955,"p95":17.40000000037253,"max":19.100000000558794}
+{"vez":1,"n":"Redirecionar Ataque II","dt":1685.7000000001863,"envios":100,"residuos":0,"amostras":101,"hz":59.93407252022775,"p95":17.200000000186265,"max":19.799999999813735}
+{"vez":2,"n":"Mãos Flamejantes","dt":1636.8999999994412,"envios":97,"residuos":0,"amostras":98,"hz":59.94685124530148,"p95":17.700000000186265,"max":18.40000000037253}
+{"vez":2,"n":"Lanças de Terra","dt":1745.199999999255,"envios":104,"residuos":0,"amostras":105,"hz":59.92164093107082,"p95":17.299999999813735,"max":18.800000000745058}
+{"vez":2,"n":"Palma de Thenebris I","dt":1462.4000000003725,"envios":87,"residuos":0,"amostras":88,"hz":59.92148219576657,"p95":17.5,"max":18.799999999813735}
+{"vez":2,"n":"Palma de Thenebris II","dt":2095.2000000001863,"envios":125,"residuos":0,"amostras":126,"hz":59.94053898534262,"p95":17.300000000745058,"max":18.700000000186265}
+{"vez":2,"n":"Redirecionar Ataque I","dt":1178.5,"envios":70,"residuos":0,"amostras":71,"hz":59.88536230642287,"p95":18,"max":19.5}
+{"vez":2,"n":"Redirecionar Ataque II","dt":1686.6000000005588,"envios":100,"residuos":0,"amostras":101,"hz":59.919707591847015,"p95":17.799999999813735,"max":19.700000000186265}
+{"antes":3554828,"depois":3876896,"erros":[]}

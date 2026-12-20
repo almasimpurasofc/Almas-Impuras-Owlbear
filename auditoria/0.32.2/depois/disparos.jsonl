@@ -1,0 +1,13 @@
+{"vez":1,"n":"Mãos Flamejantes","dt":1627.2000000001863,"envios":97,"residuos":0,"amostras":98,"hz":59.90982644680521,"p95":17.600000000558794,"max":26.40000000037253}
+{"vez":1,"n":"Lanças de Terra","dt":1744,"envios":104,"residuos":0,"amostras":105,"hz":59.93200023048196,"p95":18.799999999813735,"max":20.700000000186265}
+{"vez":1,"n":"Palma de Thenebris I","dt":1463.8999999994412,"envios":87,"residuos":0,"amostras":88,"hz":59.896729776247845,"p95":17.5,"max":18.5}
+{"vez":1,"n":"Palma de Thenebris II","dt":2103,"envios":125,"residuos":0,"amostras":126,"hz":59.934790947433115,"p95":17.299999999813735,"max":19.200000000186265}
+{"vez":1,"n":"Redirecionar Ataque I","dt":1184.5999999996275,"envios":70,"residuos":0,"amostras":71,"hz":59.98286203941731,"p95":17,"max":18.59999999962747}
+{"vez":1,"n":"Redirecionar Ataque II","dt":1686.3999999994412,"envios":100,"residuos":0,"amostras":101,"hz":59.916117435590174,"p95":17.800000000745058,"max":19.899999999441206}
+{"vez":2,"n":"Mãos Flamejantes","dt":1635.7000000001863,"envios":97,"residuos":0,"amostras":98,"hz":59.9320358356503,"p95":17.299999999813735,"max":18.40000000037253}
+{"vez":2,"n":"Lanças de Terra","dt":1741.7999999998137,"envios":104,"residuos":0,"amostras":105,"hz":59.9112852123011,"p95":17.299999999813735,"max":19.199999999254942}
+{"vez":2,"n":"Palma de Thenebris I","dt":1463.3999999994412,"envios":87,"residuos":0,"amostras":88,"hz":59.92560958806678,"p95":17.899999999441206,"max":19.300000000745058}
+{"vez":2,"n":"Palma de Thenebris II","dt":2091.300000000745,"envios":123,"residuos":0,"amostras":124,"hz":59.360069494726176,"p95":17.700000000186265,"max":40.5}
+{"vez":2,"n":"Redirecionar Ataque I","dt":1175.699999999255,"envios":68,"residuos":0,"amostras":69,"hz":58.671268334771355,"p95":18.40000000037253,"max":37.799999999813735}
+{"vez":2,"n":"Redirecionar Ataque II","dt":1686,"envios":100,"residuos":0,"amostras":101,"hz":59.88382537875184,"p95":17.799999999813735,"max":21.40000000037253}
+{"antes":3560524,"depois":3882712,"erros":[]}

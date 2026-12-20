@@ -1,6 +1,8 @@
 # Auditoria da extensão Almas Impuras para Owlbear Rodeo
 
-**20/12/2026 · Etapas 0 e 1 · Aguardando aprovação**
+**20/12/2026 · Etapas 0 e 1 · Registro da auditoria anterior às mudanças**
+
+[Resultados das otimizações aprovadas e como restaurar o backup](RESULTADO.md)
 
 A revisão cobre a versão **0.32.2** de [19a8cb7](https://github.com/almasimpurasofc/Almas-Impuras-Owlbear/commit/19a8cb7492be8196cbd489f9fe94a27a60e21a7a). O código executado pelos jogadores, o app da Ficha e a publicação permanecem como estavam. A [tag de backup](https://github.com/almasimpurasofc/Almas-Impuras-Owlbear/tree/backup/antes-auditoria-0.32.2-20261220) aponta para esse mesmo commit. Todo o material da auditoria fica fora do pacote.
 
