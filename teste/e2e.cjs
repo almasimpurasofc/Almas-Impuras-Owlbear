@@ -1318,8 +1318,12 @@ servidor.listen(0, async () => {
     confere('jogador sem controle não recebe botão no retrato', await p.locator('.ini-l .av[data-ia]').count() === 0);
     await p.close();
     /* 0.28.0: extensão Auras — painel no canto superior esquerdo (popover), aplica, atualiza e remove nos selecionados */
-    {
-      const pa = await pagina('/auras.html', { width: 340, height: 600 });
+    for(const grade of ['5ft','1.5m']) {
+      const pa = await pagina('/auras.html?toque=1&grade='+grade, { width: 340, height: 600 });
+      const alcances = await pa.locator('#alcances button').allTextContents();
+      confere('Auras: uma casa vale 1,5 m na grade '+grade,
+        alcances.join('|')==='1,5 m|3 m|4,5 m|6 m' && await pa.locator('#casas').inputValue()==='3' &&
+        await pa.locator('#unid').textContent()==='m · 2 casas');
       const aura = id => pa.evaluate(id => (window.__obr.itens.find(i => i.id === id).metadata || {})['br.almasimpuras/aura'] || null, id);
       await pa.evaluate(() => {
         const E = window.__obr, tok = (id, name) => ({ id, name, type: 'IMAGE', layer: 'CHARACTER', visible: true, locked: false, position: { x: 225, y: 225 }, scale: { x: 1, y: 1 },
@@ -1337,6 +1341,8 @@ servidor.listen(0, async () => {
       // um token com aura: o painel mostra a dele; alcance personalizado em metros vira casas
       await pa.evaluate(() => { const E = window.__obr; E.sel = ['ta']; E.ouv.player.forEach(f => f({ role: 'GM', id: 'eu', selection: E.sel })); });
       await espera(300);
+      confere('Auras: ao reabrir três casas exibem 4,5 m ('+grade+')',
+        await pa.locator('#casas').inputValue()==='4,5' && await pa.locator('#unid').textContent()==='m · 3 casas');
       const mostra = await pa.locator('[data-e=escudo]').getAttribute('aria-pressed') === 'true' && await pa.locator('#aplicar').innerText() === 'Atualizar aura';
       await pa.locator('[data-grupo=el]').click(); await pa.locator('[data-e=gelo]').click();
       await pa.locator('#casas').fill('7,5'); await pa.locator('#casas').press('Enter'); await pa.locator('#casas').blur();

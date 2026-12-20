@@ -25,7 +25,7 @@ export const EFEITOS = {
 };
 export const GRUPOS = [['el', 'Elementos'], ['outro', 'Outros efeitos']];
 export const FORMAS = [['circulo', 'Círculo'], ['quadrado', 'Quadrado']];
-export const ALCANCES = [1, 2, 3, 4];          // casas (1,5 m · 3 m · 4,5 m · 6 m na escala padrão)
+export const ALCANCES = [1, 2, 3, 4];          // casas (1,5 m · 3 m · 4,5 m · 6 m em qualquer cena)
 export const MAX_CASAS = 30;
 
 /* aura válida (o que vem da cena é conferido antes de desenhar) */

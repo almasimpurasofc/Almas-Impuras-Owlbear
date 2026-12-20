@@ -4,6 +4,11 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.32.2 · Auras em metros · Codex · main · 2026-12-20
+
+- O painel de Auras agora usa 1,5 m por casa nos quatro atalhos, na edição e ao reabrir a aura. A unidade da cena não altera o alcance. A extensão não muda a grade da sala. Os valores gravados continuam em casas e o desenho continua medido a partir da borda do token.
+- `src/auras-painel.js`, `auras.html`, `teste/obr-falso.js` e `teste/e2e.cjs`. Compilação e 18 suítes Node passaram. Executado o bloco de Auras no Chromium em 340 px com grades simuladas de 5 ft e 1,5 m, 13 verificações incluindo seleção, 7,5 m = 5 casas, remoção e prévia WebGL. Falta teste em sala real.
+
 ## 0.32.1 · Confirmação no teclado do celular · Codex · main · 2026-12-20
 
 - Em `src/painel.js`, os campos de PV, PM, CA, barras, usos e contadores solicitam Concluir ao teclado e conservam os sinais de ajuste. Em `src/ajuste.js`, Enter, tecla numérica e quebras de linha do teclado virtual tiram o foco. O único ponto de gravação continua sendo a saída do campo.

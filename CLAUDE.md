@@ -99,3 +99,6 @@ Ao terminar qualquer mudança, acrescente uma entrada em `MUDANCAS.md` (data, br
 
 ### 0.32.1 · Teclado do celular
 Nos campos ajustáveis preservar `enterkeyhint="done"` e o teclado de texto para digitar sinais. Em `src/ajuste.js` Enter e beforeinput causam blur. Gravar só no focusout, senão os teclados que emitem os dois eventos podem duplicar o ajuste. Teste manual no menu do token com PV −3, PM +2, Enter e depois reabrir.
+
+### 0.32.2 · Auras
+O alcance das auras é sempre 1,5 m por casa, qualquer que seja a unidade nativa da sala. Preservar o campo n em casas, inclusive meias casas personalizadas. Não converter de novo o valor de auras salvas.

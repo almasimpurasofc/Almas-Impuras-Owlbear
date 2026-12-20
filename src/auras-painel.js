@@ -6,14 +6,16 @@ import { AURA, EFEITOS, GRUPOS, FORMAS, ALCANCES, MAX_CASAS, auraDe, novaAura, p
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const tokenOk = t => t && ['CHARACTER', 'MOUNT', 'PROP'].includes(t.layer);
+// O alcance é salvo em casas. A unidade da régua nativa da cena pode ser ft.
+const METROS_POR_CASA = 1.5;
+const emMetros = casas => (casas * METROS_POR_CASA).toLocaleString('pt-BR');
 const PREF = 'ai-obr:aura-ultima';
 
 export function criaPainel(obr = OBR) {
   const lembra = (() => { try { return JSON.parse(localStorage.getItem(PREF) || 'null'); } catch { return null; } })() || {};
   const st = { e: Object.hasOwn(EFEITOS, lembra.e) ? lembra.e : 'fogo', f: lembra.f === 'quadrado' ? 'quadrado' : 'circulo', n: +lembra.n > 0 ? +lembra.n : 2,
-    grupo: 'el', sel: [], escala: { m: 1.5, u: 'm' }, aviso: '', papel: 'PLAYER' };
+    grupo: 'el', sel: [], aviso: '', papel: 'PLAYER' };
   st.grupo = EFEITOS[st.e][1];
-  const metros = n => (Math.round(n * st.escala.m * 10) / 10).toLocaleString('pt-BR') + ' ' + st.escala.u;
   const guarda = () => { try { localStorage.setItem(PREF, JSON.stringify({ e: st.e, f: st.f, n: st.n })); } catch { } };
 
   function desenha() {
@@ -25,10 +27,10 @@ export function criaPainel(obr = OBR) {
     $('#efeitos').innerHTML = Object.entries(EFEITOS).filter(([, v]) => v[1] === st.grupo).map(([id, [n, , , c1, c2, c3]]) =>
       `<button type="button" class="ef" data-e="${id}" aria-pressed="${st.e === id}" style="--c1:${c1};--c2:${c2};--c3:${c3}"><i></i><span>${esc(n)}</span></button>`).join('');
     $('#formas').innerHTML = FORMAS.map(([f, n]) => `<button type="button" data-f="${f}" aria-pressed="${st.f === f}"><i class="fm ${f}"></i>${n}</button>`).join('');
-    $('#alcances').innerHTML = ALCANCES.map(n => `<button type="button" data-n="${n}" aria-pressed="${st.n === n}">${metros(n)}</button>`).join('');
+    $('#alcances').innerHTML = ALCANCES.map(n => `<button type="button" data-n="${n}" aria-pressed="${st.n === n}">${emMetros(n)} m</button>`).join('');
     const campo = $('#casas');
-    if (document.activeElement !== campo) campo.value = String(st.n * st.escala.m).replace('.', ',');
-    $('#unid').textContent = st.escala.u + ' · ' + st.n.toLocaleString('pt-BR') + (st.n === 1 ? ' casa' : ' casas');
+    if (document.activeElement !== campo) campo.value = emMetros(st.n);
+    $('#unid').textContent = 'm · ' + st.n.toLocaleString('pt-BR') + (st.n === 1 ? ' casa' : ' casas');
     const atualiza = sel.length && comAura.length === sel.length;
     $('#aplicar').textContent = atualiza ? 'Atualizar aura' : 'Aplicar aura';
     $('#aplicar').disabled = !sel.length;
@@ -85,8 +87,8 @@ export function criaPainel(obr = OBR) {
   });
   $('#casas').addEventListener('change', ev => {
     const m = Number(String(ev.target.value).replace(',', '.'));
-    if (!(m > 0)) { st.aviso = 'Informe o alcance em ' + st.escala.u + '.'; return desenha(); }
-    st.n = Math.min(MAX_CASAS, Math.max(0.5, Math.round(m / st.escala.m * 2) / 2));
+    if (!Number.isFinite(m) || m <= 0) { st.aviso = 'Informe o alcance em metros.'; return desenha(); }
+    st.n = Math.min(MAX_CASAS, Math.max(0.5, Math.round(m / METROS_POR_CASA * 2) / 2));
     st.aviso = ''; guarda(); desenha();
   });
 
@@ -95,7 +97,6 @@ export function criaPainel(obr = OBR) {
     st, desenha, leSelecao, aplicar, remover,
     async inicia() {
       st.papel = await obr.player.getRole().catch(() => 'PLAYER');
-      try { const e = await obr.scene.grid.getScale(); if (e && e.parsed && e.parsed.multiplier > 0) st.escala = { m: e.parsed.multiplier, u: e.parsed.unit || 'm' }; } catch { }
       desenha();
       obr.player.onChange(p => leSelecao(p.selection || []));
       obr.scene.items.onChange(itens => {

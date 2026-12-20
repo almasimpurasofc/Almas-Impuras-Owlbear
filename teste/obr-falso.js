@@ -55,7 +55,9 @@ const OBR = {
   scene: {
     async isReady() { return true; }, onReadyChange: f => ouve('pronta', f),
     grid: { async getDpi() { return E.dpi; }, onChange: f => ouve('grade', f),
-      async getScale() { return { raw: '1.5m', parsed: { multiplier: 1.5, unit: 'm', digits: 1 } }; },
+      async getScale() {
+        if (new URLSearchParams(location.search).get('grade') === '5ft') return {raw:'5ft', parsed:{multiplier:5,unit:'ft',digits:0}};
+        return { raw: '1.5m', parsed: { multiplier: 1.5, unit: 'm', digits: 1 } }; },
       async getDistance(a, b) { return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) / E.dpi; } },
     items: api('itens', 'itens'), local: api('locais', 'locais'),
     async getMetadata() { return copia(E.cena); }, async setMetadata(u) { Object.assign(E.cena, copia(u)); for (const k in u) if (u[k] === undefined) delete E.cena[k]; emite('cena', copia(E.cena)); },
