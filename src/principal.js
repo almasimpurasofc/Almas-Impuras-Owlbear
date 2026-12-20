@@ -14,7 +14,7 @@ import { FERR_AREA, modoArea, ESCOLHA, escolha, apagaArea, itensArea } from './f
 import { ELEMENTOS } from './comum.js';
 
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+import { esc } from './html.js';
 let aba = 'pers', papel = 'PLAYER', eu = '', painel = null, escolhido = null;
 
 function abas() {
@@ -146,6 +146,10 @@ async function mestre() {
 const corEl = el => (ELEMENTOS.find(e => e[0] === el) || [, '#b48cff'])[1];
 let ultimaLista='',selecaoMagias=[],pedidoMagias=0,jogadoresMagias=[],lendoMagias=false,pendenteMagias;
 const catalogo=BIBLIOTECA.filter(e=>e.c==='Magia').map(e=>MAGIAS.find(a=>a.n===e.n)||e);
+const nrm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const nomesCatalogo=catalogo.map(m=>nrm(m.n));
+const porForma=new Map(FORMAS.map(f=>[f.id,MAGIAS.filter(m=>m.f===f.id)]));
+const pessoais=catalogo.filter(m=>!m.f);
 async function magias(itens) {
   const box = $('#magias'); if (!box) return;
   const e=escolha(), evento=!!itens;
@@ -174,15 +178,14 @@ async function magias(itens) {
   const jogadores=jogadoresMagias;
   ultimaLista=chave;
   const nomes=new Map([[eu,'você'],...jogadores.map(p=>[p.id,p.name])]);
-  const nrm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const conhecidas=new Set((fp?.app.mag||[]).map(n=>nrm(nomeAtual(n))));
-  const doPers=catalogo.filter(m=>conhecidas.has(nrm(m.n)));
+  const doPers=catalogo.filter((m,i)=>conhecidas.has(nomesCatalogo[i]));
   const botao = m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${m.f?rotuloForma(m.f,m.t):esc(m.d)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`;
-  const grupo = f => MAGIAS.filter(m => m.f === f.id).map(m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${m.f?rotuloForma(m.f,m.t):esc(m.d)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`).join('');
+  const grupo = f => porForma.get(f.id).map(botao).join('');
   box.innerHTML = `<p class="nt">Escolha a magia, toque no conjurador e indique os alvos ou a área. Confira o gasto de PM antes de confirmar.</p>
     ${doPers.length ? `<h3>De ${esc(fp.app.n)}</h3><p class="nt dica">Magias que o personagem conhece (ficha do app).</p><div class="mgs">${doPers.map(botao).join('')}</div>` : ''}
-    ${FORMAS.map(f => MAGIAS.some(m => m.f === f.id) ? `<h3>${f.n}</h3><p class="nt dica">${f.d}</p><div class="mgs">${grupo(f)}</div>` : '').join('')}
-    <h3>Magias pessoais e de alvo</h3><div class="mgs">${catalogo.filter(m=>!m.f).map(botao).join('')}</div>
+    ${FORMAS.map(f => porForma.get(f.id).length ? `<h3>${f.n}</h3><p class="nt dica">${f.d}</p><div class="mgs">${grupo(f)}</div>` : '').join('')}
+    <h3>Magias pessoais e de alvo</h3><div class="mgs">${pessoais.map(botao).join('')}</div>
     <h3>Opções de área livre</h3>${(() => { const o = opcoes(), sg = (k, l) => `<div class="seg">${l.map(([v, n]) => `<button data-op="${k}:${v}" class="${String(o[k]) === v ? 'on' : ''}">${n}</button>`).join('')}</div>`;
       return '<p class="nt">Terreno para novas áreas livres</p>'+sg('terreno', [['normal','Normal'],['natural','Difícil natural'],['dificil','Difícil mágico']])+'<p class="nt">A régua considera as casas da área. Guardião do Refúgio ignora apenas a dificuldade natural.</p>'+sg('dur', [['pers', 'Persistente'], ['temp', 'Temporária']]) + sg('pres', [['fixa', 'Fixa no cenário'], ['presa', 'Presa ao conjurador']]) + sg('man', [['false', 'Medidas do livro'], ['true', 'Medidas à mão']])
         + (o.man ? `<div class="opm">${[['t', 'Tamanho (m)'], ['l', 'Largura (m)'], ['ab', 'Abertura do cone (°)'], ['al', 'Alcance (m)']].map(([k, n]) => `<label>${n}<input type="text" autocomplete="off" data-num min="0" step="${k === 'ab' ? 15 : 1.5}" data-opn="${k}" value="${o[k] || ''}" placeholder="${k === 'ab' ? 'livro' : k === 'al' ? '—' : ''}"></label>`).join('')}</div>` : '')

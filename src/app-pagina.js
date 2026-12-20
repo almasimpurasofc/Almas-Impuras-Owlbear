@@ -4,7 +4,7 @@ import { META, ID, fichaDe, FICHA_PADRAO, podeVincular, SINC } from './comum.js'
 import { tipoFicha, leTexto, nomeFicha, classes, paraToken, conta, entra, sai, leConta, fichasConta, exportaJSON, gravaConta, doToken, SITE_APP } from './app-ficha.js';
 
 const $ = s => document.querySelector(s), el = $('#app');
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+import { esc } from './html.js';
 const tokId = new URLSearchParams(location.search).get('tok');
 export const JANELA_APP = ID + '/app';
 let item = null, papel = 'PLAYER', eu = '', escolha = null, msg = '', ocupado = false, usaNome = true;

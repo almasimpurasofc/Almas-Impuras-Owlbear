@@ -4,6 +4,11 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.32.2 · Otimizações · Codex · codex/otimizacoes-owlbear-0322 · 2026-12-20
+
+- Preparação. Backup remoto `backup/antes-otimizacoes-0.32.2-20261220` em `c4099b8`, com os mesmos fontes de produção de `19a8cb7` e a auditoria. Cópia integral do histórico verificada com `git bundle verify`.
+- A1–A3 e B5. Percurso direto dos prazos, custo serializado uma vez por confirmação, índices apenas do catálogo estático e reutilização do escape e dos botões idênticos. Build, 18 suítes, regras e sequências iguais à base. Interface ainda a comparar no navegador.
+
 ## 0.32.2 · Auditoria final · Codex · codex/auditoria-0.32.2 · 2026-12-20
 
 - Etapa 0. Tag de backup `backup/antes-auditoria-0.32.2-20261220` em `19a8cb7`. [Linha de base](auditoria/0.32.2/REPRODUZIR.md) com cinco telas, 427 amostras de 61 magias, perfis de carga e resultados de mana, PV, CA, bônus e CD. Build, 18 suítes Node e 301 verificações em Chromium passaram. Na repetição, variaram 18 pixels da borda do bloqueio de PM.

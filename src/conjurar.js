@@ -504,14 +504,14 @@ export function instalarMira(ctx){
         if(!autorizado(t))return;
         const atual=fichaDe(t),mudancas={};
         if(magia){
-          s.saldo=Number(atual.pm);
-          const custo=dadosCusto(e,atual,s.op);
-          if(pagamento.referencia!==JSON.stringify(custo)||JSON.stringify(custo)!==JSON.stringify(s.custo)){
+          const saldo=Number(atual.pm);
+          s.saldo=saldo;
+          const custo=dadosCusto(e,atual,s.op), referencia=JSON.stringify(custo);
+          if(pagamento.referencia!==referencia||referencia!==JSON.stringify(s.custo)){
             s.custo=custo;erro='O foco ou a mana mudou. Confira o custo.';return;
           }
           const gasto=calcular(custo,pagamento.ajuste,pagamento.manual);
           if(!gasto){erro='Confira o elemento e o ajuste.';return;}
-          const saldo=Number(atual.pm);
           if(!Number.isFinite(saldo)||saldo<gasto.final){erro='PM insuficientes para lançar a magia.';return;}
           mudancas.pm=saldo-gasto.final;
         }

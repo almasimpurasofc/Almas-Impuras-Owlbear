@@ -25,7 +25,7 @@ import { AURA_EL, ligaSurto, tiraSurto } from './aura.js';
 import { TIPOS, BIBLIOTECA, efeitoDe, tipoDe, coresEfx, EFX } from './efeitos.js';
 import { habDe, disponiveis, opcionais, maxDe, durAuto, durManual, durDe, rodadasEfeito, limiteAuto, visual, nomeEfx, sincHab, descansa, passoResil, niveis, mods, DIVINDADES, KATAS, divDe, divPossiveis, deusesApp, magDiv } from './habilidades.js';
 
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+import { esc } from './html.js';
 const pct = (v, m) => m > 0 ? Math.max(0, Math.min(100, v / m * 100)) : 0;
 const relogio = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const hora = t => relogio.format(new Date(t));
@@ -429,16 +429,22 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       <button ${x.attrs} style="--c:${x.cor}"><i></i><b>${esc(x.n)}</b><small>${esc(x.sub)}</small></button>
       <button class="fav${on ? ' on' : ''}" data-fav="${esc(x.k)}" aria-pressed="${on}" aria-label="${on ? 'Tirar dos favoritos' : 'Favoritar'} ${esc(x.n)}">★</button>${x.extra || ''}</div>`;
   }
+  let classesBib;
+  const buscasBib = new Map();
+  function buscaBib(e) {
+    if (!buscasBib.has(e)) buscasBib.set(e, chave(e, e.c));
+    return buscasBib.get(e);
+  }
   function biblioteca(f) {
     const fv = favs(), pr = presets(), cor = el => coresEfx(el, f.mana)[0];
     const itens = [
       ...BIBLIOTECA.filter(e => conhecida(f, e.n)).map(e => ({ k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: cor(e.el), n: e.n, sub: (e.c === 'Magia' || e.c === 'Talento' ? '' : e.c + ' · ') + tipoDe(e.k).n + (e.cont ? ' · contínuo' : ''),
-        g: e.c === 'Magia' ? 'magia' : e.c === 'Talento' ? 'talento' : 'classe', c: e.c, el: e.el || '', v: e.c === 'Magia' && !e.el, busca: chave(e, e.c) })),
+        g: e.c === 'Magia' ? 'magia' : e.c === 'Talento' ? 'talento' : 'classe', c: e.c, el: e.el || '', v: e.c === 'Magia' && !e.el, busca: buscaBib(e) })),
       ...TIPOS.map(t => ({ k: 't:' + t.id, attrs: `data-eft="${t.id}"`, cor: cor(''), n: t.n, sub: 'Genérico · ' + t.d, g: 'gen', el: '', busca: semAcento(t.n + ' generico ' + t.d) })),
       ...pr.map(p => ({ k: 'p:' + p.id, attrs: `data-efp="${esc(p.id)}"`, cor: cor(p.el), n: p.n, sub: 'Criado por mim · ' + tipoDe(p.k).n + (p.cont ? ' · contínuo' + (p.r ? ', ' + p.r + ' rod.' : '') : ''), g: 'criado', el: p.el || '',
         busca: semAcento([p.n, 'criado', p.el, tipoDe(p.k).n].join(' ')), extra: `<button class="efx-apaga" data-efpx="${esc(p.id)}" aria-label="Apagar ${esc(p.n)}">✕</button>` }))
     ].sort((a, b) => fv.includes(b.k) - fv.includes(a.k));
-    const classes = [...new Set(BIBLIOTECA.filter(e => e.c !== 'Magia' && e.c !== 'Talento').map(e => e.c))];
+    const classes = classesBib ??= [...new Set(BIBLIOTECA.filter(e => e.c !== 'Magia' && e.c !== 'Talento').map(e => e.c))];
     const elementos = [...new Set([...ELEMENTOS.map(e => e[0]), ...itens.map(x => x.el).filter(x => x && !/^dv/.test(x))])];
     const op = (v, t, atual) => `<option value="${esc(v)}" ${atual === v ? 'selected' : ''}>${esc(t)}</option>`;
     return `<div class="seg bib-abas"><button data-bab="fav" class="${bib.aba === 'fav' ? 'on' : ''}">★ Favoritos${fv.length ? ` <i>${fv.length}</i>` : ''}</button><button data-bab="todos" class="${bib.aba === 'todos' ? 'on' : ''}">Todos</button></div>

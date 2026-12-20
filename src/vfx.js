@@ -47,6 +47,15 @@ half4 luz(float halo,float nucleo){
 // para os patches, evitando buscar o shader inteiro a cada quadro.
 const vivos=new Set(), filas=new Map();
 const passo=1000/60;
+function menorPrazo(itens){
+  let prazo=Infinity;
+  for(const v of itens)prazo=Math.min(prazo,v.proximo);
+  return prazo;
+}
+function temReserva(itens){
+  for(const v of itens)if(v.reserva)return true;
+  return false;
+}
 // Alguns celulares suspendem tanto o rAF como os timers encadeados do
 // iframe. Um pulso independente pode acordar a MESMA fila se ela atrasar.
 function proteger(fila){
@@ -56,12 +65,14 @@ function proteger(fila){
     fila.pulso=pulso;
     function armar(){
       if(fila.pulso!==pulso)return;
-      const prazo=Math.min(...Array.from(fila.itens,v=>v.proximo));
+      const prazo=menorPrazo(fila.itens);
       pulso.postMessage(Math.max(passo,prazo-performance.now()+2));
     }
     pulso.onmessage=()=>{
       if(fila.pulso!==pulso)return;
-      if(!fila.ocupada&&Array.from(fila.itens).some(v=>v.proximo<=performance.now()))quadro(fila);
+      if(!fila.ocupada)for(const v of fila.itens){
+        if(v.proximo<=performance.now()){quadro(fila);break;}
+      }
       armar();
     };
     pulso.onerror=()=>pulso.terminate();
@@ -70,7 +81,7 @@ function proteger(fila){
 }
 function agendar(fila){
   if(fila.ocupada||fila.timer!=null||!fila.itens.size)return;
-  const espera=Math.min(...Array.from(fila.itens,v=>v.proximo))-performance.now();
+  const espera=menorPrazo(fila.itens)-performance.now();
   // Se o SDK devolveu o lote depois do prazo, já podemos enviar a fase
   // atual. Esperar outro rAF aqui ampliaria a pausa no quadro mais caro.
   if(espera<=0)return void quadro(fila);
@@ -163,7 +174,7 @@ export async function reproduzirLote(local,partes,ms,leve,sinal,sustentar){
       vivos.delete(v);
       fila?.itens.delete(v);
     }
-    if(fila?.pulso&&!Array.from(fila.itens).some(v=>v.reserva)){
+    if(fila?.pulso&&!temReserva(fila.itens)){
       fila.pulso.terminate();
       fila.pulso=null;
     }
