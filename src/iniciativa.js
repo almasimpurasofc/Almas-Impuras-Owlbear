@@ -83,7 +83,7 @@ export async function comecaTurno(tok) {
   try {
     await OBR.scene.items.updateItems([tok], d => d.forEach(x => {
       let f = { ...FICHA_PADRAO(), ...x.metadata[META] };
-      if ((f.temporarios.some(e=>e.valores.regen>0)||(f.efx||[]).some(e=>!e.dirigido&&e.n==='Cura Acelerada')) && f.pv<f.pvm) {
+      if ((f.temporarios.some(e=>e.valores?.regen>0)||(f.efx||[]).some(e=>!e.dirigido&&e.n==='Cura Acelerada')) && f.pv<f.pvm) {
         f.pv = Math.min(f.pvm, (Number(f.pv) || 0) + 1); if (f.pv > 0) f.morte = null;
         f.hist = [{ t: Date.now(), u: '', txt: 'Cura Acelerada: +1 PV no início do turno', m: [] }, ...(f.hist || [])].slice(0, 15);
         avisos.push(['+1 PV', '#7fd8ff']);

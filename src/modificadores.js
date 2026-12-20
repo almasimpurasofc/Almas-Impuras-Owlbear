@@ -78,10 +78,11 @@ export function incluir(lista,e) {
 }
 export const nivelTotal=f=>f.app?.cls?f.app.cls.split('/').reduce((s,p)=>s+Number(p.trim().match(/\d+$/)?.[0]||1),0):Math.max(0,f.baseManual?.nivel||0);
 export const efeitos=f=>[...(f.temporarios||[]),...automaticos(f)];
-const saldo=e=>Math.max(0,(e.valores.pvt||0)-(e.gastos||0));
+const saldo=e=>Math.max(0,(e.valores?.pvt||0)-(e.gastos||0));
 export function totais(f){
   const v={},atr={},md={},delta={},d=f.app?.dados||{},t=f.app?.tot||{};
   for(const e of efeitos(f)){
+    if(!e?.valores)continue;
     for(const [k,b] of Object.entries(e.valores)){
       if(!Object.hasOwn(CAMPOS,k))continue;
       v[k]=(v[k]||0)+(k==='pvt'&&b>0?saldo(e):Number(b));
@@ -140,7 +141,7 @@ export function atualizar(f,r,daConta=false){
       gasto-=n;
       return n?{...e,gastos:(e.gastos||0)+n}:e;
     });
-    r.temporarios=g.temporarios=g.temporarios.filter(e=>e.n!=='Segredo Viçoso'||!e.fonte||saldo(e)>0);
+    r.temporarios=g.temporarios=g.temporarios.filter(e=>!e.valores||e.n!=='Segredo Viçoso'||!e.fonte||saldo(e)>0);
     base.pvt=Math.max(0,base.pvt-gasto);
   }
   const {ajuste}=totais(g);
@@ -190,6 +191,7 @@ export function visuais(f){
   const escolhas=f.visualMod||{},extras=[],elementais=[],substituir=new Set();
   let positivo=false,negativo=false,curaVisual=false,barreiraVisual='';
   for(const e of efeitos(f)){
+    if(!e?.valores)continue;
     for(const [campo,v] of Object.entries(e.valores)){
       if(v>0&&(campo!=='pvt'||saldo(e)>0))positivo=true;
       if(v<0)negativo=true;
