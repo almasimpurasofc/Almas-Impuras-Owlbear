@@ -188,14 +188,16 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     });
   }
   function duelosVisiveis(itens){
-    return itens.map(t=>{
-      if(!t.visible&&papel!=='GM')return '';
+    let html='';
+    for(const t of itens){
+      if(!t.visible&&papel!=='GM')continue;
       const ef=t.metadata?.[META]?.efx?.find(e=>e.hab==='ketto'&&(t.id===tokId||e.alvos?.includes(tokId)));
-      if(!ef)return '';
+      if(!ef)continue;
       const outro=t.id===tokId?itens.find(i=>i.id===ef.alvos?.[0]&&(i.visible||papel==='GM'))?.name:t.name;
       const v=bonusDuelo(niveis(t.metadata[META]).samurai);
-      return `<p class="nt"><b>Kettō</b> · Ataque e dano +${v} contra ${esc(outro||'o adversário')} e −${v} contra os demais.</p>`;
-    }).join('');
+      html+=`<p class="nt"><b>Kettō</b> · Ataque e dano +${v} contra ${esc(outro||'o adversário')} e −${v} contra os demais.</p>`;
+    }
+    return html;
   }
   /* linha do menu: um botão por habilidade (toque = usar; liga/desliga acende) */
   function habLinha(f, pode) {

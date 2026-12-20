@@ -8,6 +8,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 - Preparação. Backup remoto `backup/antes-otimizacoes-0.32.2-20261220` em `c4099b8`, com os mesmos fontes de produção de `19a8cb7` e a auditoria. Cópia integral do histórico verificada com `git bundle verify`.
 - A1–A3 e B5. Percurso direto dos prazos, custo serializado uma vez por confirmação, índices apenas do catálogo estático e reutilização do escape e dos botões idênticos. Build, 18 suítes, regras e sequências iguais à base. Interface ainda a comparar no navegador.
+- B1 e B2. Uma ficha por item da lista e mapas sem vetores intermediários. Ignorar antes da consulta apenas o aviso de mira sustentada já descartado. Sem cache de permissões nem fusão de leituras da cena. Compilação, 18 suítes e comparações de regras e sequências passaram. Validação em sala real pendente.
 
 ## 0.32.2 · Auditoria final · Codex · codex/auditoria-0.32.2 · 2026-12-20
 

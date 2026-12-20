@@ -47,16 +47,16 @@ let regrasLista;
 async function lista(itens) {
   const box = $('#tokens'); if (!box || (!itens && !(await OBR.scene.isReady()))) { if (box) box.innerHTML = ''; return; }
   const sala = regrasLista??=salaDe(await OBR.room.getMetadata());
-  const its = (itens || await OBR.scene.items.getItems(i => i.metadata?.[META])).filter(i => {
-    if (!i.metadata?.[META]) return;
-    const f = fichaDe(i); return papel === 'GM' || (i.visible && (podeEditar(i, f, papel, eu) || visao(i, f, papel, sala) !== 'nada'));
-  });
-  // Preservar a faixa de tokens e sua rolagem quando só a largura muda.
-  const linhas=its.map(i=>{
+  const its = itens || await OBR.scene.items.getItems(i => i.metadata?.[META]);
+  const linhas=[];
+  for(const i of its){
+    if (!i.metadata?.[META]) continue;
     const f=fichaDe(i);
+    if (!(papel === 'GM' || (i.visible && (podeEditar(i, f, papel, eu) || visao(i, f, papel, sala) !== 'nada')))) continue;
     const largura=k=>pctLista(f[k],f[k+'m']);
-    return {id:i.id,nome:i.name||'Token',pv:largura('pv'),pm:vePm(i,f,papel,sala,eu)?largura('pm'):null};
-  });
+    linhas.push({id:i.id,nome:i.name||'Token',pv:largura('pv'),pm:vePm(i,f,papel,sala,eu)?largura('pm'):null});
+  }
+  // Preservar a faixa de tokens e sua rolagem quando só a largura muda.
   const botoes=box.children;
   if (linhas.length && linhas.length===botoes.length && linhas.every((l,i)=>{
     const b=botoes[i];

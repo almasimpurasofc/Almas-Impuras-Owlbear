@@ -59,7 +59,8 @@ let planos = new Map();
 function planeja(tokens, todos, fichas) {
   const proximos = new Map();
   const out = [], eu = OBR.player.id;
-  const visiveis = new Map(todos.filter(t=>t.visible||papel==='GM').map(t=>[t.id,t])), indices=new Map();
+  const visiveis = new Map(), indices=new Map();
+  for(const t of todos)if(t.visible||papel==='GM')visiveis.set(t.id,t);
   for (const t of tokens) {
     const f = fichas.get(t.id), v = visao(t, f, papel, sala);
     if (v === 'nada') continue;
@@ -507,7 +508,8 @@ async function reconcilia(itens) {
       const tokens = todos.filter(ativo);
       const recebidos=sincronizarDestinos(OBR,tokens,papel);
       if(recebidos)await recebidos;
-      const fichas=new Map(tokens.map(t=>[t.id,fichaDe(t)]));
+      const fichas=new Map();
+      for(const t of tokens)fichas.set(t.id,fichaDe(t));
       blocosRegua = todos.filter(t => (t.visible || papel === 'GM') && (t.layer !== 'PROP' || ativo(t))).map(t => {
         const f=fichas.get(t.id);
         return { ...blocoToken(t,dpi), token:t, id:t.id, z:f && visao(t,f,papel,sala)!=='nada' ? altura(f) : 0 };
@@ -516,7 +518,8 @@ async function reconcilia(itens) {
       areaItens = lista.filter(area);
       mapaTerreno=terreno([...tokens,...areaItens],dpi,papel==='GM');
       flutua(tokens,fichas);
-      const plano = planeja(tokens, todos,fichas), quer = new Map(plano.map(p => [p.id, p]));
+      const plano = planeja(tokens, todos,fichas), quer = new Map();
+      for(const p of plano)quer.set(p.id,p);
       // O filtro por função do SDK transfere TODOS os itens locais. Ler só
       // ao entrar, mudar estrutura/configuração ou recuperar de uma falha.
       if (!prontoLocal || !atuais) {
@@ -772,11 +775,12 @@ OBR.onReady(async () => {
   /* efeitos instantâneos de magias e habilidades (efeitos.js): tocam uma vez em cada aparelho */
   OBR.broadcast.onMessage(EFX, async ({ data }) => {
     if (!data || !data.tok || C.efxv === false) return;
+    // A ficha já dispara estes efeitos. O aviso duplicado não usa a origem.
+    if(data.mira&&sustentado(data.n)&&data.r>0&&!data.lamina)return;
     const t = (await OBR.scene.items.getItems([data.tok]))[0]; if (!t) return;
     const f = fichaDe(t); if (f && visao(t, f, papel, sala) === 'nada') return;
     if (!t.visible && papel !== 'GM') return;
     if(data.mira){
-      if(sustentado(data.n)&&data.r>0&&!data.lamina)return;
       const ids=Array.isArray(data.alvos)?data.alvos.filter(x=>typeof x==='string').slice(0,64):[];
       if(data.n==='Flecha de Sangue'&&typeof data.ferido==='string')ids.push(data.ferido);
       const ts=ids.length?await OBR.scene.items.getItems([...new Set(ids)]):[];
