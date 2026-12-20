@@ -4,6 +4,11 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## Retorno à 0.32.3 · Codex · main · 2026-12-20
+
+- O autor relatou piora acentuada após a publicação da 0.32.4 e pediu a reversão. Restaurados o código, os testes, os manifestos e a versão do pacote do backup `backup/antes-movimento-0.32.3-20261220` (`aa2948e`). Nenhuma mudança no aplicativo da Ficha.
+- Conferência integral contra o backup, com diferenças apenas em CLAUDE.md e MUDANCAS.md. Compilação, 21 suítes, testes numéricos e três manifestos aprovados. Sem validação em aparelho físico. A causa da piora permanece em aberto.
+
 ## 0.32.4 · Arraste de tokens com efeitos · Codex · main · 2026-12-20
 
 - Publicação autorizada após os testes automatizados da candidata `81a1f14`. Versão atualizada nos três manifestos, no módulo comum e nos arquivos do pacote.

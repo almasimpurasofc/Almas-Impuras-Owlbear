@@ -570,7 +570,7 @@ servidor.listen(0, async () => {
       const menuTerra=p.frameLocator('#menu'),botao=menuTerra.locator('[data-lamina]');
       const acao=async()=>{await botao.click({timeout:3200});await custoUI.locator('#ok').waitFor({timeout:3200});await espera(160);};
       const danca=async()=>(await ficha(p,'t1')).efx?.find(e=>e.n==='Dança das Lâminas');
-      const moverTerra=async pos=>{await p.evaluate(pos=>window.__obr.moverToken(window.__obr.itens[1],pos),pos);await emite(p,'itens');await espera(260);};
+      const moverTerra=async pos=>{await p.evaluate(pos=>window.__obr.itens[1].position=pos,pos);await emite(p,'itens');await espera(260);};
       const alvoTerra=await p.evaluate(()=>window.__obr.itens[1].position);
       await iniciar('Dança das Lâminas');await fimMira('ok');await espera(350);
       const orbita=()=>p.evaluate(()=>window.__obr.locais.find(x=>x.id.startsWith('t1:conj:')&&x.id.endsWith(':terra'))?.uniforms.find(u=>u.name==='saldo')?.value);

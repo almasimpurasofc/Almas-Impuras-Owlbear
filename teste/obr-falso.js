@@ -7,16 +7,6 @@ if (!T.__obr) T.__obr = {
   itens: [], locais: [], menus: [], avisos: [], ouv: {}, atual: 0, cena: {}, ferr: null, modos: {}, acoesF: {}, msgs: []
 };
 const E = T.__obr;
-// Transporte automático dos anexos locais pelo Owlbear durante o arraste.
-// Não chama updateItems da extensão. Escala e rotação são independentes.
-E.moverToken = (t, pos) => {
-  const dx = pos.x - t.position.x, dy = pos.y - t.position.y;
-  for (const a of E.locais) if (a.attachedTo === t.id && !a.disableAttachmentBehavior?.includes('POSITION')) {
-    a.position.x += dx;
-    a.position.y += dy;
-  }
-  t.position = pos;
-};
 const ouve = (k, f) => { (E.ouv[k] = E.ouv[k] || []).push(f); return () => { E.ouv[k] = E.ouv[k].filter(x => x !== f); }; };
 const emite = (k, v) => (E.ouv[k] || []).slice().forEach(f => { try { f(v); } catch (e) { console.error(e); } });
 const copia = o => JSON.parse(JSON.stringify(o));

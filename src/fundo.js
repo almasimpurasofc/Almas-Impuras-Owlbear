@@ -152,7 +152,7 @@ function planeja(tokens, todos, fichas) {
   planos=proximos;
   if (C.areas && areaItens.length) planejaAreas(out, { itens: areaItens, tokens: todos, dpi, papel, fichas, enfeite: C.qual !== 'desempenho' });
   if (C.alvos) planejaVinculos(out, { vinc: cena[VINC], tokens: todos, dpi, papel });
-  return { plano:out, visiveis };
+  return out;
 }
 
 /* ---------- números e avisos flutuantes (−5 PV, +3 PM, CRÍTICO!…) ---------- */
@@ -361,23 +361,11 @@ const clareia = h => { const n = parseInt(h.slice(1), 16), c = k => Math.min(255
 const tinta = (h, t) => { const n = parseInt(h.slice(1), 16), c = k => Math.round(((n >> k) & 255) * (1 - t) + 255 * t); return '#' + ((c(16) << 16) | (c(8) << 8) | c(0)).toString(16).padStart(6, '0'); };
 
 const assinaturas = new WeakMap();
-// No centro, recupere o deslocamento exato sem subtrair duas coordenadas
-// grandes. Nunca arredonde a posição enviada ao Owlbear.
-function deslocamento(coord, origem, tamanho) {
-  return coord === origem - tamanho / 2 ? -tamanho / 2 : coord - origem;
-}
-function assinatura(it, visiveis) {
-  if (!assinaturas.has(it)) {
-    let dados = it;
-    if (it.dx !== undefined) dados = { ...it, x:it.dx, y:it.dy };
-    else if (it.tipo === 'aura' && it.tok && !it.id.endsWith(':aura')) {
-      // O SDK transporta os anexos. Compare com o portador, que pode ser
-      // outro token. Áreas fixas e a transição própria do Surto ficam de fora.
-      const pos = visiveis.get(it.tok)?.position;
-      if (pos) dados = { ...it, x:deslocamento(it.x, pos.x, it.w),
-        y:deslocamento(it.y, pos.y, it.h ?? it.w) };
-    }
-    assinaturas.set(it, JSON.stringify(dados));
+function assinatura(it) {
+  if(!assinaturas.has(it)){
+    // Os anexos acompanham o token. Só a posição relativa afeta o desenho.
+    const anexo=it.dx!==undefined;
+    assinaturas.set(it,JSON.stringify(anexo?{...it,x:it.dx,y:it.dy}:it));
   }
   return assinaturas.get(it);
 }
@@ -552,7 +540,7 @@ async function reconcilia(itens) {
       areaItens = lista.filter(area);
       mapaTerreno=terreno([...tokens,...areaItens],dpi,papel==='GM');
       flutua(tokens,fichas);
-      const { plano, visiveis } = planeja(tokens, todos, fichas), quer = new Map();
+      const plano = planeja(tokens, todos,fichas), quer = new Map();
       for(const p of plano)quer.set(p.id,p);
       // O filtro por função do SDK transfere TODOS os itens locais. Ler só
       // ao entrar, mudar estrutura/configuração ou recuperar de uma falha.
@@ -579,7 +567,7 @@ async function reconcilia(itens) {
       });
       const novos = [], muda = [];
       for (const p of plano) {
-        const s = assinatura(p, visiveis);
+        const s = assinatura(p);
         if (!vistos.has(p.id)) { novos.push(p); }
         else if (saindo.has(p.id)) { saindo.delete(p.id); animaAura(p.id, 0.3, 1); }
         else if (vistos.get(p.id) !== s) muda.push(p);
