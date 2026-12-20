@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## Candidata 0.32.4 · Arraste de tokens com efeitos · Codex · codex/movimento-owlbear-0324 · 2026-12-20
+
+- Preparação. Backup da 0.32.3 em `backup/antes-movimento-0.32.3-20261220` (`aa2948e`). Relato de lentidão ao mover tokens e navegar no mapa no Brave com sete imagens animadas e dois efeitos ativos.
+- Investigação. No simulador com sete tokens, o fundo reenviava a posição de efeitos já transportados pelo Owlbear. Nenhum manipulador da extensão refaz a cena ao deslocar ou ampliar só a câmera.
+- Mudança em `src/fundo.js`. Para efeitos locais presos ao token, comparar a posição relativa ao portador, mesmo se outro personagem lançou a magia. Nenhum arredondamento no desenho. Mantidas as áreas sem portador, a transição do Surto, os shaders, o relógio, os metadados e a sincronização. Não alterar a arte dos tokens ou a qualidade com o zoom.
+- Verificação. `npm run build`, `npm run e2e` (301 verificações), 21 suítes, regras e 4.096 comparações da ficha. `teste/obr-falso.js` simula a translação automática do SDK no arraste. `node teste/movimento.cjs` após `npm run teste` confere deslocamento fracionário, escala, mudança do ponto de referência e encerramento. Para mestre e jogador simulados, 90 movimentos do conjurador sem efeito próprio mantiveram zero atualizações locais. No portador do fortalecimento e no alvo da barreira, 90 passaram a zero em cada caso. Nenhuma mensagem de rede adicional no simulador.
+- Imagens. Cinco capturas do painel idênticas ao backup. Doze estados do desenho iguais por perfil. Na renderização local dos efeitos e barras, 36 pares de quadros iguais em três ampliações. Sem medição de FPS no Redmi Pad 2 ou Poco F6 e sem validação do Brave com as imagens animadas reais, Dice+ e vários jogadores conectados. A redução de escritas não comprova melhora de FPS ao navegar pelo mapa.
+
 ## 0.32.3 · Otimizações e investigação da Palma de Thenebris II · Codex · main · 2026-12-20
 
 - Publicação autorizada pelo autor após a investigação. Incorporadas as otimizações A1–A3, B1–B3, B5, C1–C3 e C5 da candidata `4e571b6`. Atualizados os três manifestos e o número de versão do projeto. Nenhuma alteração no aplicativo da Ficha.
