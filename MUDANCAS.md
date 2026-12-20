@@ -4,6 +4,11 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.32.1 · Confirmação no teclado do celular · Codex · main · 2026-12-20
+
+- Em `src/painel.js`, os campos de PV, PM, CA, barras, usos e contadores solicitam Concluir ao teclado e conservam os sinais de ajuste. Em `src/ajuste.js`, Enter, tecla numérica e quebras de linha do teclado virtual tiram o foco. O único ponto de gravação continua sendo a saída do campo.
+- `teste/e2e.cjs` simula as duas ações de entrada seguidas de Enter, com dano e recuperação de mana. Compilação, 18 suítes Node e 293 verificações em Chromium passaram. Confirmar também com Gboard em um aparelho físico.
+
 ## 0.32.0 · Barras e desempenho · Codex · main · 2026-12-19
 
 - [Prévia em Skia](docs/barras-032.webp). Cada recurso tem um desenho local com fundo, cor, rastro de perda e pulsação. A transição começa no nível visível e também funciona no modo Desempenho. Escudo de CA com borda facetada e número independente. Os limites de visibilidade continuam os da sala.

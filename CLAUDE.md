@@ -96,3 +96,6 @@ Ao terminar qualquer mudança, acrescente uma entrada em `MUDANCAS.md` (data, br
 - 0.31.0 · Codex. Ler docs/PROGRESSO-VFX.md e teste/classes.mjs. Kiai acompanha a Ficha 0.17.0.2 mantendo o ID kiai. Habilidades em src/vfx-classes.js, auras e Surto em src/vfx-bordas.js. Preservar as duas ordens de índices dos elementos e os vínculos antigos.
 
 - 0.32.0 · Codex. Ler src/barras.js, src/fundo.js e teste/carga.cjs. O shader recebe quatro parâmetros vetoriais. A animação da fração usa um só relógio e a pulsação usa time do Owlbear. Nunca reutilizar objetos de parâmetros que mover() precisa editar. Leia docs/EXPANDIR.md.
+
+### 0.32.1 · Teclado do celular
+Nos campos ajustáveis preservar `enterkeyhint="done"` e o teclado de texto para digitar sinais. Em `src/ajuste.js` Enter e beforeinput causam blur. Gravar só no focusout, senão os teclados que emitem os dois eventos podem duplicar o ajuste. Teste manual no menu do token com PV −3, PM +2, Enter e depois reabrir.

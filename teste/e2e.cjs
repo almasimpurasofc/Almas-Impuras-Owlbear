@@ -255,12 +255,25 @@ servidor.listen(0, async () => {
     await painelToque.locator(mana).tap();
     confere('campos de ajuste usam o teclado padrão sem botões flutuantes',
       await painelToque.locator('.ajustavel').evaluateAll(campos => campos.length > 0 &&
-        campos.every(t => t.type === 'text' && !t.inputMode)) &&
+        campos.every(t => t.type === 'text' && !t.inputMode && t.enterKeyHint === 'done')) &&
       await painelToque.locator('.sinais,[data-sinal]').count() === 0);
     await p.keyboard.type('-4');
     await p.keyboard.press('Enter');
     await espera(150);
     confere('teclado de toque, sinal e confirmação',(await ficha(p,'t1')).pm===9);
+    for (const [campo,delta,evento] of [[hp,'-3','insertLineBreak'],[mana,'+2','insertParagraph']]) {
+      const t=painelToque.locator(campo);
+      await t.tap(); await p.keyboard.type(delta);
+      await t.evaluate((el,inputType)=>{
+        el.dispatchEvent(new InputEvent('beforeinput',{bubbles:true,cancelable:true,inputType}));
+        el.dispatchEvent(new KeyboardEvent('keyup',{bubbles:true,key:'Enter'}));
+      },evento);
+      await espera(160);
+      const f=await ficha(p,'t1');
+      confere('IME '+evento+' confirma uma vez e sai do campo',f.pv===14 && f.pm===(campo===hp?9:11) && await t.evaluate(el=>!el.matches(':focus')));
+    }
+    await edicao(hp,'+3','NumpadEnter');
+    confere('Enter numérico confirma PV',(await ficha(p,'t1')).pv===17);
     await edicao(mana,'0');
     confere('zero explícito substitui PM',(await ficha(p,'t1')).pm===0);
     const extraToque=await painelToque.locator('[data-r=r1] [data-rk=v]').elementHandle();

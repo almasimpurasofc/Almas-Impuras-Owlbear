@@ -17,13 +17,25 @@ export function editarBarras(el, confirmar) {
     t.placeholder = t.value;
     t.value = '';
   });
-  el.addEventListener('keydown', e => {
-    if (e.target !== ativo || e.isComposing || !['Escape','Enter'].includes(e.key)) return;
+  // Android pode emitir apenas a ação do IME, sem keydown com key=Enter.
+  // Todos os caminhos convergem no focusout para não aplicar +/− duas vezes.
+  function concluir(e) {
+    if (e.target !== ativo) return;
     e.preventDefault();
     e.stopPropagation();
     if (e.key === 'Escape') ativo.value = '';
     ativo.blur();
-  });
+  }
+  el.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (['Escape','Enter','Done'].includes(e.key) || e.code === 'NumpadEnter' || e.keyCode === 13) concluir(e);
+  }, true);
+  el.addEventListener('beforeinput', e => {
+    if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') concluir(e);
+  }, true);
+  el.addEventListener('keyup', e => {
+    if (!e.isComposing && e.key === 'Enter') concluir(e);
+  }, true);
   el.addEventListener('focusout', e => {
     const t = e.target;
     if (t !== ativo) return;
