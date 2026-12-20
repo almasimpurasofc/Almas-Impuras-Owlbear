@@ -138,3 +138,29 @@ assert.equal(totais(mago).cd,totais(f).cd+1);
 aplica(mago,encerrar(mago,'surto'),'Fim');
 assert.deepEqual(mago.visualMod,{});
 console.log('OK · limite de DES, hora de jogo, duas mudanças na mesma fonte, retorno de CA e controle de animação');
+
+import { aplicarModelo } from '../src/painel-modificadores.js';
+{
+  const modelo={k:'ca',v:2,u:'h',d:2,anim:'escudo',elemento:'Luz'};
+  const alvo={...FICHA_PADRAO(),ca:14};
+  function usar(n,m){
+    const acao=aplicarModelo(n,m);
+    aplica(alvo,acao.mudar(alvo),acao.texto);
+  }
+  usar('Égide',modelo);
+  const original=alvo.temporarios[0].id;
+  assert.equal(alvo.temporarios[0].r,1200);
+  alvo.temporarios[0].r=1;
+  usar('Égide',modelo);
+  assert.equal(alvo.temporarios[0].id,original);
+  assert.equal(alvo.temporarios[0].r,1200);
+  assert.equal(alvo.ca,16);
+  usar('Exposição',{...modelo,v:-3,u:'descanso'});
+  assert.equal(alvo.ca,13);
+  assert.equal(alvo.temporarios[1].descanso,true);
+  assert.equal(alvo.temporarios[1].r,undefined);
+  for(const erro of [{v:0},{v:1.1},{k:'inexistente'},{u:'s'},{d:0},{d:100000},{anim:'nada'},{elemento:'Gelo'}])
+    assert.throws(()=>aplicarModelo('Teste',{...modelo,...erro}));
+  assert.throws(()=>aplicarModelo('Forte',{...modelo,k:'for'}).mudar(FICHA_PADRAO()),/Força/);
+  console.log('OK · modelos de modificador, renovação, acúmulo, descanso e validação');
+}

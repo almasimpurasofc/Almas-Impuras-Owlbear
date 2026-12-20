@@ -4,6 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## Editor de efeitos e modificadores reutilizáveis · Codex · codex/rascunho-efeitos · 2026-12-20
+
+- Base 0.32.5 (`29cfbcc`). Reproduzida a perda dos cinco campos de Criar efeito ao atualizar o token e os participantes durante a edição. O painel conserva os campos do editor e recupera o foco ao reconstruir a mesma ficha. Salvar, cancelar, fechar a janela ou trocar de token encerra o rascunho. Não há gravação a cada tecla.
+- Adicionado Criar modificador temporário na biblioteca. Salvar guarda um modelo com nome, campo, valor positivo ou negativo, duração, animação e elemento nas preferências de efeitos. O cartão em Criados por mim usa os favoritos e a remoção existentes. Tocar aplica ao token editável, usando a mesma validação, duração, animação e regra de fontes do painel de modificadores. Encerrar não exclui o modelo. Sem mudança no app da ficha.
+- Testes específicos no Chromium com toque e mouse, criação consecutiva, cancelamento, persistência local após recarregar, favorito e remoção. Conferidos −2 CA por 3 minutos (30 rodadas), renovação, fontes diferentes, término, descanso e valores inválidos. Compilação de produção e 21 suítes Node e 309 verificações de ponta a ponta aprovadas. Sem teste em aparelho físico, sala real ou sincronização entre contas reais.
+
 ## 0.32.5 · Sincronização visual de todas as barras · Codex · 2026-12-20
 
 - Relato do autor com PV 35/35, PM 7/28 e Cabaça 2/4. Em uma cópia da 0.32.3, ao descartar os quadros de atualização, o painel confirmava 2/4 e o arco local permanecia em 4/4. O teste também revelou que perder o último envio sem retornar erro podia deixar o arco cheio mesmo na primeira correção da branch. Simulação do sintoma, sem diagnóstico direto do aparelho.

@@ -1,7 +1,7 @@
 import { adotar, bonusDuelo, descricaoPostura, impedido, postura } from './samurai.js';
 import { inconsciente, emFuria } from './automaticos.js';
 import { totais, efeitos, incluir, nivelTotal } from './modificadores.js';
-import { painelMod, acaoMod } from './painel-modificadores.js';
+import { painelMod, acaoMod, editorMod, lerModelo, aplicarModelo, resumoModelo } from './painel-modificadores.js';
 import { editarBarras } from './ajuste.js';
 import { conhecida, escolhasDe, custoEscolha, grupoDe, gaiaDaFicha, vezesPerfume } from './escolhas.js';
 import { terreno,naPoeira,comPoeira } from './terreno.js';
@@ -442,8 +442,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       ...BIBLIOTECA.filter(e => conhecida(f, e.n)).map(e => ({ k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: cor(e.el), n: e.n, sub: (e.c === 'Magia' || e.c === 'Talento' ? '' : e.c + ' · ') + tipoDe(e.k).n + (e.cont ? ' · contínuo' : ''),
         g: e.c === 'Magia' ? 'magia' : e.c === 'Talento' ? 'talento' : 'classe', c: e.c, el: e.el || '', v: e.c === 'Magia' && !e.el, busca: buscaBib(e) })),
       ...TIPOS.map(t => ({ k: 't:' + t.id, attrs: `data-eft="${t.id}"`, cor: cor(''), n: t.n, sub: 'Genérico · ' + t.d, g: 'gen', el: '', busca: semAcento(t.n + ' generico ' + t.d) })),
-      ...pr.map(p => ({ k: 'p:' + p.id, attrs: `data-efp="${esc(p.id)}"`, cor: cor(p.el), n: p.n, sub: 'Criado por mim · ' + tipoDe(p.k).n + (p.cont ? ' · contínuo' + (p.r ? ', ' + p.r + ' rod.' : '') : ''), g: 'criado', el: p.el || '',
-        busca: semAcento([p.n, 'criado', p.el, tipoDe(p.k).n].join(' ')), extra: `<button class="efx-apaga" data-efpx="${esc(p.id)}" aria-label="Apagar ${esc(p.n)}">✕</button>` }))
+      ...pr.map(p => ({ k: 'p:' + p.id, attrs: `data-efp="${esc(p.id)}"`, cor: cor(p.el), n: p.n, sub: p.mod ? resumoModelo(p.mod) : 'Criado por mim · ' + tipoDe(p.k).n + (p.cont ? ' · contínuo' + (p.r ? ', ' + p.r + ' rod.' : '') : ''), g: 'criado', el: p.el || '',
+        busca: semAcento([p.n, 'criado', p.el, p.mod ? resumoModelo(p.mod) : tipoDe(p.k).n].join(' ')), extra: `<button class="efx-apaga" data-efpx="${esc(p.id)}" aria-label="Apagar ${esc(p.n)}">✕</button>` }))
     ].sort((a, b) => fv.includes(b.k) - fv.includes(a.k));
     const classes = classesBib ??= [...new Set(BIBLIOTECA.filter(e => e.c !== 'Magia' && e.c !== 'Talento').map(e => e.c))];
     const elementos = [...new Set([...ELEMENTOS.map(e => e[0]), ...itens.map(x => x.el).filter(x => x && !/^dv/.test(x))])];
@@ -458,12 +458,12 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       <div class="efl bib"><div class="mgs">${itens.map(x => cartaoEf(f, x)).join('')}</div><p class="nt bib-vazio" hidden></p></div>
       ${bib.criar ? `<div class="efp">
         <label>Nome<input data-efpn maxlength="40" placeholder="Ex.: Escudo de Ossos"></label>
-        <label>Visual<select data-efpk>${TIPOS.map(t => `<option value="${t.id}">${esc(t.n)}</option>`).join('')}</select></label>
+        ${bib.criar==='efpmod' ? editorMod() : `<label>Visual<select data-efpk>${TIPOS.map(t => `<option value="${t.id}">${esc(t.n)}</option>`).join('')}</select></label>
         <label>Cor<select data-efpe>${op('', 'Mana do personagem', '')}${ELEMENTOS.map(([n]) => op(n, n, '')).join('')}</select></label>
         <label class="lin2"><input type="checkbox" data-efpc> Contínuo (fica no token)</label>
-        <label>Rodadas<input type="text" autocomplete="off" data-num data-efpr placeholder="— (sem limite)"></label>
+        <label>Rodadas<input type="text" autocomplete="off" data-num data-efpr placeholder="— (sem limite)"></label>`}
         <div class="g2"><button class="btn o" data-a="efpcancela">Cancelar</button><button class="btn main" data-a="efpsalva">Salvar efeito</button></div>
-      </div>` : '<button class="btn o lg" data-a="efpnovo">＋ Criar efeito</button>'}
+      </div>` : '<button class="btn o lg" data-a="efpnovo">＋ Criar efeito</button><button class="btn o lg" data-a="efpmod">＋ Criar modificador temporário</button>'}
       <p class="nt">★ guarda nos Favoritos deste aparelho. Efeitos criados ficam neste aparelho e servem para qualquer personagem que você controla.</p>`;
   }
   function filtraBib() {
@@ -665,6 +665,19 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   }
 
   function desenha() {
+    // O editor é local. Conservar os próprios campos ao atualizar o restante
+    // da ficha, inclusive quando o teclado do celular perde o foco.
+    const editor = bib.criar && el.querySelector('.efp');
+    const foco = editor && editor.contains(document.activeElement) ? document.activeElement : null;
+    desenhaFicha();
+    if (!editor) return;
+    const novo = el.querySelector('.efp');
+    if (!novo || novo === editor) return;
+    novo.replaceWith(editor);
+    foco?.focus({ preventScroll: true });
+  }
+
+  function desenhaFicha() {
     if (!item) {
       el.innerHTML = `<div class="vazio"><img src="./icone.svg" alt=""><p>${tokId ? 'Este token ainda não tem ficha de Almas Impuras.' : 'Selecione um token na mesa para ver a ficha.'}</p>
         ${tokId && !av ? `<button class="btn main" data-a="ativar">Ativar ficha</button>` : ''}</div>`;
@@ -722,6 +735,15 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if(!item || !podeEditar(item,fichaDe(item),papel,eu))return;
     return salva(f=>podeEditar(item,f,papel,eu)?fn(f):null,txt);
   }
+  function executarMod(obter){
+    try {
+      const acao=obter();
+      return salva(g=>{
+        if(!podeEditar(item,g,papel,eu))return;
+        try{return acao.mudar(g);} catch(e){OBR.notification.show(e.message,'WARNING');}
+      },acao.texto);
+    } catch(e){return OBR.notification.show(e.message,'WARNING');}
+  }
   function quantidade(v) {
     qtd = Math.max(1, Math.round(num(v, 1)));
     const campo = el.querySelector('#qtd');
@@ -765,11 +787,18 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       return filtraBib();
     }
     if (b.dataset.bab) { bib.aba = b.dataset.bab; guardaFiltro(); el.querySelectorAll('[data-bab]').forEach(x => x.classList.toggle('on', x === b)); return filtraBib(); }
-    if (b.dataset.a === 'efpnovo' || b.dataset.a === 'efpcancela') { bib.criar = b.dataset.a === 'efpnovo'; desenha(); if (bib.criar) el.querySelector('[data-efpn]')?.focus(); return; }
+    if (['efpnovo','efpmod','efpcancela'].includes(b.dataset.a)) { bib.criar = b.dataset.a === 'efpcancela' ? false : b.dataset.a; desenha(); if (bib.criar) el.querySelector('[data-efpn]')?.focus(); return; }
     if (b.dataset.a === 'efpsalva') {
       const v = k => el.querySelector(k), n = v('[data-efpn]').value.trim();
       if (!n) { v('[data-efpn]').focus(); return OBR.notification.show('Dê um nome ao efeito.', 'WARNING'); }
-      const p = { id: novoId(), n, k: v('[data-efpk]').value, el: v('[data-efpe]').value, cont: v('[data-efpc]').checked, r: Math.max(0, Math.round(num(v('[data-efpr]').value))) };
+      let p;
+      if(bib.criar==='efpmod'){
+        try{
+          const mod=lerModelo(el);
+          p={id:novoId(),n,mod,el:mod.elemento};
+        }catch(e){return OBR.notification.show(e.message,'WARNING');}
+      }else p = { id: novoId(), n, k: v('[data-efpk]').value, el: v('[data-efpe]').value, cont: v('[data-efpc]').checked, r: Math.max(0, Math.round(num(v('[data-efpr]').value))) };
+      if(p.mod)Object.assign(bib,{q:'',classe:'',mana:''});
       mudaPrefs(null, [...presets(), p]); bib.criar = false; bib.aba = 'todos'; bib.tipo = 'criado'; guardaFiltro(); desenha();
       return OBR.notification.show('Efeito criado: ' + n, 'SUCCESS');
     }
@@ -780,6 +809,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (b.dataset.efp) {
       const p = presets().find(x => x.id === b.dataset.efp), f1 = item && fichaDe(item);
       if (!p || !f1 || !podeEditar(item, f1, papel, eu)) return;
+      if(p.mod)return executarMod(()=>aplicarModelo(p.n,p.mod));
       OBR.broadcast.sendMessage(EFX, { tok: tokId, k: p.k, el: p.el, n: p.n, mana: f1.mana }, { destination: 'ALL' });
       if (p.cont) return salva(f => ({ efx: [...(f.efx || []), { id: novoId(), n: p.n, k: p.k, el: p.el, r: p.r || 0, alvos: [], pontos: [], area: null, criado: true }] }), 'Efeito: ' + p.n);
       return;
@@ -796,13 +826,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if(b.dataset.poder&&podeEditar(item,f0,papel,eu))return pedir(b.dataset.poder,tokId,'',av?MODAL:'');
     if(b.closest('.modificadores')&&!b.dataset.desc){
       if(!podeEditar(item,f0,papel,eu))return;
-      try {
-        const acao=acaoMod(b,el);
-        return salva(g=>{
-          if(!podeEditar(item,g,papel,eu))return;
-          try{return acao.mudar(g);} catch(e){OBR.notification.show(e.message,'WARNING');}
-        },acao.texto);
-      } catch(e){return OBR.notification.show(e.message,'WARNING');}
+      return executarMod(()=>acaoMod(b,el));
     }
     if(a==='desativarvoo')return voo(f=>f.asasR>0?null:{alturaQ:0,vooAtivo:false},'Desativou voo');
     // como no fim do minuto: tira as asas e a altitude, sem devolver o uso
@@ -957,6 +981,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const armaMod=+e.target.value;
       return salva(()=>({armaMod}),'Escolheu a arma tocada');
     }
+    if(e.target.hasAttribute('data-modelo-un'))el.querySelector('[data-modelo-dur]').disabled=e.target.value==='descanso';
     if(e.target.hasAttribute('data-md-un'))el.querySelector('[data-md-dur]').disabled=e.target.value==='descanso';
   });
   editarBarras(el, (t, calcular, texto) => {
@@ -1029,6 +1054,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   });
 
   async function carrega(id) {
+    if (tokId !== (id || null)) bib.criar = false;
     tokId = id || null;
     item = tokId ? (await OBR.scene.items.getItems([tokId]))[0] || null : null;
     if (item && !item.metadata[META]) item = null;
@@ -1066,7 +1092,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         return assinaturas.get(n);
       };
       let pendente = false;
-      const editando = () => { const ae = document.activeElement; return ae && el.contains(ae) && ae.matches('input:not([type=checkbox]):not([type=color]), textarea, select') && ae.id !== 'qtd'; };
+      const editando = () => { const ae = document.activeElement; return ae && el.contains(ae) && ae.matches('input:not([type=checkbox]):not([type=color]), textarea, select, .efp input, .efp button') && ae.id !== 'qtd'; };
       el.addEventListener('focusout', () => setTimeout(() => { if (pendente && !editando()) { pendente = false; desenha(); } }, 0));
       OBR.scene.items.onChange(itens => {
         const anterior=naPoeira(item,dpi,mapa), desafios=duelosVisiveis(itensCena);

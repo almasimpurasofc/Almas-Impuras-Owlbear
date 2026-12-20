@@ -117,3 +117,6 @@ Após `npm run teste`, executar `node teste/transicao.cjs`. Validar o último qu
 
 ### 0.32.5 · Barras do token · Codex · 2026-12-20
 Base em 0.32.3, sem o ajuste de movimento da 0.32.4. Conferir também o caso da Cabaça em `teste/transicao.cjs`. Para PV, PM, PV temporários e recursos, `conferirBarras` lê por ID apenas o lote finalizado, uma vez. Uma resposta atrasada perde validade quando muda o desenho registrado ou há outra animação. Manter essa leitura fora do relógio de animação, sem varrer a cena e sem repetir comandos. Em testes de repouso, distinguir os números flutuantes dos arcos.
+
+### Editor de efeitos e modelos de modificador · Codex · 2026-12-20
+Em `src/painel.js`, preservar o nó `.efp` ao redesenhar a mesma ficha. O rascunho pertence ao painel, nunca ao token ou à conta. O cartão salvo em Criados por mim pode ter `mod` (campo, valor, duração original, animação e elemento). Aplicar por `aplicarModelo` em `src/painel-modificadores.js`, sem enviar também o evento visual genérico. O fluxo antigo dos cartões sem `mod` continua válido. Verificar `node teste/modificadores.mjs` e `npm run e2e` com alteração do token e de participantes durante a edição.
