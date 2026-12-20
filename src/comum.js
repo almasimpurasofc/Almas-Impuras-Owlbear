@@ -153,3 +153,5 @@ export function podeVincular(item, papel, eu, uid) {
   if (!a?.uid) return podeEditar(item, f, papel, eu);
   return a.por ? a.por === eu : a.uid === uid && podeEditar(item, f, papel, eu);
 }
+
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

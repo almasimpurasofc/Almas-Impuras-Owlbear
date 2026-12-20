@@ -1,10 +1,9 @@
 /* Janela "Ficha do app" (app.html?tok=<id>, OBR.modal): importar, vincular à conta, exportar. Ver app-ficha.js. */
 import OBR from '@owlbear-rodeo/sdk';
-import { META, ID, fichaDe, FICHA_PADRAO, podeVincular, SINC } from './comum.js';
+import { esc, META, ID, fichaDe, FICHA_PADRAO, podeVincular, SINC } from './comum.js';
 import { tipoFicha, leTexto, nomeFicha, classes, paraToken, conta, entra, sai, leConta, fichasConta, exportaJSON, gravaConta, doToken, SITE_APP } from './app-ficha.js';
 
 const $ = s => document.querySelector(s), el = $('#app');
-import { esc } from './html.js';
 const tokId = new URLSearchParams(location.search).get('tok');
 export const JANELA_APP = ID + '/app';
 let item = null, papel = 'PLAYER', eu = '', escolha = null, msg = '', ocupado = false, usaNome = true;

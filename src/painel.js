@@ -18,14 +18,13 @@ import { altura, metrosVoo } from './regua.js';
 import OBR from '@owlbear-rodeo/sdk';
 import { MORTE_PADRAO, rolaMorte } from './ferida.js';
 import { teste, sinal, cdConc, bonusConc, SV_NOMES } from './rolar.js';
-import { nomeAtual, naMorte, veCa, veMorte, vePm, AVISO, ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
+import { esc, nomeAtual, naMorte, veCa, veMorte, vePm, AVISO, ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
 import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoes.js';
 import { acaoDe } from './acoes.js';
 import { AURA_EL, ligaSurto, tiraSurto } from './aura.js';
 import { TIPOS, BIBLIOTECA, efeitoDe, tipoDe, coresEfx, EFX } from './efeitos.js';
 import { habDe, disponiveis, opcionais, maxDe, durAuto, durManual, durDe, rodadasEfeito, limiteAuto, visual, nomeEfx, sincHab, descansa, passoResil, niveis, mods, DIVINDADES, KATAS, divDe, divPossiveis, deusesApp, magDiv } from './habilidades.js';
 
-import { esc } from './html.js';
 const pct = (v, m) => m > 0 ? Math.max(0, Math.min(100, v / m * 100)) : 0;
 const relogio = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const hora = t => relogio.format(new Date(t));

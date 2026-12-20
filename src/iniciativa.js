@@ -6,7 +6,7 @@
    Aparece na aba Iniciativa do popover e na janela flutuante (iniciativa.html); "Sua vez!" sobre o token. */
 import { reverDuelos } from './duelos.js';
 import OBR from '@owlbear-rodeo/sdk';
-import { ID, META, AVISO, fichaDe, FICHA_PADRAO, podeEditar, num, pagina, naMorte } from './comum.js';
+import { esc, ID, META, AVISO, fichaDe, FICHA_PADRAO, podeEditar, num, pagina, naMorte } from './comum.js';
 import { passaRodada, condDe } from './condicoes.js';
 import { rodadaSurto } from './aura.js';
 import { AREA } from './areas.js';
@@ -14,7 +14,6 @@ import { AREA } from './areas.js';
 export const INI = ID + '/ini';
 export const JANELA_INI = ID + '/janela-ini';
 export const iniDe = m => { const s = (m && m[INI]) || {}; return { lista: s.lista || [], rod: s.rod || 1, vez: s.vez || 0 }; };
-import { esc } from './html.js';
 const fm = v => (v >= 0 ? '+' : '−') + Math.abs(v);
 const d20 = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + (a[0] % 20); };
 export const tokenOk = it => it && (it.layer === 'CHARACTER' || it.layer === 'MOUNT') && (it.type === 'IMAGE' || it.type === 'SHAPE');

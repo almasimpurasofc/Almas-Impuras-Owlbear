@@ -2,7 +2,7 @@ import { pedir } from './mira.js';
 import { BIBLIOTECA } from './efeitos.js';
 /* Popover do botão da extensão: abas Personagem, Ajustes (deste aparelho), Mestre e Sobre. */
 import OBR from '@owlbear-rodeo/sdk';
-import { nomeAtual, META, SALA, VINC, AREAS, VERSAO, fichaDe, FICHA_PADRAO, salaDe, cfg, salvaCfg, CFG_PADRAO, visao, vePm, podeEditar } from './comum.js';
+import { esc, nomeAtual, META, SALA, VINC, AREAS, VERSAO, fichaDe, FICHA_PADRAO, salaDe, cfg, salvaCfg, CFG_PADRAO, visao, vePm, podeEditar } from './comum.js';
 import { anel, trecho } from './geometria.js';
 import { criaPainel } from './painel.js';
 import { passaRodada, condDe } from './condicoes.js';
@@ -14,7 +14,6 @@ import { FERR_AREA, modoArea, ESCOLHA, escolha, apagaArea, itensArea } from './f
 import { ELEMENTOS } from './comum.js';
 
 const $ = s => document.querySelector(s);
-import { esc } from './html.js';
 let aba = 'pers', papel = 'PLAYER', eu = '', painel = null, escolhido = null;
 
 function abas() {
