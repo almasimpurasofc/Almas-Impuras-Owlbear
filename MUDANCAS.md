@@ -4,8 +4,9 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## Candidata 0.32.4 · Arraste de tokens com efeitos · Codex · codex/movimento-owlbear-0324 · 2026-12-20
+## 0.32.4 · Arraste de tokens com efeitos · Codex · main · 2026-12-20
 
+- Publicação autorizada após os testes automatizados da candidata `81a1f14`. Versão atualizada nos três manifestos, no módulo comum e nos arquivos do pacote.
 - Preparação. Backup da 0.32.3 em `backup/antes-movimento-0.32.3-20261220` (`aa2948e`). Relato de lentidão ao mover tokens e navegar no mapa no Brave com sete imagens animadas e dois efeitos ativos.
 - Investigação. No simulador com sete tokens, o fundo reenviava a posição de efeitos já transportados pelo Owlbear. Nenhum manipulador da extensão refaz a cena ao deslocar ou ampliar só a câmera.
 - Mudança em `src/fundo.js`. Para efeitos locais presos ao token, comparar a posição relativa ao portador, mesmo se outro personagem lançou a magia. Nenhum arredondamento no desenho. Mantidas as áreas sem portador, a transição do Surto, os shaders, o relógio, os metadados e a sincronização. Não alterar a arte dos tokens ou a qualidade com o zoom.

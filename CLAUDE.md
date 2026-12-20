@@ -106,5 +106,5 @@ O alcance das auras é sempre 1,5 m por casa, qualquer que seja a unidade nativa
 ### 0.32.3 · Otimização e Palma de Thenebris II
 Ler auditoria/0.32.2/PALMA-II.md antes de alterar o efeito. O simulador mede notificações locais. O ensaio separado do Skia usa CPU. Preservar os parâmetros de desenho e a sincronização descrita em MUDANCAS.md.
 
-### Arraste de efeitos · candidata 0.32.4
+### Arraste de efeitos · 0.32.4
 Em `src/fundo.js`, o Owlbear já transporta anexos pela posição. A assinatura das auras presas ao token usa a posição relativa ao portador. Preserve o cálculo da posição absoluta no construtor, a mira, a exceção do Surto e as áreas fixas. Valide com `npm run teste && node teste/movimento.cjs` e `npm run e2e`. Em testes que arrastam o token, use `window.__obr.moverToken(token, pos)` antes de emitir a mudança de itens.
