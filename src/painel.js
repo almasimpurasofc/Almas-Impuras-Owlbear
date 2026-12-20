@@ -542,7 +542,11 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
 
   // Um gasto comum não muda botões, permissões, condições ou habilidades.
   // Se o estado de morte mudou ou outra parte da ficha mudou, refazer o painel.
+  // Os objetos recebidos do SDK são retratos do evento. Reutilizar a comparação
+  // anterior sem prolongar a vida desses objetos nem registrar dados na ficha.
+  const estruturas=new WeakMap(),assinaturas=new WeakMap();
   function estrutura(t) {
+    if(estruturas.has(t))return estruturas.get(t);
     const {pv,pvm,pvt,pm,pmm,hist,app,rec,...resto}=fichaDe(t);
     const {at,sinc,...dados}=app||{};
     const barras=(rec||[]).map(r=>{
@@ -550,7 +554,9 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const {v,m,...config}=r;
       return config;
     });
-    return JSON.stringify([t.id,t.name,t.visible,t.createdUserId,resto,barras,app && dados]);
+    const chave=JSON.stringify([t.id,t.name,t.visible,t.createdUserId,resto,barras,app && dados]);
+    estruturas.set(t,chave);
+    return chave;
   }
   function atualizarVitais(antes, novo) {
     if (!antes || !novo || estrutura(antes)!==estrutura(novo)) return false;
@@ -1035,7 +1041,10 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const lerCena = async m => { vinc = (m && m[VINC]) || []; };
       try { await lerCena(await OBR.scene.getMetadata()); } catch (e) { }
       OBR.scene.onMetadataChange(async m => { const a = JSON.stringify(vinc); await lerCena(m); if (JSON.stringify(vinc) !== a) desenha(); });
-      const lerNomes = l => { nomes = new Map(l.map(i => [i.id, i.name])); };
+      const lerNomes = l => {
+        nomes.clear();
+        for(const i of l)nomes.set(i.id,i.name);
+      };
       try {
         dpi=await OBR.scene.grid.getDpi();
         itensCena=await OBR.scene.items.getItems();
@@ -1044,7 +1053,11 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       OBR.scene.grid.onChange(g=>{if(g?.dpi&&g.dpi!==dpi){dpi=g.dpi;atualizaMapa();desenha();}});
       /* só redesenha quando o token escolhido muda (o mestre mexendo em outro token não apaga o que se digita)
          e, com um campo em edição, espera a pessoa sair dele */
-      const sigDe = n => n ? JSON.stringify([n.name, n.visible, n.createdUserId, n.metadata[META]]) : '';
+      const sigDe=n=>{
+        if(!n)return '';
+        if(!assinaturas.has(n))assinaturas.set(n,JSON.stringify([n.name,n.visible,n.createdUserId,n.metadata[META]]));
+        return assinaturas.get(n);
+      };
       let pendente = false;
       const editando = () => { const ae = document.activeElement; return ae && el.contains(ae) && ae.matches('input:not([type=checkbox]):not([type=color]), textarea, select') && ae.id !== 'qtd'; };
       el.addEventListener('focusout', () => setTimeout(() => { if (pendente && !editando()) { pendente = false; desenha(); } }, 0));

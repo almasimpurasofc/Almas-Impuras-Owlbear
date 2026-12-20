@@ -36,10 +36,18 @@ export function criaPainel(obr = OBR) {
     $('#aviso').textContent = st.aviso;
     previa.muda(st);
   }
-  async function leSelecao(ids) {
+  let pedido=0;
+  async function leSelecao(ids,itens) {
+    const seq=itens?pedido:++pedido;
     ids = ids || (await obr.player.getSelection()) || [];
-    const its = ids.length ? await obr.scene.items.getItems(ids) : [];
-    st.sel = its.filter(tokenOk);
+    const its = itens || (ids.length ? await obr.scene.items.getItems(ids) : []);
+    if(seq!==pedido)return;
+    const sel=its.filter(tokenOk);
+    if(itens && sel.length===st.sel.length && sel.every((t,i)=>{
+      const antes=st.sel[i];
+      return t.id===antes.id && t.name===antes.name && JSON.stringify(auraDe(t))===JSON.stringify(auraDe(antes));
+    }))return;
+    st.sel = sel;
     /* um token com aura: o painel mostra a aura dele, para ajustar */
     const a = st.sel.length === 1 && auraDe(st.sel[0]);
     if (a) { st.e = a.e; st.f = a.f; st.n = a.n; st.grupo = EFEITOS[a.e][1]; }
@@ -90,7 +98,11 @@ export function criaPainel(obr = OBR) {
       try { const e = await obr.scene.grid.getScale(); if (e && e.parsed && e.parsed.multiplier > 0) st.escala = { m: e.parsed.multiplier, u: e.parsed.unit || 'm' }; } catch { }
       desenha();
       obr.player.onChange(p => leSelecao(p.selection || []));
-      obr.scene.items.onChange(() => { if (st.sel.length) leSelecao(st.sel.map(t => t.id)); });
+      obr.scene.items.onChange(itens => {
+        if(!st.sel.length)return;
+        const ids=new Set(st.sel.map(t=>t.id));
+        leSelecao([],itens.filter(t=>ids.has(t.id)));
+      });
       await leSelecao();
     }
   };
@@ -130,26 +142,33 @@ void main(){
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const lp = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
-  const U = n => gl.getUniformLocation(prog, n);
+  const loc=new Map();
+  const U=n=>{if(!loc.has(n))loc.set(n,gl.getUniformLocation(prog,n));return loc.get(n);};
+  let anterior,w=0,h=0,raf;
+  const solicitar=()=>{if(ativo && raf==null)raf=requestAnimationFrame(quadro);};
   const t0 = performance.now();
   function quadro() {
+    raf=null;
     if (!ativo || !atual) return;
     const W = canvas.width, H = canvas.height;
-    /* casa da prévia: cabe a aura inteira no quadro */
-    const casas = 1 + 2 * atual.n + 0.8, d = Math.min(W, H) / casas;
-    const g = { cx: 0, cy: 0, r: d / 2 }, blk = { x: -0.5, y: -0.5, n: 1 };
-    const p = planoAura('previa', g, blk, atual, d);
-    gl.viewport(0, 0, W, H);
+    if(anterior!==atual||W!==w||H!==h){
+      anterior=atual;w=W;h=H;
+      /* casa da prévia: cabe a aura inteira no quadro */
+      const casas = 1 + 2 * atual.n + 0.8, d = Math.min(W, H) / casas;
+      const g = { cx: 0, cy: 0, r: d / 2 }, blk = { x: -0.5, y: -0.5, n: 1 };
+      const p = planoAura('previa', g, blk, atual, d);
+      gl.viewport(0, 0, W, H);
+      gl.uniform2f(U('size'), p.w, p.w);
+      gl.uniform2f(U('tela'), W, H);
+      gl.uniform1f(U('tokR'), d * 0.42);
+      for (const { name, value } of p.uni) typeof value === 'number' ? gl.uniform1f(U(name), value) : gl.uniform3f(U(name), value.x, value.y, value.z);
+    }
     gl.uniform1f(U('time'), (performance.now() - t0) / 1000);
-    gl.uniform2f(U('size'), p.w, p.w);
-    gl.uniform2f(U('tela'), W, H);
-    gl.uniform1f(U('tokR'), d * 0.42);
-    for (const { name, value } of p.uni) typeof value === 'number' ? gl.uniform1f(U(name), value) : gl.uniform3f(U(name), value.x, value.y, value.z);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    requestAnimationFrame(quadro);
+    solicitar();
   }
-  document.addEventListener('visibilitychange', () => { ativo = !document.hidden; if (ativo) requestAnimationFrame(quadro); });
-  return { muda(st) { const ia = !atual; atual = { e: st.e, f: st.f, n: Math.min(st.n, 6) }; if (ia) requestAnimationFrame(quadro); } };
+  document.addEventListener('visibilitychange', () => { ativo = !document.hidden; if (ativo) solicitar(); });
+  return { muda(st) { const ia = !atual; atual = { e: st.e, f: st.f, n: Math.min(st.n, 6) }; if (ia) solicitar(); } };
 }
 
 if (typeof window !== 'undefined' && !window.__semIniciar) OBR.onReady(() => criaPainel().inicia());

@@ -33,7 +33,8 @@ import OBR, { buildPath, buildText, buildImage, buildEffect, Command } from '@ow
 import { visuais } from './modificadores.js';
 import { sincronizarDestinos } from './beneficiarios.js';
 import { ehFissura, META, TAG, ID, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, veMorte, vePm, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
-import { arcoBarra, anel, trecho, ponto, geoToken, estado } from './geometria.js';
+import { BARRA_SKSL, ESCUDO_SKSL, desenhoBarra, desenhoEscudo, nivel } from './barras.js';
+import { anel, ponto, geoToken, estado } from './geometria.js';
 import { planejaCond, planejaVinculos } from './combate.js';
 import { blocoToken, planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
 import { ferramentaAreas } from './ferramenta-areas.js';
@@ -47,7 +48,7 @@ import { disponiveis, habDe, visual, nomeEfx } from './habilidades.js';
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
 const mostrado = new Map();   // id da barra → fração na tela (para animar)
 const toque = matchMedia('(pointer: coarse)');
-const anims = new Map();      // id → animação em curso
+const anims = new Map();      // transições locais das barras
 let pulso = null;
 let areaItens = [];            // áreas de magia (itens da cena com AREA)
 
@@ -55,33 +56,39 @@ const ativo = it => (it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.laye
 
 /* ---------- monta a lista do que deve existir ---------- */
 let planos = new Map();
-function planeja(tokens, todos) {
+function planeja(tokens, todos, fichas) {
   const proximos = new Map();
   const out = [], eu = OBR.player.id;
   const visiveis = new Map(todos.filter(t=>t.visible||papel==='GM').map(t=>[t.id,t])), indices=new Map();
   for (const t of tokens) {
-    const f = fichaDe(t), v = visao(t, f, papel, sala);
+    const f = fichas.get(t.id), v = visao(t, f, papel, sala);
     if (v === 'nada') continue;
     if (!t.visible && papel !== 'GM') continue;
     // Efeitos com destinos dependem de outros tokens. Os demais desenhos
     // podem ser reaproveitados se posição, visibilidade e ficha não mudaram.
     const g = geoToken(t, dpi);
     const {hist,app,...visualFicha} = f;
-    const chave = f.efx?.length ? null : JSON.stringify([g,dpi,naPoeira(t,dpi,mapaTerreno),t.createdUserId,t.visible,visualFicha,app?.npc,app?.monstro]);
+    const poeira=naPoeira(t,dpi,mapaTerreno);
+    const chave=JSON.stringify([g,dpi,poeira,t.createdUserId,t.visible,visualFicha,app?.npc,app?.monstro]);
     const anterior = planos.get(t.id);
     if (chave && anterior?.chave === chave) {
       proximos.set(t.id, anterior);
       out.push(...anterior.itens);
+      // A mira e o terreno continuam reagindo aos outros tokens da cena.
+      if(anterior.visual)continuos(out,t,anterior.visual,visiveis,dpi,C,indices,formando);
       continue;
     }
     const inicio=out.length;
     const r = g.r, esp = r * C.esp, r1 = r * C.dist, r2 = r1 + esp, borda = Math.max(1, r * 0.014);
-    const arco = limita(C.arco, 40, 170), base = { tok: t.id, x: g.cx, y: g.cy };
+    const arco = limita(C.arco, 40, 170), base = { tok: t.id, x: g.cx, y: g.cy,
+      dx:g.cx-t.position.x,dy:g.cy-t.position.y };
     const numeros = v === 'pct' ? 'pct' : v === 'barra' ? 'barras' : C.mostra;
     const barra = (k, lado, val, max, cor, ra, rb, rotulo) => {
       const fr = max > 0 ? limita(val / max, 0, 1) : 0, est = estado(val, max);
-      out.push({ ...base, id: `${t.id}:${k}:t`, tipo: 'trilho', ra:ra-borda, rb:rb+borda, lado, arco, cor: C.cores.trilho, opac: C.opac * 0.8, borda: est === 'vazio' && k === 'pm' ? '#7a7f8c' : C.cores.borda, bw: borda, z: 1 });
-      out.push({ ...base, id: `${t.id}:${k}:f`, tipo: 'barra', ritmo: C.ferida!==false && C.qual!=='desempenho' && (k==='pv'||k==='pm') && fr>0 ? Math.max(0,1-2*fr) : 0, lado, arco, ra, rb, fr, cor, opac: C.opac, est, z: 2 });
+      const ritmo=C.ferida!==false && C.qual!=='desempenho' && (k==='pv'||k==='pm') && fr>0 ? Math.max(0,1-2*fr) : 0;
+      out.push({...base,id:`${t.id}:${k}:f`,tipo:'barra',lado,arco,ra,rb,fr,ritmo,
+        cor:est==='critico'?clareia(cor):cor,opac:C.opac,bw:borda,trilho:C.cores.trilho,
+        borda:est==='vazio'&&k==='pm'?'#7a7f8c':C.cores.borda,z:2});
       if (rotulo && numeros !== 'barras') {
         // Reservar duas colunas dentro da largura do token, inclusive com três dígitos.
         const txt = numeros === 'pct' ? Math.round(fr * 100) + '%' : rotulo;
@@ -112,8 +119,9 @@ function planeja(tokens, todos) {
     if (C.selos && v === 'tudo') {
       const rm = (r1 + r2) / 2, s = r * 0.17 * C.texto, bw = Math.max(1, r * 0.018);
       if (veCa(t, f, papel, sala, eu)) {   // o mestre pode esconder a CA dos jogadores
-        out.push({ ...base, id: `${t.id}:ca:e`, tipo: 'forma', cmd: escudo(s, 0, rm), cor: '#12202a', borda: C.cores.borda, bw, opac: 0.95, z: 5 });
-        out.push({ ...base, id: `${t.id}:ca:n`, tipo: 'texto', txt: String(f.ca), fs: s * 0.95, lado: 'c', px: 0, py: rm - s * 0.05, cor: '#fff8ec', z: 6 });
+        out.push({...base,id:`${t.id}:ca:e`,tipo:'escudo',s,rm,borda:C.cores.borda,z:5});
+        const txt=String(f.ca), fs=s*Math.min(1.02,2.09/Math.max(1,txt.length));
+        out.push({...base,id:`${t.id}:ca:n`,tipo:'texto',txt,fs,lado:'c',px:0,py:rm-s*.075,cor:'#fff8ec',z:6});
       }
       const cs = (f.cont || []).map((c, i) => ({ c, i })).filter(({ c }) => c.tk !== false).slice(0, 5);
       const rc = r * 0.12 * C.texto, passo = (2.35 * rc / rm) * 180 / Math.PI;
@@ -130,10 +138,10 @@ function planeja(tokens, todos) {
     planejaMod(out,t,visual,g,C);
     planejaAura(out,t,visual,g,C,anel);
     planejaVoo(out,t,visual,g,C,anel);
-    continuos(out,t,visual,visiveis,dpi,C,indices,formando);
     const seg=papel==='GM'||podeEditar(t,f,papel,eu);
-    planejaCond(out, t, comPoeira(f,naPoeira(t,dpi,mapaTerreno),seg), g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, seg);
-    if (chave) proximos.set(t.id,{chave,itens:out.slice(inicio)});
+    planejaCond(out, t, comPoeira(f,poeira,seg), g, r2 + gap + Math.max(pilha.esq, pilha.dir) * (fina + gap), C, seg);
+    proximos.set(t.id,{chave,itens:out.slice(inicio),visual:visual.efx.length?visual:null});
+    if(visual.efx.length)continuos(out,t,visual,visiveis,dpi,C,indices,formando);
   }
   if(mapaTerreno.poeira.size)for(const t of visiveis.values()){
     if(ativo(t)||t.layer==='PROP'||!naPoeira(t,dpi,mapaTerreno))continue;
@@ -141,7 +149,7 @@ function planeja(tokens, todos) {
     planejaCond(out,t,comPoeira({},true,false),g,g.r,C,false);
   }
   planos=proximos;
-  if (C.areas && areaItens.length) planejaAreas(out, { itens: areaItens, tokens: todos, dpi, papel, fichas: new Map(tokens.map(t => [t.id, fichaDe(t)])), enfeite: C.qual !== 'desempenho' });
+  if (C.areas && areaItens.length) planejaAreas(out, { itens: areaItens, tokens: todos, dpi, papel, fichas, enfeite: C.qual !== 'desempenho' });
   if (C.alvos) planejaVinculos(out, { vinc: cena[VINC], tokens: todos, dpi, papel });
   return out;
 }
@@ -149,9 +157,10 @@ function planeja(tokens, todos) {
 /* ---------- números e avisos flutuantes (−5 PV, +3 PM, CRÍTICO!…) ---------- */
 const ultimo = new Map();   // token → {pv, pvt, pm}
 let nFlut = 0;
-function flutua(tokens) {
+function flutua(tokens, fichas) {
+  for(const id of ultimo.keys())if(!fichas.has(id))ultimo.delete(id);
   for (const t of tokens) {
-    const f = fichaDe(t), a = ultimo.get(t.id), agora = { pv: f.pv, pvt: f.pvt, pm: f.pm, h: usosDe(f) };
+    const f = fichas.get(t.id), a = ultimo.get(t.id), agora = { pv: f.pv, pvt: f.pvt, pm: f.pm, h: usosDe(f) };
     ultimo.set(t.id, agora);
     if (a) gastos(t, f, a.h, agora.h);
     if (!a || !C.flut) continue;
@@ -263,7 +272,11 @@ async function aviso(t, txt, cor, extra = 0, grande = false) {
     .plainText(txt).textType('PLAIN').width(w).height(h).fontSize(fs).fontWeight(800).textAlign('CENTER').textAlignVertical('MIDDLE')
     .fillColor(cor).strokeColor('#000000').strokeOpacity(0.9).strokeWidth(Math.max(1, fs * 0.12)).padding(0)
     .position({ x: g.cx - w / 2, y: y0 - h / 2 }).build();
-  const fim = () => { ativosFlut.set(t.id, Math.max(0, (ativosFlut.get(t.id) || 1) - 1)); retirar(id); };
+  const fim = () => {
+    const n=ativosFlut.get(t.id);
+    if(n>1)ativosFlut.set(t.id,n-1);else ativosFlut.delete(t.id);
+    retirar(id);
+  };
   try { await sobrepor(it); } catch (e) { return fim(); }
   if (C.qual === 'desempenho') return setTimeout(fim, 1300);
   const dur = C.qual === 'alta' ? 1500 : 1100, passo = toque.matches ? 100 : C.qual === 'alta' ? 40 : 100, t0 = performance.now(), sobe = g.r * 0.5;
@@ -283,10 +296,6 @@ const comum = (b, it) => (it.tok ? b.attachedTo(it.tok) : b).id(it.id).name('Alm
   .locked(true).disableHit(true).disableAutoZIndex(true).zIndex(it.z).visible(true)
   .disableAttachmentBehavior(['SCALE', 'ROTATION', 'COPY', 'LOCKED']).metadata({ [TAG]: { tok: it.tok } });
 
-function cmdBarra(it, fr) { const [a0, a1] = trecho(it.lado, it.arco, fr); return fr <= 0.001 ? [] : arcoBarra(it.ra, it.rb, a0, a1); }
-
-const escudo = (s, x, y) => [[-1, -0.85], [0, -1.08], [1, -0.85], [1, 0.05], [0.86, 0.45], [0.52, 0.8], [0, 1.08], [-0.52, 0.8], [-0.86, 0.45], [-1, 0.05]]
-  .map(([a, b], i) => [i ? Command.LINE : Command.MOVE, x + a * s, y + b * s]).concat([[Command.CLOSE]]);
 const circulo = (rc, x, y) => Array.from({ length: 24 }, (_, i) => { const [a, b] = ponto(rc, i * 15); return [i ? Command.LINE : Command.MOVE, x + a, y + b]; }).concat([[Command.CLOSE]]);
 
 function constroi(it, fr) {
@@ -304,6 +313,12 @@ function constroi(it, fr) {
       .fillColor(it.cor).strokeColor('#000000').strokeOpacity(0.85).strokeWidth(Math.max(1, it.fs * 0.12)).padding(0)
       .position({ x: it.x + it.px - (it.lado === 'esq' ? w : 0), y: it.y + it.py }).build();
   }
+  if(it.tipo==='barra'||it.tipo==='escudo'){
+    const barra=it.tipo==='barra', q=barra?desenhoBarra(it,fr):desenhoEscudo(it);
+    return comum(buildEffect(),it).effectType('STANDALONE').blendMode('SRC_OVER')
+      .width(q.w).height(q.h).position({x:q.x,y:q.y})
+      .sksl(barra?BARRA_SKSL:ESCUDO_SKSL).uniforms(q.uni).build();
+  }
   if (it.tipo === 'aura') {
     return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.h??it.w).sksl(ehClasse(it.sksl)?programaClasse(it.sksl,true):continuosSamurai[it.sksl] || shadersMod[it.sksl] || continuosFogo[it.sksl] || continuosTerra[it.sksl] || continuosTrevas[it.sksl] || continuosLuz[it.sksl] || continuosNatureza[it.sksl] || continuosAgua[it.sksl] || { [VELOZ]:velozAtivo, [LUFADA]:vento, tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
@@ -315,9 +330,7 @@ function constroi(it, fr) {
   const b = comum(buildPath(), it);
   if (it.tipo === 'linha') return b.commands(it.cmd).fillOpacity(0).strokeColor(it.cor).strokeOpacity(0.9).strokeWidth(it.w).strokeDash(it.dash || []).build();
   if (it.tipo === 'forma') return b.commands(it.cmd).fillColor(it.cor).fillOpacity(it.opac).strokeColor(it.borda).strokeOpacity(1).strokeWidth(it.bw).build();
-  if (it.tipo === 'trilho') return b.commands(cmdBarra(it, 1)).fillColor(it.cor).fillOpacity(it.opac).strokeColor(it.borda).strokeOpacity(0.9).strokeWidth(it.bw).build();
-  const cor = it.est === 'critico' ? clareia(it.cor) : it.cor;
-  return b.commands(cmdBarra(it, fr ?? it.fr)).fillColor(cor).fillOpacity(it.opac).strokeColor('#000000').strokeOpacity(0).strokeWidth(0).build();
+  throw new Error('Desenho desconhecido '+it.tipo);
 }
 const clareia = h => { const n = parseInt(h.slice(1), 16), c = k => Math.min(255, ((n >> k) & 255) + 50); return '#' + ((c(16) << 16) | (c(8) << 8) | c(0)).toString(16).padStart(6, '0'); };
 
@@ -326,7 +339,11 @@ const tinta = (h, t) => { const n = parseInt(h.slice(1), 16), c = k => Math.roun
 
 const assinaturas = new WeakMap();
 function assinatura(it) {
-  if (!assinaturas.has(it)) assinaturas.set(it,JSON.stringify(it));
+  if(!assinaturas.has(it)){
+    // Os anexos acompanham o token. Só a posição relativa afeta o desenho.
+    const anexo=it.dx!==undefined;
+    assinaturas.set(it,JSON.stringify(anexo?{...it,x:it.dx,y:it.dy}:it));
+  }
   return assinaturas.get(it);
 }
 
@@ -335,6 +352,8 @@ let rodando = false, deNovo = false;
 const vistos = new Map(); // id → assinatura já aplicada
 let cenaPendente, ultimaCena, esperaCena, prontoLocal=false;
 function invalidarLocais() {
+  anims.clear();
+  ajustaPulso([]);
   prontoLocal=false;
   planos.clear();
   vistos.clear();
@@ -481,21 +500,23 @@ async function reconcilia(itens) {
       const atuais = cenaPendente;
       cenaPendente = null;
       const personagem = it => it.layer === 'CHARACTER' || it.layer === 'MOUNT' || it.layer === 'PROP';
-      const todos = atuais ? atuais.filter(personagem) : await OBR.scene.items.getItems(personagem);
+      const lista = atuais || await OBR.scene.items.getItems();
+      const todos = lista.filter(personagem);
       if(!atuais){if(!cenaPendente)cenaAtual=undefined;vigiarAgua(todos);vigiarSustentados(todos);}
       reverDuelos(todos,papel).catch(console.warn);
       const tokens = todos.filter(ativo);
       const recebidos=sincronizarDestinos(OBR,tokens,papel);
       if(recebidos)await recebidos;
+      const fichas=new Map(tokens.map(t=>[t.id,fichaDe(t)]));
       blocosRegua = todos.filter(t => (t.visible || papel === 'GM') && (t.layer !== 'PROP' || ativo(t))).map(t => {
-        const f=fichaDe(t);
+        const f=fichas.get(t.id);
         return { ...blocoToken(t,dpi), token:t, id:t.id, z:f && visao(t,f,papel,sala)!=='nada' ? altura(f) : 0 };
       });
       const area = i => !!i.metadata?.[AREA];
-      areaItens = atuais ? atuais.filter(area) : await OBR.scene.items.getItems(area);
+      areaItens = lista.filter(area);
       mapaTerreno=terreno([...tokens,...areaItens],dpi,papel==='GM');
-      flutua(tokens);
-      const plano = planeja(tokens, todos), quer = new Map(plano.map(p => [p.id, p]));
+      flutua(tokens,fichas);
+      const plano = planeja(tokens, todos,fichas), quer = new Map(plano.map(p => [p.id, p]));
       // O filtro por função do SDK transfere TODOS os itens locais. Ler só
       // ao entrar, mudar estrutura/configuração ou recuperar de uma falha.
       if (!prontoLocal || !atuais) {
@@ -504,7 +525,13 @@ async function reconcilia(itens) {
         for(const id of vistos.keys()) if(!presentes.has(id)){
           vistos.delete(id); desenhos.delete(id); mostrado.delete(id);
         }
-        registrar(locais);
+        // Migração de cenas abertas na 0.31. O SDK não troca o tipo PATH por EFFECT.
+        const antigos=locais.filter(i=>i.type==='PATH'&&['barra','escudo'].includes(quer.get(i.id)?.tipo));
+        if(antigos.length){
+          await OBR.scene.local.deleteItems(antigos.map(i=>i.id));
+          for(const i of antigos){vistos.delete(i.id);presentes.delete(i.id);desenhos.delete(i.id);}
+        }
+        registrar(locais.filter(i=>presentes.has(i.id)));
         for(const id of presentes) if(!vistos.has(id))vistos.set(id,null);
         prontoLocal=true;
       }
@@ -521,7 +548,7 @@ async function reconcilia(itens) {
         else if (vistos.get(p.id) !== s) muda.push(p);
         vistos.set(p.id, s);
       }
-      apagar.forEach(id => { anims.get(id)?.(); vistos.delete(id); desenhos.delete(id); mostrado.delete(id); });
+      apagar.forEach(id => { anims.delete(id); vistos.delete(id); desenhos.delete(id); mostrado.delete(id); });
       if (apagar.length) await OBR.scene.local.deleteItems(apagar);
       if (novos.length) {
         const nv = novos.map(p => {
@@ -603,64 +630,54 @@ function animaAura(id, de, ate, fim) {
 const saindo = new Set();
 
 /* ---------- animação: a barra desliza até o valor novo; o pedaço perdido some aos poucos ---------- */
-function anima(p) {
-  anims.get(p.id)?.();
-  const de = mostrado.get(p.id);
-  if (C.qual === 'desempenho' || de == null || Math.abs(de - p.fr) < 0.001) {
+// Um único relógio para PV, mana e recursos. O movimento recomeça da
+// fração visível, mesmo se o jogador tocar de novo durante uma transição.
+let relogio=null;
+function anima(p){
+  const de=mostrado.get(p.id);
+  anims.delete(p.id);
+  if(de==null||de===p.fr){
     mostrado.set(p.id,p.fr);
     return false;
   }
-  const passo = toque.matches ? 1 : C.qual === 'alta' ? 33 : 90, dur = C.qual === 'alta' ? 480 : 360, t0 = performance.now();
-  const fantasma = C.qual === 'alta' && p.fr < de ? p.id + ':g:' + t0 : null;
-  if (fantasma) sobrepor(comum(buildPath(), { ...p, id: fantasma, z: 3 }).metadata({}).commands(arcoBarra(p.ra, p.rb, ...faixa(p, p.fr, de))).fillColor('#fff1e0').fillOpacity(0.85).strokeWidth(0).build()).catch(() => { });
-  function parar() {
-    clearTimeout(timer);
-    anims.delete(p.id);
-    if (fantasma) retirar(fantasma);
-  }
-  let primeiro=true;
-  async function quadro() {
-    let k=0;
-    const ids = fantasma ? [p.id, fantasma] : [p.id];
-    try {
-      await quadroLocal(ids, itens => {
-        if (anims.get(p.id) !== parar) return;
-        // Medir na hora do envio para não desenhar um quadro já atrasado.
-        k=limita((performance.now()-t0)/dur,0,1);
-        const fr=de+(p.fr-de)*(1-(1-k)**3);
-        for(const x of itens){
-          if(x.id!==p.id){ x.style.fillOpacity=.85*(1-k); continue; }
-          // Só o primeiro quadro precisa da cor, da opacidade e da posição.
-          if(primeiro){
-            const base=constroi(p,fr);
-            copia(x,base);
-            desenhos.set(p.id,base);
-            primeiro=false;
-          }else x.commands=cmdBarra(p,fr);
-          mostrado.set(p.id,fr);
-        }
-      },performance.now()-t0<dur);
-    } catch (_) {
-      if(anims.get(p.id)!==parar)return;
-      parar();
-      vistos.delete(p.id);
-      invalidarLocais();
-      return;
-    }
-    if (anims.get(p.id) !== parar) return;
-    if (k >= 1) parar();
-    else timer = setTimeout(quadro, passo);
-  }
-  let timer = setTimeout(quadro, passo);
-  anims.set(p.id, parar);
+  const alta=C.qual==='alta';
+  anims.set(p.id,{p,de,inicio:performance.now(),dur:alta?480:C.qual==='equilibrado'?360:280,
+    rastro:alta&&de>p.fr,base:constroi(p,de),primeiro:true});
+  if(relogio===null)relogio=setTimeout(moverBarras,0);
   return true;
 }
-function faixa(p, a, b) { const [, xa] = trecho(p.lado, p.arco, a), [, xb] = trecho(p.lado, p.arco, b); return [xa, xb]; }
+async function moverBarras(){
+  const inicio=performance.now(), ids=[...anims.keys()];
+  try{
+    if(ids.length)await quadroLocal(ids,itens=>{
+      const agora=performance.now();
+      for(const x of itens){
+        const a=anims.get(x.id);
+        if(!a)continue;
+        const {p,de,base}=a, k=limita((agora-a.inicio)/a.dur,0,1);
+        const fr=k===1?p.fr:p.fr+(de-p.fr)*(1-k)**3;
+        const u=base.uniforms.slice(0,3);
+        u.push(nivel(fr,k===1?fr:de,a.rastro ? .85*(1-k) : 0));
+        if(a.primeiro){
+          x.position=base.position;x.width=base.width;x.height=base.height;
+          desenhos.set(x.id,base);a.primeiro=false;
+        }
+        x.uniforms=u;
+        mostrado.set(x.id,fr);
+        if(k===1)anims.delete(x.id);
+      }
+    },true);
+  }catch(e){invalidarLocais();console.warn('[Almas Impuras] transição',e);}
+  finally{
+    const passo=toque.matches?1:C.qual==='alta'?33:50;
+    relogio=anims.size?setTimeout(moverBarras,Math.max(1,passo-(performance.now()-inicio))):null;
+  }
+}
 
-// Uma atualização local para todas as barras, sem reiniciar a fase ao mover tokens.
+// As barras pulsam no shader. Este relógio só mantém o aro de Morrendo.
 let pulsantes=new Map(), atualizando=false;
 function ajustaPulso(plano) {
-  pulsantes=new Map(plano.filter(p=>p.ritmo>0 || (p.pulsa && C.qual==='alta')).map(p=>[p.id,p]));
+  pulsantes=new Map(plano.filter(p=>p.pulsa && C.qual==='alta').map(p=>[p.id,p]));
   if(!pulsantes.size){clearInterval(pulso);pulso=null;return;}
   if(pulso!==null)return;
   pulso=setInterval(async()=>{
@@ -671,10 +688,7 @@ function ajustaPulso(plano) {
       await quadroLocal([...pulsantes.keys()], itens=>{
         for(const x of itens){
           const p=pulsantes.get(x.id);
-          if(!p||anims.has(x.id))continue;
-          const k=p.ritmo||0;
-          const onda=.5+.5*Math.sin(agora*2*Math.PI/(3200-1600*k));
-          x.style.fillOpacity=p.pulsa ? .15+.5*onda:p.opac*(1-.24*k*onda);
+          if(p)x.style.fillOpacity=.4+.25*Math.sin(agora*2*Math.PI/3200);
         }
       },true);
     }catch(e){ /* a cena pode ter sido fechada */ }
@@ -744,7 +758,7 @@ OBR.onReady(async () => {
       OBR.scene.items.getItems().then(its=>{pranchas(its,papel,dpi);portais(its,papel,dpi);}).catch(()=>{});
       if (papel === 'GM' && cena[AREAS]) OBR.scene.setMetadata({ [AREAS]: undefined }).catch(() => { });   // áreas da 0.3 (metadata) saem
     }
-    else { clearTimeout(esperaCena); esperaCena=ultimaCena=cenaPendente=null; anims.forEach(parar => parar()); ajustaPulso([]); invalidarLocais(); mostrado.clear(); ultimo.clear(); }
+    else { clearTimeout(esperaCena); esperaCena=ultimaCena=cenaPendente=null; anims.clear(); ajustaPulso([]); invalidarLocais(); mostrado.clear(); ultimo.clear(); }
   };
   OBR.scene.onMetadataChange(m => { const a = JSON.stringify(cena[VINC]); cena = m; if (JSON.stringify(m[VINC]) !== a) reconcilia(); });
   OBR.broadcast.onMessage(AVISO, async ({ data }) => {

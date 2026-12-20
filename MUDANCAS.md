@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.32.0 · Barras e desempenho · Codex · main · 2026-12-19
+
+- [Prévia em Skia](docs/barras-032.webp). Cada recurso tem um desenho local com fundo, cor, rastro de perda e pulsação. A transição começa no nível visível e também funciona no modo Desempenho. Escudo de CA com borda facetada e número independente. Os limites de visibilidade continuam os da sala.
+- Relógio compartilhado de transições. O SDK move os anexos com o token. Os painéis, a iniciativa, as auras, os modificadores e a sincronização reutilizam dados do evento. Preservar cópias dos parâmetros de VFX quando a trajetória os modifica.
+- Testes com 24 tokens, cada um com PV, PM, CA e recurso extra. A mesa simulada passou de 240 para 168 itens locais. Em 1,65 s de repouso com PV e PM baixos, chamadas de atualização de 6 para 0. Ao alterar 18 barras simultâneas, 834 para 288 estados visuais distintos observados, incluindo a pulsação antiga. A GPU agora desenha a pulsação sem chamadas periódicas. Os valores não representam FPS.
+- Compilação, 18 suítes Node e 290 verificações em Chromium. CPU simulada quatro vezes mais lenta terminou as 18 transições com saldo correto e menos quadros intermediários. Testar ainda em celulares físicos, inclusive ao alterar o zoom e reiniciar a sala.
+
 ## 0.31.0 · Habilidades de classe e Auras · Codex · main · 2026-12-19
 
 - Corrigida a grafia Kiai em conjunto com a Ficha 0.17.0.2. O ID interno continua `kiai`. Nomes antigos e saldos são aceitos na sincronização.

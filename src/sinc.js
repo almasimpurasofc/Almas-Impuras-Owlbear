@@ -9,7 +9,7 @@ import { conta, leConta, gravaConta, paraToken, doToken, assinatura, observarCon
 const estados = new Map();
 let conectado = '', cancelar, geracao = 0, vivo = false, lendo = false;
 const chave = a => JSON.stringify([a?.uid, a?.fid, a?.por]);
-const meu = f => f?.app?.fid && f.app.uid && f.app.uid === conta()?.uid && (!f.app.por || f.app.por === OBR.player.id);
+const meu = (f,uid=conta()?.uid) => f?.app?.fid && f.app.uid && f.app.uid === uid && (!f.app.por || f.app.por === OBR.player.id);
 const mesmo = (f, e) => meu(f) && chave(f.app) === e.chave;
 
 function escuta(uid) {
@@ -119,12 +119,13 @@ function agenda(id, e, ms = 450) {
 export function olha(tokens) {
   const ativos = new Set();
   let novo = false;
+  const uid=tokens.some(t=>t.metadata?.[META]?.app?.fid)?conta()?.uid||'':'';
   for (const t of tokens) {
+    if(!meu(t.metadata?.[META],uid)) continue;
     const f = fichaDe(t);
-    if (!meu(f)) continue;
     ativos.add(t.id);
     const s = assinatura(f), e = estados.get(t.id);
-    if (!e || !mesmo(f,e) || f.app.at !== e.at) {
+    if (!e || chave(f.app)!==e.chave || f.app.at !== e.at) {
       clearTimeout(e?.timer);
       estados.set(t.id, { chave: chave(f.app), fid: f.app.fid, base:s, ultima:s, at:f.app.at, incompleta:!Array.isArray(f.app.foco)||!f.app.dados||(/Samurai/i.test(f.app.cls)&&!Array.isArray(f.app.posturasSamurai)) });
       novo = true;
@@ -136,7 +137,7 @@ export function olha(tokens) {
     }
   }
   for (const [id,e] of estados) if (!ativos.has(id)) { clearTimeout(e.timer); estados.delete(id); }
-  escuta(ativos.size ? conta()?.uid : '');
+  escuta(ativos.size ? uid : '');
   if (novo) puxa();
 }
 

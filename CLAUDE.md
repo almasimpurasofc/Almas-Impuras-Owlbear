@@ -26,7 +26,7 @@ Visual: o mesmo do aplicativo (`almasimpurasofc/Almas-Impuras-APP`: carmesim, ou
 - Ficha no token: `metadata['br.almasimpuras/ficha'] = {v, pv, pvm, pvt, pm, pmm, ca, rec:[{id,n,v,m,cor,lado:'dir'|'esq'}], cont:[{id,n,v,cor,tk}], mana:[], jog:[ids], vis:''|'tudo'|'pct'|'nada', hist:[{t,u,txt,m:[[campo,de,para]]}] (15)}`.
 - Sala: `metadata['br.almasimpuras/sala'] = {jogador, npc}` ('tudo' | 'pct' | 'nada'). Token "de jogador" = tem alguém em `jog`.
 - Ajustes da pessoa: `localStorage['ai-obr:cfg']` (qual, mostra, esp, dist, arco, opac, texto, cores). O fundo ouve o evento `storage`.
-- Itens locais das barras: `metadata['br.almasimpuras/barra'] = {tok}`; ids `<token>:<pv|pm|pvt|r<id>>:<t trilho|f barra|g fantasma|n número>`.
+- Itens locais das barras: `metadata['br.almasimpuras/barra'] = {tok}`; ids `<token>:<pv|pm|pvt|r<id>>:<f barra com trilho e rastro|n número>`.
 - Editar: mestre, quem está em `jog` ou quem criou o token. Dano gasta primeiro o PV temporário (como no app).
 
 ## Etapas
@@ -94,3 +94,5 @@ Ao terminar qualquer mudança, acrescente uma entrada em `MUDANCAS.md` (data, br
 - 0.29.0 — Codex. A etapa 54 agora aceita casa livre ou miniatura editável. Ler src/espirito.js e docs/PROGRESSO-VFX.md. Preservar a ficha original, o ID de vínculo, a aura local do retrato e a compatibilidade das conjurações antigas. Conferir teste/espirito.mjs, teste/animacoes.mjs, teste/auras.mjs e npm run e2e. Atualizar os três manifestos em cada publicação.
 - 0.30.0 · Codex · Samurai da página 61 do PDF Alta Qualidade anexado em 19/12/2026. A Ficha 0.17.0.1 já publicou as escolhas. Manter os identificadores ketto, kamae e posturasSamurai. Ler src/samurai.js, src/duelos.js, docs/PROGRESSO-VFX.md e teste/samurai.mjs. O dano de aliado é informado pelo jogador. Não inferir a autoria pela variação de PV.
 - 0.31.0 · Codex. Ler docs/PROGRESSO-VFX.md e teste/classes.mjs. Kiai acompanha a Ficha 0.17.0.2 mantendo o ID kiai. Habilidades em src/vfx-classes.js, auras e Surto em src/vfx-bordas.js. Preservar as duas ordens de índices dos elementos e os vínculos antigos.
+
+- 0.32.0 · Codex. Ler src/barras.js, src/fundo.js e teste/carga.cjs. O shader recebe quatro parâmetros vetoriais. A animação da fração usa um só relógio e a pulsação usa time do Owlbear. Nunca reutilizar objetos de parâmetros que mover() precisa editar. Leia docs/EXPANDIR.md.

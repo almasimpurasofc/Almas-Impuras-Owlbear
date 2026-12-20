@@ -108,7 +108,8 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
   const visivel = e => { const t = porId.get(e.tok); return papel === 'GM' || !e.tok || (t && t.visible); };
 
   async function desenha(itens) {
-    st = iniDe(await OBR.scene.getMetadata());
+    // O evento de itens já traz os tokens. A iniciativa muda pelo evento de metadata.
+    if(!itens)st = iniDe(await OBR.scene.getMetadata());
     const toks = itens ? itens.filter(tokenOk) : await OBR.scene.items.getItems(tokenOk);
     porId = new Map(toks.map(t => [t.id, t]));
     const L = st.lista.filter(e => !e.tok || porId.has(e.tok)), gm = papel === 'GM', atual = st.lista[st.vez];
@@ -178,7 +179,7 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
     async inicia() {
       papel = await OBR.player.getRole(); eu = await OBR.player.getId();
       OBR.player.onChange(p => { if (p.role !== papel) { papel = p.role; desenha(); } });
-      OBR.scene.onMetadataChange(m => { if (JSON.stringify(iniDe(m)) !== JSON.stringify(st)) redesenha(); });
+      OBR.scene.onMetadataChange(m => { if (JSON.stringify(iniDe(m)) !== JSON.stringify(st)) {st=iniDe(m);redesenha([...porId.values()]);} });
       let pend = false;
       const editando = () => { const ae = document.activeElement; return ae && el.contains(ae) && ae.tagName === 'INPUT'; };
       el.addEventListener('focusout', () => setTimeout(() => { if (pend && !editando()) { pend = false; desenha(); } }, 0));

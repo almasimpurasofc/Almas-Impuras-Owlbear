@@ -17,10 +17,12 @@ export function criaDesenhista(obr = OBR) {
     for (const t of itens) {
       const a = tokenOk(t) && auraDe(t);
       if (!a) continue;
-      const p = planoAura(t.id, geoToken(t, dpi), blocoToken(t, dpi), a, dpi);
-      // a posição entra na assinatura só no quadrado de grade; mover o token não refaz (o efeito vai junto)
-      p.sig = JSON.stringify([a, p.w, p.uni]);
-      out.push(p);
+      const g=geoToken(t,dpi), bloco=a.f==='quadrado'?blocoToken(t,dpi):null;
+      // O anexo segue o token. Gerar cores e parâmetros apenas ao mudar a geometria ou o efeito.
+      const sig=[a.e,a.f,a.n,dpi,g.r,bloco?.n].join('/');
+      const id=AURA+':'+t.id;
+      if(feitos.get(id)===sig)out.push({id,sig});
+      else out.push({...planoAura(t.id,g,bloco,a,dpi),sig});
     }
     return out;
   }

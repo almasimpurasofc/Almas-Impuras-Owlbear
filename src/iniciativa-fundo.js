@@ -9,10 +9,23 @@ import { INI, iniDe, menuIniciativa } from './iniciativa.js';
 const VEZ = ID + '/ini-vez';
 let papel = 'PLAYER', eu = '', dpi = 150, ultimo = '';
 
-async function rotulo() {
-  if (!(await OBR.scene.isReady())) { ultimo = ''; return; }
-  const ini = iniDe(await OBR.scene.getMetadata()), atual = ini.lista[ini.vez];
-  const [t] = atual ? await OBR.scene.items.getItems([atual.tok]) : [];
+let ini, itens, ocupado=false, pendente=false;
+async function rotulo(){
+  if(!ini)return;
+  pendente=true;
+  if(ocupado)return;
+  ocupado=true;
+  try{
+    while(pendente&&ini){
+      pendente=false;
+      const atual=ini.lista[ini.vez];
+      const t=!atual?null:itens?itens.find(i=>i.id===atual.tok):(await OBR.scene.items.getItems([atual.tok]))[0];
+      if(!pendente&&ini)await pintar(atual,t);
+    }
+  }catch(e){ultimo='';console.warn('[Iniciativa]',e);}
+  finally{ocupado=false;}
+}
+async function pintar(atual,t){
   let quer = null;
   if (t && (t.visible || papel === 'GM')) {
     const g = geoToken(t, dpi), f = fichaDe(t), meu = papel !== 'GM' && f && podeEditar(t, f, papel, eu);
@@ -49,10 +62,19 @@ async function rotulo() {
 OBR.onReady(async () => {
   papel = await OBR.player.getRole(); eu = await OBR.player.getId();
   await menuIniciativa();
-  const pronta = async ok => { if (ok) { dpi = await OBR.scene.grid.getDpi(); } ultimo = ''; rotulo(); };
+  let cena=0;
+  const pronta = async ok => {
+    const chave=++cena;
+    ini=itens=undefined;ultimo='';
+    if(!ok)return;
+    const [d,m]=await Promise.all([OBR.scene.grid.getDpi(),OBR.scene.getMetadata()]);
+    if(chave!==cena)return;
+    dpi=d;ini=iniDe(m);rotulo();
+  };
   OBR.scene.onReadyChange(pronta);
-  OBR.scene.onMetadataChange(m => rotulo());
-  OBR.scene.items.onChange(() => rotulo());
+  OBR.scene.onMetadataChange(m=>{ini=iniDe(m);rotulo();});
+  OBR.scene.items.onChange(l=>{itens=l;if(ini?.lista.length||ultimo!=='null')rotulo();});
+  OBR.scene.grid.onChange(g=>{if(g?.dpi&&dpi!==g.dpi){dpi=g.dpi;rotulo();}});
   OBR.player.onChange(p => { if (p.role !== papel) { papel = p.role; ultimo = ''; rotulo(); } });
   if (await OBR.scene.isReady()) pronta(true);
 });

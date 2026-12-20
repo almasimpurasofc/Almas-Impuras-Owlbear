@@ -29,3 +29,34 @@ for(const lado of ['esq','dir'])for(const arco of [40,90,130,170])for(const fr o
   assert.ok(Math.hypot(x-a.at(-2)[1],y-a.at(-2)[2])<1e-7);
 }
 console.log('OK · 40 arcos de barra · caracteres dos comandos em JSON',antigo,'→',novo);
+
+// 0.32. O caminho do SVG acima é referência independente para comparar os
+// limites do recorte. A GPU usa o mesmo centro e sentido de preenchimento.
+import {desenhoBarra,desenhoEscudo,nivel} from '../src/barras.js';
+let casos=0;
+for(const lado of ['esq','dir'])for(const arco of [40,90,130,170])
+for(const fr of [0,.01,.25,.5,.75,1])for(const ra of [14,100,250]){
+  const rb=ra*1.09,bw=Math.max(1,.014*ra);
+  const p={x:-9,y:137,ra,rb,lado,arco,fr,bw,opac:.95,ritmo:.5,
+    cor:'#c8283a',trilho:'#160a10',borda:'#d8b25a'};
+  const j=desenhoBarra(p);
+  const {forma,estilo,nivel:n,paleta}=Object.fromEntries(j.uni.map(u=>[u.name,u.value]));
+  assert.equal(paleta.x,0xc8283a);
+  assert.equal(estilo.z,p.ritmo);
+  assert.equal(forma.x<0,lado==='esq');
+  assert.deepEqual(n,{x:fr,y:fr,z:0});
+  assert(Math.abs(forma.z-arco*Math.PI/360)<1e-10);
+  for(const [op,x,y] of anel(ra,rb,...trecho(lado,arco,fr))){
+    if(op===5)continue;
+    assert(p.x+x>=j.x&&p.x+x<=j.x+j.w&&p.y+y>=j.y&&p.y+y<=j.y+j.h);
+    // Ponto preenchido do lado correto do corte até a fração final.
+    const a=forma.z*(1-2*fr);
+    assert(y*Math.cos(a)-Math.abs(x)*Math.sin(a)>-1e-7);
+  }
+  casos++;
+}
+assert.deepEqual(nivel(.3,.65,.8).value,{x:.3,y:.65,z:.8});
+const esc=desenhoEscudo({x:230,y:417,s:17,rm:112,borda:'#d8b25a'});
+assert.equal(esc.x+esc.w/2,230);
+assert.equal(esc.y+esc.h/2,529);
+console.log('OK ·',casos,'recortes, níveis, cores, centros e escudo');

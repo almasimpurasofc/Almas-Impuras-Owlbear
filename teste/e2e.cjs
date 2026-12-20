@@ -282,7 +282,7 @@ servidor.listen(0, async () => {
       window.framesPV=new Set();
       E.ouv.locais.push(itens=>{
         const barra=itens.find(i=>i.id==='t1:pv:f');
-        if(barra)window.framesPV.add(JSON.stringify(barra.commands));
+        if(barra)window.framesPV.add(barra.uniforms.find(u=>u.name==='nivel').value.x);
       });
     });
     const alteraPV=acao=>painelToque.locator('[data-a='+acao+']').tap({timeout:3000});
@@ -290,12 +290,17 @@ servidor.listen(0, async () => {
     await espera(220);
     confere('dano mantém trecho perdido e número flutuante no toque',await p.evaluate(()=>{
       const l=window.__obr.locais;
-      return l.some(i=>i.id.startsWith('t1:pv:f:g:'))&&l.some(i=>i.text?.plainText==='−1 PV');
+      return l.find(i=>i.id==='t1:pv:f')?.uniforms.find(u=>u.name==='nivel').value.z>0&&l.some(i=>i.text?.plainText==='−1 PV');
     }));
     await espera(550);
     confere('barra de vida tem quadros intermediários',await p.evaluate(()=>window.framesPV.size>=3));
+    confere('escudo e rastro no próprio desenho, sem trilho separado',await p.evaluate(()=>{
+      const l=window.__obr.locais;
+      return !l.some(i=>i.id==='t1:pv:t')&&l.some(i=>i.id==='t1:ca:e'&&i.type==='EFFECT')&&
+        l.find(i=>i.id==='t1:pv:f').uniforms.find(u=>u.name==='nivel').value.z===0;
+    }));
     const contagem=await p.evaluate(()=>window.framesPV.size);
-    confere('arcos compactos e mais quadros no toque',contagem>=8&&await p.evaluate(()=>window.__obr.locais.filter(i=>/^t1:.*:f$/.test(i.id)).every(i=>i.commands.length<=7)),contagem+' quadros distintos');
+    confere('arcos compactos e mais quadros no toque',contagem>=8&&await p.evaluate(()=>window.__obr.locais.filter(i=>/^t1:.*:f$/.test(i.id)).every(i=>i.type==='EFFECT'&&i.uniforms.length===4)),contagem+' quadros distintos');
     await painelToque.locator('[data-a=recupera]').evaluate(b=>{for(let i=0;i<4;i++)b.click();});
     await espera(200);
     const rajada=await ficha(p,'t1');
@@ -1209,15 +1214,15 @@ servidor.listen(0, async () => {
       await emite(p,'itens');await espera(700);
     };
     await vidaMana(2,1);
-    const opacidade=()=>p.evaluate(()=>['pv','pm'].map(k=>window.__obr.locais.find(i=>i.id==='t2:'+k+':f').style.fillOpacity));
-    const op=await opacidade();await espera(360);
-    const depois=await opacidade();
-    confere('pulsa nas duas barras sem cobrir o token',op.every((o,i)=>Math.abs(o-depois[i])>0.00001)&&await p.evaluate(()=>!window.__obr.locais.some(i=>/^t2:(ferida|ferp|poucamana|mana)$/.test(i.id))));
+    const ritmo=()=>p.evaluate(()=>['pv','pm'].map(k=>window.__obr.locais.find(i=>i.id==='t2:'+k+':f').uniforms.find(u=>u.name==='estilo').value.z));
+    const op=await ritmo();await espera(360);
+    const depois=await ritmo();
+    confere('pulsa nas duas barras sem cobrir o token',op.every((o,i)=>o>0&&o===depois[i])&&await p.evaluate(()=>!window.__obr.locais.some(i=>/^t2:(ferida|ferp|poucamana|mana)$/.test(i.id))));
     await vidaMana(0,0);
     confere('só Morrendo muda o retrato',await p.evaluate(()=>window.__obr.locais.some(i=>i.id==='t2:ferida')));
     await vidaMana(14,8);
-    const cheio=await opacidade();await espera(320);
-    confere('pulso para ao recuperar PV e PM',cheio.join()===(await opacidade()).join());
+    const cheio=await ritmo();await espera(320);
+    confere('pulso para ao recuperar PV e PM',cheio.every(x=>x===0)&&cheio.join()===(await ritmo()).join());
     /* 5. visibilidade "Só a barra" (jogador) */
     await p.close(); p = await pagina('/teste/mesa.html?papel=PLAYER&sel=t2');
     await p.evaluate(() => { window.__obr.itens.find(x => x.id === 't2').metadata['br.almasimpuras/ficha'].vis = 'barra'; }); await emite(p, 'itens'); await espera(800);

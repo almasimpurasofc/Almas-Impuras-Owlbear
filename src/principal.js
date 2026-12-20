@@ -84,7 +84,7 @@ function previa(C) {
   return `<svg viewBox="-110 -100 220 200" class="prev"><defs><radialGradient id="g"><stop offset="0" stop-color="#5a2430"/><stop offset="1" stop-color="#1a070d"/></radialGradient></defs>
     <circle r="${r}" fill="url(#g)" stroke="#d8b25a" stroke-width="3"/><text y="8" text-anchor="middle" font-size="26" fill="#d8b25a" font-family="Marcellus">AI</text>
     ${tr('esq')}${tr('dir')}${p('esq', 0.62, r1, r2, C.cores.pv, C.opac)}${p('dir', 0.4, r1, r2, C.cores.pm, C.opac)}${p('esq', 0.3, r2 + gap, r2 + gap + fina, C.cores.pvt, C.opac)}
-    ${C.selos ? `<path d="M-10 ${r1 + 2} L0 ${r1 - 1} L10 ${r1 + 2} L10 ${r1 + 11} L0 ${r1 + 20} L-10 ${r1 + 11}Z" fill="#12202a" stroke="${C.cores.borda}" stroke-width="1.2"/><text y="${r1 + 13}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff8ec">16</text>` : ''}
+    ${C.selos ? `<g transform="translate(0 ${(r1+r2)/2}) scale(${C.texto})"><path d="M-11 -8 L0 -12 L11 -8 Q12 6 0 12 Q-12 6 -11 -8Z" fill="#12202a" stroke="${C.cores.borda}" stroke-width="1.5"/><path d="M-1 8L0 6L1 8L0 10Z" fill="${C.cores.borda}"/><text y="3" text-anchor="middle" font-size="10" font-weight="700" fill="#fff8ec">16</text></g>` : ''}
     ${num(C.mostra === 'pct' ? '62%' : '31/50 +5', ex, ey, 'end')}${num(C.mostra === 'pct' ? '40%' : '8/20', -ex, ey, 'start')}</svg>`;
 }
 function ajustes() {
@@ -92,8 +92,8 @@ function ajustes() {
   const sl = (k, rot, a, b, p, fmt) => `<label class="sl"><span>${rot}<b>${fmt(C[k])}</b></span><input type="range" data-c="${k}" min="${a}" max="${b}" step="${p}" value="${C[k]}"></label>`;
   const op = (k, l) => `<div class="seg">${l.map(([v, n, d]) => `<button data-o="${k}:${v}" class="${C[k] === v ? 'on' : ''}" title="${esc(d || '')}">${n}</button>`).join('')}</div>`;
   box.innerHTML = `${previa(C)}
-    <h3>Qualidade gráfica</h3>${op('qual', [['alta', 'Alta', 'Animações completas, pedaço perdido some aos poucos, vida crítica pisca'], ['equilibrado', 'Equilibrado', 'Animações curtas'], ['desempenho', 'Desempenho', 'Sem animações']])}
-    <p class="nt">${{ alta: 'Animações completas: a barra desliza, o pedaço perdido some aos poucos e a vida crítica pisca.', equilibrado: 'Animações curtas, sem piscar: gasta menos bateria.', desempenho: 'Sem animações: só as barras e os números.' }[C.qual]} Vale só para este aparelho.</p>
+    <h3>Qualidade gráfica</h3>${op('qual', [['alta', 'Alta', 'Animações completas, pedaço perdido some aos poucos, vida crítica pisca'], ['equilibrado', 'Equilibrado', 'Animações curtas'], ['desempenho', 'Desempenho', 'Transição breve das barras']])}
+    <p class="nt">${{ alta: 'Animações completas: a barra desliza, o pedaço perdido some aos poucos e a vida crítica pisca.', equilibrado: 'Animações curtas, sem piscar: gasta menos bateria.', desempenho: 'Transição breve das barras e números fixos.' }[C.qual]} Vale só para este aparelho.</p>
     <h3>Números</h3>${op('mostra', [['valores', 'Valores'], ['pct', 'Porcentagem'], ['barras', 'Só as barras']])}
     <h3>No token</h3>
     <div class="lin"><span>CA e contadores<small>A CA num escudo embaixo e os contadores (com ◉) no alto.</small></span><div class="seg sn"><button data-o="selos:1" class="${C.selos ? 'on' : ''}">Sim</button><button data-o="selos:0" class="${C.selos ? '' : 'on'}">Não</button></div></div>
@@ -144,15 +144,39 @@ async function mestre() {
 
 /* ---------- magias com área (ferramenta Áreas de magia) ---------- */
 const corEl = el => (ELEMENTOS.find(e => e[0] === el) || [, '#b48cff'])[1];
-async function magias() {
+let ultimaLista='',selecaoMagias=[],pedidoMagias=0,jogadoresMagias=[],lendoMagias=false,pendenteMagias;
+const catalogo=BIBLIOTECA.filter(e=>e.c==='Magia').map(e=>MAGIAS.find(a=>a.n===e.n)||e);
+async function magias(itens) {
   const box = $('#magias'); if (!box) return;
-  const e = escolha(), pronta = await OBR.scene.isReady();
-  const areas = pronta ? (await itensArea()).map(i => ({ ...i.metadata[AREA], id: i.id, nome: i.name })) : [];
-  const nomes = new Map([[eu, 'você'], ...(await OBR.party.getPlayers()).map(p => [p.id, p.name])]);
-  const sel = pronta ? await OBR.scene.items.getItems((await OBR.player.getSelection()) || []) : [];
-  const fp = sel.map(fichaDe).find(f => f && f.app && (f.app.mag || []).length), nrm = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const catalogo=BIBLIOTECA.filter(e=>e.c==='Magia').map(e=>MAGIAS.find(a=>a.n===e.n)||e);
-  const doPers = fp ? catalogo.filter(m => fp.app.mag.some(n => nrm(nomeAtual(n)) === nrm(m.n))) : [];
+  const e=escolha(), evento=!!itens;
+  if(evento&&lendoMagias){pendenteMagias=itens;return;}
+  if(!itens){
+    pendenteMagias=undefined;
+    const pedido=++pedidoMagias;
+    lendoMagias=true;
+    try{
+      const pronta=await OBR.scene.isReady();
+      const [lista,sel,jogadores]=pronta?await Promise.all([
+        OBR.scene.items.getItems(),OBR.player.getSelection(),OBR.party.getPlayers()
+      ]):[[],[],[]];
+      if(pedido!==pedidoMagias)return;
+      itens=pendenteMagias||lista;
+      selecaoMagias=sel||[];
+      jogadoresMagias=jogadores;
+    }finally{
+      if(pedido===pedidoMagias){lendoMagias=false;pendenteMagias=undefined;}
+    }
+  }
+  const areas=itens.filter(i=>i.metadata?.[AREA]).map(i=>({...i.metadata[AREA],id:i.id,nome:i.name}));
+  const fp=itens.find(i=>selecaoMagias.includes(i.id)&&i.metadata?.[META]?.app?.mag?.length)?.metadata[META];
+  const chave=JSON.stringify([areas,fp?.app.n,fp?.app.mag,e,papel,opcoes()]);
+  if(evento && ultimaLista===chave)return;
+  const jogadores=jogadoresMagias;
+  ultimaLista=chave;
+  const nomes=new Map([[eu,'você'],...jogadores.map(p=>[p.id,p.name])]);
+  const nrm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const conhecidas=new Set((fp?.app.mag||[]).map(n=>nrm(nomeAtual(n))));
+  const doPers=catalogo.filter(m=>conhecidas.has(nrm(m.n)));
   const botao = m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${m.f?rotuloForma(m.f,m.t):esc(m.d)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`;
   const grupo = f => MAGIAS.filter(m => m.f === f.id).map(m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${m.f?rotuloForma(m.f,m.t):esc(m.d)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`).join('');
   box.innerHTML = `<p class="nt">Escolha a magia, toque no conjurador e indique os alvos ou a área. Confira o gasto de PM antes de confirmar.</p>
@@ -242,12 +266,13 @@ OBR.onReady(async () => {
   OBR.player.onChange(async p => {
     if (p.role !== papel) { papel = p.role; abas(); lista(); }
     const s = (p.selection || [])[0];
-    if (s && s !== escolhido) { escolhido = s; await painel.carrega(s); lista(); if (aba === 'magias') magias(); }
+    if(aba==='magias'&&JSON.stringify(p.selection||[])!==JSON.stringify(selecaoMagias))magias();
+    if (s && s !== escolhido) { escolhido = s; await painel.carrega(s); lista(); }
   });
-  OBR.scene.items.onChange(itens => { lista(itens); if (aba === 'magias') magias(); });
+  OBR.scene.items.onChange(itens => { lista(itens); if (aba === 'magias') magias(itens); });
   OBR.room.onMetadataChange(m => {regrasLista=salaDe(m);lista();});
-  OBR.scene.onReadyChange(() => lista());
-  OBR.scene.onMetadataChange(() => { if (aba === 'magias') magias(); });
+  OBR.scene.onReadyChange(()=>{lista();if(aba==='magias')magias();});
+  OBR.party.onChange(() => { if (aba === 'magias') magias(); });
   rolagemTokens(); abas(); lista();
 });
 

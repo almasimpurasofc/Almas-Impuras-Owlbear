@@ -3,7 +3,7 @@
    e.pontos = [centro da entrada, centro da saída]; e.lados = [[dx,dy] lado da entrada, [dx,dy] lado da saída]
    (vetores de uma casa: o lado de onde se entra e o lado por onde se sai). */
 import OBR, { Command } from '@owlbear-rodeo/sdk';
-import { fichaDe, podeEditar } from './comum.js';
+import { META, podeEditar } from './comum.js';
 import { blocoToken } from './areas.js';
 import { geoToken } from './geometria.js';
 
@@ -53,7 +53,7 @@ export function vigiarPortais() {
   const livre = (tokens, t, alvo, papel, d) => !tokens.some(o => o.id !== t.id && (o.visible || papel === 'GM') && (() => { const k = blocoToken(o, d); return k.x <= alvo.x && alvo.x < k.x + k.n && k.y <= alvo.y && alvo.y < k.y + k.n; })());
   return function vigiar(itens, papel, d) {
     const portais = [];
-    for (const t of itens) for (const e of t.metadata && fichaDe(t)?.efx || [])
+    for (const t of itens) for (const e of t.metadata?.[META]?.efx || [])
       if (e.n === PORTAL && Array.isArray(e.pontos) && e.pontos.length === 2 && ladosValidos(e.lados)) portais.push(e);
     const tokens = itens.filter(i => ['CHARACTER', 'MOUNT'].includes(i.layer));
     const movidos = [];
@@ -63,7 +63,8 @@ export function vigiarPortais() {
       antes.set(t.id, { x: g.cx, y: g.cy });
       if (a && (Math.abs(a.x - g.cx) > .5 || Math.abs(a.y - g.cy) > .5)) movidos.push({ t, a, g });
     }
-    for (const id of [...antes.keys()]) if (!tokens.some(t => t.id === id)) antes.delete(id);
+    const presentes=new Set(tokens.map(t=>t.id));
+    for(const id of antes.keys())if(!presentes.has(id))antes.delete(id);
     if (!portais.length || !movidos.length) return;
     const eu = OBR.player.id;
     for (const { t, a, g } of movidos) {

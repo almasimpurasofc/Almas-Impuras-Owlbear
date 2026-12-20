@@ -99,3 +99,9 @@ Kettō passa pela mira com um alvo diferente do desafiante. Só a ficha do desaf
 ## Desenhos de classe e de aura na 0.31.0
 
 Registre o nome completo da habilidade em `src/vfx-classes.js`. Mantenha o identificador da ficha ao alterar a grafia. Confira a geometria da entrada em `janelasClasse` e do efeito em andamento em `persistirClasse`. Para auras, adicione a forma animada em `desenhoBorda`, compartilhada por SkSL e GLSL. Preserve os índices de `EFEITOS` e de `AURA_EL`, que têm ordens distintas. Veja os testes e as prévias em [Progresso dos VFX](PROGRESSO-VFX.md).
+
+## Barras e medições na 0.32.0
+
+A geometria está em src/barras.js. A fração atual, a fração anterior e a intensidade do rastro ficam no último parâmetro, nivel. O escudo usa uma janela própria e o texto da CA ainda é um item TEXT. Os antigos PATH são substituídos ao recarregar. O modo Desempenho usa 280 ms, o Equilibrado 360 ms e o Alto 480 ms. Alterações de visibilidade continuam sendo decididas antes da construção do desenho.
+
+Para reproduzir a medição rode `npm run carga` com Chromium do Playwright ou defina CHROMIUM_PATH. Repita com CPU_RATE=4. O teste desliga a cópia SVG da mesa, observa atualizações de 24 tokens e confere os valores de 18 barras depois de uma alteração simultânea. O volume é a soma dos caracteres JSON dos campos inspecionados. Não mede tráfego de rede nem custo da GPU. [Prévia](barras-032.webp).

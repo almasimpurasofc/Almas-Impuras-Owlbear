@@ -125,9 +125,9 @@ async function quadro(fila){
           // O SDK compara cada propriedade editada. Entregar os parâmetros
           // de uma vez evita percorrer objetos intermediários do Immer.
           const budget=v.leve||vivos.size>6?3:10;
-          x.uniforms=v.item.uniforms.map(u=>({
-            name:u.name,value:u.name==='prog'?v.u:u.name==='budget'?budget:u.value
-          }));
+          // Trajetórias podem editar origem, destino e envelopes. Copiar os parâmetros nesses casos.
+          x.uniforms=v.item.uniforms.map(u=>u.name==='prog'?{name:u.name,value:v.u}:
+            u.name==='budget'?{name:u.name,value:budget}:v.mover?{...u}:u);
           v.mover?.(x,v.u);
         }
       },true);
