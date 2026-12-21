@@ -680,6 +680,15 @@ servidor.listen(0, async () => {
         return {e,placa,tok:E.itens[0].id,pm:f.pm};});
       let x=await pr();
       confere('Prancha Telúrica: 12 PM e placa na cena presa ao conjurador, abaixo dos tokens',x.pm===28&&x.placa?.attachedTo===x.tok&&x.placa.layer==='PROP'&&!x.placa.locked,JSON.stringify(x.placa&&{a:x.placa.attachedTo,l:x.placa.layer}));
+      const girarPlaca=placa=>p.evaluate(placa=>{
+        const menu=window.__obr.menus.find(m=>m.id==='br.almasimpuras/prancha/girar');
+        return menu.onClick({items:[placa]});
+      },placa);
+      await girarPlaca(x.placa);await girarPlaca(x.placa);
+      const girada=await pr();
+      confere('dois giros deixam a prancha horizontal, sem deslocar ou gastar PM',
+        girada.placa.rotation===90&&girada.placa.attachedTo===x.tok&&girada.pm===x.pm&&
+        girada.placa.position.x===x.placa.position.x&&girada.placa.position.y===x.placa.position.y);
       const arremesso=async eid=>{
         await p.evaluate(([tok,eid])=>{const c=new BroadcastChannel('br.almasimpuras/conjurar/sala/eu');c.postMessage({acao:'iniciar',n:'Prancha Telúrica',origem:tok,prancha:eid});c.close();},[x.tok,eid]);
         await p.waitForSelector('#miraTeste',{state:'attached',timeout:3500});await espera(250);
@@ -694,6 +703,8 @@ servidor.listen(0, async () => {
       x=await pr();
       confere('arremesso em linha de 6 m pergunta se atingiu; não = placa fica no campo, solta do token',rot==='Arremessar'&&pergunta&&x.e?.solta&&!x.e.voando&&!x.placa.attachedTo&&x.placa.visible&&
         Math.abs(x.placa.position.x-x.e.solta.x)<1&&(await disparos()).some(d=>d.fase==='voo'),JSON.stringify(x.e));
+      await girarPlaca(x.placa);
+      confere('prancha mantém o giro após pousar e pode girar solta',x.placa.rotation===90&&(await pr()).placa.rotation===135);
       const lin=await p.evaluate(()=>{const E=window.__obr,t=E.itens[0];return {t:t.position,dpi:E.dpi};});
       confere('a linha de 6 m sai da posição do conjurador (livro novo): fim a 4 casas dele',Math.abs(x.e.solta.y-lin.t.y)<lin.dpi&&x.e.solta.x>lin.t.x+3*lin.dpi&&x.e.solta.x<lin.t.x+5*lin.dpi,JSON.stringify([x.e.solta,lin]));
       await arremesso(x.e.id);

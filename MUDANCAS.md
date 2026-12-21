@@ -4,6 +4,11 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## Giro da Prancha Telúrica · Codex · codex/giro-prancha · 2026-12-20
+
+- Base 0.32.6. Adicionado o comando “Girar prancha 45°” ao menu de uma única prancha desbloqueada, com permissão de edição. A cada toque a extensão lê o ângulo da peça e altera somente a rotação compartilhada. Funciona com a peça presa ou solta e preserva a orientação ao pousar. Mantidos os veios anexos, o custo, a posição, a duração e o arremesso.
+- Compilação, 21 suítes Node e 8 verificações do cenário da prancha em Chromium com toque simulado aprovadas. O simulador chama o menu registrado e verifica a rotação na cena. A alça nativa, a rotação visual dos anexos e a interação em aparelho físico não foram verificadas.
+
 ## 0.32.6 · Publicação · Codex · main · 2026-12-20
 
 - Publicação autorizada da nova Lufada de Vento, da correção do editor de efeitos e dos modelos de modificador temporário descritos abaixo. Atualizadas as versões dos manifestos e do pacote. Backup da 0.32.5 em `backup/antes-efeitos-0.32.5-20261220` (`29cfbcc`).

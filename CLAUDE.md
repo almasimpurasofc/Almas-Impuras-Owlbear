@@ -126,3 +126,6 @@ Em `src/animacoes.js`, três véus com filetes em curvas cúbicas fazem a conjur
 
 ### 0.32.6 · Codex · 2026-12-20
 Publicação conjunta das duas entradas anteriores. Para restaurar a versão anterior consultar a referência de backup em MUDANCAS.md.
+
+### Giro da Prancha Telúrica · Codex · 2026-12-20
+O comando de contexto em `src/prancha.js` gira a placa compartilhada em 45° por toque. Manter ROTATION em disableAttachmentBehavior para não herdar a orientação do conjurador. Os veios permanecem presos à placa. Validar com `node teste/prancha.mjs` e o cenário da Prancha em `teste/e2e.cjs`.

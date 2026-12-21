@@ -17,7 +17,7 @@ import {continuosAgua} from './vfx-agua.js';
 import {tornozelos} from './vfx-ar.js';
 import { instalarMira } from './conjurar.js';
 import { POEIRA, continuos, animar } from './animacoes.js';
-import { vigiarPranchas, PRANCHA_N, idPrancha } from './prancha.js';
+import { menuGirarPrancha, vigiarPranchas, PRANCHA_N, idPrancha } from './prancha.js';
 import { vigiarPortais } from './portal.js';
 import { ASAS, planejaVoo } from './voo.js';
 import { regua, altura } from './regua.js';
@@ -812,6 +812,7 @@ async function menus() {
       OBR.notification.show('Ficha de Almas Impuras ativada. Toque de novo no token para abrir o painel.', 'SUCCESS');
     }
   });
+  await OBR.contextMenu.create(menuGirarPrancha(url('girar-prancha.svg')));
 }
 
 /* área de magia girada, esticada ou solta fora do cruzamento: volta para os quadrados da grade

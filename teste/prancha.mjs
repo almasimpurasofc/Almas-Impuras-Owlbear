@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { resolve } from 'node:path';
 const r=await build({
-  stdin:{contents:`export {vigiarPranchas,idPrancha,idVeios,aoLado,PRANCHA} from './src/prancha.js';export {comecaTurno} from './src/iniciativa.js';`,resolveDir:process.cwd()},
+  stdin:{contents:`export {menuGirarPrancha,vigiarPranchas,idPrancha,idVeios,aoLado,PRANCHA} from './src/prancha.js';export {comecaTurno} from './src/iniciativa.js';`,resolveDir:process.cwd()},
   alias:{'@owlbear-rodeo/sdk':resolve('teste/obr-falso.js')},
   bundle:true,platform:'node',format:'esm',write:false,logLevel:'error'
 });
@@ -34,16 +34,38 @@ assert.equal(veios().attachedTo,placa().id);assert.equal(veios().disableHit,true
 assert.deepEqual(placa().position,M.aoLado(E.itens[0],150));
 assert.equal(placa().metadata[M.PRANCHA].efx,'p1');
 
+// O contexto do menu pode estar desatualizado. Usar o ângulo atual da cena.
+const menu=M.menuGirarPrancha('girar-prancha.svg');
+const girar=(...items)=>menu.onClick({items});
+assert.deepEqual(menu.icons[0].filter.permissions,['UPDATE']);
+const inicial=structuredClone(placa()),antes=structuredClone(ficha());
+await girar(inicial);await girar(inicial);await rodar();
+assert.deepEqual(placa(),{...inicial,rotation:90,lastModified:placa().lastModified});
+assert.deepEqual(ficha(),antes);
+assert.ok(!veios().disableAttachmentBehavior?.includes('ROTATION'));
+await girar(veios());await girar(placa(),tok);
+assert.equal(veios().rotation,0);
+placa().locked=true;await girar(inicial);placa().locked=false;
+assert.equal(placa().rotation,90);
+
 // arrastada para baixo do conjurador: continua presa e não volta sozinha
 placa().position={x:150,y:150};await rodar();
 assert.deepEqual(placa().position,{x:150,y:150});assert.equal(placa().attachedTo,'a');
+
+assert.equal(placa().rotation,90);
 
 // arremesso: no ar (escondida), depois fica no campo, solta do token
 muda(f=>f.efx[0]={...f.efx[0],solta:{x:825,y:225},voando:true});await rodar();
 assert.equal(placa().visible,false);assert.equal(placa().attachedTo,undefined);assert.deepEqual(placa().position,{x:825,y:225});
 muda(f=>delete f.efx[0].voando);await rodar();
 assert.equal(placa().visible,true);assert.equal(veios().visible,true);
+assert.equal(placa().rotation,90);
+for(let i=0;i<6;i++)await girar(placa());
+assert.equal(placa().rotation,0);
+placa().rotation=17;await girar(placa());
+assert.equal(placa().rotation,62);
 placa().position={x:900,y:300};await rodar();
+assert.equal(placa().rotation,62);
 assert.deepEqual(placa().position,{x:900,y:300},'no campo dá para arrastar');
 
 // 0.24.5: não atingiu ninguém → a placa fica parada onde caiu, mesmo no próximo turno do conjurador

@@ -23,6 +23,33 @@ export function aoLado(t, d) {
   return { x: g.cx + g.r * 1.08 + d * .47, y: g.cy };
 }
 
+// ROTATION no anexo impede herdar o giro do conjurador. O giro próprio
+// usa a placa compartilhada, e o Owlbear gira os veios presos a ela.
+export function menuGirarPrancha(icon) {
+  return {
+    id: PRANCHA + '/girar',
+    icons: [{ icon, label: 'Girar prancha 45°', filter: {
+      min: 1, max: 1, permissions: ['UPDATE'],
+      every: [{ key: ['metadata', PRANCHA], value: undefined, operator: '!=' },
+        { key: 'locked', value: false }, { key: 'disableHit', value: true, operator: '!=' }]
+    } }],
+    async onClick({ items }) {
+      if (items.length !== 1) return;
+      try {
+        await OBR.scene.items.updateItems([items[0].id], lista => {
+          for (const placa of lista) {
+            const m = placa.metadata?.[PRANCHA];
+            if (!m || placa.id !== idPrancha(m.tok, m.efx) || placa.locked || placa.disableHit) continue;
+            placa.rotation = ((placa.rotation || 0) + 45) % 360;
+          }
+        });
+      } catch {
+        OBR.notification.show('Não foi possível girar a prancha.', 'WARNING');
+      }
+    }
+  };
+}
+
 function constroi(t, e, d, pos) {
   const meta = { [PRANCHA]: { tok: t.id, efx: e.id } };
   const placa = buildPath().id(idPrancha(t.id, e.id)).name(PRANCHA_N).layer('PROP').position(pos).zIndex(1)
