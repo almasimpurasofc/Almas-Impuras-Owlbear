@@ -176,7 +176,7 @@ export function janelaAr(nome,a,b,d){
   return {position,uni,lado:2*margem,mover:viagem?mover:undefined};
 }
 
-// Lufada mantém as nove rajadas da conjuração. Durante a concentração,
+// Lufada de Vento. Durante a concentração,
 // cada casa lê o mesmo campo de vento, na direção confirmada pela mira.
 export const LUFADA='Lufada de Vento';
 export const vento=`
@@ -187,15 +187,25 @@ uniform float2 deslocamento;
 half4 main(float2 coord){
   float2 p=coord/size+deslocamento;
   float x=dot(p,eixo),y=dot(p,float2(-eixo.y,eixo.x));
-  float u=x-time*1.82;
-  float faixa=3.*y+.32*sin(3.2*u+y)+.16*sin(7.*u+1.7*y);
+  // Véus largos com duas bordas de luz. A onda e os reflexos atravessam
+  // as casas no mesmo sentido, sem partículas isoladas nas pontas.
+  float u=x-time*1.72;
+  float fase=2.85*u+.75*y;
+  float onda=sin(fase)+.41*sin(4.3*u-1.8*y);
+  float faixa=1.62*y+.205*onda+.075*sin(1.8*u+3.*y);
   float k=floor(faixa);
-  float cauda=fract(.47*u+.317*k);
-  float d=abs(fract(faixa)-.5);
-  float fio=(1.-smoothstep(.012,.065,d))*smoothstep(.23,.93,cauda)*(1.-smoothstep(.94,1.,cauda));
-  float pena=1.-smoothstep(.11,.28,d+8.*abs(cauda-.94));
-  float a=.48*fio+.36*pena;
-  return half4(half3(float3(.68,.96,1.)*a),half(a));
+  float v=fract(faixa)-.5;
+  float pulso=.5+.5*cos(2.18*u+2.41*k);
+  float w=.064+.116*pulso;
+  float dist=abs(v)-w;
+  float veu=1.-smoothstep(-w,.06,dist);
+  float crista=1.-smoothstep(.002,.035,abs(v-w));
+  float linha=1.-smoothstep(.002,.022,abs(v+w*.91));
+  float reflexo=1.-smoothstep(.003,.02,abs(v-w-.062));
+  float brilho=(.20+.80*pulso)*(.52*crista+.29*linha+.22*reflexo);
+  float nevoa=(.09+.15*pulso)*veu;
+  float3 cor=float3(.39,.83,.95)*nevoa+float3(.84,.99,1.)*brilho;
+  return half4(half3(cor),half(nevoa+brilho));
 }`;
 export function persistirVento(out,id,cel,d,area){
   const rad=area.ang*Math.PI/180,eixo={x:Math.cos(rad),y:Math.sin(rad)};

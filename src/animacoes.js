@@ -213,17 +213,36 @@ function quadro(n,k,de,p,d,t,cel,cores,area){
     const x=(cel[0][0]+cel[1][0]+1)*d/2-ux*passo/2;
     const y=(cel[0][1]+cel[1][1]+1)*d/2-uy*passo/2;
     const comp=cel.length/2*passo;
-    for(let j=0;j<9;j++){
-      const faixa=((j%3)-1)*.62+Math.sin(j*2.1)*.12,q=(t*1.35+j*.137)%1,cab=q*comp,cauda=Math.max(0,cab-d*(1.1+.5*(j%2)));
-      const pts=Array.from({length:12},(_,k)=>{
-        const u=cauda+(cab-cauda)*k/11,o=d*(faixa+Math.sin(u/d*2.6+j)*.09*(1-k/11));
-        // Na diagonal, inclinar as faixas acompanhando o degrau da grade.
-        if(Math.abs(ux*uy)>.49){
-          return [x+ux*u,y+uy*u+o*.52];
-        }
-        return [x+ux*u-uy*o,y+uy*u+ux*o];
-      });
-      add(pol(pts,false),base,0,j%3===1?luz:'#e8fbff',.04+.02*(j%2),fim*Math.sin(Math.PI*Math.min(1,q*1.15)));
+    // Três dobras de ar. Cada véu e seus dois filetes compartilham
+    // a curva para formar uma rajada única, com reflexos que a atravessam.
+    // Interpolar os pontos da dobra para não quebrar as curvas com zoom.
+    const curva=pts=>{
+      const cmd=[[Command.MOVE,...pts[0]]];
+      for(let i=1;i<pts.length;i++){
+        const a=pts[i-2]||pts[0],b=pts[i-1],c=pts[i],f=pts[i+1]||c;
+        cmd.push([Command.CUBIC,b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,
+          c[0]-(f[0]-b[0])/6,c[1]-(f[1]-b[1])/6,...c]);
+      }
+      return cmd;
+    };
+    const diagonal=Math.abs(ux*uy)>.49;
+    const ponto=(u,o)=>diagonal?[x+ux*u,y+uy*u+o*.52]:[x+ux*u-uy*o,y+uy*u+ux*o];
+    for(let j=0;j<3;j++){
+      const frente=limite((t-.072*j)*1.78), inicio=limite((t-.46-.035*j)*1.92);
+      const cima=[],baixo=[],luzAr=[];
+      for(let i=0;i<=10;i++){
+        const q=i/10,u=comp*(inicio+(frente-inicio)*q);
+        const fase=u/d-3.65*t+.71*j;
+        const centro=(j-1)*.59+.14*Math.sin(fase*2.3)+.054*Math.sin(4*fase+j);
+        const dobra=Math.sin(q*Math.PI)*(.113+.055*Math.cos(fase*3.1));
+        cima.push(ponto(u,d*(centro-dobra)));
+        baixo.push(ponto(u,d*(centro+dobra)));
+        luzAr.push(ponto(u,d*(centro-.066-1.13*dobra)));
+      }
+      const op=fim*limite(frente*3)*(1-inicio);
+      add([...curva(cima),...curva(baixo.slice().reverse()).slice(1),[Command.CLOSE]],base,.76,'#a8efff',.009,.36*op);
+      add(curva(baixo),base,0,'#f0ffff',.025,.88*op);
+      add(curva(luzAr),base,0,'#c3faff',.014,.72*op);
     }
   }else if(cel.length){
     // Frentes de onda passam pelas casas na ordem da distância ao centro ou ao lançador.

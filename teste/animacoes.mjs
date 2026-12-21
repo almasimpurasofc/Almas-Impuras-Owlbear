@@ -215,7 +215,9 @@ for(let ang=0;ang<360;ang+=45){
   assert.equal(new Set(correntes.map(x=>x.id)).size,casas.length);
   const fora=[];
   E.ouv.locais=[itens=>{
-    for(const i of itens.slice(1,10))for(const [,x,y] of i.commands){
+    if(itens.length)assert.equal(itens.slice(1,10).filter(i=>i.commands.at(-1)[0]===5).length,3);
+    for(const i of itens.slice(1,10))for(const cmd of i.commands)for(let j=1;j<cmd.length;j+=2){
+      const x=cmd[j],y=cmd[j+1]; // inclui os controles das curvas
       if(!casas.some(([a,b])=>x/100>=a-1e-6&&x/100<=a+1.000001&&y/100>=b-1e-6&&y/100<=b+1.000001))fora.push([x,y]);
     }
   }];

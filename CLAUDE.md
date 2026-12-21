@@ -120,3 +120,6 @@ Base em 0.32.3, sem o ajuste de movimento da 0.32.4. Conferir também o caso da 
 
 ### Editor de efeitos e modelos de modificador · Codex · 2026-12-20
 Em `src/painel.js`, preservar o nó `.efp` ao redesenhar a mesma ficha. O rascunho pertence ao painel, nunca ao token ou à conta. O cartão salvo em Criados por mim pode ter `mod` (campo, valor, duração original, animação e elemento). Aplicar por `aplicarModelo` em `src/painel-modificadores.js`, sem enviar também o evento visual genérico. O fluxo antigo dos cartões sem `mod` continua válido. Verificar `node teste/modificadores.mjs` e `npm run e2e` com alteração do token e de participantes durante a edição.
+
+### Lufada de Vento · Codex · 2026-12-20
+Em `src/animacoes.js`, três véus com filetes em curvas cúbicas fazem a conjuração. Em `src/vfx-ar.js`, o shader `vento` continua o fluxo entre casas por eixo e deslocamento. Evitar terminações arredondadas ou pontos nas correntes. Rodar `node teste/animacoes.mjs` para conferir as oito direções.

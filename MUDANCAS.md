@@ -4,6 +4,11 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## Lufada de Vento · Codex · codex/lufada-de-vento · 2026-12-20
+
+- A pedido do autor, substituídas as rajadas isoladas por três faixas translúcidas com reflexos em curvas cúbicas. Na concentração, retiradas as pontas bulbosas e as caudas. As correntes atravessam as casas na direção da mira. Mantidos alcance, largura, duração, custo, contorno, número de itens locais e sincronização.
+- Base `c34bcda`, com editor e modelos de efeitos. Compilação de produção e 21 suítes Node aprovadas. Conferidos os controles das curvas nas oito direções. Prévia em Skia por CPU e 32 comparações de continuidade em casas adjacentes, com igualdade dos pixels coincidentes. Sem validação na sala real ou em celular físico.
+
 ## Editor de efeitos e modificadores reutilizáveis · Codex · codex/rascunho-efeitos · 2026-12-20
 
 - Base 0.32.5 (`29cfbcc`). Reproduzida a perda dos cinco campos de Criar efeito ao atualizar o token e os participantes durante a edição. O painel conserva os campos do editor e recupera o foco ao reconstruir a mesma ficha. Salvar, cancelar, fechar a janela ou trocar de token encerra o rascunho. Não há gravação a cada tecla.
