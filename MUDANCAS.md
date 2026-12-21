@@ -4,6 +4,11 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.32.6 · Publicação · Codex · main · 2026-12-20
+
+- Publicação autorizada da nova Lufada de Vento, da correção do editor de efeitos e dos modelos de modificador temporário descritos abaixo. Atualizadas as versões dos manifestos e do pacote. Backup da 0.32.5 em `backup/antes-efeitos-0.32.5-20261220` (`29cfbcc`).
+- Compilação de produção, 21 suítes Node, 309 verificações de ponta a ponta, transições de barras e carga com 24 tokens aprovadas. Sem teste em celular físico ou sala real.
+
 ## Lufada de Vento · Codex · codex/lufada-de-vento · 2026-12-20
 
 - A pedido do autor, substituídas as rajadas isoladas por três faixas translúcidas com reflexos em curvas cúbicas. Na concentração, retiradas as pontas bulbosas e as caudas. As correntes atravessam as casas na direção da mira. Mantidos alcance, largura, duração, custo, contorno, número de itens locais e sincronização.

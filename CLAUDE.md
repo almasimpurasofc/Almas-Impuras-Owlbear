@@ -123,3 +123,6 @@ Em `src/painel.js`, preservar o nó `.efp` ao redesenhar a mesma ficha. O rascun
 
 ### Lufada de Vento · Codex · 2026-12-20
 Em `src/animacoes.js`, três véus com filetes em curvas cúbicas fazem a conjuração. Em `src/vfx-ar.js`, o shader `vento` continua o fluxo entre casas por eixo e deslocamento. Evitar terminações arredondadas ou pontos nas correntes. Rodar `node teste/animacoes.mjs` para conferir as oito direções.
+
+### 0.32.6 · Codex · 2026-12-20
+Publicação conjunta das duas entradas anteriores. Para restaurar a versão anterior consultar a referência de backup em MUDANCAS.md.
