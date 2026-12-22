@@ -6,7 +6,7 @@
    - aura: {e, f, n} aura presa ao token enquanto dura (EFEITOS de auras.js; desenhada pela página de fundo);
    - mods: [{k, v}] modificadores (CAMPOS de modificadores.js), somados enquanto dura;
    - u/dur: duração ('inst' instantâneo, 'r' rodadas, 'min', 'h', 'descanso', 'sem' até encerrar);
-   - pm: custo em PM; gasta: nome de uma barra ou contador que perde 1 a cada uso.
+   - pm: custo em PM; gasta: nome de uma barra ou contador que perde gq (padrão 1) a cada uso.
    Vêm de dois lugares com o mesmo formato: a biblioteca da pessoa (preferências `pre`, na conta) e a ficha do app
    (`S.efc` → `f.app.efc`, criados no app em "Efeitos e modificadores"). Formatos antigos (`cont`/`r` e `mod`) são lidos aqui. */
 import { CAMPOS, ATRIBUTOS, ANIMACOES, ELEMENTOS_MOD, incluir } from './modificadores.js';
@@ -27,18 +27,19 @@ export function normaliza(p) {
   const n = String(p.n || '').trim().slice(0, 48);
   if (!n) return null;
   const tipos = new Set(TIPOS.map(t => t.id));
-  const r = { id: String(p.id || 'n' + n.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').slice(0, 30)).slice(0, 40), n, d: String(p.d || '').slice(0, 400), k: '', el: '', anim: 'off', mods: [], u: 'inst', dur: 1, aura: null, pm: 0, gasta: '' };
+  const r = { id: String(p.id || 'n' + n.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').slice(0, 30)).slice(0, 40), n, d: String(p.d || '').slice(0, 400), k: '', el: '', anim: 'off', mods: [], u: 'inst', dur: 1, aura: null, pm: 0, gasta: '', gq: 1 };
   if (p.mod) {             // modificador temporário da 0.32.6: {k, v, u, d, anim, elemento}
     r.mods = [{ k: p.mod.k, v: p.mod.v }];
     r.u = p.mod.u; r.dur = p.mod.d; r.anim = p.mod.anim; r.el = p.mod.elemento || p.el || '';
   } else if (p.mods || p.u) {
     r.k = p.k || ''; r.el = p.el || ''; r.anim = p.anim || 'off'; r.u = p.u || 'inst'; r.dur = p.dur;
     r.mods = Array.isArray(p.mods) ? p.mods : [];
-    r.aura = p.aura || null; r.pm = p.pm; r.gasta = p.gasta || '';
+    r.aura = p.aura || null;
   } else {                 // efeito criado antigo: {k, el, cont, r}
     r.k = p.k || ''; r.el = p.el || '';
     if (p.cont) { r.u = p.r > 0 ? 'r' : 'sem'; r.dur = p.r || 1; r.anim = 'efx:' + p.k; }   // mesmo desenho de antes (f.efx)
   }
+  r.pm = p.pm; r.gasta = p.gasta || ''; r.gq = p.gq;
   if (!tipos.has(r.k)) r.k = '';
   if (r.el && !ELEMENTOS_MOD.includes(r.el) && r.el !== 'Neutro') r.el = '';
   if (r.anim !== 'off' && !Object.hasOwn(ANIMACOES, r.anim) && !(r.anim.startsWith('efx:') && tipos.has(r.anim.slice(4)))) r.anim = 'off';
@@ -51,6 +52,7 @@ export function normaliza(p) {
   } else r.aura = null;
   r.pm = Math.max(0, Math.min(999, inteiro(r.pm) || 0));
   r.gasta = String(r.gasta || '').trim().slice(0, 40);
+  r.gq = Math.max(1, Math.min(999, inteiro(r.gq) || 1));
   if (r.u === 'inst') { r.mods = []; r.anim = 'off'; r.aura = null; }   // sem duração, só o visual
   return r;
 }
@@ -64,6 +66,7 @@ export function resumo(p) {
   else if (p.anim !== 'off') partes.push(ANIMACOES[p.anim] || (TIPOS.find(t => 'efx:' + t.id === p.anim) || {}).n + ' contínuo');
   partes.push(tempo(p));
   if (p.pm) partes.push(p.pm + ' PM');
+  if (p.gasta) partes.push(p.gq + ' de ' + p.gasta);
   return partes.join(' · ');
 }
 export const busca = p => [p.n, p.d, p.el, resumo(p)].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -94,8 +97,8 @@ export function usar(p) {
         const i = (g.rec || []).findIndex(igual), j = i < 0 ? (g.cont || []).findIndex(igual) : -1;
         if (i < 0 && j < 0) throw Error('Não há barra ou contador "' + p.gasta + '" neste token.');
         const lista = i >= 0 ? 'rec' : 'cont', k = i >= 0 ? i : j, atual = g[lista][k];
-        if ((atual.v || 0) < 1) throw Error(atual.n + ' sem usos.');
-        r[lista] = g[lista].map((x, q) => q === k ? { ...x, v: x.v - 1 } : x);
+        if ((atual.v || 0) < p.gq) throw Error(atual.n + ': precisa de ' + p.gq + ', tem ' + (atual.v || 0) + '.');
+        r[lista] = g[lista].map((x, q) => q === k ? { ...x, v: x.v - p.gq } : x);
       }
       if (efeito) {
         for (const m of p.mods) {
@@ -127,7 +130,8 @@ export function linhaMod(m = { k: 'ca', v: 1 }) {
   return `<div class="md-par ce-mod"><input aria-label="Valor com sinal" type="text" autocomplete="off" data-ce-v value="${m.v > 0 ? '+' + m.v : m.v}">
     <select data-ce-k aria-label="O que muda">${Object.entries(CAMPOS_EF).map(([k, n]) => op(k, n, m.k)).join('')}</select><button class="btn o ce-x" data-ce-tira aria-label="Tirar">✕</button></div>`;
 }
-export function editor(esc) {
+export function editor(esc, f) {
+  const nomes = [...new Set([...((f && f.rec) || []), ...((f && f.cont) || [])].map(x => x && String(x.n || '').trim()).filter(Boolean))];
   const ELS = ['', ...ELEMENTOS_MOD];
   return `<div class="efp-mod ce">
     <label>Nome<input data-efpn maxlength="40" placeholder="Ex.: Escudo de Ossos"></label>
@@ -146,8 +150,10 @@ export function editor(esc) {
       <button class="btn o" data-ce-mais>＋ Modificador</button>
     </div>
     <h4>Custo</h4>
-    <div class="md-par"><label>PM<input data-ce-pm type="text" autocomplete="off" data-num value="0"></label>
-    <label>Gasta 1 de<input data-ce-gasta maxlength="40" placeholder="Barra ou contador"></label></div>
+    <div class="md-par ce-custo"><label>PM<input data-ce-pm type="text" autocomplete="off" data-num value="0"></label>
+    <label>Quantidade<input data-ce-gq type="text" autocomplete="off" data-num value="1" disabled></label></div>
+    <label>Barra ou contador que consome<select data-ce-gs>${op('', 'Nenhum', '')}${nomes.map(n => op(esc(n), esc(n), '')).join('')}${op('*', 'Outro (escrever o nome)', '')}</select></label>
+    <input data-ce-gasta maxlength="40" placeholder="Nome da barra ou contador" hidden>
     <p class="nt">Instantâneo só toca o visual. Com duração, os modificadores somam até acabar (1 min = 10 rodadas). Fontes com o mesmo nome renovam a duração.</p>
   </div>`;
 }
@@ -157,6 +163,9 @@ export function ajustaEditor(el) {
   el.querySelector('[data-ce-dur]').disabled = ['inst', 'descanso', 'sem'].includes(un.value);
   el.querySelector('.ce-dura').hidden = un.value === 'inst';
   el.querySelector('.ce-aurao').hidden = !el.querySelector('[data-ce-aura]').value;
+  const gs = el.querySelector('[data-ce-gs]').value;
+  el.querySelector('[data-ce-gasta]').hidden = gs !== '*';
+  el.querySelector('[data-ce-gq]').disabled = !gs;
 }
 export function lerEditor(el) {
   const v = q => el.querySelector(q).value;
@@ -165,7 +174,7 @@ export function lerEditor(el) {
     id: novoId(), n: v('[data-efpn]'), k: v('[data-ce-tipo]'), el: v('[data-ce-el]'), u: v('[data-ce-un]'), dur: v('[data-ce-dur]'),
     anim: v('[data-ce-anim]'), aura: aura ? { e: aura, f: v('[data-ce-auraf]'), n: v('[data-ce-auran]') } : null,
     mods: [...el.querySelectorAll('.ce-mod')].map(l => ({ k: l.querySelector('[data-ce-k]').value, v: l.querySelector('[data-ce-v]').value })),
-    pm: v('[data-ce-pm]'), gasta: v('[data-ce-gasta]')
+    pm: v('[data-ce-pm]'), gasta: v('[data-ce-gs]') === '*' ? v('[data-ce-gasta]') : v('[data-ce-gs]'), gq: v('[data-ce-gq]')
   });
   if (!p) throw Error('Dê um nome ao efeito.');
   const brutos = [...el.querySelectorAll('[data-ce-v]')];

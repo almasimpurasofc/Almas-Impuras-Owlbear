@@ -36,3 +36,10 @@ const x = { id: 'f1', f: { nome: 'Ana', pvm: 10 }, efc: [{ id: 'e1', n: 'Aura de
 const t = paraToken(x, {});
 assert.equal(t.app.efc.length, 2); assert.equal(t.app.efc[0].d.length, 120); assert.equal(t.app.efc[1].id, paraToken(x, {}).app.efc[1].id);
 console.log('criados: ok');
+// quantidade consumida (0.33.2)
+const tres = normaliza({ n: 'Golpe', k: 'impacto', gasta: 'Cargas', gq: '3' });
+assert.equal(tres.gq, 3); assert.match(resumo(tres), /3 de Cargas/);
+assert.equal(usar(tres).mudar({ cont: [{ n: 'cargas', v: 5 }] }).cont[0].v, 2);
+assert.throws(() => usar(tres).mudar({ cont: [{ n: 'Cargas', v: 2 }] }), /precisa de 3, tem 2/);
+assert.equal(normaliza({ n: 'x', k: 'cura' }).gq, 1);
+console.log('quantidade: ok');

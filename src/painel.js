@@ -459,7 +459,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       </div>
       <div class="efl bib"><div class="mgs">${itens.map(x => cartaoEf(f, x)).join('')}</div><p class="nt bib-vazio" hidden></p></div>
       ${bib.criar ? `<div class="efp">
-        ${editorCriado(esc)}
+        ${editorCriado(esc, f)}
         <div class="g2"><button class="btn o" data-a="efpcancela">Cancelar</button><button class="btn main" data-a="efpsalva">Salvar efeito</button></div>
       </div>` : '<button class="btn o lg" data-a="efpnovo">＋ Criar efeito</button>'}
       <p class="nt">Um efeito criado junta o visual ao usar, a animação ou aura enquanto dura e os modificadores (CA, atributos, testes, PV…). Os seus ficam na conta e servem para qualquer personagem que você controla; os da ficha são criados no app, em Efeitos e modificadores, com mais opções.</p>`;
@@ -980,7 +980,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const armaMod=+e.target.value;
       return salva(()=>({armaMod}),'Escolheu a arma tocada');
     }
-    if(e.target.matches('[data-ce-un],[data-ce-aura]'))ajustaEditor(el);
+    if(e.target.matches('[data-ce-un],[data-ce-aura],[data-ce-gs]'))ajustaEditor(el);
     if(e.target.hasAttribute('data-md-un'))el.querySelector('[data-md-dur]').disabled=e.target.value==='descanso';
   });
   editarBarras(el, (t, calcular, texto) => {
