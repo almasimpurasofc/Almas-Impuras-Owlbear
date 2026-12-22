@@ -4,6 +4,10 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.33.1 · Extensão Ficha: retrato animado · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-22
+
+- Print do dono: o retrato da janela Ficha aparecia quebrado com token animado (WebM do criador de token do app). Agora vídeo (`image.mime` video/* ou .webm/.mp4) vai num `<video autoplay loop muted playsinline>`, preservado entre redesenhos (`.fv-foto[data-u]`); imagem que falha vira o ícone. Nome "Personagem sem nome" do app cede ao nome do token. Arquivos: `src/ficha-ver.js`, `src/estilo.css`.
+
 ## 0.33.0 · Efeitos criados unificados e extensão Ficha · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-22
 
 - Pedido do dono: "Criar efeito" e "Criar modificador temporário" viraram um só **Criar efeito** (`src/criados.js`: `normaliza`, `resumo`, `usar`, `auraAtiva`, editor `data-ce-*`).

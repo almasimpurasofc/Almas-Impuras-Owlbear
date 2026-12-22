@@ -124,12 +124,19 @@ function desenha() {
   if (!item) { box.innerHTML = '<div class="vazio"><img src="./icone.svg" alt=""><p>Nenhum personagem com ficha que você possa ver nesta cena.</p></div>'; return; }
   const f = fichaDe(item), a = f.app || {}, x = cheia && cheia.id === a.fid ? cheia : null;
   if (!x && !lendo && !erroConta && a.fid && conta() && a.uid === conta().uid) setTimeout(() => puxaCheia(f), 0);
-  const foto = x?.foto || item.image?.url || '';
+  /* retrato: foto da conta, senão a imagem do token (token animado é vídeo WebM: vai num <video>) */
+  const url = x?.foto || item.image?.url || '';
+  const video = !x?.foto && (/^video\//.test(item.image?.mime || '') || /\.(webm|mp4|mov)(\?|#|$)/i.test(url));
+  const foto = !url ? '' : video ? `<video src="${esc(url)}" autoplay loop muted playsinline></video>` : `<img src="${esc(url)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('img'),{src:'./icone.svg'}))">`;
+  const nome = a.n && a.n !== 'Personagem sem nome' ? a.n : item.name || a.n || 'Personagem';
   const sub = [a.cls, a.raca, a.orig].filter(Boolean).join(' · ');
   const corpo = aba === 'per' ? abaPericias(f) : aba === 'mag' ? abaMagias(f) : aba === 'eq' ? abaItens(x) : aba === 'txt' ? abaTextos(x) : resumo(item, f, x);
-  box.innerHTML = `<header class="fv-cab">${foto ? `<img src="${esc(foto)}" alt="">` : ''}<div><h1>${esc(a.n || item.name || 'Personagem')}</h1><small>${esc(sub || 'Sem ficha do app vinculada')}</small></div>${fichas}</header>
+  const velha = box.querySelector('.fv-foto');   // o vídeo não recomeça a cada mudança do token
+  box.innerHTML = `<header class="fv-cab">${foto ? `<div class="fv-foto" data-u="${esc(url)}">${foto}</div>` : ''}<div><h1>${esc(nome)}</h1><small>${esc(sub || 'Sem ficha do app vinculada')}</small></div>${fichas}</header>
     <nav class="abas">${ABAS.map(([k, n]) => `<button data-fv-aba="${k}" class="${aba === k ? 'on' : ''}">${n}</button>`).join('')}</nav>
     <main class="fv">${corpo}${x || (a.fid && conta() && a.uid === conta()?.uid) ? `<p class="nt fv-pe">Ficha da conta${x?.atualizado ? ' · ' + new Date(x.atualizado).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''} <button class="btn o" data-fv-puxa>Atualizar</button></p>` : ''}</main>`;
+  const nova = box.querySelector('.fv-foto');
+  if (velha && nova && velha.dataset.u === nova.dataset.u) nova.replaceWith(velha);
 }
 
 OBR.onReady(async () => {

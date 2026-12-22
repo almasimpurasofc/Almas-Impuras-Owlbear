@@ -504,8 +504,9 @@ html:has(> body.av), body.av { overflow-x: clip; }
 /* ---------- Extensão Ficha (0.33.0) ---------- */
 body.janela-ficha { min-height: 100vh; }
 .fv-cab { display: flex; gap: 10px; align-items: center; padding: 10px 12px 6px; flex-wrap: wrap; }
-.fv-cab img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--ouro); box-shadow: 0 0 10px rgba(var(--brilho), .7); }
-.fv-cab div { flex: 1; min-width: 0; }
+.fv-cab .fv-foto { flex: none; width: 52px; height: 52px; }
+.fv-cab :is(img,video) { display: block; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--ouro); box-shadow: 0 0 10px rgba(var(--brilho), .7); }
+.fv-cab > div:not(.fv-foto) { flex: 1; min-width: 0; }
 .fv-cab h1 { margin: 0; font-size: 19px; color: var(--ouro); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fv-cab small { color: var(--apagado); font-size: 12px; }
 .fv-sel { width: 100%; min-height: 38px; background: #100509; border: 1px solid var(--borda); border-radius: 9px; padding: 6px 8px; }
