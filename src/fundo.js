@@ -29,6 +29,8 @@ let blocosRegua=[], mapaTerreno;
    mestre vê os números de todos enquanto os jogadores veem só o que a regra da sala permite.
    As barras ficam na camada ATTACHMENT (abaixo da névoa) e seguem o token (attachedTo). */
 import { reverDuelos } from './duelos.js';
+import { criaDesenhista } from './aura-desenho.js';
+import { auraAtiva } from './criados.js';
 import OBR, { buildPath, buildText, buildImage, buildEffect, Command } from '@owlbear-rodeo/sdk';
 import { visuais } from './modificadores.js';
 import { sincronizarDestinos } from './beneficiarios.js';
@@ -831,7 +833,14 @@ OBR.onReady(async () => {
   OBR.room.onMetadataChange(m => { const a = JSON.stringify(sala); lerSala(m); if (JSON.stringify(sala) !== a) reconcilia(); });
   OBR.player.onChange(async p => { if (p.role !== papel) { papel = p.role; reconcilia(); } ajustaMenu(p.selection); });
   const lerEscala = async () => { try { const e = await OBR.scene.grid.getScale(); escala = { m: e.parsed.multiplier, u: e.parsed.unit, d: e.parsed.digits }; } catch (e) { } };
+  /* auras dos efeitos criados (criados.js): duram o mesmo que o efeito na ficha do token */
+  const DA = criaDesenhista(OBR, { tag: ID + '/efxaura/desenho', prefixo: ID + '/efxaura:', de: t => {
+    const f = t.metadata?.[META]; if (!f || C.efxv === false || visao(t, fichaDe(t), papel, sala) === 'nada') return null;
+    return auraAtiva(f);
+  } });
+  DA.papel = papel;
   const pronta = async ok => {
+    if (ok) { DA.dpi = await OBR.scene.grid.getDpi(); DA.papel = papel; DA.limpa().then(() => DA.aplica()).catch(console.warn); } else DA.feitos.clear();
     if(!ok){cenaAtual=undefined;anterioresSustentados=undefined;formando.clear();lerAgua([]);fecharRelogios();limparVfx();selecaoMenu=undefined;}
     if (ok) {
       dpi = await OBR.scene.grid.getDpi(); await lerEscala(); cena = await OBR.scene.getMetadata(); reconcilia();
@@ -878,10 +887,11 @@ OBR.onReady(async () => {
   instalarMira({papel:()=>papel,dpi:()=>dpi});
   ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala });
   OBR.scene.onReadyChange(pronta);
-  OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) dpi = g.dpi; await lerEscala(); reconcilia(); });
+  OBR.scene.grid.onChange(async g => { if (g && g.dpi && g.dpi !== dpi) { dpi = g.dpi; DA.dpi = dpi; DA.aplica(); } await lerEscala(); reconcilia(); });
   const pranchas=vigiarPranchas(), portais=vigiarPortais();
   OBR.scene.items.onChange(its => {
     cenaAtual=its;
+    DA.papel=papel; DA.aplica(its);
     pranchas(its,papel,dpi);
     portais(its,papel,dpi);
     vigiarAgua(its);vigiarSustentados(its);

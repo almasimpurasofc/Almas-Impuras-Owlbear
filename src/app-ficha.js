@@ -12,6 +12,7 @@ import { nomesAtuais } from './comum.js';
    Ficha do app (localStorage 'ai-fichas' / campo `ficha` de users/{uid}): {id, atualizado, f:{nome,pv,pvm,pvt,pm,pmm,
    ca,ini,des,raca,mana,...}, known:[magias], l:{tal:[{n}]}, cls:[{n,l}], ss:{cond:[{n,d,r}], cont:[{n,v,max}]}}. */
 import { escolhasDaFicha } from './escolhas.js';
+import { normaliza } from './criados.js';
 import { novoId, num, ELEMENTOS } from './comum.js';
 import { CONDICOES } from './condicoes.js';
 import { niveis, demonio, sincHab, habDe, totaisFicha, maxDe, disponiveis } from './habilidades.js';
@@ -76,7 +77,7 @@ export function paraToken(x, f0 = {}) {
     ...(f0.app || {}), monstro: monstro(x), npc: tipoFicha(x)===2, fimPresa: ss.fimPresa || 0, ...escolhas, fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '', terrenos: Array.isArray(x.terrenos) ? x.terrenos.slice(0, 10) : [],
     // A duração da Fúria não inclui aumentos temporários de Constituição.
     dados: dadosFicha(x), conBase: nn(f.con) == null ? null : Math.floor((nn(f.con) - 10) / 2),
-    tot: totaisFicha(x, x.id && f0.app?.fid === x.id ? f0.app?.tot : null), dv: x.dv ? { ...x.dv, m: nomesAtuais(x.dv.m) } : null, foco: nomesAtuais(x.foco), mag: nomesAtuais([...(x.known || []), ...(x.foco || [])]), tal: [...new Set([...((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), ...escolhas.marciais])], at: x.atualizado || Date.now()
+    tot: totaisFicha(x, x.id && f0.app?.fid === x.id ? f0.app?.tot : null), dv: x.dv ? { ...x.dv, m: nomesAtuais(x.dv.m) } : null, foco: nomesAtuais(x.foco), mag: nomesAtuais([...(x.known || []), ...(x.foco || [])]), efc: (Array.isArray(x.efc) ? x.efc : []).map(normaliza).filter(Boolean).slice(0, 24).map(p => ({ ...p, d: p.d.slice(0, 120) })), tal: [...new Set([...((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), ...escolhas.marciais])], at: x.atualizado || Date.now()
   };
   if (f0.app?.fid !== x.id || (ss.fimPresa || 0) > (f0.app?.fimPresa || 0))
     r.efx = (f0.efx || []).filter(e => e.n !== 'Presa Jurada');

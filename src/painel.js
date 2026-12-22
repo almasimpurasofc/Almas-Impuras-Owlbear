@@ -1,7 +1,8 @@
 import { adotar, bonusDuelo, descricaoPostura, impedido, postura } from './samurai.js';
 import { inconsciente, emFuria } from './automaticos.js';
 import { totais, efeitos, incluir, nivelTotal } from './modificadores.js';
-import { painelMod, acaoMod, editorMod, lerModelo, aplicarModelo, resumoModelo } from './painel-modificadores.js';
+import { painelMod, acaoMod } from './painel-modificadores.js';
+import { normaliza, resumo as resumoCriado, busca as buscaCriado, usar as usarCriado, editor as editorCriado, linhaMod, ajustaEditor, lerEditor } from './criados.js';
 import { editarBarras } from './ajuste.js';
 import { conhecida, escolhasDe, custoEscolha, grupoDe, gaiaDaFicha, vezesPerfume } from './escolhas.js';
 import { terreno,naPoeira,comPoeira } from './terreno.js';
@@ -442,8 +443,9 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       ...BIBLIOTECA.filter(e => conhecida(f, e.n)).map(e => ({ k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: cor(e.el), n: e.n, sub: (e.c === 'Magia' || e.c === 'Talento' ? '' : e.c + ' · ') + tipoDe(e.k).n + (e.cont ? ' · contínuo' : ''),
         g: e.c === 'Magia' ? 'magia' : e.c === 'Talento' ? 'talento' : 'classe', c: e.c, el: e.el || '', v: e.c === 'Magia' && !e.el, busca: buscaBib(e) })),
       ...TIPOS.map(t => ({ k: 't:' + t.id, attrs: `data-eft="${t.id}"`, cor: cor(''), n: t.n, sub: 'Genérico · ' + t.d, g: 'gen', el: '', busca: semAcento(t.n + ' generico ' + t.d) })),
-      ...pr.map(p => ({ k: 'p:' + p.id, attrs: `data-efp="${esc(p.id)}"`, cor: cor(p.el), n: p.n, sub: p.mod ? resumoModelo(p.mod) : 'Criado por mim · ' + tipoDe(p.k).n + (p.cont ? ' · contínuo' + (p.r ? ', ' + p.r + ' rod.' : '') : ''), g: 'criado', el: p.el || '',
-        busca: semAcento([p.n, 'criado', p.el, p.mod ? resumoModelo(p.mod) : tipoDe(p.k).n].join(' ')), extra: `<button class="efx-apaga" data-efpx="${esc(p.id)}" aria-label="Apagar ${esc(p.n)}">✕</button>` }))
+      ...pr.map(normaliza).filter(Boolean).map(p => ({ k: 'p:' + p.id, attrs: `data-efp="${esc(p.id)}"`, cor: cor(p.el), n: p.n, sub: 'Criado por mim · ' + resumoCriado(p), g: 'criado', el: p.el || '',
+        busca: 'criado ' + buscaCriado(p), extra: `<button class="efx-apaga" data-efpx="${esc(p.id)}" aria-label="Apagar ${esc(p.n)}">✕</button>` })),
+      ...efcDe(f).map(p => ({ k: 'a:' + p.id, attrs: `data-efa="${esc(p.id)}"`, cor: cor(p.el), n: p.n, sub: 'Da ficha · ' + resumoCriado(p), g: 'ficha', el: p.el || '', busca: 'ficha app ' + buscaCriado(p) }))
     ].sort((a, b) => fv.includes(b.k) - fv.includes(a.k));
     const classes = classesBib ??= [...new Set(BIBLIOTECA.filter(e => e.c !== 'Magia' && e.c !== 'Talento').map(e => e.c))];
     const elementos = [...new Set([...ELEMENTOS.map(e => e[0]), ...itens.map(x => x.el).filter(x => x && !/^dv/.test(x))])];
@@ -451,20 +453,28 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     return `<div class="seg bib-abas"><button data-bab="fav" class="${bib.aba === 'fav' ? 'on' : ''}">★ Favoritos${fv.length ? ` <i>${fv.length}</i>` : ''}</button><button data-bab="todos" class="${bib.aba === 'todos' ? 'on' : ''}">Todos</button></div>
       <input class="busca" data-efb placeholder="Buscar efeito ou magia" value="${esc(bib.q)}">
       <div class="bib-fil">
-        <label>Tipo<select data-bf="tipo">${[['', 'Tudo'], ['magia', 'Magias'], ['classe', 'Habilidades de classe'], ['talento', 'Talentos'], ['gen', 'Genéricos'], ['criado', 'Criados por mim']].map(([v, t]) => op(v, t, bib.tipo)).join('')}</select></label>
+        <label>Tipo<select data-bf="tipo">${[['', 'Tudo'], ['magia', 'Magias'], ['classe', 'Habilidades de classe'], ['talento', 'Talentos'], ['gen', 'Genéricos'], ['criado', 'Criados por mim'], ['ficha', 'Da ficha do app']].map(([v, t]) => op(v, t, bib.tipo)).join('')}</select></label>
         <label>Classe<select data-bf="classe">${op('', 'Todas', bib.classe)}${classes.map(c => op(c, c, bib.classe)).join('')}</select></label>
         <label>Mana<select data-bf="mana">${op('', 'Todas', bib.mana)}${op('-', 'Cor do personagem', bib.mana)}${elementos.map(e => op(e, e, bib.mana)).join('')}</select></label>
       </div>
       <div class="efl bib"><div class="mgs">${itens.map(x => cartaoEf(f, x)).join('')}</div><p class="nt bib-vazio" hidden></p></div>
       ${bib.criar ? `<div class="efp">
-        <label>Nome<input data-efpn maxlength="40" placeholder="Ex.: Escudo de Ossos"></label>
-        ${bib.criar==='efpmod' ? editorMod() : `<label>Visual<select data-efpk>${TIPOS.map(t => `<option value="${t.id}">${esc(t.n)}</option>`).join('')}</select></label>
-        <label>Cor<select data-efpe>${op('', 'Mana do personagem', '')}${ELEMENTOS.map(([n]) => op(n, n, '')).join('')}</select></label>
-        <label class="lin2"><input type="checkbox" data-efpc> Contínuo (fica no token)</label>
-        <label>Rodadas<input type="text" autocomplete="off" data-num data-efpr placeholder="— (sem limite)"></label>`}
+        ${editorCriado(esc)}
         <div class="g2"><button class="btn o" data-a="efpcancela">Cancelar</button><button class="btn main" data-a="efpsalva">Salvar efeito</button></div>
-      </div>` : '<button class="btn o lg" data-a="efpnovo">＋ Criar efeito</button><button class="btn o lg" data-a="efpmod">＋ Criar modificador temporário</button>'}
-      <p class="nt">★ guarda nos Favoritos deste aparelho. Efeitos criados ficam neste aparelho e servem para qualquer personagem que você controla.</p>`;
+      </div>` : '<button class="btn o lg" data-a="efpnovo">＋ Criar efeito</button>'}
+      <p class="nt">Um efeito criado junta o visual ao usar, a animação ou aura enquanto dura e os modificadores (CA, atributos, testes, PV…). Os seus ficam na conta e servem para qualquer personagem que você controla; os da ficha são criados no app, em Efeitos e modificadores, com mais opções.</p>`;
+  }
+  /* efeitos criados no app (S.efc → f.app.efc) */
+  const efcDe = f => (Array.isArray(f.app?.efc) ? f.app.efc : []).map(normaliza).filter(Boolean);
+  function usaCriado(p) {
+    const f1 = item && fichaDe(item);
+    if (!p || !f1 || !podeEditar(item, f1, papel, eu)) return;
+    const u = usarCriado(p);
+    return salva(g => {
+      if (!podeEditar(item, g, papel, eu)) return;
+      try { const r = u.mudar(g); if (u.efx) OBR.broadcast.sendMessage(EFX, { tok: tokId, ...u.efx, mana: g.mana }, { destination: 'ALL' }); return r; }
+      catch (e) { OBR.notification.show(e.message, 'WARNING'); }
+    }, u.texto);
   }
   function filtraBib() {
     const box = el.querySelector('.efl.bib'); if (!box) return;
@@ -787,33 +797,22 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       return filtraBib();
     }
     if (b.dataset.bab) { bib.aba = b.dataset.bab; guardaFiltro(); el.querySelectorAll('[data-bab]').forEach(x => x.classList.toggle('on', x === b)); return filtraBib(); }
-    if (['efpnovo','efpmod','efpcancela'].includes(b.dataset.a)) { bib.criar = b.dataset.a === 'efpcancela' ? false : b.dataset.a; desenha(); if (bib.criar) el.querySelector('[data-efpn]')?.focus(); return; }
+    if (['efpnovo','efpcancela'].includes(b.dataset.a)) { bib.criar = b.dataset.a === 'efpnovo'; desenha(); if (bib.criar) el.querySelector('[data-efpn]')?.focus(); return; }
+    if (b.hasAttribute('data-ce-mais')) { const box = el.querySelector('.ce-mods'); if (box && box.children.length < 8) box.insertAdjacentHTML('beforeend', linhaMod()); return; }
+    if (b.hasAttribute('data-ce-tira')) { b.closest('.ce-mod')?.remove(); return; }
     if (b.dataset.a === 'efpsalva') {
-      const v = k => el.querySelector(k), n = v('[data-efpn]').value.trim();
-      if (!n) { v('[data-efpn]').focus(); return OBR.notification.show('Dê um nome ao efeito.', 'WARNING'); }
       let p;
-      if(bib.criar==='efpmod'){
-        try{
-          const mod=lerModelo(el);
-          p={id:novoId(),n,mod,el:mod.elemento};
-        }catch(e){return OBR.notification.show(e.message,'WARNING');}
-      }else p = { id: novoId(), n, k: v('[data-efpk]').value, el: v('[data-efpe]').value, cont: v('[data-efpc]').checked, r: Math.max(0, Math.round(num(v('[data-efpr]').value))) };
-      if(p.mod)Object.assign(bib,{q:'',classe:'',mana:''});
+      try { p = lerEditor(el.querySelector('.efp')); } catch (e) { el.querySelector('[data-efpn]')?.focus(); return OBR.notification.show(e.message, 'WARNING'); }
+      Object.assign(bib, { q: '', classe: '', mana: '' });
       mudaPrefs(null, [...presets(), p]); bib.criar = false; bib.aba = 'todos'; bib.tipo = 'criado'; guardaFiltro(); desenha();
-      return OBR.notification.show('Efeito criado: ' + n, 'SUCCESS');
+      return OBR.notification.show('Efeito criado: ' + p.n, 'SUCCESS');
     }
+    if (b.dataset.efa) { const f1 = item && fichaDe(item); return usaCriado(f1 && efcDe(f1).find(x => x.id === b.dataset.efa)); }
     if (b.dataset.efpx) {
       if (!b.dataset.cf) { b.dataset.cf = '1'; b.textContent = 'Apagar?'; b.classList.add('cf'); setTimeout(() => { if (b.isConnected) { delete b.dataset.cf; b.textContent = '✕'; b.classList.remove('cf'); } }, 3500); return; }
       const id = b.dataset.efpx; mudaPrefs(favs().filter(k => k !== 'p:' + id), presets().filter(p => p.id !== id)); return desenha();
     }
-    if (b.dataset.efp) {
-      const p = presets().find(x => x.id === b.dataset.efp), f1 = item && fichaDe(item);
-      if (!p || !f1 || !podeEditar(item, f1, papel, eu)) return;
-      if(p.mod)return executarMod(()=>aplicarModelo(p.n,p.mod));
-      OBR.broadcast.sendMessage(EFX, { tok: tokId, k: p.k, el: p.el, n: p.n, mana: f1.mana }, { destination: 'ALL' });
-      if (p.cont) return salva(f => ({ efx: [...(f.efx || []), { id: novoId(), n: p.n, k: p.k, el: p.el, r: p.r || 0, alvos: [], pontos: [], area: null, criado: true }] }), 'Efeito: ' + p.n);
-      return;
-    }
+    if (b.dataset.efp) return usaCriado(normaliza(presets().find(x => x.id === b.dataset.efp)));
     const n = Math.max(1, num(qtd, 1)), f0 = item && fichaDe(item);
     if (b.dataset.q) { if (!e.detail) quantidade(qtd + Number(b.dataset.q)); return; }
     const a = b.dataset.a;
@@ -981,7 +980,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const armaMod=+e.target.value;
       return salva(()=>({armaMod}),'Escolheu a arma tocada');
     }
-    if(e.target.hasAttribute('data-modelo-un'))el.querySelector('[data-modelo-dur]').disabled=e.target.value==='descanso';
+    if(e.target.matches('[data-ce-un],[data-ce-aura]'))ajustaEditor(el);
     if(e.target.hasAttribute('data-md-un'))el.querySelector('[data-md-dur]').disabled=e.target.value==='descanso';
   });
   editarBarras(el, (t, calcular, texto) => {

@@ -1,0 +1,175 @@
+/* Efeitos criados (0.33.0): "Criar efeito" e "Criar modificador temporário" viraram uma coisa só.
+   Um efeito criado junta, tudo opcional:
+   - k: visual ao usar (TIPOS de efeitos.js), tocado uma vez para a mesa (o sinal de que o personagem usou);
+   - anim: animação enquanto dura, em volta do token: ANIMACOES de modificadores.js (vai com o modificador) ou um dos
+     outros TIPOS (vira efeito contínuo em f.efx, como o "Contínuo" antigo);
+   - aura: {e, f, n} aura presa ao token enquanto dura (EFEITOS de auras.js; desenhada pela página de fundo);
+   - mods: [{k, v}] modificadores (CAMPOS de modificadores.js), somados enquanto dura;
+   - u/dur: duração ('inst' instantâneo, 'r' rodadas, 'min', 'h', 'descanso', 'sem' até encerrar);
+   - pm: custo em PM; gasta: nome de uma barra ou contador que perde 1 a cada uso.
+   Vêm de dois lugares com o mesmo formato: a biblioteca da pessoa (preferências `pre`, na conta) e a ficha do app
+   (`S.efc` → `f.app.efc`, criados no app em "Efeitos e modificadores"). Formatos antigos (`cont`/`r` e `mod`) são lidos aqui. */
+import { CAMPOS, ATRIBUTOS, ANIMACOES, ELEMENTOS_MOD, incluir } from './modificadores.js';
+import { EFEITOS as AURAS, MAX_CASAS } from './auras.js';
+import { TIPOS } from './efeitos.js';
+import { novoId, num } from './comum.js';
+import { sinal } from './rolar.js';
+
+export const UNIDADES = { inst: 'Instantâneo', r: 'Rodadas', min: 'Minutos', h: 'Horas', descanso: 'Até o fim do descanso', sem: 'Até encerrar' };
+export const CAMPOS_EF = Object.fromEntries(Object.entries(CAMPOS).filter(([k]) => !['regen', 'voo'].includes(k)));
+const MAX_MODS = 8;
+
+const inteiro = v => { const n = Math.trunc(num(String(v ?? '').replace(/^−/, '-'), NaN)); return Number.isSafeInteger(n) ? n : NaN; };
+
+/* deixa qualquer efeito criado (novo, antigo ou vindo do app) no formato atual, sem confiar no que veio */
+export function normaliza(p) {
+  if (!p || typeof p !== 'object') return null;
+  const n = String(p.n || '').trim().slice(0, 48);
+  if (!n) return null;
+  const tipos = new Set(TIPOS.map(t => t.id));
+  const r = { id: String(p.id || 'n' + n.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').slice(0, 30)).slice(0, 40), n, d: String(p.d || '').slice(0, 400), k: '', el: '', anim: 'off', mods: [], u: 'inst', dur: 1, aura: null, pm: 0, gasta: '' };
+  if (p.mod) {             // modificador temporário da 0.32.6: {k, v, u, d, anim, elemento}
+    r.mods = [{ k: p.mod.k, v: p.mod.v }];
+    r.u = p.mod.u; r.dur = p.mod.d; r.anim = p.mod.anim; r.el = p.mod.elemento || p.el || '';
+  } else if (p.mods || p.u) {
+    r.k = p.k || ''; r.el = p.el || ''; r.anim = p.anim || 'off'; r.u = p.u || 'inst'; r.dur = p.dur;
+    r.mods = Array.isArray(p.mods) ? p.mods : [];
+    r.aura = p.aura || null; r.pm = p.pm; r.gasta = p.gasta || '';
+  } else {                 // efeito criado antigo: {k, el, cont, r}
+    r.k = p.k || ''; r.el = p.el || '';
+    if (p.cont) { r.u = p.r > 0 ? 'r' : 'sem'; r.dur = p.r || 1; r.anim = 'efx:' + p.k; }   // mesmo desenho de antes (f.efx)
+  }
+  if (!tipos.has(r.k)) r.k = '';
+  if (r.el && !ELEMENTOS_MOD.includes(r.el) && r.el !== 'Neutro') r.el = '';
+  if (r.anim !== 'off' && !Object.hasOwn(ANIMACOES, r.anim) && !(r.anim.startsWith('efx:') && tipos.has(r.anim.slice(4)))) r.anim = 'off';
+  if (!Object.hasOwn(UNIDADES, r.u)) r.u = 'inst';
+  r.dur = Math.min(99999, Math.max(1, inteiro(r.dur) || 1));
+  r.mods = r.mods.map(m => ({ k: m && m.k, v: inteiro(m && m.v) })).filter(m => Object.hasOwn(CAMPOS_EF, m.k) && m.v).slice(0, MAX_MODS);
+  if (r.aura && Object.hasOwn(AURAS, r.aura.e)) {
+    const casas = Math.min(MAX_CASAS, Math.max(0.5, Math.round(num(r.aura.n, 1) * 2) / 2));
+    r.aura = { e: r.aura.e, f: r.aura.f === 'quadrado' ? 'quadrado' : 'circulo', n: casas };
+  } else r.aura = null;
+  r.pm = Math.max(0, Math.min(999, inteiro(r.pm) || 0));
+  r.gasta = String(r.gasta || '').trim().slice(0, 40);
+  if (r.u === 'inst') { r.mods = []; r.anim = 'off'; r.aura = null; }   // sem duração, só o visual
+  return r;
+}
+
+const tempo = p => p.u === 'inst' ? 'instantâneo' : p.u === 'descanso' ? 'até o descanso' : p.u === 'sem' ? 'até encerrar' : p.dur + ' ' + { r: 'rod.', min: 'min', h: 'h' }[p.u];
+export function resumo(p) {
+  const partes = [];
+  if (p.mods.length) partes.push(p.mods.map(m => sinal(m.v) + ' ' + CAMPOS_EF[m.k]).join(', '));
+  if (p.k) partes.push((TIPOS.find(t => t.id === p.k) || {}).n);
+  if (p.aura) partes.push('aura de ' + AURAS[p.aura.e][0] + ' ' + String(p.aura.n * 1.5).replace('.', ',') + ' m');
+  else if (p.anim !== 'off') partes.push(ANIMACOES[p.anim] || (TIPOS.find(t => 'efx:' + t.id === p.anim) || {}).n + ' contínuo');
+  partes.push(tempo(p));
+  if (p.pm) partes.push(p.pm + ' PM');
+  return partes.join(' · ');
+}
+export const busca = p => [p.n, p.d, p.el, resumo(p)].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/* Usar: o que muda na ficha do token. O visual ao usar vai por broadcast (quem chama manda, com `efx`). */
+export function usar(p) {
+  const rodadas = p.u === 'r' ? p.dur : p.u === 'min' ? p.dur * 10 : p.u === 'h' ? p.dur * 600 : 0;
+  const cont = p.anim.startsWith('efx:') && p.u !== 'inst' ? p.anim.slice(4) : '';
+  const temp = p.u !== 'inst' && (p.mods.length || (p.anim !== 'off' && !cont) || p.aura);
+  const efeito = temp && {
+    id: novoId(), n: p.n, anim: cont ? 'off' : p.anim, elemento: p.el || '', valores: Object.fromEntries(p.mods.map(m => [m.k, m.v])),
+    ...(p.aura ? { aura: p.aura } : {}), criado: p.id,
+    ...(p.u === 'descanso' ? { descanso: true } : rodadas ? { r: rodadas } : {})
+  };
+  // modificadores somados no mesmo campo por vários itens viram um valor só
+  if (efeito) for (const m of p.mods) efeito.valores[m.k] = p.mods.filter(x => x.k === m.k).reduce((s, x) => s + x.v, 0);
+  return {
+    texto: p.n + (p.mods.length ? ' ' + p.mods.map(m => sinal(m.v) + ' ' + CAMPOS_EF[m.k]).join(', ') : ''),
+    efx: p.k ? { k: p.k, el: p.el, n: p.n } : null,
+    mudar: g => {
+      const r = {};
+      if (p.pm) {
+        if ((g.pm || 0) < p.pm) throw Error('PM insuficientes para ' + p.n + ' (' + p.pm + ').');
+        r.pm = g.pm - p.pm;
+      }
+      if (p.gasta) {
+        const igual = x => x && String(x.n || '').trim().toLowerCase() === p.gasta.toLowerCase();
+        const i = (g.rec || []).findIndex(igual), j = i < 0 ? (g.cont || []).findIndex(igual) : -1;
+        if (i < 0 && j < 0) throw Error('Não há barra ou contador "' + p.gasta + '" neste token.');
+        const lista = i >= 0 ? 'rec' : 'cont', k = i >= 0 ? i : j, atual = g[lista][k];
+        if ((atual.v || 0) < 1) throw Error(atual.n + ' sem usos.');
+        r[lista] = g[lista].map((x, q) => q === k ? { ...x, v: x.v - 1 } : x);
+      }
+      if (efeito) {
+        for (const m of p.mods) {
+          if (Object.hasOwn(ATRIBUTOS, m.k) && g.app?.dados?.atr?.[m.k] == null && g.baseManual?.[m.k] == null)
+            throw Error('Preencha ' + CAMPOS[m.k] + ' em Dados de base.');
+          if (m.k === 'con' && !g.app?.cls && !(g.baseManual?.nivel > 0)) throw Error('Preencha o nível em Dados de base.');
+        }
+        r.temporarios = incluir(g.temporarios || [], efeito);
+      }
+      if (cont) r.efx = [...(g.efx || []).filter(e => !(e.criado && e.n === p.n)), { id: novoId(), n: p.n, k: cont, el: p.el, r: rodadas, alvos: [], pontos: [], area: null, criado: true }];
+      return r;
+    }
+  };
+}
+
+/* aura de efeito criado ativa no token (a última que começou), lida da ficha: some sozinha quando o efeito acaba */
+export function auraAtiva(f) {
+  const l = (f && f.temporarios) || [];
+  for (let i = l.length - 1; i >= 0; i--) {
+    const a = l[i] && l[i].aura;
+    if (a && Object.hasOwn(AURAS, a.e) && num(a.n, 0) > 0) return { e: a.e, f: a.f === 'quadrado' ? 'quadrado' : 'circulo', n: Math.min(MAX_CASAS, Math.round(num(a.n, 1) * 2) / 2) };
+  }
+  return null;
+}
+
+/* ---------- editor (painel da extensão) ---------- */
+const op = (v, t, atual) => `<option value="${v}"${v === atual ? ' selected' : ''}>${t}</option>`;
+export function linhaMod(m = { k: 'ca', v: 1 }) {
+  return `<div class="md-par ce-mod"><input aria-label="Valor com sinal" type="text" autocomplete="off" data-ce-v value="${m.v > 0 ? '+' + m.v : m.v}">
+    <select data-ce-k aria-label="O que muda">${Object.entries(CAMPOS_EF).map(([k, n]) => op(k, n, m.k)).join('')}</select><button class="btn o ce-x" data-ce-tira aria-label="Tirar">✕</button></div>`;
+}
+export function editor(esc) {
+  const ELS = ['', ...ELEMENTOS_MOD];
+  return `<div class="efp-mod ce">
+    <label>Nome<input data-efpn maxlength="40" placeholder="Ex.: Escudo de Ossos"></label>
+    <h4>Ao usar</h4>
+    <div class="md-par"><label>Visual<select data-ce-tipo>${op('', 'Nenhum', '')}${TIPOS.map(t => op(t.id, esc(t.n), 'impacto')).join('')}</select></label>
+    <label>Elemento<select data-ce-el>${ELS.map(e => op(e, e || 'Mana do personagem', '')).join('')}</select></label></div>
+    <h4>Duração</h4>
+    <div class="md-par"><input aria-label="Duração" data-ce-dur type="text" autocomplete="off" data-num value="1" disabled>
+    <select aria-label="Unidade de duração" data-ce-un>${Object.entries(UNIDADES).map(([k, n]) => op(k, n, 'inst')).join('')}</select></div>
+    <div class="ce-dura" hidden>
+      <label>Animação enquanto dura<select data-ce-anim>${op('off', 'Sem animação', 'off')}${Object.entries(ANIMACOES).map(([k, n]) => op(k, n, 'off')).join('')}${TIPOS.filter(t => !Object.hasOwn(ANIMACOES, t.id)).map(t => op('efx:' + t.id, esc(t.n), 'off')).join('')}</select></label>
+      <label>Aura em volta<select data-ce-aura>${op('', 'Sem aura', '')}${Object.entries(AURAS).map(([k, a]) => op(k, a[0], '')).join('')}</select></label>
+      <div class="md-par ce-aurao" hidden><select data-ce-auraf aria-label="Forma da aura">${op('circulo', 'Círculo', 'circulo')}${op('quadrado', 'Quadrado', '')}</select>
+      <select data-ce-auran aria-label="Alcance da aura">${[0.5, 1, 2, 3, 4, 6].map(n => op(String(n), String(n * 1.5).replace('.', ',') + ' m', '1')).join('')}</select></div>
+      <h4>Modificadores</h4><div class="ce-mods"></div>
+      <button class="btn o" data-ce-mais>＋ Modificador</button>
+    </div>
+    <h4>Custo</h4>
+    <div class="md-par"><label>PM<input data-ce-pm type="text" autocomplete="off" data-num value="0"></label>
+    <label>Gasta 1 de<input data-ce-gasta maxlength="40" placeholder="Barra ou contador"></label></div>
+    <p class="nt">Instantâneo só toca o visual. Com duração, os modificadores somam até acabar (1 min = 10 rodadas). Fontes com o mesmo nome renovam a duração.</p>
+  </div>`;
+}
+/* mostra ou esconde partes do editor conforme a duração e a aura (chamar no change) */
+export function ajustaEditor(el) {
+  const un = el.querySelector('[data-ce-un]'); if (!un) return;
+  el.querySelector('[data-ce-dur]').disabled = ['inst', 'descanso', 'sem'].includes(un.value);
+  el.querySelector('.ce-dura').hidden = un.value === 'inst';
+  el.querySelector('.ce-aurao').hidden = !el.querySelector('[data-ce-aura]').value;
+}
+export function lerEditor(el) {
+  const v = q => el.querySelector(q).value;
+  const aura = v('[data-ce-aura]');
+  const p = normaliza({
+    id: novoId(), n: v('[data-efpn]'), k: v('[data-ce-tipo]'), el: v('[data-ce-el]'), u: v('[data-ce-un]'), dur: v('[data-ce-dur]'),
+    anim: v('[data-ce-anim]'), aura: aura ? { e: aura, f: v('[data-ce-auraf]'), n: v('[data-ce-auran]') } : null,
+    mods: [...el.querySelectorAll('.ce-mod')].map(l => ({ k: l.querySelector('[data-ce-k]').value, v: l.querySelector('[data-ce-v]').value })),
+    pm: v('[data-ce-pm]'), gasta: v('[data-ce-gasta]')
+  });
+  if (!p) throw Error('Dê um nome ao efeito.');
+  const brutos = [...el.querySelectorAll('[data-ce-v]')];
+  if (brutos.some(i => !inteiro(i.value))) throw Error('Use valores inteiros diferentes de zero nos modificadores (ex.: +2 ou -1).');
+  if (!p.k && p.u === 'inst') throw Error('Escolha um visual ou uma duração.');
+  return p;
+}

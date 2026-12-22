@@ -1,0 +1,151 @@
+/* Extensão "Almas Impuras · Ficha" (manifest-ficha.json, 0.33.0): consultar a ficha do personagem sem sair da mesa.
+   Só leitura. Lê o token (ao vivo: PV, PM, CA, condições, efeitos, totais que vieram do app) e, se quem olha entrou na
+   conta do app que vinculou o token, a ficha inteira da conta (equipamento, textos, talentos com descrição, foto).
+   Mostra o token selecionado; sem seleção, o primeiro que a pessoa controla. Respeita o que o mestre esconde (visao). */
+import OBR from '@owlbear-rodeo/sdk';
+import { esc, META, fichaDe, visao, salaDe, veCa, vePm, podeEditar, num } from './comum.js';
+import { totais, pericias, ATRIBUTOS, CAMPOS } from './modificadores.js';
+import { condDe } from './condicoes.js';
+import { BIBLIOTECA } from './efeitos.js';
+import { normaliza, resumo as resumoCriado } from './criados.js';
+import { conta, leConta, fichasConta } from './app-ficha.js';
+import { sinal } from './rolar.js';
+
+const $ = s => document.querySelector(s);
+let papel = 'PLAYER', eu = '', sala = salaDe({}), itens = [], escolhido = '', selecao = [], cheia = null, lendo = false, erroConta = '';
+const tem = v => v != null && String(v).trim() !== '';
+const md = v => Math.floor((v - 10) / 2);
+const ABAS = [['res', 'Resumo'], ['per', 'Perícias'], ['mag', 'Magias'], ['eq', 'Itens'], ['txt', 'Textos']];
+let aba = 'res';
+
+function visiveis() {
+  return itens.filter(i => {
+    const f = i.metadata?.[META] && fichaDe(i); if (!f) return false;
+    return papel === 'GM' || (i.visible && (podeEditar(i, f, papel, eu) || visao(i, f, papel, sala) !== 'nada'));
+  }).sort((a, b) => podeEditar(b, fichaDe(b), papel, eu) - podeEditar(a, fichaDe(a), papel, eu));
+}
+function atual() {
+  const l = visiveis();
+  const sel = selecao.find(id => l.some(i => i.id === id));
+  if (sel && sel !== escolhido) { escolhido = sel; cheia = null; }
+  if (!l.some(i => i.id === escolhido)) { escolhido = (l.find(i => podeEditar(i, fichaDe(i), papel, eu)) || l[0] || {}).id || ''; cheia = null; }
+  return l.find(i => i.id === escolhido);
+}
+
+/* ficha inteira pela conta do app (só de quem vinculou com a mesma conta) */
+async function puxaCheia(f) {
+  const c = conta(), a = f.app;
+  if (lendo || !c || !a?.fid || a.uid !== c.uid) return;
+  lendo = true; erroConta = '';
+  try { const { B } = await leConta(); cheia = fichasConta(B).find(x => x.id === a.fid) || null; }
+  catch (e) { erroConta = e.message || 'Não consegui ler a conta.'; }
+  lendo = false; desenha();
+}
+
+const bloco = (n, v, cls = '') => `<div class="fv-b ${cls}"><small>${esc(n)}</small><b>${v}</b></div>`;
+const sec = (t, corpo) => corpo ? `<section class="fv-s"><h3>${esc(t)}</h3>${corpo}</section>` : '';
+const lista = l => l.length ? `<ul class="fv-l">${l.join('')}</ul>` : '';
+
+function resumo(item, f, x) {
+  const t = totais(f), a = f.app || {}, so = visao(item, f, papel, sala), pode = papel === 'GM' || podeEditar(item, f, papel, eu);
+  const numeros = pode || so === 'tudo';
+  const vida = numeros ? `${f.pv}/${f.pvm}${f.pvt ? ` <i>+${f.pvt}</i>` : ''}` : f.pvm ? Math.round(f.pv / f.pvm * 100) + '%' : '—';
+  const mana = vePm(item, f, papel, sala, eu) ? (numeros ? `${f.pm}/${f.pmm}` : f.pmm ? Math.round(f.pm / f.pmm * 100) + '%' : '—') : '—';
+  let h = `<div class="fv-g4">${bloco('Vida', vida, 'pv')}${bloco('Mana', mana, 'pm')}${bloco('CA', veCa(item, f, papel, sala, eu) ? f.ca : '?')}${bloco('Iniciativa', sinal(t.ini))}</div>`;
+  if (!pode && so !== 'tudo') return h + '<p class="nt">O mestre mostra só parte deste personagem.</p>';
+  const atr = Object.entries(ATRIBUTOS).map(([k, n]) => {
+    const v = t.atr[k]; return bloco(n.slice(0, 3).toUpperCase(), v == null ? sinal(t.md[k] || 0) : `${v} <i>${sinal(md(v))}</i>`);
+  }).join('');
+  h += sec('Atributos', `<div class="fv-g6">${atr}</div>`);
+  h += sec('Testes', `<div class="fv-g3">${bloco('Fortitude', sinal(t.sv.fo))}${bloco('Reflexo', sinal(t.sv.re))}${bloco('Vontade', sinal(t.sv.vo))}
+    ${bloco('Corpo a corpo', sinal(t.ataque.bc))}${bloco('Distância', sinal(t.ataque.bd))}${bloco('Mágico', sinal(t.ataque.bg))}
+    ${bloco('CD de magia', t.cd)}${t.mov != null ? bloco('Deslocamento', String(t.mov).replace('.', ',') + ' m') : ''}${a.tot?.conc != null ? bloco('Concentração', sinal(a.tot.conc)) : ''}</div>`);
+  h += sec('Armas', lista(t.armas.map(w => `<li><b>${esc(w.n)}</b> <span>${sinal(w.a)} · ${esc(w.d)}${w.extra ? ' ' + sinal(w.extra) : ''}</span></li>`)));
+  const recs = [...(f.rec || []).map(r => `<li><b>${esc(r.n)}</b> <span>${r.v}/${r.m}</span></li>`), ...(f.cont || []).map(c => `<li><b>${esc(c.n)}</b> <span>${c.v}</span></li>`)];
+  h += sec('Habilidades e recursos', lista(recs));
+  const ativos = [...(f.cond || []).filter(c => !c.s || papel === 'GM').map(c => `<li><b>${esc(condDe(c.id)?.n || c.id)}</b> <span>${c.r ? c.r + ' rod.' : ''}</span></li>`),
+    ...(f.temporarios || []).map(e => `<li><b>${esc(e.n)}</b> <span>${Object.entries(e.valores || {}).map(([k, v]) => sinal(v) + ' ' + (CAMPOS[k] || k)).join(', ')}${e.r ? ' · ' + e.r + ' rod.' : ''}</span></li>`),
+    ...(f.efx || []).map(e => `<li><b>${esc(e.n)}</b> <span>${e.r ? e.r + ' rod.' : 'contínuo'}</span></li>`)];
+  h += sec('Agora', lista(ativos));
+  const efc = (Array.isArray(a.efc) ? a.efc : []).map(normaliza).filter(Boolean);
+  h += sec('Efeitos e modificadores da ficha', lista(efc.map(p => `<li><b>${esc(p.n)}</b> <span>${esc(resumoCriado(p))}</span>${p.d ? `<p>${esc(p.d)}</p>` : ''}</li>`)));
+  const tal = x?.l?.tal?.length ? x.l.tal.filter(z => z && z.n).map(z => `<li><b>${esc(z.n)}</b>${z.c ? ` <span>${esc(z.c)}</span>` : ''}${z.d ? `<p>${esc(z.d)}</p>` : ''}</li>`)
+    : (a.tal || []).map(n => `<li><b>${esc(n)}</b></li>`);
+  h += sec('Talentos', lista(tal));
+  return h;
+}
+function abaPericias(f) {
+  const t = totais(f), l = pericias(f, t.md);
+  if (!f.app?.dados?.per) return '<p class="nt">As perícias vêm da ficha do app. Vincule o token em "Ficha do app".</p>';
+  return `<ul class="fv-l fv-per">${l.map(([n, v, k]) => `<li><b>${esc(n)}</b> <i>${k.toUpperCase()}</i> <span>${sinal(v)}</span></li>`).join('')}</ul>`;
+}
+function abaMagias(f) {
+  const a = f.app || {}, mags = a.mag || [];
+  if (!mags.length) return '<p class="nt">Nenhuma magia conhecida na ficha.</p>';
+  const foco = new Set(a.foco || []), div = new Set(a.dv?.m || []);
+  return lista(mags.map(n => {
+    const b = BIBLIOTECA.find(e => e.n === n);
+    const info = b ? [b.el || 'Vários elementos', b.pm != null ? b.pm + ' PM' : '', b.d || ''].filter(Boolean).join(' · ') : '';
+    return `<li><b>${esc(n)}${foco.has(n) ? ' ◈' : ''}${div.has(n) ? ' ✠' : ''}</b> <span>${esc(info)}</span></li>`;
+  })) + '<p class="nt">◈ no Foco Elemental · ✠ Magia Divina. O texto completo fica no Grimório do app.</p>';
+}
+function abaItens(x) {
+  if (!x) return contaAviso();
+  const l = x.l || {}, f = x.f || {};
+  const moedas = [['pp', 'PL'], ['po', 'PO'], ['pa', 'PP'], ['pc', 'PC']].filter(([k]) => tem(f['mo_' + k])).map(([k, n]) => `${esc(f['mo_' + k])} ${n}`).join(' · ');
+  return (moedas ? `<p class="fv-moedas">${moedas}</p>` : '')
+    + sec('Armas', lista((l.arm || []).filter(w => w && w.n).map(w => `<li><b>${esc(w.n)}</b> <span>${esc([w.d, w.c, w.p].filter(tem).join(' · '))}</span></li>`)))
+    + sec('Armaduras e proteção', lista((l.arv || []).filter(w => w && w.n).map(w => `<li><b>${esc(w.n)}</b> <span>${esc([tem(w.c) ? 'CA ' + w.c : '', w.p].filter(tem).join(' · '))}</span></li>`)))
+    + sec('Equipamentos', lista((l.eq || []).filter(w => w && w.n).map(w => `<li><b>${esc(w.n)}</b> <span>${num(w.q, 1) > 1 ? '×' + esc(w.q) : ''}</span></li>`)))
+    + (tem(f.magicos) ? sec('Itens mágicos', `<p class="fv-t">${esc(f.magicos)}</p>`) : '');
+}
+function abaTextos(x) {
+  if (!x) return contaAviso();
+  const f = x.f || {};
+  const dados = [['alin', 'Alinhamento'], ['div', 'Divindade'], ['tam', 'Tamanho'], ['idi', 'Idiomas'], ['idade', 'Idade'], ['alt', 'Altura'], ['peso', 'Peso'], ['olhos', 'Olhos'], ['cab', 'Cabelo'], ['pele', 'Pele']]
+    .filter(([k]) => tem(f[k])).map(([k, n]) => bloco(n, esc(f[k]))).join('');
+  return (dados ? `<div class="fv-g3">${dados}</div>` : '') + [['excl', 'Habilidades especiais'], ['classeinfo', 'Informações da classe'], ['raciais', 'Informações raciais'], ['origem', 'Origem'],
+    ['talentos', 'Anotações de talentos'], ['regras', 'Regras importantes'], ['hist', 'História'], ['nt', 'Notas']]
+    .filter(([k]) => tem(f[k])).map(([k, n]) => sec(n, `<p class="fv-t">${esc(f[k])}</p>`)).join('') || '<p class="nt">Sem textos.</p>';
+}
+function contaAviso() {
+  const f = fichaDe(atual()) || {}, c = conta();
+  if (erroConta) return `<p class="nt">${esc(erroConta)}</p>`;
+  if (lendo) return '<p class="nt">Lendo a ficha da conta…</p>';
+  if (!f.app?.fid) return '<p class="nt">Este token não está ligado a uma ficha do app.</p>';
+  if (!c) return '<p class="nt">Para ver itens e textos, entre na conta do app na janela "Ficha do app" (menu do token › Almas Impuras › ⚙ Mais).</p>';
+  return '<p class="nt">Itens e textos aparecem só para quem vinculou este personagem com a própria conta do app.</p>';
+}
+
+function desenha() {
+  const box = $('#fv'), item = atual();
+  const l = visiveis();
+  const fichas = l.length > 1 ? `<select class="fv-sel" data-fv-tok aria-label="Personagem">${l.map(i => `<option value="${esc(i.id)}"${i.id === escolhido ? ' selected' : ''}>${esc(i.name || 'Token')}</option>`).join('')}</select>` : '';
+  if (!item) { box.innerHTML = '<div class="vazio"><img src="./icone.svg" alt=""><p>Nenhum personagem com ficha que você possa ver nesta cena.</p></div>'; return; }
+  const f = fichaDe(item), a = f.app || {}, x = cheia && cheia.id === a.fid ? cheia : null;
+  if (!x && !lendo && !erroConta && a.fid && conta() && a.uid === conta().uid) setTimeout(() => puxaCheia(f), 0);
+  const foto = x?.foto || item.image?.url || '';
+  const sub = [a.cls, a.raca, a.orig].filter(Boolean).join(' · ');
+  const corpo = aba === 'per' ? abaPericias(f) : aba === 'mag' ? abaMagias(f) : aba === 'eq' ? abaItens(x) : aba === 'txt' ? abaTextos(x) : resumo(item, f, x);
+  box.innerHTML = `<header class="fv-cab">${foto ? `<img src="${esc(foto)}" alt="">` : ''}<div><h1>${esc(a.n || item.name || 'Personagem')}</h1><small>${esc(sub || 'Sem ficha do app vinculada')}</small></div>${fichas}</header>
+    <nav class="abas">${ABAS.map(([k, n]) => `<button data-fv-aba="${k}" class="${aba === k ? 'on' : ''}">${n}</button>`).join('')}</nav>
+    <main class="fv">${corpo}${x || (a.fid && conta() && a.uid === conta()?.uid) ? `<p class="nt fv-pe">Ficha da conta${x?.atualizado ? ' · ' + new Date(x.atualizado).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''} <button class="btn o" data-fv-puxa>Atualizar</button></p>` : ''}</main>`;
+}
+
+OBR.onReady(async () => {
+  papel = await OBR.player.getRole(); eu = OBR.player.id;
+  sala = salaDe(await OBR.room.getMetadata());
+  selecao = (await OBR.player.getSelection()) || [];
+  const leItens = async () => { itens = (await OBR.scene.isReady()) ? await OBR.scene.items.getItems(i => !!i.metadata?.[META]) : []; desenha(); };
+  OBR.scene.items.onChange(its => { itens = its.filter(i => i.metadata?.[META]); desenha(); });
+  OBR.scene.onReadyChange(leItens);
+  OBR.room.onMetadataChange(m => { sala = salaDe(m); desenha(); });
+  OBR.player.onChange(p => { const s = p.selection || []; if (p.role !== papel || s.join() !== selecao.join()) { papel = p.role; selecao = s; desenha(); } });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.fvAba) { aba = b.dataset.fvAba; desenha(); $('#fv main')?.scrollTo(0, 0); }
+    if (b.hasAttribute('data-fv-puxa')) { cheia = null; erroConta = ''; const f = fichaDe(atual()); if (f) puxaCheia(f); desenha(); }
+  });
+  document.addEventListener('change', e => { if (e.target.matches('[data-fv-tok]')) { escolhido = e.target.value; selecao = []; cheia = null; erroConta = ''; desenha(); } });
+  await leItens();
+});

@@ -4,6 +4,19 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.33.0 · Efeitos criados unificados e extensão Ficha · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-22
+
+- Pedido do dono: "Criar efeito" e "Criar modificador temporário" viraram um só **Criar efeito** (`src/criados.js`: `normaliza`, `resumo`, `usar`, `auraAtiva`, editor `data-ce-*`).
+  - O efeito junta: visual ao usar (TIPOS, por broadcast `EFX`), animação enquanto dura (ANIMACOES no modificador, ou `efx:<tipo>` como o Contínuo antigo em `f.efx`), aura em volta, modificadores (até 8), duração, custo em PM e "gasta 1 de" uma barra ou contador.
+  - Formatos antigos (`cont`/`r` e `mod`) continuam com o mesmo comportamento.
+- Aura dos efeitos: fica em `temporarios[].aura` e some junto com o efeito. Quem desenha é a página de fundo principal (`criaDesenhista` foi para `src/aura-desenho.js`, com `de`, `tag` e `prefixo`; ids `br.almasimpuras/efxaura:<token>`). Não precisa da extensão Auras.
+- Ligado ao APP 0.20.0: `S.efc` → `f.app.efc` em `paraToken` (até 24, descrição com até 120 caracteres). Aparece em Efeitos e Magias, filtro "Da ficha do app" (`data-efa`).
+- Extensão nova **Almas Impuras · Ficha** (`public/manifest-ficha.json`, `ficha.html` → `src/ficha-ver.js`, ícones `acao/ficha.svg` e `ficha-cor.svg`): consulta só de leitura do token selecionado (ou do primeiro que a pessoa controla).
+  - Abas Resumo, Perícias, Magias, Itens e Textos. Respeita `visao`, `veCa` e `vePm`.
+  - Itens e textos vêm da conta do app, só para quem vinculou com a mesma conta.
+- Versões em 5 lugares agora: `comum.js`, `package.json` e os manifestos principal, Iniciativa e Auras. O manifesto da Ficha tem a sua.
+- Testes: `teste/criados.mjs` (novo), todas as suítes Node e `e2e.cjs` com o editor novo, a aura do efeito e a saída dela. A extensão Ficha foi conferida na mesa de teste. Falta a sala real.
+
 ## 0.32.6 · Publicação · Codex · main · 2026-12-20
 
 - Publicação autorizada da nova Lufada de Vento, da correção do editor de efeitos e dos modelos de modificador temporário descritos abaixo. Atualizadas as versões dos manifestos e do pacote. Backup da 0.32.5 em `backup/antes-efeitos-0.32.5-20261220` (`29cfbcc`).

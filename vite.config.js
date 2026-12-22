@@ -27,6 +27,7 @@ export default defineConfig(({ mode }) => ({
         'iniciativa-fundo': resolve(dir, 'iniciativa-fundo.html'),
         auras: resolve(dir, 'auras.html'),
         'auras-fundo': resolve(dir, 'auras-fundo.html'),
+        ficha: resolve(dir, 'ficha.html'),
         ...(mode === 'teste' ? { mesa: resolve(dir, 'teste/mesa.html') } : {})
       }
     }
