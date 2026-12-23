@@ -4,6 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.33.3 · Animação enquanto dura dos efeitos criados · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-23
+
+- "Mana do personagem" vale também para a animação enquanto dura (`usar` em `criados.js`); antes saía dourada, só o visual ao usar seguia a mana.
+- Animações contínuas de efeito criado (Faíscas, Arco de energia, Redemoinho; `e.criado`) começam do lado de fora da moldura do token: `FORA` e `RAIO_CRIADO` em `efeitos.js`. Magias e habilidades não mudam.
+- A prévia do app (0.20.2) é gerada destes shaders: ao mudar `vfx-modificadores.js`, `efeitos.js`, `auras.js` ou `vfx-bordas.js`, rodar `node ferramentas/vfx_efeitos.mjs` no repositório do APP.
+
 ## 0.33.2 · Custo com quantidade · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-22
 
 - Pedido do dono: o efeito criado escolhe qual barra ou contador consome e quanto. `gq` em `criados.js` (padrão 1) vale para `normaliza`, `usar` e `resumo`. Sem saldo suficiente, avisa "precisa de N, tem M".

@@ -43,3 +43,14 @@ assert.equal(usar(tres).mudar({ cont: [{ n: 'cargas', v: 5 }] }).cont[0].v, 2);
 assert.throws(() => usar(tres).mudar({ cont: [{ n: 'Cargas', v: 2 }] }), /precisa de 3, tem 2/);
 assert.equal(normaliza({ n: 'x', k: 'cura' }).gq, 1);
 console.log('quantidade: ok');
+// "Mana do personagem" também na animação enquanto dura (0.33.3)
+const semEl = normaliza({ n: 'Guarda', u: 'min', anim: 'escudo', mods: [{ k: 'ca', v: 1 }] });
+assert.equal(usar(semEl).mudar({ mana: ['Ar'] }).temporarios[0].elemento, 'Ar');
+assert.equal(usar(semEl).mudar({}).temporarios[0].elemento, '');
+assert.equal(usar({ ...semEl, el: 'Fogo' }).mudar({ mana: ['Ar'] }).temporarios[0].elemento, 'Fogo');
+console.log('mana: ok');
+// desenho contínuo do efeito criado fica fora da moldura; o das magias não muda (0.33.3)
+const { planejaEfx } = await import('../src/efeitos.js');
+const plano = criado => { const o = []; planejaEfx(o, { id: 't' }, { efx: [{ id: 'x', n: 'X', k: 'arma', el: 'Ar', criado }] }, { cx: 0, cy: 0, r: 50 }, {}); return [Math.round(o[0].w), +o[0].uni.find(u => u.name === 'rin').value.toFixed(3)]; };
+assert.deepEqual(plano(false), [146, 0.685]); assert.deepEqual(plano(true), [195, 0.626]);
+console.log('fora da moldura: ok');

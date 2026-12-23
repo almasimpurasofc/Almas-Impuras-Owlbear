@@ -220,12 +220,15 @@ half4 main(float2 coord) {
 }
 `;
 
+/* efeito criado contínuo: borda de dentro e raio, em raios do token (a prévia do app usa os mesmos) */
+export const FORA = 1.22, RAIO_CRIADO = 1.95;
 /* plano dos efeitos contínuos de um token */
 export function planejaEfx(out, t, f, g, C, offset=0, uid='') {
   if (C.efxv === false || !(f.efx && f.efx.length)) return;
   f.efx.forEach((e, i) => {
-    const R = g.r * (1.46 + .12 * ((i+offset)%5));
+    // efeito criado: começa do lado de fora da moldura do token (0.33.3), senão some numa moldura da mesma cor
+    const b = e.criado ? FORA : 1, R = g.r * ((e.criado ? RAIO_CRIADO : 1.46) + .12 * ((i+offset)%5));
     out.push({ tok: t.id, x: g.cx - R, y: g.cy - R, id: uid || `${t.id}:fx:${e.id}`, tipo: 'aura', w: 2 * R, z: 0.5 + i * 0.1,
-      sksl: shaderDe(e.k), uni: uniformesEfx(e.k, coresEfx(e.el, f.mana), C.qual === 'desempenho' ? 0.5 : -1, g.r / R, Math.max(.42,.88/Math.sqrt(f.efx.length+offset))) });
+      sksl: shaderDe(e.k), uni: uniformesEfx(e.k, coresEfx(e.el, f.mana), C.qual === 'desempenho' ? 0.5 : -1, b * g.r / R, Math.max(.42,.88/Math.sqrt(f.efx.length+offset))) });
   });
 }

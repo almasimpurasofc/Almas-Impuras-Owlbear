@@ -106,7 +106,9 @@ export function usar(p) {
             throw Error('Preencha ' + CAMPOS[m.k] + ' em Dados de base.');
           if (m.k === 'con' && !g.app?.cls && !(g.baseManual?.nivel > 0)) throw Error('Preencha o nível em Dados de base.');
         }
-        r.temporarios = incluir(g.temporarios || [], efeito);
+        // sem elemento escolhido vale a mana do personagem, como no visual ao usar (antes saía dourado)
+        const mana = (g.mana || [])[0];
+        r.temporarios = incluir(g.temporarios || [], { ...efeito, elemento: p.el || (ELEMENTOS_MOD.includes(mana) ? mana : '') });
       }
       if (cont) r.efx = [...(g.efx || []).filter(e => !(e.criado && e.n === p.n)), { id: novoId(), n: p.n, k: cont, el: p.el, r: rodadas, alvos: [], pontos: [], area: null, criado: true }];
       return r;
