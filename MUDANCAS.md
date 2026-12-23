@@ -4,6 +4,10 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.34.1 · Nada rola sozinho nos efeitos criados · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-23
+
+- Pedido do dono: sem rolagem automática; dados, salvaguarda e CD ficam só anotados para o jogador. `rolagem` virou `anotacao` (texto no aviso de quem usou e no histórico); saiu o resultado sobre o alvo.
+
 ## 0.34.0 · Efeitos criados viram magias e habilidades próprias · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-23
 
 - Pedido do dono: visuais "Ao usar" repetidos, setas de positivo e negativo no Fortalecimento e no Enfraquecimento contínuos, mais animações, e efeitos criados que afetam inimigos ou áreas como uma magia.

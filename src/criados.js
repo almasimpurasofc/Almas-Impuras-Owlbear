@@ -10,7 +10,7 @@
    - alvo (0.34.0): 'eu' (padrão), 'criatura' (qt criaturas a até al metros, 0 = sem limite) ou 'area' (ar: {f, t metros, l largura da reta},
      al só para círculo e quadrado, quem: 'todos' | 'aliados' | 'inimigos'). Fora de si, o mapa abre a mira (conjurar.js), e a duração fica em
      f.efx de quem usou ({criado, dirigido, alvos, area, valores}); os modificadores chegam aos alvos por beneficiarios.js;
-   - rol/rt: dados rolados ao usar ("2d6+3", 'dano' | 'cura'); sv/cd: salvaguarda pedida (cd 0 = CD de magia da ficha). Só anunciam: PV é com a mesa.
+   - rol/rt: dados anotados ("2d6+3", 'dano' | 'cura'); sv/cd: salvaguarda anotada (cd 0 = CD de magia da ficha). Só informação: nada rola nem muda PV.
    Vêm de dois lugares com o mesmo formato: a biblioteca da pessoa (preferências `pre`, na conta) e a ficha do app
    (`S.efc` → `f.app.efc`, criados no app em "Efeitos e modificadores"). Formatos antigos (`cont`/`r` e `mod`) são lidos aqui. */
 import { CAMPOS, ATRIBUTOS, ANIMACOES, ELEMENTOS_MOD, incluir } from './modificadores.js';
@@ -18,7 +18,7 @@ import { EFEITOS as AURAS, MAX_CASAS } from './auras.js';
 import { TIPOS as TIPOS_L } from './efeitos.js';
 import { TIPOS_CR } from './tipos-criados.js';
 import { novoId, num } from './comum.js';
-import { sinal, rolaExp } from './rolar.js';
+import { sinal } from './rolar.js';
 import { totais } from './modificadores.js';
 
 export const UNIDADES = { inst: 'Instantâneo', r: 'Rodadas', min: 'Minutos', h: 'Horas', descanso: 'Até o fim do descanso', sem: 'Até encerrar' };
@@ -157,14 +157,10 @@ export function usar(p, mira) {
   };
 }
 
-/* dados e salvaguarda ao usar: textos para o token e para a notificação, ou null */
-export function rolagem(p, f) {
-  const x = p.rol ? rolaExp(p.rol) : null;
-  if (!x && !p.sv) return null;
-  const cd = p.cd || totais(f).cd, tot = x ? Math.max(0, x.total) : 0;
-  return { cor: p.rt === 'cura' && x ? '#5cf08e' : '#ffb27a', total: tot,
-    curto: [x && (p.rt === 'cura' ? 'Cura ' : 'Dano ') + tot, p.sv && { fo: 'Fort', re: 'Ref', vo: 'Von' }[p.sv] + ' CD ' + cd].filter(Boolean).join(' · '),
-    longo: p.n + ': ' + [x && x.txt + ' = ' + tot + ' de ' + p.rt, p.sv && SALVAS[p.sv] + ' CD ' + cd].filter(Boolean).join(' · ') };
+/* dados e salvaguarda anotados no efeito, para o jogador ler ao usar. Nada é rolado (pedido do dono, 0.34.1). */
+export function anotacao(p, f) {
+  const l = [p.rol && p.rol + ' de ' + p.rt, p.sv && SALVAS[p.sv] + ' CD ' + (p.cd || totais(f).cd)].filter(Boolean);
+  return l.length ? p.n + ': ' + l.join(' · ') : '';
 }
 
 /* aura de efeito criado ativa no token (a última que começou), lida da ficha: some sozinha quando o efeito acaba */
@@ -199,10 +195,11 @@ export function editor(esc, f) {
     <h4>Ao usar</h4>
     <div class="md-par ce-dois"><label>Visual<select data-ce-tipo>${op('', 'Nenhum', '')}${TIPOS.map(t => op(t.id, esc(t.n), 'impacto')).join('')}</select></label>
     <label>Elemento<select data-ce-el>${ELS.map(e => op(e, e || 'Mana do personagem', '')).join('')}</select></label></div>
-    <div class="md-par ce-dois"><label>Dados (opcional)<input data-ce-rol maxlength="24" autocomplete="off" placeholder="Ex.: 2d6+3"></label>
-    <label>Valem como<select data-ce-rt>${op('dano', 'Dano', 'dano')}${op('cura', 'Cura', '')}</select></label></div>
+    <div class="md-par ce-dois"><label>Dados (anotação)<input data-ce-rol maxlength="24" autocomplete="off" placeholder="Ex.: 2d6+3"></label>
+    <label>São de<select data-ce-rt>${op('dano', 'Dano', 'dano')}${op('cura', 'Cura', '')}</select></label></div>
     <div class="md-par ce-dois"><label>Salvaguarda<select data-ce-sv>${op('', 'Nenhuma', '')}${Object.entries(SALVAS).map(([k, n]) => op(k, n, '')).join('')}</select></label>
     <label>CD (0 = da ficha)<input data-ce-cd type="text" autocomplete="off" data-num value="0" disabled></label></div>
+    <p class="nt">Dados e salvaguarda são só anotação. Nada é rolado sozinho.</p>
     <h4>Duração</h4>
     <div class="md-par"><input aria-label="Duração" data-ce-dur type="text" autocomplete="off" data-num value="1" disabled>
     <select aria-label="Unidade de duração" data-ce-un>${Object.entries(UNIDADES).map(([k, n]) => op(k, n, 'inst')).join('')}</select></div>

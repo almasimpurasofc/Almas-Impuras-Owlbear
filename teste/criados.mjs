@@ -55,7 +55,7 @@ const plano = criado => { const o = []; planejaEfx(o, { id: 't' }, { efx: [{ id:
 assert.deepEqual(plano(false), [146, 0.685]); assert.deepEqual(plano(true), [195, 0.626]);
 console.log('fora da moldura: ok');
 // criaturas, áreas, dados e salvaguarda (0.34.0)
-const { rolagem, modsSeguros, CONTINUAS } = await import('../src/criados.js');
+const { anotacao, modsSeguros, CONTINUAS } = await import('../src/criados.js');
 const { VISUAIS_CR, programaCriado, areaSegura } = await import('../src/vfx-criados.js');
 const { TIPOS } = await import('../src/efeitos.js');
 const { FICHA_PADRAO } = await import('../src/comum.js');
@@ -65,8 +65,8 @@ assert.deepEqual([bola.al, bola.ar, bola.rol, bola.sv], [18, { f: 'circulo', t: 
 assert.equal(normaliza({ n: 'x', k: 'cura' }).alvo, 'eu');
 assert.equal(normaliza({ n: 'x', k: 'cura', rol: 'alert(1)', alvo: 'mundo', qt: 99 }).rol, '');
 assert.deepEqual(normaliza(JSON.parse(JSON.stringify(bola))), bola);
-assert.match(rolagem(bola, FICHA_PADRAO()).curto, /^Dano \d+ · Ref CD \d+$/);
-assert.equal(rolagem(normaliza({ n: 'x', k: 'cura' }), FICHA_PADRAO()), null);
+assert.match(anotacao(bola, FICHA_PADRAO()), /^Bola: 4d6\+1 de dano · Reflexo CD \d+$/);
+assert.equal(anotacao(normaliza({ n: 'x', k: 'cura' }), FICHA_PADRAO()), '');
 assert.deepEqual(modsSeguros({ ca: 2, x: 1, for: 'a', bc: 1e9 }), { ca: 2 });
 assert.equal(areaSegura({ f: 'circulo', R: 999, o: [0, 0] }), null);
 assert.equal(areaSegura({ f: 'livre', R: 2, o: [0, 0] }), null);

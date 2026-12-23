@@ -6,14 +6,14 @@ import { NATUREZA,alcances, exigeOpcao, validaOpcao, envolve, ELEM_ENVOLVER } fr
 import { limite, perto, seletiva, alcance, alcance9 } from './limites.js';
 import OBR, { buildPath, buildText, Command } from '@owlbear-rodeo/sdk';
 import { conhecida, grupoDe, custoEscolha } from './escolhas.js';
-import { META, AVISO, novoId, fichaDe, podeEditar, pagina, aplica } from './comum.js';
+import { META, novoId, fichaDe, podeEditar, pagina, aplica } from './comum.js';
 import { tokenNaArea, conjuradorFora, rotuloForma, dist35, celulas, contornoCmd, blocoToken, saida, magiaDe } from './areas.js';
 import { geoToken } from './geometria.js';
 import { efeitoDe, EFX } from './efeitos.js';
 import { foraDoDuelo } from './samurai.js';
 import { disponiveis, rodadasEfeito, durDe, visual, nomeEfx } from './habilidades.js';
 import { MIRA, canalMira } from './mira.js';
-import { normaliza, usar as usarCriado, rolagem } from './criados.js';
+import { normaliza, usar as usarCriado, anotacao } from './criados.js';
 import { PRANCHA_N, idPrancha, pranchaDe, aoLado } from './prancha.js';
 import { ladoDe, ladoPadrao, setaPortal } from './portal.js';
 import { dadosCusto, calcular } from './custo.js';
@@ -451,15 +451,15 @@ export function instalarMira(ctx){
     s.de=de;
     await mostrar();   // conta de novo quem está na área
     const area=areaAtual()||null, ids=(area?s.ids||[]:alvos).slice(0,64), u=usarCriado(p,{alvos:ids,area});
-    let erro='',ok=false,x=null,mana=[];
+    let erro='',ok=false,x='',mana=[];
     await OBR.scene.items.updateItems([de.id],itens=>{
       const atual=itens[0];
       if(!autorizado(atual))return;
       const f=fichaDe(atual);
       let r;
       try{r=u.mudar(f);}catch(e){erro=e.message;return;}
-      x=rolagem(p,f);mana=f.mana;
-      const txt=x?x.longo:u.texto;
+      x=anotacao(p,f);mana=f.mana;
+      const txt=x||u.texto;
       if(Object.keys(r).length)aplica(f,r,txt,OBR.player.id);
       else f.hist=[{t:Date.now(),u:OBR.player.id,txt,m:[]},...(f.hist||[])].slice(0,15);
       atual.metadata[META]=f;ok=true;
@@ -467,10 +467,7 @@ export function instalarMira(ctx){
     if(!ok)return estado(erro||'Sem permissão para usar este efeito.');
     try{
       if(p.k)await OBR.broadcast.sendMessage(EFX,{criado:true,tok:de.id,k:p.k,el:p.el,n:p.n,mana,alvos:ids,area},{destination:'ALL'});
-      if(x){
-        for(const tok of (ids.length?ids:[de.id]).slice(0,12))OBR.broadcast.sendMessage(AVISO,{tok,txt:x.curto,cor:x.cor},{destination:'ALL'}).catch(()=>{});
-        OBR.notification.show(x.longo);
-      }
+      if(x)OBR.notification.show(x);
     }catch(e){OBR.notification.show('Falha ao transmitir a animação. O custo já foi pago.','WARNING');}
     finally{await fechar();}
   }

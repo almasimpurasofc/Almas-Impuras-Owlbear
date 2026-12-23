@@ -2,7 +2,7 @@ import { adotar, bonusDuelo, descricaoPostura, impedido, postura } from './samur
 import { inconsciente, emFuria } from './automaticos.js';
 import { totais, efeitos, incluir, nivelTotal } from './modificadores.js';
 import { painelMod, acaoMod } from './painel-modificadores.js';
-import { normaliza, resumo as resumoCriado, busca as buscaCriado, usar as usarCriado, rolagem, editor as editorCriado, linhaMod, ajustaEditor, lerEditor } from './criados.js';
+import { normaliza, resumo as resumoCriado, busca as buscaCriado, usar as usarCriado, anotacao, editor as editorCriado, linhaMod, ajustaEditor, lerEditor } from './criados.js';
 import { editarBarras } from './ajuste.js';
 import { conhecida, escolhasDe, custoEscolha, grupoDe, gaiaDaFicha, vezesPerfume } from './escolhas.js';
 import { terreno,naPoeira,comPoeira } from './terreno.js';
@@ -475,12 +475,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     return salva(g => {
       if (!podeEditar(item, g, papel, eu)) return;
       try { const r = u.mudar(g); if (u.efx) OBR.broadcast.sendMessage(EFX, { tok: tokId, ...u.efx, mana: g.mana }, { destination: 'ALL' });
-        const x = rolagem(p, g);
-        if (x) {
-          OBR.broadcast.sendMessage(AVISO, { tok: tokId, txt: x.curto, cor: x.cor }, { destination: 'ALL' }).catch(() => { });
-          OBR.notification.show(x.longo);
-          if (!r.pm && !r.rec && !r.cont && !r.temporarios && !r.efx) g.hist = [{ t: Date.now(), u: nome, txt: x.longo, m: [] }, ...(g.hist || [])].slice(0, 15);
-        }
+        const x = anotacao(p, g); if (x) OBR.notification.show(x);
         return r; }
       catch (e) { OBR.notification.show(e.message, 'WARNING'); }
     }, u.texto);

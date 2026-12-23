@@ -38,8 +38,8 @@ srv.listen(0, async () => {
     confere('seta vermelha e animação no alvo', (await locais('t2:mod:desce')).length === 1 && (await locais('t2:mod:' + e.id)).length === 1, await locais('t2:mod'));
     let m = await msgs();
     confere('visual vai para a mesa com o alvo', m.some(x => x.criado && x.k === 'projetil' && x.alvos.join() === 't2' && !x.mira), m);
-    confere('dados e CD anunciados no alvo', m.some(x => x.tok === 't2' && /^Dano \d+ · Ref CD \d+$/.test(x.txt || '')), m.map(x => x.txt));
-    confere('resultado no histórico', /2d6 .* = \d+ de dano/.test(f.hist[0].txt), f.hist[0]);
+    confere('nada rolado nem anunciado sobre o alvo', !m.some(x => /Dano \d|Ref CD/.test(x.txt || '')), m.map(x => x.txt));
+    confere('dados anotados no histórico, sem resultado', /^Portal: 2d6\+3 de dano · Reflexo CD \d+$/.test(f.hist[0].txt), f.hist[0]);
 
     await usa('b'); await toca({ x: 450, y: 300 }); confere('mira conta quem está na área', /atingid/.test(await mira.locator('p').first().innerText()), await mira.locator('p').first().innerText());
     await bt('ok'); await espera(500); f = await ficha(0); e = f.efx.find(x => x.n === 'Nuvem');
