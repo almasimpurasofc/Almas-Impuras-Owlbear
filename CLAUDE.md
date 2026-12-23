@@ -51,6 +51,7 @@ Visual: o mesmo do aplicativo (`almasimpurasofc/Almas-Impuras-APP`: carmesim, ou
 
 - 0.9.6 — Transformação em token grava app.monstro a partir de mestre.modelo. Não filtrar por npc isoladamente. A tela app-pagina.js filtra só a importação, mantendo sincronização por fid.
 
+- 0.34.0 — Efeitos criados em criaturas e áreas: `src/tipos-criados.js` (lista), `src/vfx-criados.js` (shaders, `roteiro`, sem o SDK), `src/efeitos-criados.js` (mesa), mira em `conjurar.js` (`s.criado`), alvos por `beneficiarios.js`. Testar com `npm run teste` e `node teste/criados-mira.cjs`; ao mudar desenho, gerar a prévia no APP
 - 0.33.0 — Efeitos criados unificados em `src/criados.js` (formato igual ao `S.efc` do APP 0.20.0, `f.app.efc`); aura dos efeitos em `temporarios[].aura`, desenhada pelo fundo principal com `src/aura-desenho.js`. Extensão Ficha: `manifest-ficha.json`, `ficha.html`, `src/ficha-ver.js` (só leitura). Atributos `data-ce-*`, `data-efa`, `data-fv-*`: não reutilizar. Subir a versão também em `manifest-ficha.json`. Rodar `node teste/criados.mjs`.
 
 ## Registro

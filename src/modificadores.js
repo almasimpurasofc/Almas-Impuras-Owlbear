@@ -199,6 +199,8 @@ export function visuais(f){
     const anim=escolhas[e.id]??e.anim, el=f.elementoMod?.[e.id]??e.elemento;
     const personalizado=Object.hasOwn(ANIMACOES,anim);
     if(anim==='off'||personalizado||ELEMENTOS_MOD.includes(el))substituir.add(e.id);
+    // Fortalecimento e Enfraquecimento escolhidos sem valores também levam a seta (0.34.0)
+    if(!Object.values(e.valores).some(Boolean)){if(anim==='forca')positivo=true;if(anim==='fraco')negativo=true;}
     if(anim==='off')continue;
     const original=e.k||e.visual?.k;
     const k=personalizado?anim:Object.hasOwn(ANIMACOES,original)?original:

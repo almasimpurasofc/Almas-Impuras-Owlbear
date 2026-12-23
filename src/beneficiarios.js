@@ -1,6 +1,7 @@
 // A origem é a dona do relógio de Grito e das bênçãos. Só quem pode editar
 // o destino escreve nele, sem transmitir a ficha nem aceitar valores arbitrários.
 import { dirigidos, inconsciente } from './automaticos.js';
+import { modsSeguros } from './criados.js';
 import { META, fichaDe, podeEditar, aplica } from './comum.js';
 
 export function fontes(tokens){
@@ -9,6 +10,15 @@ export function fontes(tokens){
     const f=t.metadata[META];
     for(const e of f.efx||[]){
       if(!e.dirigido||!e.alvos?.length)continue;
+      if(e.criado){   // efeito criado em outras criaturas (0.34.0)
+        const valores=modsSeguros(e.valores);
+        if(!Object.keys(valores).length&&!e.aura)continue;
+        for(const id of new Set(e.alvos)){
+          if(!mapa.has(id))mapa.set(id,[]);
+          mapa.get(id).push({id:t.id+':'+e.id,n:e.n,fonte:t.id+':criado:'+e.n,origem:t.id,r:e.r,criado:true,anim:'off',valores,...(e.aura?{aura:e.aura}:{})});
+        }
+        continue;
+      }
       if(!Object.hasOwn(dirigidos,e.n)&&e.n!=='Segredo Viçoso')continue;
       if(e.hab==='pal-divina'&&inconsciente(f))continue;
       for(const id of new Set(e.alvos)){
@@ -31,14 +41,14 @@ export function receber(f,lista=[]){
   for(const e of lista){
     if(vistos.has(e.id))continue;
     const antes=ant.find(x=>x.id===e.id);
-    if(e.n==='Segredo Viçoso'||e.n==='Olhar do Campeão'){
+    if(!e.criado&&(e.n==='Segredo Viçoso'||e.n==='Olhar do Campeão')){
       vistos.add(e.id);
       const {origem,...m}=e;
       const i=prox.findIndex(x=>x.fonte===e.fonte);
       if(i>=0)prox.splice(i,1);
       prox.push(e.n==='Segredo Viçoso'?{...m,r:0}:{...m,r:1,fimTurno:true});
     }else{
-      if(!antes&&e.n==='Cura Acelerada')pv=Math.min(f.pvm,pv+1);
+      if(!antes&&!e.criado&&e.n==='Cura Acelerada')pv=Math.min(f.pvm,pv+1);
       prox.push(e);
     }
   }

@@ -7,17 +7,34 @@
    - mods: [{k, v}] modificadores (CAMPOS de modificadores.js), somados enquanto dura;
    - u/dur: duração ('inst' instantâneo, 'r' rodadas, 'min', 'h', 'descanso', 'sem' até encerrar);
    - pm: custo em PM; gasta: nome de uma barra ou contador que perde gq (padrão 1) a cada uso.
+   - alvo (0.34.0): 'eu' (padrão), 'criatura' (qt criaturas a até al metros, 0 = sem limite) ou 'area' (ar: {f, t metros, l largura da reta},
+     al só para círculo e quadrado, quem: 'todos' | 'aliados' | 'inimigos'). Fora de si, o mapa abre a mira (conjurar.js), e a duração fica em
+     f.efx de quem usou ({criado, dirigido, alvos, area, valores}); os modificadores chegam aos alvos por beneficiarios.js;
+   - rol/rt: dados rolados ao usar ("2d6+3", 'dano' | 'cura'); sv/cd: salvaguarda pedida (cd 0 = CD de magia da ficha). Só anunciam: PV é com a mesa.
    Vêm de dois lugares com o mesmo formato: a biblioteca da pessoa (preferências `pre`, na conta) e a ficha do app
    (`S.efc` → `f.app.efc`, criados no app em "Efeitos e modificadores"). Formatos antigos (`cont`/`r` e `mod`) são lidos aqui. */
 import { CAMPOS, ATRIBUTOS, ANIMACOES, ELEMENTOS_MOD, incluir } from './modificadores.js';
 import { EFEITOS as AURAS, MAX_CASAS } from './auras.js';
-import { TIPOS } from './efeitos.js';
+import { TIPOS as TIPOS_L } from './efeitos.js';
+import { TIPOS_CR } from './tipos-criados.js';
 import { novoId, num } from './comum.js';
-import { sinal } from './rolar.js';
+import { sinal, rolaExp } from './rolar.js';
+import { totais } from './modificadores.js';
 
 export const UNIDADES = { inst: 'Instantâneo', r: 'Rodadas', min: 'Minutos', h: 'Horas', descanso: 'Até o fim do descanso', sem: 'Até encerrar' };
 export const CAMPOS_EF = Object.fromEntries(Object.entries(CAMPOS).filter(([k]) => !['regen', 'voo'].includes(k)));
 const MAX_MODS = 8;
+const TIPOS = [...TIPOS_L, ...TIPOS_CR];
+export const ALVOS = { eu: 'Em mim', criatura: 'Criaturas', area: 'Uma área' };
+export const FORMAS_CR = { circulo: 'Círculo (raio)', quadrado: 'Quadrado (lado)', cone: 'Cone', reta: 'Linha', emanacao: 'Em volta de mim' };
+export const QUEM = { todos: 'Todos', aliados: 'Só aliados', inimigos: 'Só inimigos' };
+export const SALVAS = { fo: 'Fortitude', re: 'Reflexo', vo: 'Vontade' };
+const metro = v => String(v).replace('.', ',') + ' m';
+const casas15 = (v, max) => Math.min(max, Math.max(1.5, Math.round(num(String(v ?? '').replace(',', '.'), 1.5) / 1.5) * 1.5));
+/* animação enquanto dura: as de modificador, os três contínuos antigos e os novos com `cont` */
+export const CONTINUAS = { ...ANIMACOES, 'efx:impacto': 'Faíscas contínuas', 'efx:arma': 'Arco de energia', 'efx:tele': 'Redemoinho', ...Object.fromEntries(TIPOS_CR.filter(t => t.cont).map(t => ['efx:' + t.id, t.cont])) };
+/* modificadores que chegam a outra ficha: só campos conhecidos, inteiros e dentro do limite */
+export const modsSeguros = v => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([k, x]) => Object.hasOwn(CAMPOS_EF, k) && Number.isInteger(x) && x && Math.abs(x) <= 999));
 
 const inteiro = v => { const n = Math.trunc(num(String(v ?? '').replace(/^−/, '-'), NaN)); return Number.isSafeInteger(n) ? n : NaN; };
 
@@ -27,7 +44,8 @@ export function normaliza(p) {
   const n = String(p.n || '').trim().slice(0, 48);
   if (!n) return null;
   const tipos = new Set(TIPOS.map(t => t.id));
-  const r = { id: String(p.id || 'n' + n.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').slice(0, 30)).slice(0, 40), n, d: String(p.d || '').slice(0, 400), k: '', el: '', anim: 'off', mods: [], u: 'inst', dur: 1, aura: null, pm: 0, gasta: '', gq: 1 };
+  const r = { id: String(p.id || 'n' + n.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').slice(0, 30)).slice(0, 40), n, d: String(p.d || '').slice(0, 400), k: '', el: '', anim: 'off', mods: [], u: 'inst', dur: 1, aura: null, pm: 0, gasta: '', gq: 1,
+    alvo: 'eu', qt: 1, al: 9, ar: null, quem: 'todos', rol: '', rt: 'dano', sv: '', cd: 0 };
   if (p.mod) {             // modificador temporário da 0.32.6: {k, v, u, d, anim, elemento}
     r.mods = [{ k: p.mod.k, v: p.mod.v }];
     r.u = p.mod.u; r.dur = p.mod.d; r.anim = p.mod.anim; r.el = p.mod.elemento || p.el || '';
@@ -53,6 +71,22 @@ export function normaliza(p) {
   r.pm = Math.max(0, Math.min(999, inteiro(r.pm) || 0));
   r.gasta = String(r.gasta || '').trim().slice(0, 40);
   r.gq = Math.max(1, Math.min(999, inteiro(r.gq) || 1));
+  if (Object.hasOwn(ALVOS, p.alvo)) r.alvo = p.alvo;
+  if (r.alvo !== 'eu') {
+    r.qt = Math.max(1, Math.min(12, inteiro(p.qt) || 1));
+    r.al = num(String(p.al ?? 9).replace(',', '.'), 9) <= 0 ? 0 : casas15(p.al ?? 9, 300);
+    if (r.alvo === 'area') {
+      const a = p.ar || {}, f = Object.hasOwn(FORMAS_CR, a.f) ? a.f : 'circulo';
+      r.ar = { f, t: casas15(a.t ?? 3, 30), ...(f === 'reta' ? { l: casas15(a.l ?? 1.5, 9) } : {}) };
+      if (Object.hasOwn(QUEM, p.quem)) r.quem = p.quem;
+      r.aura = null;   // a própria área já é desenhada enquanto dura
+    }
+  }
+  const rol = String(p.rol || '').replace(/\s+/g, '').replace(/−/g, '-').slice(0, 24);
+  if (/^[+-]?(\d{0,2}d\d{1,3}|\d{1,3})([+-](\d{0,2}d\d{1,3}|\d{1,3})){0,5}$/i.test(rol) && !/d0/i.test(rol)) r.rol = rol.toLowerCase();
+  if (p.rt === 'cura') r.rt = 'cura';
+  if (Object.hasOwn(SALVAS, p.sv)) r.sv = p.sv;
+  r.cd = Math.max(0, Math.min(99, inteiro(p.cd) || 0));
   if (r.u === 'inst') { r.mods = []; r.anim = 'off'; r.aura = null; }   // sem duração, só o visual
   return r;
 }
@@ -60,10 +94,14 @@ export function normaliza(p) {
 const tempo = p => p.u === 'inst' ? 'instantâneo' : p.u === 'descanso' ? 'até o descanso' : p.u === 'sem' ? 'até encerrar' : p.dur + ' ' + { r: 'rod.', min: 'min', h: 'h' }[p.u];
 export function resumo(p) {
   const partes = [];
+  if (p.alvo === 'criatura') partes.push((p.qt > 1 ? 'até ' + p.qt + ' criaturas' : '1 criatura') + (p.al ? ' a ' + metro(p.al) : ''));
+  if (p.alvo === 'area') partes.push(FORMAS_CR[p.ar.f].replace(/ \(.*/, '').toLowerCase() + ' ' + metro(p.ar.t) + (['circulo', 'quadrado'].includes(p.ar.f) && p.al ? ' a ' + metro(p.al) : '') + (p.quem !== 'todos' ? ', ' + QUEM[p.quem].toLowerCase() : ''));
+  if (p.rol) partes.push(p.rol + ' de ' + p.rt);
+  if (p.sv) partes.push(SALVAS[p.sv] + (p.cd ? ' CD ' + p.cd : ''));
   if (p.mods.length) partes.push(p.mods.map(m => sinal(m.v) + ' ' + CAMPOS_EF[m.k]).join(', '));
   if (p.k) partes.push((TIPOS.find(t => t.id === p.k) || {}).n);
   if (p.aura) partes.push('aura de ' + AURAS[p.aura.e][0] + ' ' + String(p.aura.n * 1.5).replace('.', ',') + ' m');
-  else if (p.anim !== 'off') partes.push(ANIMACOES[p.anim] || (TIPOS.find(t => 'efx:' + t.id === p.anim) || {}).n + ' contínuo');
+  else if (p.anim !== 'off') partes.push(CONTINUAS[p.anim] || (TIPOS.find(t => 'efx:' + t.id === p.anim) || {}).n + ' contínuo');
   partes.push(tempo(p));
   if (p.pm) partes.push(p.pm + ' PM');
   if (p.gasta) partes.push(p.gq + ' de ' + p.gasta);
@@ -72,20 +110,21 @@ export function resumo(p) {
 export const busca = p => [p.n, p.d, p.el, resumo(p)].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /* Usar: o que muda na ficha do token. O visual ao usar vai por broadcast (quem chama manda, com `efx`). */
-export function usar(p) {
+export function usar(p, mira) {
   const rodadas = p.u === 'r' ? p.dur : p.u === 'min' ? p.dur * 10 : p.u === 'h' ? p.dur * 600 : 0;
-  const cont = p.anim.startsWith('efx:') && p.u !== 'inst' ? p.anim.slice(4) : '';
-  const temp = p.u !== 'inst' && (p.mods.length || (p.anim !== 'off' && !cont) || p.aura);
+  const cont = p.anim.startsWith('efx:') && p.u !== 'inst' && !mira ? p.anim.slice(4) : '';
+  const temp = !mira && p.u !== 'inst' && (p.mods.length || (p.anim !== 'off' && !cont) || p.aura);
   const efeito = temp && {
     id: novoId(), n: p.n, anim: cont ? 'off' : p.anim, elemento: p.el || '', valores: Object.fromEntries(p.mods.map(m => [m.k, m.v])),
     ...(p.aura ? { aura: p.aura } : {}), criado: p.id,
     ...(p.u === 'descanso' ? { descanso: true } : rodadas ? { r: rodadas } : {})
   };
+  const somados = Object.fromEntries(p.mods.map(m => [m.k, p.mods.filter(x => x.k === m.k).reduce((s, x) => s + x.v, 0)]));
   // modificadores somados no mesmo campo por vários itens viram um valor só
-  if (efeito) for (const m of p.mods) efeito.valores[m.k] = p.mods.filter(x => x.k === m.k).reduce((s, x) => s + x.v, 0);
+  if (efeito) efeito.valores = somados;
   return {
     texto: p.n + (p.mods.length ? ' ' + p.mods.map(m => sinal(m.v) + ' ' + CAMPOS_EF[m.k]).join(', ') : ''),
-    efx: p.k ? { k: p.k, el: p.el, n: p.n } : null,
+    efx: p.k ? { k: p.k, el: p.el, n: p.n, criado: true } : null,
     mudar: g => {
       const r = {};
       if (p.pm) {
@@ -110,10 +149,22 @@ export function usar(p) {
         const mana = (g.mana || [])[0];
         r.temporarios = incluir(g.temporarios || [], { ...efeito, elemento: p.el || (ELEMENTOS_MOD.includes(mana) ? mana : '') });
       }
+      if (mira && p.u !== 'inst') r.efx = [...(g.efx || []).filter(e => !(e.criado && e.n === p.n)), { id: novoId(), n: p.n, k: p.anim === 'off' ? '' : p.anim.replace(/^efx:/, ''), el: p.el, r: rodadas,
+        alvos: mira.alvos || [], pontos: [], area: mira.area || null, criado: true, dirigido: true, valores: modsSeguros(somados), ...(p.aura ? { aura: p.aura } : {}), ...(p.u === 'descanso' ? { descanso: true } : {}) }];
       if (cont) r.efx = [...(g.efx || []).filter(e => !(e.criado && e.n === p.n)), { id: novoId(), n: p.n, k: cont, el: p.el, r: rodadas, alvos: [], pontos: [], area: null, criado: true }];
       return r;
     }
   };
+}
+
+/* dados e salvaguarda ao usar: textos para o token e para a notificação, ou null */
+export function rolagem(p, f) {
+  const x = p.rol ? rolaExp(p.rol) : null;
+  if (!x && !p.sv) return null;
+  const cd = p.cd || totais(f).cd, tot = x ? Math.max(0, x.total) : 0;
+  return { cor: p.rt === 'cura' && x ? '#5cf08e' : '#ffb27a', total: tot,
+    curto: [x && (p.rt === 'cura' ? 'Cura ' : 'Dano ') + tot, p.sv && { fo: 'Fort', re: 'Ref', vo: 'Von' }[p.sv] + ' CD ' + cd].filter(Boolean).join(' · '),
+    longo: p.n + ': ' + [x && x.txt + ' = ' + tot + ' de ' + p.rt, p.sv && SALVAS[p.sv] + ' CD ' + cd].filter(Boolean).join(' · ') };
 }
 
 /* aura de efeito criado ativa no token (a última que começou), lida da ficha: some sozinha quando o efeito acaba */
@@ -137,15 +188,27 @@ export function editor(esc, f) {
   const ELS = ['', ...ELEMENTOS_MOD];
   return `<div class="efp-mod ce">
     <label>Nome<input data-efpn maxlength="40" placeholder="Ex.: Escudo de Ossos"></label>
+    <h4>Afeta</h4>
+    <div class="md-par ce-dois"><label>Quem ou onde<select data-ce-alvo>${Object.entries(ALVOS).map(([k, n]) => op(k, n, 'eu')).join('')}</select></label>
+    <label class="ce-al" hidden>Alcance (m, 0 = livre)<input data-ce-al type="text" inputmode="decimal" autocomplete="off" value="9"></label></div>
+    <div class="ce-cr" hidden><label>Quantas criaturas, no máximo<input data-ce-qt type="text" autocomplete="off" data-num value="1"></label></div>
+    <div class="ce-ar" hidden><div class="md-par ce-dois"><label>Forma<select data-ce-arf>${Object.entries(FORMAS_CR).map(([k, n]) => op(k, n, 'circulo')).join('')}</select></label>
+      <label>Tamanho (m)<input data-ce-art type="text" inputmode="decimal" autocomplete="off" value="3"></label></div>
+      <div class="md-par ce-dois"><label>Atinge<select data-ce-quem>${Object.entries(QUEM).map(([k, n]) => op(k, n, 'todos')).join('')}</select></label>
+      <label class="ce-arl" hidden>Largura (m)<input data-ce-arl type="text" inputmode="decimal" autocomplete="off" value="1,5"></label></div></div>
     <h4>Ao usar</h4>
-    <div class="md-par"><label>Visual<select data-ce-tipo>${op('', 'Nenhum', '')}${TIPOS.map(t => op(t.id, esc(t.n), 'impacto')).join('')}</select></label>
+    <div class="md-par ce-dois"><label>Visual<select data-ce-tipo>${op('', 'Nenhum', '')}${TIPOS.map(t => op(t.id, esc(t.n), 'impacto')).join('')}</select></label>
     <label>Elemento<select data-ce-el>${ELS.map(e => op(e, e || 'Mana do personagem', '')).join('')}</select></label></div>
+    <div class="md-par ce-dois"><label>Dados (opcional)<input data-ce-rol maxlength="24" autocomplete="off" placeholder="Ex.: 2d6+3"></label>
+    <label>Valem como<select data-ce-rt>${op('dano', 'Dano', 'dano')}${op('cura', 'Cura', '')}</select></label></div>
+    <div class="md-par ce-dois"><label>Salvaguarda<select data-ce-sv>${op('', 'Nenhuma', '')}${Object.entries(SALVAS).map(([k, n]) => op(k, n, '')).join('')}</select></label>
+    <label>CD (0 = da ficha)<input data-ce-cd type="text" autocomplete="off" data-num value="0" disabled></label></div>
     <h4>Duração</h4>
     <div class="md-par"><input aria-label="Duração" data-ce-dur type="text" autocomplete="off" data-num value="1" disabled>
     <select aria-label="Unidade de duração" data-ce-un>${Object.entries(UNIDADES).map(([k, n]) => op(k, n, 'inst')).join('')}</select></div>
     <div class="ce-dura" hidden>
-      <label>Animação enquanto dura<select data-ce-anim>${op('off', 'Sem animação', 'off')}${Object.entries(ANIMACOES).map(([k, n]) => op(k, n, 'off')).join('')}${TIPOS.filter(t => !Object.hasOwn(ANIMACOES, t.id)).map(t => op('efx:' + t.id, esc(t.n), 'off')).join('')}</select></label>
-      <label>Aura em volta<select data-ce-aura>${op('', 'Sem aura', '')}${Object.entries(AURAS).map(([k, a]) => op(k, a[0], '')).join('')}</select></label>
+      <label>Animação enquanto dura<select data-ce-anim>${op('off', 'Sem animação', 'off')}${Object.entries(CONTINUAS).map(([k, n]) => op(k, n, 'off')).join('')}</select></label>
+      <label class="ce-au">Aura em volta<select data-ce-aura>${op('', 'Sem aura', '')}${Object.entries(AURAS).map(([k, a]) => op(k, a[0], '')).join('')}</select></label>
       <div class="md-par ce-aurao" hidden><select data-ce-auraf aria-label="Forma da aura">${op('circulo', 'Círculo', 'circulo')}${op('quadrado', 'Quadrado', '')}</select>
       <select data-ce-auran aria-label="Alcance da aura">${[0.5, 1, 2, 3, 4, 6].map(n => op(String(n), String(n * 1.5).replace('.', ',') + ' m', '1')).join('')}</select></div>
       <h4>Modificadores</h4><div class="ce-mods"></div>
@@ -156,7 +219,7 @@ export function editor(esc, f) {
     <label>Quantidade<input data-ce-gq type="text" autocomplete="off" data-num value="1" disabled></label></div>
     <label>Barra ou contador que consome<select data-ce-gs>${op('', 'Nenhum', '')}${nomes.map(n => op(esc(n), esc(n), '')).join('')}${op('*', 'Outro (escrever o nome)', '')}</select></label>
     <input data-ce-gasta maxlength="40" placeholder="Nome da barra ou contador" hidden>
-    <p class="nt">Instantâneo só toca o visual. Com duração, os modificadores somam até acabar (1 min = 10 rodadas). Fontes com o mesmo nome renovam a duração.</p>
+    <p class="nt">Em criaturas ou numa área, usar abre a mira no mapa, e a duração conta em você. Os dados e a CD só são anunciados: os PV quem muda é a mesa. Instantâneo só toca o visual. Com duração, os modificadores somam até acabar (1 min = 10 rodadas). Fontes com o mesmo nome renovam a duração.</p>
   </div>`;
 }
 /* mostra ou esconde partes do editor conforme a duração e a aura (chamar no change) */
@@ -164,7 +227,14 @@ export function ajustaEditor(el) {
   const un = el.querySelector('[data-ce-un]'); if (!un) return;
   el.querySelector('[data-ce-dur]').disabled = ['inst', 'descanso', 'sem'].includes(un.value);
   el.querySelector('.ce-dura').hidden = un.value === 'inst';
-  el.querySelector('.ce-aurao').hidden = !el.querySelector('[data-ce-aura]').value;
+  const alvo = el.querySelector('[data-ce-alvo]').value, forma = el.querySelector('[data-ce-arf]').value;
+  el.querySelector('.ce-al').hidden = alvo === 'eu' || (alvo === 'area' && !['circulo', 'quadrado'].includes(forma));
+  el.querySelector('.ce-cr').hidden = alvo !== 'criatura';
+  el.querySelector('.ce-ar').hidden = alvo !== 'area';
+  el.querySelector('.ce-arl').hidden = forma !== 'reta';
+  el.querySelector('.ce-au').hidden = alvo === 'area';
+  el.querySelector('[data-ce-cd]').disabled = !el.querySelector('[data-ce-sv]').value;
+  el.querySelector('.ce-aurao').hidden = alvo === 'area' || !el.querySelector('[data-ce-aura]').value;
   const gs = el.querySelector('[data-ce-gs]').value;
   el.querySelector('[data-ce-gasta]').hidden = gs !== '*';
   el.querySelector('[data-ce-gq]').disabled = !gs;
@@ -176,11 +246,14 @@ export function lerEditor(el) {
     id: novoId(), n: v('[data-efpn]'), k: v('[data-ce-tipo]'), el: v('[data-ce-el]'), u: v('[data-ce-un]'), dur: v('[data-ce-dur]'),
     anim: v('[data-ce-anim]'), aura: aura ? { e: aura, f: v('[data-ce-auraf]'), n: v('[data-ce-auran]') } : null,
     mods: [...el.querySelectorAll('.ce-mod')].map(l => ({ k: l.querySelector('[data-ce-k]').value, v: l.querySelector('[data-ce-v]').value })),
-    pm: v('[data-ce-pm]'), gasta: v('[data-ce-gs]') === '*' ? v('[data-ce-gasta]') : v('[data-ce-gs]'), gq: v('[data-ce-gq]')
+    pm: v('[data-ce-pm]'), gasta: v('[data-ce-gs]') === '*' ? v('[data-ce-gasta]') : v('[data-ce-gs]'), gq: v('[data-ce-gq]'),
+    alvo: v('[data-ce-alvo]'), qt: v('[data-ce-qt]'), al: v('[data-ce-al]'), ar: { f: v('[data-ce-arf]'), t: v('[data-ce-art]'), l: v('[data-ce-arl]') }, quem: v('[data-ce-quem]'),
+    rol: v('[data-ce-rol]'), rt: v('[data-ce-rt]'), sv: v('[data-ce-sv]'), cd: v('[data-ce-cd]')
   });
   if (!p) throw Error('Dê um nome ao efeito.');
   const brutos = [...el.querySelectorAll('[data-ce-v]')];
   if (brutos.some(i => !inteiro(i.value))) throw Error('Use valores inteiros diferentes de zero nos modificadores (ex.: +2 ou -1).');
+  if (v('[data-ce-rol]').trim() && !p.rol) throw Error('Escreva os dados assim: 2d6+3.');
   if (!p.k && p.u === 'inst') throw Error('Escolha um visual ou uma duração.');
   return p;
 }

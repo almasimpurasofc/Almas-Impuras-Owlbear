@@ -18,7 +18,7 @@ const novo = normaliza({ id: 'c', n: 'Escudo Arcano', k: 'escudo', u: 'r', dur: 
 assert.deepEqual(novo.mods, [{ k: 'ca', v: 2 }, { k: 'ca', v: 1 }, { k: 'fo', v: -1 }]);
 assert.deepEqual(novo.aura, { e: 'escudo', f: 'quadrado', n: 1.5 });
 const g = { pm: 5, rec: [], cont: [{ id: 'k', n: 'Cargas', v: 2 }], temporarios: [] };
-const u = usar(novo); assert.deepEqual(u.efx, { k: 'escudo', el: '', n: 'Escudo Arcano' });
+const u = usar(novo); assert.deepEqual(u.efx, { k: 'escudo', el: '', n: 'Escudo Arcano', criado: true });
 r = u.mudar(g);
 assert.equal(r.pm, 2); assert.equal(r.cont[0].v, 1); assert.deepEqual(r.temporarios[0].valores, { ca: 3, fo: -1 }); assert.equal(r.temporarios[0].r, 4);
 assert.deepEqual(auraAtiva({ temporarios: r.temporarios }), { e: 'escudo', f: 'quadrado', n: 1.5 });
@@ -54,3 +54,24 @@ const { planejaEfx } = await import('../src/efeitos.js');
 const plano = criado => { const o = []; planejaEfx(o, { id: 't' }, { efx: [{ id: 'x', n: 'X', k: 'arma', el: 'Ar', criado }] }, { cx: 0, cy: 0, r: 50 }, {}); return [Math.round(o[0].w), +o[0].uni.find(u => u.name === 'rin').value.toFixed(3)]; };
 assert.deepEqual(plano(false), [146, 0.685]); assert.deepEqual(plano(true), [195, 0.626]);
 console.log('fora da moldura: ok');
+// criaturas, áreas, dados e salvaguarda (0.34.0)
+const { rolagem, modsSeguros, CONTINUAS } = await import('../src/criados.js');
+const { VISUAIS_CR, programaCriado, areaSegura } = await import('../src/vfx-criados.js');
+const { TIPOS } = await import('../src/efeitos.js');
+const { FICHA_PADRAO } = await import('../src/comum.js');
+const { visuais } = await import('../src/modificadores.js');
+const bola = normaliza({ n: 'Bola', k: 'projetil', u: 'inst', alvo: 'area', al: '18', ar: { f: 'circulo', t: '4,5' }, rol: '4D6 + 1', sv: 're' });
+assert.deepEqual([bola.al, bola.ar, bola.rol, bola.sv], [18, { f: 'circulo', t: 4.5 }, '4d6+1', 're']);
+assert.equal(normaliza({ n: 'x', k: 'cura' }).alvo, 'eu');
+assert.equal(normaliza({ n: 'x', k: 'cura', rol: 'alert(1)', alvo: 'mundo', qt: 99 }).rol, '');
+assert.deepEqual(normaliza(JSON.parse(JSON.stringify(bola))), bola);
+assert.match(rolagem(bola, FICHA_PADRAO()).curto, /^Dano \d+ · Ref CD \d+$/);
+assert.equal(rolagem(normaliza({ n: 'x', k: 'cura' }), FICHA_PADRAO()), null);
+assert.deepEqual(modsSeguros({ ca: 2, x: 1, for: 'a', bc: 1e9 }), { ca: 2 });
+assert.equal(areaSegura({ f: 'circulo', R: 999, o: [0, 0] }), null);
+assert.equal(areaSegura({ f: 'livre', R: 2, o: [0, 0] }), null);
+assert.equal(new Set(VISUAIS_CR.map(k => programaCriado('cr-' + k))).size, VISUAIS_CR.length);   // nenhum "ao usar" repete outro
+assert.ok(TIPOS.every(t => VISUAIS_CR.includes(t.id)) && Object.keys(CONTINUAS).every(k => VISUAIS_CR.includes(k.replace('efx:', ''))));
+const lado = (anim, valores) => { const v = visuais({ ...FICHA_PADRAO(), temporarios: [{ id: 'a', n: 'A', anim, valores }] }); return [v.positivo, v.negativo]; };
+assert.deepEqual([lado('forca', {}), lado('fraco', {}), lado('fraco', { ca: 1 }), lado('escudo', {})], [[true, false], [false, true], [true, false], [false, false]]);
+console.log('criaturas e áreas: ok');

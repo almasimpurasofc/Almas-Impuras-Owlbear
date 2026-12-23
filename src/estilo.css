@@ -499,6 +499,8 @@ html:has(> body.av), body.av { overflow-x: clip; }
 /* ---------- Efeitos criados (0.33.0) ---------- */
 .ce .ce-mod { grid-template-columns: minmax(58px,1fr) minmax(0,2.4fr) 40px; }
 .ce .ce-x { padding: 0; }
+.ce .ce-dois { grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: end; }
+.ce [hidden] { display: none; }
 .ce h4 { margin: 6px 0 0; }
 
 /* ---------- Extensão Ficha (0.33.0) ---------- */

@@ -2,12 +2,13 @@ import { adotar, bonusDuelo, descricaoPostura, impedido, postura } from './samur
 import { inconsciente, emFuria } from './automaticos.js';
 import { totais, efeitos, incluir, nivelTotal } from './modificadores.js';
 import { painelMod, acaoMod } from './painel-modificadores.js';
-import { normaliza, resumo as resumoCriado, busca as buscaCriado, usar as usarCriado, editor as editorCriado, linhaMod, ajustaEditor, lerEditor } from './criados.js';
+import { normaliza, resumo as resumoCriado, busca as buscaCriado, usar as usarCriado, rolagem, editor as editorCriado, linhaMod, ajustaEditor, lerEditor } from './criados.js';
 import { editarBarras } from './ajuste.js';
 import { conhecida, escolhasDe, custoEscolha, grupoDe, gaiaDaFicha, vezesPerfume } from './escolhas.js';
 import { terreno,naPoeira,comPoeira } from './terreno.js';
 import { DANCA, dancaAtiva, laminas } from './terra.js';
 import { pedir } from './mira.js';
+import { TIPOS_CR } from './tipos-criados.js';
 import { conta, lePrefs, gravaPrefs } from './app-ficha.js';
 import { estilosVoo, estiloVoo } from './voo.js';
 import { altura, metrosVoo } from './regua.js';
@@ -442,7 +443,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const itens = [
       ...BIBLIOTECA.filter(e => conhecida(f, e.n)).map(e => ({ k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: cor(e.el), n: e.n, sub: (e.c === 'Magia' || e.c === 'Talento' ? '' : e.c + ' · ') + tipoDe(e.k).n + (e.cont ? ' · contínuo' : ''),
         g: e.c === 'Magia' ? 'magia' : e.c === 'Talento' ? 'talento' : 'classe', c: e.c, el: e.el || '', v: e.c === 'Magia' && !e.el, busca: buscaBib(e) })),
-      ...TIPOS.map(t => ({ k: 't:' + t.id, attrs: `data-eft="${t.id}"`, cor: cor(''), n: t.n, sub: 'Genérico · ' + t.d, g: 'gen', el: '', busca: semAcento(t.n + ' generico ' + t.d) })),
+      ...[...TIPOS, ...TIPOS_CR].map(t => ({ k: 't:' + t.id, attrs: `data-eft="${t.id}"`, cor: cor(''), n: t.n, sub: 'Genérico · ' + t.d, g: 'gen', el: '', busca: semAcento(t.n + ' generico ' + t.d) })),
       ...pr.map(normaliza).filter(Boolean).map(p => ({ k: 'p:' + p.id, attrs: `data-efp="${esc(p.id)}"`, cor: cor(p.el), n: p.n, sub: 'Criado por mim · ' + resumoCriado(p), g: 'criado', el: p.el || '',
         busca: 'criado ' + buscaCriado(p), extra: `<button class="efx-apaga" data-efpx="${esc(p.id)}" aria-label="Apagar ${esc(p.n)}">✕</button>` })),
       ...efcDe(f).map(p => ({ k: 'a:' + p.id, attrs: `data-efa="${esc(p.id)}"`, cor: cor(p.el), n: p.n, sub: 'Da ficha · ' + resumoCriado(p), g: 'ficha', el: p.el || '', busca: 'ficha app ' + buscaCriado(p) }))
@@ -469,10 +470,18 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   function usaCriado(p) {
     const f1 = item && fichaDe(item);
     if (!p || !f1 || !podeEditar(item, f1, papel, eu)) return;
+    if (p.alvo !== 'eu') return pedir(p.n, tokId, '', av ? MODAL : '', '', '', p);   // escolhe alvos ou área no mapa (conjurar.js)
     const u = usarCriado(p);
     return salva(g => {
       if (!podeEditar(item, g, papel, eu)) return;
-      try { const r = u.mudar(g); if (u.efx) OBR.broadcast.sendMessage(EFX, { tok: tokId, ...u.efx, mana: g.mana }, { destination: 'ALL' }); return r; }
+      try { const r = u.mudar(g); if (u.efx) OBR.broadcast.sendMessage(EFX, { tok: tokId, ...u.efx, mana: g.mana }, { destination: 'ALL' });
+        const x = rolagem(p, g);
+        if (x) {
+          OBR.broadcast.sendMessage(AVISO, { tok: tokId, txt: x.curto, cor: x.cor }, { destination: 'ALL' }).catch(() => { });
+          OBR.notification.show(x.longo);
+          if (!r.pm && !r.rec && !r.cont && !r.temporarios && !r.efx) g.hist = [{ t: Date.now(), u: nome, txt: x.longo, m: [] }, ...(g.hist || [])].slice(0, 15);
+        }
+        return r; }
       catch (e) { OBR.notification.show(e.message, 'WARNING'); }
     }, u.texto);
   }
@@ -895,9 +904,10 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (b.dataset.hres) { const p = passoResil(f0); return salva(f => ({ rec: f.rec.map(r => r.hab === 'resil' ? { ...r, v: Math.min(num(r.m), num(r.v) + p) } : r) }), `Resiliência +${p} (atingido)`); }
     if (b.dataset.desc) return salva(f=>{
       let temporarios=f.temporarios.filter(e=>!e.descanso);
+      const efx=(f.efx||[]).filter(e=>!e.descanso);
       const pv=Math.floor(nivelTotal(f)/2);
       if(f.app?.raca==='Anão'&&pv>0)temporarios=incluir(temporarios,{id:novoId(),n:'Gordura Anânica',fonte:'raca:anao',valores:{pvt:pv},descanso:true});
-      return {rec:descansa(f),temporarios};
+      return {rec:descansa(f),temporarios,...(efx.length!==(f.efx||[]).length?{efx}:{})};
     },'Descanso: usos de volta');
     if ((b.dataset.hon||b.dataset.hoff)&&gaiaDaFicha(f0))return;
     if (b.dataset.hon) { const id = b.dataset.hon; abertos.hab = true; return salva(f => { const g = { ...f, habOn: [...new Set([...(f.habOn || []), id])] }; return { habOn: g.habOn, rec: sincHab(g) || g.rec }; }, 'Habilidade: ' + (habDe(id) || {}).n); }
@@ -934,7 +944,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         if(h && !['ketto','presa','flechas-runicas','dobras','grito','estrategista','kiai','gaia-espinho'].includes(h.id))return usaHab(h.id);
         return pedir(e.n,tokId,h?.id||'',av?MODAL:'');
       }
-      return OBR.broadcast.sendMessage(EFX, { tok: tokId, k: e.k, el: e.el, n: e.n || tipoDe(e.k).n, mana: f0.mana }, { destination: 'ALL' });
+      return OBR.broadcast.sendMessage(EFX, { tok: tokId, k: e.k, el: e.el, n: e.n || tipoDe(e.k).n, mana: f0.mana, criado: true }, { destination: 'ALL' });
     }
     if (b.dataset.eftira) { const id = b.dataset.eftira;
       /* Prancha Telúrica: o ✕ abre a Conjuração para arremessar a placa (cancelar a estilhaça) */
@@ -980,7 +990,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const armaMod=+e.target.value;
       return salva(()=>({armaMod}),'Escolheu a arma tocada');
     }
-    if(e.target.matches('[data-ce-un],[data-ce-aura],[data-ce-gs]'))ajustaEditor(el);
+    if(e.target.matches('[data-ce-un],[data-ce-aura],[data-ce-gs],[data-ce-alvo],[data-ce-arf],[data-ce-sv]'))ajustaEditor(el);
     if(e.target.hasAttribute('data-md-un'))el.querySelector('[data-md-dur]').disabled=e.target.value==='descanso';
   });
   editarBarras(el, (t, calcular, texto) => {

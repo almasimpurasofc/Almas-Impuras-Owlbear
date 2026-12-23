@@ -98,13 +98,18 @@ const portadorDe=(e,origem)=>(Array.isArray(e.alvos)&&e.alvos[0])||origem.id;
 export function continuos(out,origem,f,visiveis,d,C,indices,formando){
   if(!f.efx?.length||C.efxv===false)return;
   const armaVisivel=new Map();
-  for(const e of f.efx)if(melhoraArma(e))armaVisivel.set(portadorDe(e,origem),e.id);
+  for(const e of f.efx)if(!e.criado&&melhoraArma(e))armaVisivel.set(portadorDe(e,origem),e.id);
   for(const e of f.efx){
-    if(melhoraArma(e)&&armaVisivel.get(portadorDe(e,origem))!==e.id)continue;
+    if(!e.criado&&melhoraArma(e)&&armaVisivel.get(portadorDe(e,origem))!==e.id)continue;
     const mira=dados(origem,e,visiveis,d);
     const {de,cel,destinos,area}=mira;
     const [cor,luz]=coresEfx(e.el,f.mana);
     const id=origem.id+':conj:'+e.id;
+    if(e.criado){   // o nome é livre: não pode cair no desenho de uma magia do livro
+      const i=indices.get(origem.id)||0;indices.set(origem.id,i+1);
+      planejaEfx(out,{id:origem.id},{mana:f.mana,efx:[e]},{cx:de.x,cy:de.y,r:de.r},C,i,id+':0');
+      continue;
+    }
     if(ehClasse(e.n)){persistirClasse(out,id,e,mira,d,cor);continue;}
     if(ehSamurai(e.n)){persistirSamurai(out,id,e,mira);continue;}
     if(e.n===NATUREZA){

@@ -4,6 +4,18 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.34.0 · Efeitos criados viram magias e habilidades próprias · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-23
+
+- Pedido do dono: visuais "Ao usar" repetidos, setas de positivo e negativo no Fortalecimento e no Enfraquecimento contínuos, mais animações, e efeitos criados que afetam inimigos ou áreas como uma magia.
+- `src/vfx-criados.js` (sem o SDK): um shader por visual, em três formas: token (`cr-<id>`), casas da área (`cra-<id>`, mesma conta de `celulas` de areas.js, conferida em 865 áreas) e caminho até o alvo (`crv`). `roteiro` diz a ordem das fases. `src/tipos-criados.js` tem os 16 visuais novos. `src/efeitos-criados.js` toca na mesa e desenha o que dura. Magias e habilidades do livro não mudaram de desenho.
+- Os nove genéricos da biblioteca usam os mesmos desenhos novos (`criado:true` no canal EFX) e os 16 novos entraram na lista.
+- Formato (com o APP 0.21.0): `alvo`, `qt`, `al`, `ar:{f,t,l}`, `quem`, `rol`, `rt`, `sv`, `cd`. Sem esses campos, vale "em mim", como antes.
+- Fora de si, `usaCriado` abre a mira (`pedir(..., criado)`; `s.criado` em conjurar.js, nome com ✦ para não cair nas regras de uma magia de mesmo nome). Custo e duração ficam em `f.efx` de quem usou (`criado`, `dirigido`, `alvos`, `area`, `valores`); `beneficiarios.js` leva modificadores e aura aos alvos, gravados por quem pode editar cada token. Tirar o efeito limpa todos.
+- Na área com duração, recebem os modificadores as criaturas que estavam nela na hora de usar. Entrar ou sair depois não muda.
+- Dados e CD só são anunciados (sobre o alvo, na notificação e no histórico). Os PV não mudam sozinhos.
+- Setas: `visuais` marca positivo/negativo também quando a animação é Fortalecimento/Enfraquecimento sem modificadores.
+- Testes: `teste/criados-mira.cjs` (novo, 24 conferências, depois de `npm run teste`) e `teste/criados.mjs`.
+
 ## 0.33.3 · Animação enquanto dura dos efeitos criados · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-23
 
 - "Mana do personagem" vale também para a animação enquanto dura (`usar` em `criados.js`); antes saía dourada, só o visual ao usar seguia a mana.

@@ -45,6 +45,8 @@ import { planejaFerida, planejaMorte, FERIDA_SKSL } from './ferida.js';
 import { EFX_SKSL, EFX, uniformesEfx, coresEfx, shaderDe, DUR_INST } from './efeitos.js';
 import { DIVINA_SKSL } from './divina.js';
 import * as Sinc from './sinc.js';
+import { animarCriado, continuosCriados } from './efeitos-criados.js';
+import { programaCriado, ehCriado, coresCr } from './vfx-criados.js';
 import { disponiveis, habDe, visual, nomeEfx } from './habilidades.js';
 
 let papel = 'PLAYER', dpi = 150, sala = SALA_PADRAO(), C = cfg(), cena = {}, escala = { m: 1.5, u: 'm', d: 1 };
@@ -151,6 +153,7 @@ function planeja(tokens, todos, fichas) {
     const g=geoToken(t,dpi);
     planejaCond(out,t,comPoeira({},true,false),g,g.r,C,false);
   }
+  for(const t of tokens)if(visiveis.has(t.id)&&visao(t,fichas.get(t.id),papel,sala)!=='nada')continuosCriados(out,t,fichas.get(t.id),visiveis,dpi,C);
   planos=proximos;
   if (C.areas && areaItens.length) planejaAreas(out, { itens: areaItens, tokens: todos, dpi, papel, fichas, enfeite: C.qual !== 'desempenho' });
   if (C.alvos) planejaVinculos(out, { vinc: cena[VINC], tokens: todos, dpi, papel });
@@ -345,7 +348,7 @@ function constroi(it, fr) {
       .sksl(barra?BARRA_SKSL:ESCUDO_SKSL).uniforms(q.uni).build();
   }
   if (it.tipo === 'aura') {
-    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.h??it.w).sksl(ehClasse(it.sksl)?programaClasse(it.sksl,true):continuosSamurai[it.sksl] || shadersMod[it.sksl] || continuosFogo[it.sksl] || continuosTerra[it.sksl] || continuosTrevas[it.sksl] || continuosLuz[it.sksl] || continuosNatureza[it.sksl] || continuosAgua[it.sksl] || { [VELOZ]:velozAtivo, [LUFADA]:vento, tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
+    return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.h??it.w).sksl(ehCriado(it.sksl)?programaCriado(it.sksl):ehClasse(it.sksl)?programaClasse(it.sksl,true):continuosSamurai[it.sksl] || shadersMod[it.sksl] || continuosFogo[it.sksl] || continuosTerra[it.sksl] || continuosTrevas[it.sksl] || continuosLuz[it.sksl] || continuosNatureza[it.sksl] || continuosAgua[it.sksl] || { [VELOZ]:velozAtivo, [LUFADA]:vento, tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
   }
   if (it.tipo === 'img') {
     const k = it.tam / dpi;
@@ -862,10 +865,16 @@ OBR.onReady(async () => {
   OBR.broadcast.onMessage(EFX, async ({ data }) => {
     if (!data || !data.tok || C.efxv === false) return;
     // A ficha já dispara estes efeitos. O aviso duplicado não usa a origem.
-    if(data.mira&&sustentado(data.n)&&data.r>0&&!data.lamina)return;
+    if(!data.criado&&data.mira&&sustentado(data.n)&&data.r>0&&!data.lamina)return;
     const t = (await OBR.scene.items.getItems([data.tok]))[0]; if (!t) return;
     const f = fichaDe(t); if (f && visao(t, f, papel, sala) === 'nada') return;
     if (!t.visible && papel !== 'GM') return;
+    if(data.criado){   // efeito criado (0.34.0): desenhos próprios, em si, em criaturas ou numa área
+      const ids=Array.isArray(data.alvos)?data.alvos.filter(x=>typeof x==='string').slice(0,64):[];
+      const ts=ids.length?await OBR.scene.items.getItems([...new Set(ids)]):[];
+      if(data.n)aviso(t,String(data.n).slice(0,24),coresCr(data.el,data.mana)[1],0,true);
+      return animarCriado(t,{...data,alvos:ids},new Map(ts.filter(x=>x.visible||papel==='GM').map(x=>[x.id,x])),dpi,C).catch(console.warn);
+    }
     if(data.mira){
       const ids=Array.isArray(data.alvos)?data.alvos.filter(x=>typeof x==='string').slice(0,64):[];
       if(data.n==='Flecha de Sangue'&&typeof data.ferido==='string')ids.push(data.ferido);

@@ -7,6 +7,7 @@ import { FOCOS, DOBRAS } from './escolhas.js';
 import { ID, nomeAtual } from './comum.js';
 import { AURA_EL, hexRGB } from './aura.js';
 import { TIPOS_DV } from './divina.js';
+import { TIPOS_CR } from './tipos-criados.js';
 
 export const EFX = ID + '/efx';   // canal de broadcast dos instantâneos
 
@@ -21,7 +22,7 @@ export const TIPOS = [
   { id: 'impacto', n: 'Impacto / ataque mágico', k: 7, d: 'Onda de choque e faíscas.' },
   { id: 'arma', n: 'Arma encantada', k: 8, d: 'Arco de energia girando em volta.' }
 ];
-export const tipoDe = id => TIPOS.find(t => t.id === id) || TIPOS_DV.find(t => t.id === id) || TIPOS[7];
+export const tipoDe = id => TIPOS.find(t => t.id === id) || TIPOS_DV.find(t => t.id === id) || TIPOS_CR.find(t => t.id === id) || TIPOS[7];
 /* shader do efeito: 'efx' (genéricos) ou 'divina' (habilidades divinas do Paladino) */
 export const shaderDe = id => tipoDe(id).sk || 'efx';
 
@@ -227,7 +228,7 @@ export function planejaEfx(out, t, f, g, C, offset=0, uid='') {
   if (C.efxv === false || !(f.efx && f.efx.length)) return;
   f.efx.forEach((e, i) => {
     // efeito criado: começa do lado de fora da moldura do token (0.33.3), senão some numa moldura da mesma cor
-    const b = e.criado ? FORA : 1, R = g.r * ((e.criado ? RAIO_CRIADO : 1.46) + .12 * ((i+offset)%5));
+    const b = e.criado && !shaderDe(e.k).startsWith('cr-') ? FORA : 1, R = g.r * ((e.criado ? RAIO_CRIADO : 1.46) + .12 * ((i+offset)%5));
     out.push({ tok: t.id, x: g.cx - R, y: g.cy - R, id: uid || `${t.id}:fx:${e.id}`, tipo: 'aura', w: 2 * R, z: 0.5 + i * 0.1,
       sksl: shaderDe(e.k), uni: uniformesEfx(e.k, coresEfx(e.el, f.mana), C.qual === 'desempenho' ? 0.5 : -1, b * g.r / R, Math.max(.42,.88/Math.sqrt(f.efx.length+offset))) });
   });

@@ -6,13 +6,14 @@ import { NATUREZA,alcances, exigeOpcao, validaOpcao, envolve, ELEM_ENVOLVER } fr
 import { limite, perto, seletiva, alcance, alcance9 } from './limites.js';
 import OBR, { buildPath, buildText, Command } from '@owlbear-rodeo/sdk';
 import { conhecida, grupoDe, custoEscolha } from './escolhas.js';
-import { META, novoId, fichaDe, podeEditar, pagina, aplica } from './comum.js';
+import { META, AVISO, novoId, fichaDe, podeEditar, pagina, aplica } from './comum.js';
 import { tokenNaArea, conjuradorFora, rotuloForma, dist35, celulas, contornoCmd, blocoToken, saida, magiaDe } from './areas.js';
 import { geoToken } from './geometria.js';
 import { efeitoDe, EFX } from './efeitos.js';
 import { foraDoDuelo } from './samurai.js';
 import { disponiveis, rodadasEfeito, durDe, visual, nomeEfx } from './habilidades.js';
 import { MIRA, canalMira } from './mira.js';
+import { normaliza, usar as usarCriado, rolagem } from './criados.js';
 import { PRANCHA_N, idPrancha, pranchaDe, aoLado } from './prancha.js';
 import { ladoDe, ladoPadrao, setaPortal } from './portal.js';
 import { dadosCusto, calcular } from './custo.js';
@@ -40,7 +41,11 @@ export function areaDe(n,origem,p,D){
   return areaConfigurada(n,origem,p,D);
 }
 export function areaConfigurada(n,origem,p,D,tamanho,op){
-  let m=magiaDe(n); if(!m)return;
+  return areaDaForma(magiaDe(n),origem,p,D,tamanho,op);
+}
+/* m = {f, t metros, l largura da reta}: magia do livro ou efeito criado */
+export function areaDaForma(m,origem,p,D,tamanho,op){
+  if(!m)return;
   if(m.alt&&op?.forma===m.alt.f)m={...m,...m.alt};   // Fissura II em cone
   const blk=blocoToken(origem,D),R=Math.max(1,Math.round((tamanho>0&&tamanho<=60?tamanho:m.t)/1.5));
   const area={f:m.f,R};
@@ -82,7 +87,7 @@ export function instalarMira(ctx){
   };
   const tamanho=()=>{const a=magiaDe(s.n);return !!a&&!a.al;};
   const sangue=()=>s.n==='Flecha de Sangue';
-  const metrosMira=()=>s.lamina?9:!tamanho()&&s.m || alcance(s.n) ||
+  const metrosMira=()=>s.criado?(s.tipo==='area'&&!['circulo','quadrado'].includes(s.criado.ar.f)?0:s.tipo==='eu'?0:s.criado.al):s.lamina?9:!tamanho()&&s.m || alcance(s.n) ||
     (sangue()?1.5:s.n===AJUDANTE?7.5:['Arremessar Rocha','Cacos de Gelo'].includes(s.n)?15:['Absorção Sanguínea','Bênção de Aqua','Deteriorar Ferimento','Espelho Negro','Estouro Gélido','Chão Escorregadio','Nuvem de Neblina'].includes(s.n)?9:0) || (s.n==='Fissura no Ar'?15:
     s.n==='Invocar Espírito da Natureza I'?6:s.n==='Retorno'&&s.op?.mesmaOrigem?9:0);
   /* arremesso da Prancha Telúrica: linha reta de 6 m a partir da posição do conjurador (livro novo), para o lado tocado */
@@ -92,7 +97,7 @@ export function instalarMira(ctx){
     const ang=45*Math.round(Math.atan2(p.y/d-blk.y-blk.n/2,p.x/d-blk.x-blk.n/2)*4/Math.PI);
     return {f:'reta',R:4,ang,o:saida(blk,ang)};
   }
-  const areaAtual=()=>s.prancha?areaPrancha(s.pontos[0]):areaConfigurada(s.n,s.de,s.pontos[0],D(),tamanho()?s.m:null,s.op);
+  const areaAtual=()=>s.criado?areaDaForma(s.criado.ar,s.de,s.pontos[0],D()):s.prancha?areaPrancha(s.pontos[0]):areaConfigurada(s.n,s.de,s.pontos[0],D(),tamanho()?s.m:null,s.op);
   function config(){
     if(s.lamina||s.prancha)return null;
     const e=efeitoDe(s.n);
@@ -122,7 +127,7 @@ export function instalarMira(ctx){
     return perto(blocoToken(s.de,D()),{x:x-1,y:y-1,n:2},metros);
   }
   const dinamica=()=>s.n==='Kettō'||seletiva(s.n)||alcance(s.n)||s.n==='Guardião do Refúgio'||metrosMira()>0;
-  const maximo=()=>limite(s.n,fichaDe(s.de));
+  const maximo=()=>s.criado?s.criado.qt:limite(s.n,fichaDe(s.de));
   function invalido(t,origem=s.alvos[0]) {
     if(s.n===NATUREZA){
       const erro=impedimento(t,s.de,ctx.papel(),OBR.player.id);
@@ -145,6 +150,8 @@ export function instalarMira(ctx){
     return '';
   }
   function instrucao(){
+    if(s.criado&&s.tipo==='grupo')return s.alvos.length+'/'+maximo()+' criaturas'+(metrosMira()?' · até '+metrosMira().toLocaleString('pt-BR')+' m':'')+'. Toque para alternar.';
+    if(s.criado&&s.tipo==='alvo'&&!s.alvos.length)return 'Escolha uma criatura'+(metrosMira()?' a até '+metrosMira().toLocaleString('pt-BR')+' m':'')+'.';
     if(s.n===NATUREZA){
       if(s.alvos.length)return 'Ficha temporária em '+s.alvos[0].name+'. A original volta ao fim.';
       if(s.pontos.length)return 'Criar uma miniatura na casa selecionada.';
@@ -231,7 +238,10 @@ export function instalarMira(ctx){
         if(!dinamica())s.tokens=await OBR.scene.items.getItems(visivel);
         const casas=new Set(cel.map(c=>c.join(',')));
         const dentro=s.tokens.filter(t=>(t.layer!=='PROP'||fichaDe(t))&&tokenNaArea(casas,blocoToken(t,d)));
-        const atingidos=seletiva(s.n)?s.alvos:dentro.filter(t=>t.id!==s.de.id||!conjuradorFora(a));
+        const lado=t=>{const f=fichaDe(t);return f?(f.jog?.length?'pj':'npc'):'npc';};   // sem ficha conta como NPC
+        const pega=t=>!s.criado||s.criado.quem==='todos'||(lado(t)===lado(s.de))===(s.criado.quem==='aliados');
+        const atingidos=seletiva(s.n)?s.alvos:dentro.filter(t=>(t.id!==s.de.id||!conjuradorFora(a))&&pega(t));
+        s.ids=atingidos.map(t=>t.id);
         s.atingidos=atingidos.length;
         for(const t of atingidos)if(t.id!==s.de.id)marcados.add(t);
         const forma=rotuloForma(a.f,a.R*1.5);
@@ -277,14 +287,17 @@ export function instalarMira(ctx){
     }
   }
   async function iniciar(d){
-    if(!efeitoDe(d.n)&&!d.hab&&!Object.hasOwn(opcionais,d.n))return;
+    const criado=d.criado&&normaliza(d.criado);
+    if(!criado&&!efeitoDe(d.n)&&!d.hab&&!Object.hasOwn(opcionais,d.n))return;
     if(s)await fechar();
-    const hab=d.n==='Kettō'?'ketto':d.hab||'';
+    const hab=!criado&&d.n==='Kettō'?'ketto':d.hab||'';
     const t=d.origem?await ler(d.origem):null;
     if(d.origem&&!autorizado(t))return OBR.notification.show('Escolha uma ficha que você controla.','WARNING');
-    const e=efeitoDe(d.n)||{n:d.n,c:'Classe'};
+    // o ✦ impede que o nome livre de um efeito criado ative regras de uma magia do livro
+    const e=criado?{n:'✦ '+criado.n,c:'Criado'}:efeitoDe(d.n)||{n:d.n,c:'Classe'};
     const tokens=await OBR.scene.items.getItems(visivel);
     s={id:novoId(),n:e.n,hab,tipo:destino(e),de:t,alvos:[],pontos:[],tokens};
+    if(criado)Object.assign(s,{criado,tipo:criado.alvo==='area'?(criado.ar.f==='emanacao'?'eu':'area'):criado.qt>1?'grupo':'alvo'});
     if(d.lamina){
       const saldo=e.n===DANCA&&t&&laminas(fichaDe(t).efx?.find(x=>x.id===d.lamina));
       if(!saldo){s=null;return OBR.notification.show('Esta dança já terminou.','WARNING');}
@@ -432,6 +445,35 @@ export function instalarMira(ctx){
     }).catch(console.warn);
     if(ok&&onde)OBR.broadcast.sendMessage(EFX,{n:PRANCHA_N,tok,mira:true,el:'Terra',fase:'estilhaca',pontos:[onde]},{destination:'ALL'}).catch(console.warn);
   }
+  /* efeito criado em criaturas ou numa área: custo e duração em quem usou; os alvos recebem por beneficiarios.js */
+  async function confirmarCriado(de,alvos){
+    const p=s.criado;
+    s.de=de;
+    await mostrar();   // conta de novo quem está na área
+    const area=areaAtual()||null, ids=(area?s.ids||[]:alvos).slice(0,64), u=usarCriado(p,{alvos:ids,area});
+    let erro='',ok=false,x=null,mana=[];
+    await OBR.scene.items.updateItems([de.id],itens=>{
+      const atual=itens[0];
+      if(!autorizado(atual))return;
+      const f=fichaDe(atual);
+      let r;
+      try{r=u.mudar(f);}catch(e){erro=e.message;return;}
+      x=rolagem(p,f);mana=f.mana;
+      const txt=x?x.longo:u.texto;
+      if(Object.keys(r).length)aplica(f,r,txt,OBR.player.id);
+      else f.hist=[{t:Date.now(),u:OBR.player.id,txt,m:[]},...(f.hist||[])].slice(0,15);
+      atual.metadata[META]=f;ok=true;
+    });
+    if(!ok)return estado(erro||'Sem permissão para usar este efeito.');
+    try{
+      if(p.k)await OBR.broadcast.sendMessage(EFX,{criado:true,tok:de.id,k:p.k,el:p.el,n:p.n,mana,alvos:ids,area},{destination:'ALL'});
+      if(x){
+        for(const tok of (ids.length?ids:[de.id]).slice(0,12))OBR.broadcast.sendMessage(AVISO,{tok,txt:x.curto,cor:x.cor},{destination:'ALL'}).catch(()=>{});
+        OBR.notification.show(x.longo);
+      }
+    }catch(e){OBR.notification.show('Falha ao transmitir a animação. O custo já foi pago.','WARNING');}
+    finally{await fechar();}
+  }
   async function confirmar(pagamento){
     if (!!s.custo !== !!pagamento) return;
     if(!pronto())return estado();
@@ -457,6 +499,7 @@ export function instalarMira(ctx){
     }
     if(s.lamina)return usarLamina(de);
     if(s.prancha)return lancarPrancha(de);
+    if(s.criado)return confirmarCriado(de,alvos);
     const f=fichaDe(de), h=s.hab&&disponiveis(f).find(x=>x.id===s.hab);
     const grupo=grupoDe(s.n);
     if(!conhecida(f,s.n)||(grupo&&f.app&&!f.app.monstro&&h?.id!==grupo))return estado('Escolha essa habilidade no app da Ficha e sincronize o token.');
@@ -629,7 +672,7 @@ export function instalarMira(ctx){
       if(s.alvos.length)s.alvos.pop();
       else if(s.pontos.length){s.pontos.pop();s.lados=(s.lados||[]).slice(0,s.pontos.length);}
       else if(exigeOpcao(s.n)&&s.op)s.op=null;
-      else if(!s.hab&&!s.lamina&&!s.prancha)s.de=null;
+      else if(!s.hab&&!s.lamina&&!s.prancha&&!s.criado)s.de=null;
       await mostrar();
     }else estado();
   });
