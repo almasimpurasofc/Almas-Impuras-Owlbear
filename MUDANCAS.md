@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.35.0 · Iniciativa do mapa no app da Ficha · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-23 (NO BRANCH, esperando o dono autorizar publicar)
+## 0.35.0 · Iniciativa do mapa no app da Ficha · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-23 (publicada com a autorização do dono; inclui a 0.34.2)
 
 - Pedido do dono: a iniciativa do app é a mesma do mapa. `src/iniciativa-app.js` publica a iniciativa da cena na conta de quem está conectado e atende os pedidos do app (valor, entrar, tirar, próximo, voltar, encerrar).
 - `operaIni` em `src/iniciativa.js`: a regra dos botões virou função única, com as permissões (jogador só mexe no seu token e só passa a própria vez). Entrada sem token guarda `fid`.
