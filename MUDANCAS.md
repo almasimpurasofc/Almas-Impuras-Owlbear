@@ -4,6 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.35.1 · Barras paradas sem relógio · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (não publicada; espera o dono)
+
+- Pedido do dono: desempenho no Redmi Pad 2, sem mudar o visual. O programa das barras declarava `uniform float time` mesmo sem pulsar, o que pede desenho contínuo. `BARRA_PARADA_SKSL` é o mesmo programa sem o relógio (32 variações comparadas em Skia: diferença zero). A pulsação abaixo da metade continua igual.
+- `skslBarra(p)` escolhe; ao cruzar a metade, `reconcilia` troca o item no mesmo envio (mesmo id), partindo do nível na tela.
+- Suposição não confirmada: que o Owlbear só repouse quando nenhum efeito usa `time`. Medir com "Testar o desempenho" da Ficha 0.27.0. Auras, efeitos contínuos, barras pulsando e tokens animados continuam redesenhando.
+
 ## 0.35.0 · Iniciativa do mapa no app da Ficha · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-23 (publicada com a autorização do dono; inclui a 0.34.2)
 
 - Pedido do dono: a iniciativa do app é a mesma do mapa. `src/iniciativa-app.js` publica a iniciativa da cena na conta de quem está conectado e atende os pedidos do app (valor, entrar, tirar, próximo, voltar, encerrar).

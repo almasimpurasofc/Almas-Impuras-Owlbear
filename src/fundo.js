@@ -35,7 +35,7 @@ import OBR, { buildPath, buildText, buildImage, buildEffect, Command } from '@ow
 import { visuais } from './modificadores.js';
 import { sincronizarDestinos } from './beneficiarios.js';
 import { ehFissura, META, TAG, ID, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, veMorte, vePm, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
-import { BARRA_SKSL, ESCUDO_SKSL, desenhoBarra, desenhoEscudo, nivel } from './barras.js';
+import { skslBarra, ESCUDO_SKSL, desenhoBarra, desenhoEscudo, nivel } from './barras.js';
 import { anel, ponto, geoToken, estado } from './geometria.js';
 import { planejaCond, planejaVinculos } from './combate.js';
 import { blocoToken, planejaAreas, AREA, precisaAjuste, ajustaArea } from './areas.js';
@@ -346,7 +346,7 @@ function constroi(it, fr) {
     const barra=it.tipo==='barra', q=barra?desenhoBarra(it,fr):desenhoEscudo(it);
     return comum(buildEffect(),it).effectType('STANDALONE').blendMode('SRC_OVER')
       .width(q.w).height(q.h).position({x:q.x,y:q.y})
-      .sksl(barra?BARRA_SKSL:ESCUDO_SKSL).uniforms(q.uni).build();
+      .sksl(barra?skslBarra(it):ESCUDO_SKSL).uniforms(q.uni).build();
   }
   if (it.tipo === 'aura') {
     return comum(buildEffect(), it).effectType('STANDALONE').width(it.w).height(it.h??it.w).sksl(ehCriado(it.sksl)?programaCriado(it.sksl):ehClasse(it.sksl)?programaClasse(it.sksl,true):continuosSamurai[it.sksl] || shadersMod[it.sksl] || continuosFogo[it.sksl] || continuosTerra[it.sksl] || continuosTrevas[it.sksl] || continuosLuz[it.sksl] || continuosNatureza[it.sksl] || continuosAgua[it.sksl] || { [VELOZ]:velozAtivo, [LUFADA]:vento, tornozelos, poeira: POEIRA, asas: ASAS, efx: EFX_SKSL, divina: DIVINA_SKSL, ferida: FERIDA_SKSL }[it.sksl] || AURA_SKSL).uniforms(it.uni).build();
@@ -602,6 +602,15 @@ async function reconcilia(itens) {
           },Math.max(0,(inicio??0)+p.atraso-performance.now()));
         });
         novos.filter(p => p.id.endsWith(':aura')).forEach(p => animaAura(p.id, 0, 1)); novos.forEach(p => p.tipo === 'barra' && mostrado.set(p.id, p.fr)); }
+      // A barra passou a pulsar ou deixou de pulsar: troca o programa no mesmo envio,
+      // no nível que está na tela. A transição segue dali.
+      const trocas = muda.filter(p => p.tipo === 'barra' && desenhos.has(p.id) && desenhos.get(p.id).sksl !== skslBarra(p));
+      if (trocas.length) {
+        const nv = trocas.map(p => constroi(p, mostrado.get(p.id) ?? p.fr));
+        trocas.forEach(p => anims.delete(p.id));
+        await Promise.all([OBR.scene.local.deleteItems(nv.map(i => i.id)), OBR.scene.local.addItems(nv)]);
+        registrar(nv);
+      }
       if (muda.length) {
         const fixos = muda.filter(p => p.tipo !== 'barra' || !anima(p));
         if (fixos.length) {

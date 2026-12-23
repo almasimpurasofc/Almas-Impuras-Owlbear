@@ -1,8 +1,10 @@
 // Uma janela estreita por recurso. O Owlbear calcula a pulsação localmente.
 // A faixa clara de perda e o preenchimento usam a mesma geometria e relógio.
-export const BARRA_SKSL=`
+// Quem declara `time` está pedindo desenho contínuo. A barra que não pulsa
+// (0.35.1) usa o mesmo programa sem o relógio: pixels iguais, mapa em repouso.
+const programa=pulsa=>`
 uniform float2 size;
-uniform float time;
+${pulsa?'uniform float time;':''}
 uniform float3 forma;  // raio médio com sinal do lado, meia espessura, meia abertura
 uniform float3 paleta; // RGB de 24 bits de cada tinta
 uniform float3 estilo; // filete, opacidade, pulsação
@@ -36,10 +38,10 @@ half4 main(float2 coord){
   float op=mix(estilo.y*.80,.90,ouro);
   float corpo=1.-smoothstep(-aa,aa,max(abs(d)-forma.y,-fim));
   float cheio=nivel.x<=0.?0.:nivel.x>=1.?1.:corte(p,nivel.x,aa);
-  float ritmo=estilo.z;
   float luz=1.;
+${pulsa?`  float ritmo=estilo.z;
   if(ritmo>0.)luz-=.12*ritmo*(1.+sin(time*6.2831853/(3.2-1.6*ritmo)));
-  float alfa=cheio*corpo*estilo.y*luz;
+`:''}  float alfa=cheio*corpo*estilo.y*luz;
   cor=mix(cor*op,min(tinta,float3(1.)),alfa);
   op+=alfa*(1.-op);
   if(nivel.z>0.){
@@ -49,6 +51,8 @@ half4 main(float2 coord){
   }
   return half4(half3(cor*a),half(op*a));
 }`;
+export const BARRA_SKSL=programa(true), BARRA_PARADA_SKSL=programa(false);
+export const skslBarra=p=>p.ritmo>0?BARRA_SKSL:BARRA_PARADA_SKSL;
 
 // O número continua como texto do SDK, acima do escudo, inclusive com zoom.
 export const ESCUDO_SKSL=`

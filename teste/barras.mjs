@@ -60,3 +60,12 @@ const esc=desenhoEscudo({x:230,y:417,s:17,rm:112,borda:'#d8b25a'});
 assert.equal(esc.x+esc.w/2,230);
 assert.equal(esc.y+esc.h/2,529);
 console.log('OK ·',casos,'recortes, níveis, cores, centros e escudo');
+
+// 0.35.1. Sem pulsação, o programa não pede o relógio: o mapa pode ficar em repouso.
+import {BARRA_SKSL,BARRA_PARADA_SKSL,ESCUDO_SKSL,skslBarra} from '../src/barras.js';
+assert.match(BARRA_SKSL,/uniform float time;/);
+assert.doesNotMatch(BARRA_PARADA_SKSL,/\btime\b|\britmo\b/);
+assert.doesNotMatch(ESCUDO_SKSL,/\btime\b/);
+assert.equal(skslBarra({ritmo:0}),BARRA_PARADA_SKSL);
+assert.equal(skslBarra({ritmo:.01}),BARRA_SKSL);
+console.log('OK · barra parada sem relógio');

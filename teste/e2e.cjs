@@ -1282,10 +1282,13 @@ servidor.listen(0, async () => {
     const op=await ritmo();await espera(360);
     const depois=await ritmo();
     confere('pulsa nas duas barras sem cobrir o token',op.every((o,i)=>o>0&&o===depois[i])&&await p.evaluate(()=>!window.__obr.locais.some(i=>/^t2:(ferida|ferp|poucamana|mana)$/.test(i.id))));
+    const relogio=()=>p.evaluate(()=>['pv','pm'].map(k=>{const l=window.__obr.locais.filter(i=>i.id==='t2:'+k+':f');return l.length===1&&/uniform float time;/.test(l[0].sksl);}));
+    confere('barra que pulsa pede o relógio, uma só por recurso',(await relogio()).every(Boolean));
     await vidaMana(0,0);
     confere('só Morrendo muda o retrato',await p.evaluate(()=>window.__obr.locais.some(i=>i.id==='t2:ferida')));
     await vidaMana(14,8);
     const cheio=await ritmo();await espera(320);
+    confere('barra parada não pede o relógio (mapa em repouso)',(await relogio()).every(x=>x===false)&&await p.evaluate(()=>['pv','pm'].every(k=>{const i=window.__obr.locais.find(i=>i.id==='t2:'+k+':f'),f=window.__obr.itens[1].metadata['br.almasimpuras/ficha'];return Math.abs(i.uniforms.find(u=>u.name==='nivel').value.x-f[k]/f[k+'m'])<1e-6;})));
     confere('pulso para ao recuperar PV e PM',cheio.every(x=>x===0)&&cheio.join()===(await ritmo()).join());
     /* 5. visibilidade "Só a barra" (jogador) */
     await p.close(); p = await pagina('/teste/mesa.html?papel=PLAYER&sel=t2');

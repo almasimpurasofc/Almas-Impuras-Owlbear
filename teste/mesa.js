@@ -1,6 +1,6 @@
 /* Mesa de teste: cria uma cena falsa e desenha itens da cena e itens locais num SVG. */
 import {anel,trecho} from '../src/geometria.js';
-import {BARRA_SKSL,ESCUDO_SKSL} from '../src/barras.js';
+import {BARRA_SKSL,BARRA_PARADA_SKSL,ESCUDO_SKSL} from '../src/barras.js';
 import OBR from '@owlbear-rodeo/sdk';
 const E = window.__obr, q = new URLSearchParams(location.search);
 if (q.get('dpi')) E.dpi = +q.get('dpi');
@@ -32,7 +32,7 @@ function recurso(i){
   return `<g transform="translate(${x} ${y})">${caminho(1,1.5*estilo.x,cor(paleta.z),.9)}${caminho(1,.5*estilo.x,cor(paleta.y),1)}${caminho(nivel.y,0,'#fff1e0',nivel.z)}${caminho(nivel.x,0,cor(paleta.x),estilo.y)}</g>`;
 }
 function outro(i) {
-  if(i.sksl===BARRA_SKSL)return recurso(i);
+  if(i.sksl===BARRA_SKSL||i.sksl===BARRA_PARADA_SKSL)return recurso(i);
   if(i.sksl===ESCUDO_SKSL)return `<path transform="translate(${i.position.x} ${i.position.y}) scale(${i.width/100})" d="M6 18 L50 5 L94 18 Q97 78 50 96 Q3 78 6 18Z" fill="#12202a" stroke="#d8b25a" stroke-width="5"/>`;
   if (i.type === 'EFFECT') { const a = (i.uniforms.find(u => u.name === 'ativ') || { value: 1 }).value, c = (i.uniforms.find(u => u.name === 'a1' || u.name === 'ca' || u.name === 'cor') || { value: { x: 1, y: 1, z: 1 } }).value, cor = `rgb(${c.x * 255},${c.y * 255},${c.z * 255})`; return `<circle class="efx" cx="${i.position.x + i.width / 2}" cy="${i.position.y + i.height / 2}" r="${i.width / 2 * 0.8}" fill="none" stroke="${cor}" stroke-width="${i.width * 0.12}" stroke-opacity="${0.6 * a}"/>`; }
   return i.type === 'IMAGE' ? (() => { const k = E.dpi / i.grid.dpi, w = i.image.width * k * i.scale.x; return `<image href="${i.image.url}" x="${i.position.x - w / 2}" y="${i.position.y - w / 2}" width="${w}" height="${w}"/>`; })() : i.type === 'PATH' ? `<path fill-rule="${i.fillRule || 'nonzero'}" d="${d(i.commands)}" transform="translate(${i.position.x} ${i.position.y})" fill="${i.style.fillColor}" fill-opacity="${i.style.fillOpacity}" stroke="${i.style.strokeColor}" stroke-opacity="${i.style.strokeWidth ? i.style.strokeOpacity : 0}" stroke-width="${i.style.strokeWidth}" stroke-dasharray="${(i.style.strokeDash || []).join(' ')}"/>`

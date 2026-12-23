@@ -131,3 +131,6 @@ Em `src/animacoes.js`, três véus com filetes em curvas cúbicas fazem a conjur
 
 ### 0.32.6 · Codex · 2026-12-20
 Publicação conjunta das duas entradas anteriores. Para restaurar a versão anterior consultar a referência de backup em MUDANCAS.md.
+
+### 0.35.1 · repouso do mapa
+Só declarar `uniform float time` em efeito que realmente se move. Barra sem pulsação = `BARRA_PARADA_SKSL` (`skslBarra` em `src/barras.js`), com os mesmos pixels. Mexer nas duas pelo mesmo `programa(pulsa)`.
