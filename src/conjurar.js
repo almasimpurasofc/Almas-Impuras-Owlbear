@@ -508,11 +508,10 @@ export function instalarMira(ctx){
     const pontos=s.pontos, area=areaAtual();
     if(s.n==='Kettō'&&(h?.id!=='ketto'||foraDoDuelo(f)||alvos.length!==1||alvos[0]===de.id))
       return estado('Kettō exige um Samurai consciente de nível 3 ou superior e um adversário.');
-    const r=s.n==='Kettō'?0:opcionais[s.n]?1:s.r??(e.n==='Presa Jurada'?0:(h&&durDe(f,h))||(e.cont?(rodadasEfeito(f,e)||e.r||0):0));
+    const r=s.n==='Kettō'||s.n==='Segredo Viçoso'?0:opcionais[s.n]?1:s.r??(e.n==='Presa Jurada'?0:(h&&durDe(f,h))||(e.cont?(rodadasEfeito(f,e)||e.r||0):0));
     const efeito={id:novoId(),n:e.n,k:e.k,el:e.el,r,alvos,pontos,area,hab:s.hab};
     if(e.n==='Portal'&&s.lados?.length===2)efeito.lados=s.lados.slice(0,2);
     if(opcionais[s.n]||(h&&Object.hasOwn(dirigidos,e.n)))efeito.dirigido=true;
-    if(s.n==='Segredo Viçoso')efeito.dado=1+Math.floor(Math.random()*4);
     if(e.n===DANCA)efeito.laminas=3;
     if(sangue()){efeito.ferido=alvos[0];efeito.alvos=[alvos[1]];}
     if(e.n==='Deteriorar Ferimento'||e.n===PRANCHA_N)efeito.por=OBR.player.id;
@@ -619,6 +618,8 @@ export function instalarMira(ctx){
     try { await OBR.broadcast.sendMessage(EFX,{...efeito,tok:de.id,mira:true},{destination:'ALL'}); }
     catch { await OBR.notification.show('Falha ao transmitir a animação. Confira os usos antes de repetir.','WARNING'); }
     finally {
+      // só anotação: o 1d4 é rolado pelo jogador e os PV temporários são lançados à mão (pedido do dono, 0.34.1)
+      if(s?.n==='Segredo Viçoso')OBR.notification.show('Segredo Viçoso: 1d4 de PV temporários para cada aliado escolhido.');
       const vicoso=magia&&f.app?.segredosGaia?.includes('Segredo Viçoso')&&(alvos.length>=2||area&&s.atingidos>=2);
       await fechar();
       if(vicoso)await iniciar({n:'Segredo Viçoso',origem:de.id});

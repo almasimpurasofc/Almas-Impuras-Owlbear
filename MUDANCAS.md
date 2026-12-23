@@ -7,6 +7,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 ## 0.34.1 · Nada rola sozinho nos efeitos criados · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-23
 
 - Pedido do dono: sem rolagem automática; dados, salvaguarda e CD ficam só anotados para o jogador. `rolagem` virou `anotacao` (texto no aviso de quem usou e no histórico); saiu o resultado sobre o alvo.
+- Segredo Viçoso (resposta do dono): não sorteia mais o 1d4 nem dá PV temporários sozinho; mostra a animação e o lembrete. O jogador rola e lança os PV temporários. `beneficiarios.js` ainda lê os que já estavam ativos.
 
 ## 0.34.0 · Efeitos criados viram magias e habilidades próprias · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-23
 

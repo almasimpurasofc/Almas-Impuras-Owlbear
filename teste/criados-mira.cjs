@@ -53,6 +53,12 @@ srv.listen(0, async () => {
     confere('duas criaturas, uma sem ficha', e.alvos.join() === 't2,t3' && (await locais(e.id + ':t2')).length === 1 && (await locais(e.id + ':t3')).length === 1, [e, await locais(e.id)]);
     await p.evaluate(F => { const f = window.__obr.itens[0].metadata[F]; f.efx = []; }, F); await emite(); await espera(700);
     g = await ficha(1); confere('tirar o efeito limpa os alvos', !g.temporarios.some(x => x.origem) && g.ca === 13 && !(await locais(':cr:')).length && !(await locais('t2:mod')).length, [g.ca, g.temporarios]);
+    // Segredo Viçoso: só lembrete, sem sorteio nem PV temporários (0.34.1)
+    await p.evaluate(F => { const f = window.__obr.itens[0].metadata[F]; f.app = { ...f.app, segredosGaia: ['Segredo Viçoso'] }; }, F); await emite(); await espera(300);
+    await p.evaluate(() => { const c = new BroadcastChannel('br.almasimpuras/conjurar/sala/eu'); c.postMessage({ acao: 'iniciar', n: 'Segredo Viçoso', origem: 't1' }); c.close(); });
+    await p.waitForSelector('#miraTeste', { state: 'attached', timeout: 3500 }); await espera(250); const pvt = (await ficha(1)).pvt;
+    await toca(1); await toca(2); await bt('ok'); await espera(500); f = await ficha(0); g = await ficha(1); m = (await msgs()).at(-1);
+    confere('Segredo Viçoso anima sem dar PV temporários', m.n === 'Segredo Viçoso' && m.dado === undefined && m.alvos.length === 2 && g.pvt === pvt && !(f.efx || []).length && !g.temporarios.some(x => x.n === 'Segredo Viçoso'), [m, g.pvt, pvt, f.efx]);
     // pelo painel: criar uma magia de área e usar a da ficha
     await p.evaluate(() => { const f = document.getElementById('modal'); f.hidden = false; f.src = '../painel.html?av=t1&sec=efx'; f.style.cssText = 'display:block;width:420px;height:700px'; }); await espera(900);
     p.setDefaultTimeout(5000);
