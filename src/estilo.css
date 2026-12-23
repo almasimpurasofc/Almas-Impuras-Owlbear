@@ -311,7 +311,6 @@ body.janela-ini .ini { padding-top: 2px; }
 .morte .mt { width: 22px; height: 22px; border-radius: 50%; padding: 0; font-size: 12px; line-height: 1; cursor: pointer; background: #140a0c; color: transparent; }
 .morte .mt.s { border: 1.5px solid #3fcf6e; } .morte .mt.f { border: 1.5px solid #e0303f; }
 .morte .mt.s.on { background: #3fcf6e; color: #08200f; } .morte .mt.f.on { background: #e0303f; color: #2a0408; }
-.morte .mrola { min-height: 0; padding: 3px 9px; font-size: 12px; }
 .morte .mfim { font-size: 12px; letter-spacing: .5px; text-transform: uppercase; } .morte .mfim.s { color: #7af0a0; } .morte .mfim.f { color: #ff6a76; }
 @media (max-width: 320px) { .morte { flex-wrap: wrap; gap: 4px 6px; } .morte .mtl { flex: 1 0 100%; } .morte .mt { width: 20px; height: 20px; } }
 
@@ -320,10 +319,9 @@ body.janela-ini .ini { padding-top: 2px; }
 .conc .mtl { flex: 1; font-size: 12px; color: #bfefff; } .conc .mtl b { color: #6fe0ff; }
 .conc .mt { width: 24px; height: 24px; border-radius: 50%; padding: 0; font-size: 12px; background: #140a0c; cursor: pointer; }
 .conc .mt.s { border: 1.5px solid #3fcf6e; color: #3fcf6e; } .conc .mt.f { border: 1.5px solid #e0303f; color: #e0303f; }
-.conc .mrola { min-height: 0; padding: 3px 9px; font-size: 12px; }
+.conc .mrola { font-size: 12px; font-weight: 700; color: #bfefff; }
 .rols { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 7px; }
-.rl { border: 1px solid var(--borda); border-radius: 8px; background: #1a050b; padding: 4px 8px; font-size: 12px; min-height: 26px; cursor: pointer; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.rl:hover { border-color: var(--ouro); }
+.rl { border: 1px solid var(--borda); border-radius: 8px; background: #1a050b; padding: 4px 8px; font-size: 12px; min-height: 26px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
 /* habilidades com usos (habilidades.js): linha do menu e seção em Mais */
 .habs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 7px; }
@@ -394,7 +392,7 @@ body.janela-ini .ini { padding-top: 2px; }
 input, select, textarea { scroll-margin-block: 70px; }
 /* resposta imediata ao toque, sem esperar a escrita na mesa */
 button, summary, .sec summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-:is(.btn, .chips button, .mgs button, .seg button, .cgrid button, .li button, .st button, .cd, .rl, .fecha, .tira):active:not(:disabled) {
+:is(.btn, .chips button, .mgs button, .seg button, .cgrid button, .li button, .st button, .cd, .fecha, .tira):active:not(:disabled) {
   transform: scale(.96); filter: brightness(1.3); transition: transform .06s, filter .06s; }
 .sec summary:active { background: #ffffff0d; }
 

@@ -1,6 +1,7 @@
 import { encerrar, emFuria } from './automaticos.js';
 import { ELEMENTOS_MOD, ANIMACOES, ATRIBUTOS, CAMPOS, totais, pericias, incluir, efeitos } from './modificadores.js';
 import { sinal } from './rolar.js';
+import { nomeAtualDe, temSegredo } from './escolhas.js';
 import { novoId } from './comum.js';
 
 function opcoes(anim,auto=false){
@@ -16,7 +17,7 @@ function tempo(e){
   if(e.descanso)return 'Até o fim do descanso';
 
   if(e.terminando)return 'Até o fim do turno';
-  if(e.n==='Segredo Viçoso'&&!e.r)return 'Até gastar';
+  if(nomeAtualDe(e.n)==='Segredo Viscoso'&&!e.r)return 'Até gastar';
   return e.r?+e.r+(e.r===1?' rodada':' rodadas'):'Até encerrar';
 }
 function duracaoVisual(prefixo){
@@ -46,7 +47,7 @@ export function painelMod(f,esc){
     <button class="btn o" data-fim-mod="${esc(e.id)}">Encerrar</button></article>`;
   return `<div class="modificadores">
     ${f.app?.orig==='Campeão'?'<button class="btn o" data-poder="Olhar do Campeão">Olhar do Campeão · escolher adversário</button>':''}
-    ${f.app?.segredosGaia?.includes('Segredo Viçoso')?'<button class="btn o" data-poder="Segredo Viçoso">Segredo Viçoso · escolher aliados</button>':''}
+    ${temSegredo(f,'Segredo Viscoso')?'<button class="btn o" data-poder="Segredo Viscoso">Segredo Viscoso · escolher aliados</button>':''}
     ${efeitos(f).map(linha).join('')}
     ${t.v.rd>0?`<label>Dano físico antes da RD<input data-fisico type="text" autocomplete="off" data-num min="1" step="1" value="1"></label><button class="btn o" data-aplicar-rd>Aplicar dano físico com RD ${+t.v.rd}</button>`:''}
     ${(t.v.arma||t.v.igneo)&&t.armas.length?`<label>Arma tocada<select data-arma-mod>${t.armas.map((w,i)=>`<option value="${i}" ${i===+(f.armaMod||0)?'selected':''}>${esc(w.n)}</option>`).join('')}</select></label>`:''}

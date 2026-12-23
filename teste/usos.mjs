@@ -111,6 +111,7 @@ salvo.cls[0].l=4;salvo.cls[1].l=7;salvo.segredosGaia=['Segredo Viçoso','Segredo
 const acima=paraToken(salvo,inicial);
 assert.equal(acima.app.focosCaca.length,3);
 assert.equal(acima.app.dobras.length,3);
+assert.ok(acima.app.segredosGaia[0]==='Segredo Viscoso');   // o nome antigo guardado vira o certo
 assert.ok(!acima.rec.some(r=>r.hab==='gaia-perfume'));
 salvo.cls[1].l=3;
 assert.deepEqual(paraToken(salvo,acima).app.dobras,[]);

@@ -1,3 +1,4 @@
+import { nomeAtualDe } from './escolhas.js';
 import { ajustarSamurai, renovarPedra, postura, POSTURAS } from './samurai.js';
 import { automaticos, condicoesAuto, emFuria } from './automaticos.js';
 // A ficha traz os escores exatos. Um modificador isolado não revela a paridade.
@@ -141,7 +142,7 @@ export function atualizar(f,r,daConta=false){
       gasto-=n;
       return n?{...e,gastos:(e.gastos||0)+n}:e;
     });
-    r.temporarios=g.temporarios=g.temporarios.filter(e=>!e.valores||e.n!=='Segredo Viçoso'||!e.fonte||saldo(e)>0);
+    r.temporarios=g.temporarios=g.temporarios.filter(e=>!e.valores||nomeAtualDe(e.n)!=='Segredo Viscoso'||!e.fonte||saldo(e)>0);
     base.pvt=Math.max(0,base.pvt-gasto);
   }
   const {ajuste}=totais(g);

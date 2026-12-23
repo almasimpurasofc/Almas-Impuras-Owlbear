@@ -5,7 +5,7 @@ import { cmGaia,cmValida,estatisticas,impedimento,vincular,gravarInvocacao } fro
 import { NATUREZA,alcances, exigeOpcao, validaOpcao, envolve, ELEM_ENVOLVER } from './opcoes-magia.js';
 import { limite, perto, seletiva, alcance, alcance9 } from './limites.js';
 import OBR, { buildPath, buildText, Command } from '@owlbear-rodeo/sdk';
-import { conhecida, grupoDe, custoEscolha } from './escolhas.js';
+import { conhecida, grupoDe, custoEscolha, temSegredo } from './escolhas.js';
 import { META, novoId, fichaDe, podeEditar, pagina, aplica } from './comum.js';
 import { tokenNaArea, conjuradorFora, rotuloForma, dist35, celulas, contornoCmd, blocoToken, saida, magiaDe } from './areas.js';
 import { geoToken } from './geometria.js';
@@ -19,15 +19,15 @@ import { ladoDe, ladoPadrao, setaPortal } from './portal.js';
 import { dadosCusto, calcular } from './custo.js';
 const FERR_MIRA=MIRA+'/mapa';
 
-const opcionais={'Olhar do Campeão':{k:'fraco',el:'Neutro'},'Segredo Viçoso':{k:'cura',el:'Criação'}};
-const podeUsar=(f,n)=>n==='Olhar do Campeão'?f.app?.orig==='Campeão':n!=='Segredo Viçoso'||f.app?.segredosGaia?.includes(n);
+const opcionais={'Olhar do Campeão':{k:'fraco',el:'Neutro'},'Segredo Viscoso':{k:'cura',el:'Criação'}};
+const podeUsar=(f,n)=>n==='Olhar do Campeão'?f.app?.orig==='Campeão':n!=='Segredo Viscoso'||temSegredo(f,n);
 const locais=['Espelho Negro','Invocar Espírito da Natureza I','Passo Nebuloso','Portal'];
 const proprio=['Prancha Telúrica','Casca Rochosa','Dança das Lâminas','Escudo Pétreo','Golpe Veloz','Passos Leves','Transmutação Bestial I','Transmutação Bestial II'];
 const coletivos=['Lanças de Terra','Troca de Portais','Guardião do Refúgio','Estrategista','Grito de Guerra','Fado','Equinócio'];
 const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Munições Rúnicas|Flechas Rúnicas|Indulgência e Julgamento|Ataque com Escudo|Inferioridade|Cura Acelerada|Passos do Vento|Precisão Elétrica|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Golpe Pesado|Impacto Elemental|Canalização Divina|Égide|Kiai|Kettō/;
 function destino(e){
   if(e.n==='Olhar do Campeão')return 'alvo';
-  if(e.n==='Segredo Viçoso')return 'grupo';
+  if(e.n==='Segredo Viscoso')return 'grupo';
   if(seletiva(e.n))return 'grupo';
   if(['Segredo Perfumado','Segredo Frutífero','Segredo Frondoso'].includes(e.n))return 'eu';
   if(magiaDe(e.n))return magiaDe(e.n).f==='emanacao'?'eu':'area';
@@ -163,7 +163,7 @@ export function instalarMira(ctx){
     if(s.n==='Kettō')return 'Escolha um adversário que possa ver ou ouvir.';
     if(s.n==='Armadura de Terra')return 'Toque · escolha uma criatura sem armadura.';
     if(sangue())return !s.alvos.length?'1/2 · Escolha a vítima do ataque.':s.alvos.length===1?'2/2 · A mesma vítima ou alvo a até '+metrosMira()+' m dela.':'Ataque → magia';
-    if(s.n==='Segredo Viçoso')return 'Escolha 2 ou mais aliados afetados pela magia.';
+    if(s.n==='Segredo Viscoso')return 'Escolha 2 ou mais aliados afetados pela magia.';
     if(s.n==='Sede Carmesim')return 'Selecione a criatura viva que você atingiu.';
     if(s.n==='Absorção Sanguínea')return 'Selecione a criatura ferida por você.';
     if(s.tipo==='area'&&s.resumo)return s.resumo;
@@ -180,7 +180,7 @@ export function instalarMira(ctx){
     if(s.n===NATUREZA)return s.alvos.length+s.pontos.length===1;
     if(s.n===AJUDANTE)return s.alvos.length===1;
     if(sangue())return s.alvos.length===2;
-    if(s.n==='Segredo Viçoso')return s.alvos.length>=2;
+    if(s.n==='Segredo Viscoso')return s.alvos.length>=2;
     if(s.tipo==='eu')return true;
     if(s.tipo==='guia')return !!s.pontos.length&&!!s.alvos.length;
     if(['ponto','area'].includes(s.tipo))return s.pontos.length===(s.n==='Portal'?2:1);
@@ -508,7 +508,7 @@ export function instalarMira(ctx){
     const pontos=s.pontos, area=areaAtual();
     if(s.n==='Kettō'&&(h?.id!=='ketto'||foraDoDuelo(f)||alvos.length!==1||alvos[0]===de.id))
       return estado('Kettō exige um Samurai consciente de nível 3 ou superior e um adversário.');
-    const r=s.n==='Kettō'||s.n==='Segredo Viçoso'?0:opcionais[s.n]?1:s.r??(e.n==='Presa Jurada'?0:(h&&durDe(f,h))||(e.cont?(rodadasEfeito(f,e)||e.r||0):0));
+    const r=s.n==='Kettō'||s.n==='Segredo Viscoso'?0:opcionais[s.n]?1:s.r??(e.n==='Presa Jurada'?0:(h&&durDe(f,h))||(e.cont?(rodadasEfeito(f,e)||e.r||0):0));
     const efeito={id:novoId(),n:e.n,k:e.k,el:e.el,r,alvos,pontos,area,hab:s.hab};
     if(e.n==='Portal'&&s.lados?.length===2)efeito.lados=s.lados.slice(0,2);
     if(opcionais[s.n]||(h&&Object.hasOwn(dirigidos,e.n)))efeito.dirigido=true;
@@ -619,10 +619,10 @@ export function instalarMira(ctx){
     catch { await OBR.notification.show('Falha ao transmitir a animação. Confira os usos antes de repetir.','WARNING'); }
     finally {
       // só anotação: o 1d4 é rolado pelo jogador e os PV temporários são lançados à mão (pedido do dono, 0.34.1)
-      if(s?.n==='Segredo Viçoso')OBR.notification.show('Segredo Viçoso: 1d4 de PV temporários para cada aliado escolhido.');
-      const vicoso=magia&&f.app?.segredosGaia?.includes('Segredo Viçoso')&&(alvos.length>=2||area&&s.atingidos>=2);
+      if(s?.n==='Segredo Viscoso')OBR.notification.show('Segredo Viscoso: 1d4 de PV temporários para cada aliado escolhido.');
+      const vicoso=magia&&temSegredo(f,'Segredo Viscoso')&&(alvos.length>=2||area&&s.atingidos>=2);
       await fechar();
-      if(vicoso)await iniciar({n:'Segredo Viçoso',origem:de.id});
+      if(vicoso)await iniciar({n:'Segredo Viscoso',origem:de.id});
     }
   }
   canal.onmessage=({data:d})=>agendar(async()=>{

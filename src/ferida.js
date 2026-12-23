@@ -83,14 +83,6 @@ half4 main(float2 coord) {
 
 /* salvaguardas contra a morte: 3 sucessos (estável) ou 3 falhas (morto); com 0 PV ou Morrendo */
 export const MORTE_PADRAO = () => ({ s: 0, f: 0 });
-/* d20: 20 = volta com 1 PV; 1 = duas falhas; 10 ou mais = sucesso; senão falha */
-export function rolaMorte(f, d) {
-  const m = { ...MORTE_PADRAO(), ...(f.morte || {}) };
-  if (d === 20) return { r: { pv: Math.max(1, f.pv), morte: null, cond: (f.cond || []).filter(c => c.id !== 'morrendo') }, txt: 'natural 20: volta com 1 PV!' };
-  if (d >= 10) m.s = Math.min(3, m.s + 1); else m.f = Math.min(3, m.f + (d === 1 ? 2 : 1));
-  const fim = m.f >= 3 ? ' · morreu' : m.s >= 3 ? ' · estável' : '';
-  return { r: { morte: m }, txt: `${d}: ${d >= 10 ? 'sucesso' : d === 1 ? 'duas falhas' : 'falha'} (${m.s}✓ ${m.f}✗)${fim}` };
-}
 export function planejaMorte(out, t, f, g, C) {
   if (!naMorte(f)) return;
   const m = { ...MORTE_PADRAO(), ...(f.morte || {}) }, r = g.r, rc = r * 0.085 * (C.texto || 1), passo = rc * 2.5, y0 = r * 0.42;

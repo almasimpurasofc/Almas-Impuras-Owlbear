@@ -210,7 +210,7 @@ const estilos={
     float2 q=setor(a-.52,r,3.)-float2(.36,0.);
     v=brilho(length(q)-.16,.035)+.43*fio(length(q),.23);
     c=folha(gira(q-float2(.19,.05),-.56),.124)+brilho(length(q+float2(.07)),.032);`],
-  'Segredo Viçoso':[1360,jade,`
+  'Segredo Viscoso':[1360,jade,`
     float2 q=setor(a+.35*sin(t*2.),r,7.);
     v=folha(gira(q-float2(.61,0.),-.89),.24);
     c=brilho(r-.54,.02)+.38*brilho(r-.71,.014);`],

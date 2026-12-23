@@ -1,6 +1,7 @@
 /* Iniciativa (pedido do dono, depois da Etapa 4): ordem do combate, rodada e vez, na metadata da cena
-   INI = {lista: [{id, tok, n, v, txt}], rod, vez}. Mesmo jeito da ficha (aba Mestre do APP): d20 + bônus,
-   maior primeiro, Próximo › passa a vez; no começo do turno de cada um as durações dele contam (comecaTurno), e na virada da rodada contam as de quem está fora da lista e as áreas temporárias.
+   INI = {lista: [{id, tok, n, v, txt}], rod, vez}. Mesmo jeito da ficha (aba Mestre do APP): cada um rola o próprio d20 e digita o total (v; null = ainda sem valor),
+   maior primeiro. on = o combate já andou: até lá, a vez fica com o maior valor. Nada é rolado aqui (pedido do dono, 0.34.2).
+   Próximo › passa a vez; no começo do turno de cada um as durações dele contam (comecaTurno), e na virada da rodada contam as de quem está fora da lista e as áreas temporárias.
 
    Bônus de cada token: f.inib (Iniciativa Aprimorada, Sabedoria etc. ficam por conta de quem preenche).
    Aparece na aba Iniciativa do popover e na janela flutuante (iniciativa.html); "Sua vez!" sobre o token. */
@@ -13,14 +14,14 @@ import { AREA } from './areas.js';
 
 export const INI = ID + '/ini';
 export const JANELA_INI = ID + '/janela-ini';
-export const iniDe = m => { const s = (m && m[INI]) || {}; return { lista: s.lista || [], rod: s.rod || 1, vez: s.vez || 0 }; };
+export const iniDe = m => { const s = (m && m[INI]) || {}; return { lista: s.lista || [], rod: s.rod || 1, vez: s.vez || 0, ...(s.on ? { on: true } : {}) }; };
+const val = e => e.v == null || e.v === '' ? -1e9 : Number(e.v) || 0;
 const fm = v => (v >= 0 ? '+' : '−') + Math.abs(v);
-const d20 = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + (a[0] % 20); };
 export const tokenOk = it => it && (it.layer === 'CHARACTER' || it.layer === 'MOUNT') && (it.type === 'IMAGE' || it.type === 'SHAPE');
 
 function ordena(st, atual) {
-  const cur = atual || st.lista[st.vez];
-  st.lista.sort((a, b) => b.v - a.v || (b.b || 0) - (a.b || 0) || String(a.n).localeCompare(String(b.n), 'pt'));
+  const andou = st.on || st.rod > 1 || st.vez > 0, cur = andou ? atual || st.lista[st.vez] : null;
+  st.lista.sort((a, b) => val(b) - val(a) || (b.b || 0) - (a.b || 0) || String(a.n).localeCompare(String(b.n), 'pt'));
   const i = cur ? st.lista.findIndex(x => x.id === cur.id) : 0; st.vez = i >= 0 ? i : 0;
 }
 export async function mudaIni(fn) {
@@ -30,16 +31,16 @@ export async function mudaIni(fn) {
   await OBR.scene.setMetadata({ [INI]: st.lista.length || st.rod > 1 ? st : undefined });
   return r;
 }
-/* entra (rolando d20 + bônus) ou sai */
+/* entra (sem valor, com o bônus anotado) ou sai */
 import { atualizar, rodar, totais } from './modificadores.js';
-export const rolaToken = it => { const f = fichaDe(it), b = f?totais(f).ini:0, d = d20(); return { id: it.id, tok: it.id, n: it.name || 'Personagem', v: d + b, b, txt: `d20 ${d} ${fm(b)}` }; };
+const entrada = it => { const f = fichaDe(it), b = f?totais(f).ini:0; return { id: it.id, tok: it.id, n: it.name || 'Personagem', v: null, b, txt: `bônus ${fm(b)}` }; };
 export async function alternaTokens(its) {
   return mudaIni(st => {
     const atual = st.lista[st.vez];
     for (const it of its) {
       const i = st.lista.findIndex(x => x.tok === it.id);
       if (i >= 0) { st.lista.splice(i, 1); if (st.vez > i) st.vez--; }
-      else st.lista.push(rolaToken(it));
+      else st.lista.push(entrada(it));
     }
     ordena(st, atual && st.lista.includes(atual) ? atual : null);
   });
@@ -120,16 +121,15 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
       return `<li class="${vez ? 'vez' : ''}${t && !t.visible ? ' oc' : ''}" data-ie="${e.id}">
         ${ed ? `<button type="button" class="av" data-ia="tira" title="Tirar da iniciativa" aria-label="Tirar ${esc(e.n)} da iniciativa">${retrato}</button>` : `<span class="av">${retrato}</span>`}
         <span class="nm" title="${esc(e.txt || '')}">${esc(e.n)}${!compacto && e.txt ? `<small>${esc(e.txt)}</small>` : ''}</span>
-        ${ed ? `<input type="text" autocomplete="off" data-num data-iv value="${esc(e.v)}" aria-label="Iniciativa de ${esc(e.n)}">` : `<b>${esc(e.v)}</b>`}
-        ${ed && !compacto ? `<button data-ia="rola" title="Rolar de novo (d20 + bônus)">🎲</button>` : ''}</li>`;
+        ${ed ? `<input type="text" autocomplete="off" data-num data-iv value="${esc(e.v ?? '')}" placeholder="—" title="Digite o total que você rolou" aria-label="Iniciativa de ${esc(e.n)}">` : `<b>${esc(e.v ?? '—')}</b>`}</li>`;
     };
     const html = `<div class="ini${compacto ? ' cmp' : ''}">
       <div class="ini-topo"><b>Iniciativa</b>${gm ? `<button data-ia="ordena" title="Ordenar">⇅</button>` : ''}<button data-ia="fecha" title="Fechar">✕</button></div>
       ${L.length ? `<ol class="ini-l">${L.map(linha).join('')}</ol>` : `<p class="nt">${compacto ? 'Ninguém na iniciativa.' : 'Ninguém na iniciativa. No menu do token: <b>Entrar ou sair da iniciativa</b>, ou use os botões abaixo.'}</p>`}
       <div class="ini-rod">${gm ? '<button data-ia="volta" title="Voltar a vez">⏮</button>' : ''}<span>Rodada ${st.rod}</span>${gm || minha ? `<button data-ia="prox" title="${gm ? 'Próximo' : 'Terminar a minha vez'}">⏭</button>` : ''}</div>
       ${compacto ? '' : `<div class="g2"><button class="btn o" data-ia="sel">Entrar / sair: selecionados</button>${gm ? '<button class="btn o" data-ia="todos">Todos com ficha</button>' : ''}</div>
-      ${gm ? '<div class="g2"><button class="btn o" data-ia="rolanpc">Rolar os NPCs de novo</button><button class="btn o" data-ia="fim">Encerrar</button></div>' : ''}
-      <p class="nt">Toque no número para mudar ou no retrato para tirar da iniciativa. O bônus de cada um (Destreza, Iniciativa Aprimorada…) fica no menu do token › Mais › Barras e contadores. Na vez de cada um, as durações dele contam 1 rodada, a Cura Acelerada dá 1 PV e, com 0 PV, vem o lembrete do teste contra a morte. Ao voltar ao primeiro, a rodada sobe (quem não está na lista conta aí).</p>`}
+      ${gm ? '<div class="g2"><button class="btn o" data-ia="fim">Encerrar</button></div>' : ''}
+      <p class="nt">Nada é rolado aqui: role o seu dado e digite o total no campo ao lado do nome. O bônus aparece embaixo do nome, só para lembrar. Toque no retrato para tirar da iniciativa. O bônus de cada um (Destreza, Iniciativa Aprimorada…) fica no menu do token › Mais › Barras e contadores. Na vez de cada um, as durações dele contam 1 rodada, a Cura Acelerada dá 1 PV e, com 0 PV, vem o lembrete do teste contra a morte. Ao voltar ao primeiro, a rodada sobe (quem não está na lista conta aí).</p>`}
     </div>`;
     if (html === ultimoHtml) return;   // nada mudou: não refaz (o vídeo dos tokens animados não reinicia)
     ultimoHtml = html; el.innerHTML = html;
@@ -140,18 +140,16 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
     const a = b.dataset.ia, li = b.closest('[data-ie]'), id = li && li.dataset.ie;
     if (a === 'fecha') return acao ? OBR.action.close() : OBR.popover.close(JANELA_INI);
     if (a === 'sel') { const s = (await OBR.player.getSelection()) || [], its = (await OBR.scene.items.getItems(s)).filter(tokenOk).filter(i => papel === 'GM' || podeEditar(i, fichaDe(i), papel, eu)); if (its.length) await alternaTokens(its); return desenha(); }
-    if (a === 'todos') { const its = await OBR.scene.items.getItems(i => tokenOk(i) && i.metadata && i.metadata[META]); await mudaIni(st => { for (const it of its) if (!st.lista.some(x => x.tok === it.id)) st.lista.push(rolaToken(it)); ordena(st); }); return desenha(); }
+    if (a === 'todos') { const its = await OBR.scene.items.getItems(i => tokenOk(i) && i.metadata && i.metadata[META]); await mudaIni(st => { for (const it of its) if (!st.lista.some(x => x.tok === it.id)) st.lista.push(entrada(it)); ordena(st); }); return desenha(); }
     let fins = null, anterior;
     await mudaIni(async st => {
       const atual = st.lista[st.vez];
       anterior=atual?.tok;
       if (a === 'tira') { const i = st.lista.findIndex(x => x.id === id); if (i >= 0 && pode(st.lista[i])) { st.lista.splice(i, 1); if (st.vez > i) st.vez--; } }
-      if (a === 'rola') { const x = st.lista.find(y => y.id === id), t = x && porId.get(x.tok); if (x && t) Object.assign(x, rolaToken(t), { id: x.id }); ordena(st, atual); }
-      if (a === 'rolanpc') { for (const x of st.lista) { const t = porId.get(x.tok), f = t && fichaDe(t); if (t && !(f && f.jog && f.jog.length)) Object.assign(x, rolaToken(t), { id: x.id }); } ordena(st, atual); }
       if (a === 'ordena') ordena(st, atual);
-      if (a === 'prox' && st.lista.length) { st.vez++; if (st.vez >= st.lista.length) { st.vez = 0; st.rod++; fins = true; } }
+      if (a === 'prox' && st.lista.length) { st.on = true; st.vez++; if (st.vez >= st.lista.length) { st.vez = 0; st.rod++; fins = true; } }
       if (a === 'volta' && st.lista.length) { st.vez--; if (st.vez < 0) { st.vez = st.lista.length - 1; st.rod = Math.max(1, st.rod - 1); } }
-      if (a === 'fim') { st.lista = []; st.rod = 1; st.vez = 0; }
+      if (a === 'fim') { st.lista = []; st.rod = 1; st.vez = 0; delete st.on; }
     });
     if(a==='fim'&&papel==='GM')await reverDuelos(await OBR.scene.items.getItems(),papel,true);
     if (a === 'prox') {
@@ -169,8 +167,8 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
   });
   el.addEventListener('change', async e => {
     const t = e.target; if (t.dataset.iv == null) return;
-    const id = t.closest('[data-ie]').dataset.ie, v = Math.round(num(t.value));
-    await mudaIni(st => { const atual = st.lista[st.vez], x = st.lista.find(y => y.id === id); if (x) { x.v = v; x.txt = 'à mão'; } ordena(st, atual); });
+    const id = t.closest('[data-ie]').dataset.ie, v = String(t.value).trim() === '' ? null : Math.round(num(t.value));
+    await mudaIni(st => { const atual = st.lista[st.vez], x = st.lista.find(y => y.id === id); if (x) x.v = v; ordena(st, atual); });
     desenha();
   });
 

@@ -1344,12 +1344,15 @@ servidor.listen(0, async () => {
     await emite(p, 'itens'); await espera(300);
     await p.locator('[data-ia=todos]').click(); await espera(400);
     const n = await p.locator('.ini-l li').count();
+    const ordemIni = () => p.locator('.ini-l li').evaluateAll(l => l.map(x => x.dataset.ie + (x.classList.contains('vez') ? '*' : '')).join()), digitaIni = async (id, v) => { const i = p.locator('.ini-l [data-ie="' + id + '"] input'); await i.fill(v); await i.press('Tab'); await espera(250); };
+    confere('iniciativa: entra sem valor, com o bônus anotado', (await p.locator('.ini-l li input').evaluateAll(l => l.map(i => i.value).join('|'))) === '|' && /bônus \+2/.test(await p.locator('.ini-l li .nm small').first().innerText()) && await p.locator('[data-ia=rola], [data-ia=rolanpc]').count() === 0);
+    await digitaIni('a', '9'); await digitaIni('b', '17'); confere('iniciativa: o valor digitado ordena e o maior começa', await ordemIni() === 'b*,a', await ordemIni());
     for (let i = 0; i < n; i++) { await p.locator('[data-ia=prox]').click(); await espera(300); }
     confere('iniciativa: todos entram e a rodada sobe', n === 2 && /2/.test(await p.locator('.ini-rod span').innerText()));
     confere('iniciativa: a rodada conta as condições', !(await ficha(p, 'a')).cond.length);
-    confere('iniciativa: só o retrato remove, com dado por linha e fechar no cabeçalho',
+    confere('iniciativa: só o retrato remove, sem dado, e fechar no cabeçalho',
       await p.locator('.ini-l [data-ia=tira]:not(.av)').count() === 0 &&
-      await p.locator('.ini-l [data-ia=rola]').count() === n &&
+      await p.locator('.ini-l [data-ia=rola]').count() === 0 &&
       await p.locator('.ini-topo [data-ia=fecha]').count() === 1);
     for (const width of [300, 260, 480]) {
       await p.setViewportSize({ width, height: 480 });

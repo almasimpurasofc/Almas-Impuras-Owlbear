@@ -2,6 +2,7 @@
 // o destino escreve nele, sem transmitir a ficha nem aceitar valores arbitrários.
 import { dirigidos, inconsciente } from './automaticos.js';
 import { modsSeguros } from './criados.js';
+import { nomeAtualDe } from './escolhas.js';
 import { META, fichaDe, podeEditar, aplica } from './comum.js';
 
 export function fontes(tokens){
@@ -19,7 +20,7 @@ export function fontes(tokens){
         }
         continue;
       }
-      if(!Object.hasOwn(dirigidos,e.n)&&e.n!=='Segredo Viçoso')continue;
+      if(!Object.hasOwn(dirigidos,e.n)&&nomeAtualDe(e.n)!=='Segredo Viscoso')continue;
       if(e.hab==='pal-divina'&&inconsciente(f))continue;
       for(const id of new Set(e.alvos)){
         if(!mapa.has(id))mapa.set(id,[]);
@@ -41,12 +42,12 @@ export function receber(f,lista=[]){
   for(const e of lista){
     if(vistos.has(e.id))continue;
     const antes=ant.find(x=>x.id===e.id);
-    if(!e.criado&&(e.n==='Segredo Viçoso'||e.n==='Olhar do Campeão')){
+    if(!e.criado&&(nomeAtualDe(e.n)==='Segredo Viscoso'||e.n==='Olhar do Campeão')){
       vistos.add(e.id);
       const {origem,...m}=e;
       const i=prox.findIndex(x=>x.fonte===e.fonte);
       if(i>=0)prox.splice(i,1);
-      prox.push(e.n==='Segredo Viçoso'?{...m,r:0}:{...m,r:1,fimTurno:true});
+      prox.push(nomeAtualDe(e.n)==='Segredo Viscoso'?{...m,r:0}:{...m,r:1,fimTurno:true});
     }else{
       if(!antes&&!e.criado&&e.n==='Cura Acelerada')pv=Math.min(f.pvm,pv+1);
       prox.push(e);

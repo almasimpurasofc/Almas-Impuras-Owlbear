@@ -18,8 +18,8 @@ import { altura, metrosVoo } from './regua.js';
    - 'av'    (painel.html?av=<token>, janela do Owlbear): só as configurações avançadas.
    Lê e grava a ficha em metadata[META] do token. */
 import OBR from '@owlbear-rodeo/sdk';
-import { MORTE_PADRAO, rolaMorte } from './ferida.js';
-import { teste, sinal, cdConc, bonusConc, SV_NOMES } from './rolar.js';
+import { MORTE_PADRAO } from './ferida.js';
+import { sinal, cdConc, bonusConc, SV_NOMES } from './rolar.js';
 import { esc, nomeAtual, naMorte, veCa, veMorte, vePm, AVISO, ID, META, ELEMENTOS, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
 import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoes.js';
 import { acaoDe } from './acoes.js';
@@ -120,25 +120,18 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       OBR.broadcast.sendMessage(AVISO, { tok: x.id, txt: `Concentração! CD ${cd}`, cor: '#6fe0ff' }, { destination: 'ALL' }).catch(() => { });
     }
   }
-  /* registra uma rolagem no histórico do token, mostra a todos sobre ele e avisa quem rolou */
-  function anuncia(txtCurto, txtLongo, cor) {
-    OBR.broadcast.sendMessage(AVISO, { tok: tokId, txt: txtCurto, cor }, { destination: 'ALL' }).catch(() => { });
-    OBR.notification.show(txtLongo);
-    salva(f => { f.hist = [{ t: Date.now(), u: nome, txt: txtLongo, m: [] }, ...(f.hist || [])].slice(0, 15); }, '');
-  }
-
   /* concentração pendente: CD e o teste */
   function concLinha(f, pode) {
     if (!f.conc) return '';
     const b = bonusConc(f);
     return `<div class="conc" title="Levou dano mantendo uma concentração. Teste: d20 ${sinal(b)} (Fortitude${f.app && f.app.tot && f.app.tot.conc ? ' + Estabilidade Arcana' : ''}) contra a CD.">
       <span class="mtl">Concentração · <b>CD ${f.conc.cd}</b></span>
-      ${pode ? `<button class="btn o mrola" data-a="rolaconc">d20 ${sinal(b)}</button><button class="mt s" data-a="concok" title="Manteve">✓</button><button class="mt f" data-a="concfalha" title="Perdeu (desfaz o vínculo)">✕</button>` : ''}</div>`;
+      ${pode ? `<span class="mrola" title="Role e marque o resultado">d20 ${sinal(b)}</span><button class="mt s" data-a="concok" title="Manteve">✓</button><button class="mt f" data-a="concfalha" title="Perdeu (desfaz o vínculo)">✕</button>` : ''}</div>`;
   }
-  /* rolagens da ficha do app: só as salvaguardas (o dono pediu sem armas no menu) */
-  function rolagens(f, pode) {
+  /* salvaguardas da ficha do app, só para ler: nada é rolado (0.34.2). Só as salvaguardas (o dono pediu sem armas no menu) */
+  function salvas(f, pode) {
     const t = (f.app?.tot||f.baseManual||f.temporarios.length)&&totais(f); if (!t || !pode) return '';
-    const sv = SV_NOMES.map(([k, n]) => `<button class="rl" data-rs="${k}" title="Salvaguarda de ${n}.">${n} ${sinal(t.sv && t.sv[k])}</button>`).join('');
+    const sv = SV_NOMES.map(([k, n]) => `<span class="rl" title="Salvaguarda de ${n}">${n} ${sinal(t.sv && t.sv[k])}</span>`).join('');
     return `<div class="rols">${sv}</div>`;
   }
 
@@ -241,7 +234,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       ${pode || (f.efx || []).length ? `<button class="cd surto efx${(f.efx || []).length ? ' on' : ''}" data-a="efxs" style="--c:${coresEfx((f.efx || [])[0]?.el, f.mana)[0]}" title="Efeitos de magias e habilidades${(f.efx || []).length ? ': ' + esc(f.efx.map(e => e.n).join(', ')) : ''}">✧${(f.efx || []).length ? `<i>${f.efx.length}</i>` : ''}</button>` : ''}</div>`;
   }
 
-  /* salvaguardas contra a morte: 3 sucessos ou 3 falhas (toque marca/desmarca; d20 rola) */
+  /* salvaguardas contra a morte: 3 sucessos ou 3 falhas (toque marca/desmarca; o jogador rola o dado dele) */
   function morte(f, pode) {
     if (!naMorte(f)||!veMorte(f,papel,sala)) return '';
     const m = { ...MORTE_PADRAO(), ...(f.morte || {}) }, dis = pode ? '' : 'disabled';
@@ -249,7 +242,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const fim = m.f >= 3 ? '<b class="mfim f">Morto</b>' : m.s >= 3 ? '<b class="mfim s">Estável</b>' : '';
     return `<div class="morte" title="Salvaguardas contra a morte: d20, 10 ou mais = sucesso, 1 = duas falhas, 20 = volta com 1 PV">
       <span class="mtl">Contra a morte</span><span class="mts">${[0, 1, 2].map(i => b('s', i)).join('')}</span><span class="mts">${[0, 1, 2].map(i => b('f', i)).join('')}</span>
-      ${fim || (pode ? '<button class="btn o mrola" data-a="rolamorte">d20</button>' : '')}</div>`;
+      ${fim || ''}</div>`;
   }
 
   /* busca dos efeitos: nome, grupo, elemento e tipo, sem acento */
@@ -502,8 +495,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       ${sec('rec', 'Barras e contadores', `
         <div class="lista">${(f.rec || []).map((r, i) => r.hab ? '' : `<div class="li" data-r="${r.id}"><input class="nm" data-rk="n" value="${esc(r.n)}" ${dis} placeholder="Nome"><input type="text" class="ajustavel" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" title="Valor, + para somar ou − para subtrair" data-rk="v" value="${r.v}" ${dis}><span>/</span><input type="text" class="ajustavel" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" title="Valor, + para somar ou − para subtrair" data-rk="m" value="${r.m}" ${dis}>${pode ? `<input type="color" data-rk="cor" value="${esc(r.cor || '#d8b25a')}" title="Cor"><button data-lado="${i}" class="lado" title="Lado da barra no token: ${r.lado === 'esq' ? 'esquerda (vida)' : 'direita (mana)'}">${r.lado === 'esq' ? 'Esq' : 'Dir'}</button><button data-mv="rec:${i}:-1" title="Subir">↑</button><button data-mv="rec:${i}:1" title="Descer">↓</button><button data-del="rec:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}
         ${(f.cont || []).map((c, i) => `<div class="li ct" data-c="${c.id}"><input class="nm" data-ck="n" value="${esc(c.n)}" ${dis} placeholder="Contador"><input type="text" class="ajustavel" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" title="Valor, + para somar ou − para subtrair" data-ck="v" value="${c.v}" ${dis}>${pode ? `<input type="color" data-ck="cor" value="${esc(corCont(c, i))}" title="Cor"><button data-tk="${i}" class="tg ${c.tk === false ? '' : 'on'}" title="Mostrar no token">◉</button><button data-mv="cont:${i}:-1" title="Subir">↑</button><button data-mv="cont:${i}:1" title="Descer">↓</button><button data-del="cont:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}</div>
-        ${f.app && f.app.tot ? '' : `<div class="li ini-b"><span class="nm">Bônus de concentração</span><input type="text" autocomplete="off" data-num data-concb value="${esc(f.concB || 0)}" ${dis} title="Somado ao d20 no teste de concentração (Fortitude + Estabilidade Arcana…). Com a ficha do app, vem dela."></div>`}
-        <div class="li ini-b"><span class="nm">Bônus de iniciativa</span><input type="text" autocomplete="off" data-num data-inib value="${esc(f.inib || 0)}" ${dis} title="Somado ao d20 ao entrar na iniciativa (Destreza, Iniciativa Aprimorada +3…)"></div>
+        ${f.app && f.app.tot ? '' : `<div class="li ini-b"><span class="nm">Bônus de concentração</span><input type="text" autocomplete="off" data-num data-concb value="${esc(f.concB || 0)}" ${dis} title="Aparece ao lado da CD, para somar ao seu d20 no teste de concentração (Fortitude + Estabilidade Arcana…). Com a ficha do app, vem dela."></div>`}
+        <div class="li ini-b"><span class="nm">Bônus de iniciativa</span><input type="text" autocomplete="off" data-num data-inib value="${esc(f.inib || 0)}" ${dis} title="Aparece embaixo do nome na iniciativa, para somar ao seu d20 (Destreza, Iniciativa Aprimorada +3…)"></div>
         ${pode ? `<div class="g2"><button class="btn o" data-a="novorec">＋ Barra</button><button class="btn o" data-a="novocont">＋ Contador</button></div>` : ''}
         <p class="nt">Barras (recursos de classe) aparecem em arcos finos por fora: do lado direito, junto da mana (Dir), ou do esquerdo, junto da vida (Esq); toque para trocar. Contadores ficam nos blocos do menu e, com ◉ ligado, em selos no alto do token.</p>`)}
       ${sec('efx', 'Magias e Habilidades', `
@@ -717,7 +710,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     }
     const sec = papel === 'GM' || pode;
     const desafios=pode?duelosVisiveis(itensCena):'';
-    const corpo = topo + desafios + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : morte(f, pode) + concLinha(f, pode) + (menu ? botaoLamina(f,pode)+habLinha(f, pode) : '') + rolagens(f, pode));
+    const corpo = topo + desafios + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : morte(f, pode) + concLinha(f, pode) + (menu ? botaoLamina(f,pode)+habLinha(f, pode) : '') + salvas(f, pode));
     // A confirmação da conta não deve interromper um toque nem fechar o teclado.
     const fixo = menu && pode && !!f.besta===!!el.querySelector('[data-a=usar-besta]') && el.querySelector('.rap2');
     if (fixo && corpo === ultimoCorpo) return;
@@ -862,20 +855,10 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     }
     if (a === 'gasta') return salva(f => gasta(f, n), `−${n} PM`, a);
     if (a === 'recupera') return salva(f => recupera(f, n), `+${n} PM`, a);
-    if((a==='rolamorte'||b.dataset.mt)&&!veMorte(f0,papel,sala))return;
+    if(b.dataset.mt&&!veMorte(f0,papel,sala))return;
     if (b.dataset.mt) { const [k, i] = b.dataset.mt.split(':'); return salva(f => { const m = { ...MORTE_PADRAO(), ...(f.morte || {}) }; m[k] = m[k] === +i + 1 ? +i : +i + 1; return { morte: m }; }, `Contra a morte: ${k === 's' ? 'sucessos' : 'falhas'}`); }
-    if (a === 'rolamorte') { const d = 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 20), x = rolaMorte(f0, d); OBR.notification.show('Contra a morte: ' + x.txt, d === 20 || d >= 10 ? 'SUCCESS' : 'ERROR'); return salva(() => x.r, 'Contra a morte: ' + x.txt); }
-    if (a === 'rolaconc' && f0.conc) {
-      const x = teste(bonusConc(f0)), ok = x.total >= f0.conc.cd;
-      anuncia(`Concentração: ${x.total} ${ok ? '✓' : '✕'}`, `Concentração (CD ${f0.conc.cd}): ${x.txt} = ${x.total} · ${ok ? 'manteve' : 'perdeu'}`, ok ? '#7af0a0' : '#ff6a76');
-      return fimConc(ok);
-    }
     if (a === 'concok') return fimConc(true);
     if (a === 'concfalha') return fimConc(false);
-    if (b.dataset.rs && podeEditar(item,f0,papel,eu)) {
-      const k = b.dataset.rs, n = (SV_NOMES.find(s => s[0] === k) || [, k])[1], x = teste(totais(f0).sv[k]);
-      return anuncia(`${n}: ${x.total}${x.nat === 20 ? '!' : ''}`, `Salvaguarda de ${n}: ${x.txt} = ${x.total}${x.nat === 20 ? ' (natural 20)' : x.nat === 1 ? ' (natural 1)' : ''}`, '#f4d77a');
-    }
     if(b.dataset.kamae){
       if(!podeEditar(item,f0,papel,eu))return;
       const n=b.dataset.kamae,tok=tokId;

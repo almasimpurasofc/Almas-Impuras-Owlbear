@@ -4,6 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.34.2 · Nenhuma rolagem na extensão e Segredo Viscoso · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-23
+
+- Pedido do dono: "Nada é para ser rolado, nem iniciativa". Iniciativa: entra sem valor (`v:null`), com o bônus anotado; cada um rola e digita o total. Antes do primeiro ⏭ a vez fica com o maior valor (`on`). Saíram 🎲 e "Rolar os NPCs de novo".
+- Contra a morte e concentração: só marcar ✓ / ✕ (bônus e CD à vista). Salvaguardas do menu viraram texto. `rolar.js` ficou só com CD, bônus e sinal; saíram `rolaExp`, `teste`, `rolaMorte`.
+- Nome corrigido: Segredo Viscoso (era "Viçoso"). `nomeAtualDe`/`temSegredo` em `escolhas.js` leem fichas e tokens com o nome antigo.
+
 ## 0.34.1 · Nada rola sozinho nos efeitos criados · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-23
 
 - Pedido do dono: sem rolagem automática; dados, salvaguarda e CD ficam só anotados para o jogador. `rolagem` virou `anotacao` (texto no aviso de quem usou e no histórico); saiu o resultado sobre o alvo.

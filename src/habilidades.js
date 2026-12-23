@@ -6,7 +6,7 @@
    (fundo.js, `gastos`), também quando o saldo baixa pelo − ou pela ficha do app.
    Habilidades de liga/desliga (Postura Defensiva, Arma Abençoada, Ataque Poderoso…) viram efeitos contínuos.
    Nada é rolado aqui: os testes são feitos na mesa ou pelo Dice+. */
-import { gaiaDaFicha, vezesPerfume } from './escolhas.js';
+import { gaiaDaFicha, temSegredo, vezesPerfume } from './escolhas.js';
 import { novoId, num } from './comum.js';
 import { efeitoDe } from './efeitos.js';
 
@@ -94,7 +94,7 @@ export const nivelDe = (f, h) => h.id === 'asas-demoniacas' ? Number(demonio(f))
 /* habilidades que o personagem tem agora */
 export function disponiveis(f) {
   const on = f.habOn || [];
-  return HABS.filter(h => { const nv = nivelDe(f, h); return nv >= h.min && (!h.opc || (gaiaDaFicha(f) ? f.app.segredosGaia.includes(h.n) : on.includes(h.id))); });
+  return HABS.filter(h => { const nv = nivelDe(f, h); return nv >= h.min && (!h.opc || (gaiaDaFicha(f) ? temSegredo(f,h.n) : on.includes(h.id))); });
 }
 /* opcionais que ainda dá para ligar (segredos da classe que tem; os talentos vêm da ficha do app) */
 export const opcionais = f => gaiaDaFicha(f)?[]:HABS.filter(h => h.opc && (niveis(f)[nrm(h.c)] || 0) >= h.min && !(f.habOn || []).includes(h.id));

@@ -88,7 +88,7 @@ Abra **Mais → Efeitos de magias e habilidades** no token. Selecione pelo mapa 
 - **Conjuração** de 54 magias do livro Alta Qualidade. Em Magias, toque no nome, no conjurador e depois nos alvos ou no chão. Também é possível selecionar criaturas pela lista do painel, inclusive com Presa Jurada. Voltar corrige a seleção. Confira o custo de mana e confirme para transmitir a animação. O dano continua por conta da mesa.
 - **Efeitos** de magias, habilidades e talentos. Os contínuos se acumulam. A duração conta na iniciativa do conjurador. Para retirar antes, use Mais → Efeitos no conjurador. A Presa Jurada também pode ser retirada em Usos na Ficha vinculada.
 - **Vínculo de ficha** com abas Personagens, NPCs e Monstros. A classificação vem dos dados da Ficha e do Bestiário.
-- **Iniciativa** (extensão própria): d20 + bônus, ordem, vez, rodadas que contam as durações, retratos (animados também), janela que fica aberta, "Sua vez!" sobre o token.
+- **Iniciativa** (extensão própria): cada um rola o seu dado e digita o total (o bônus fica anotado), ordem, vez, rodadas que contam as durações, retratos (animados também), janela que fica aberta, "Sua vez!" sobre o token.
 - **Ficha do app**: trazer o personagem do app pelo código/link de compartilhar ou pelo .json; com a conta do app, PV, PM, condições e contadores sincronizam nos dois sentidos. Exportar o token em .json.
   O GM e quem vinculou podem usar **Sincronizar agora**. A pessoa que vinculou precisa estar conectada na sala. Para ativar o tempo real numa sessão antiga, saia e entre novamente na extensão.
   - Selecione **Monstros** para importar cópias criadas no Mestre ou **Personagens** para fichas e NPCs do app Ficha. A separação vale para conta, código e arquivo.
