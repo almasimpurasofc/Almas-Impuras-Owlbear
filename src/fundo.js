@@ -45,6 +45,7 @@ import { planejaFerida, planejaMorte, FERIDA_SKSL } from './ferida.js';
 import { EFX_SKSL, EFX, uniformesEfx, coresEfx, shaderDe, DUR_INST } from './efeitos.js';
 import { DIVINA_SKSL } from './divina.js';
 import * as Sinc from './sinc.js';
+import * as IniApp from './iniciativa-app.js';
 import { animarCriado, continuosCriados } from './efeitos-criados.js';
 import { programaCriado, ehCriado, coresCr } from './vfx-criados.js';
 import { disponiveis, habDe, visual, nomeEfx } from './habilidades.js';
@@ -831,6 +832,7 @@ OBR.onReady(async () => {
   papel = await OBR.player.getRole();
   await menus();
   Sinc.liga();
+  IniApp.liga();
   const lerSala = m => { sala = salaDe(m); };
   lerSala(await OBR.room.getMetadata());
   OBR.room.onMetadataChange(m => { const a = JSON.stringify(sala); lerSala(m); if (JSON.stringify(sala) !== a) reconcilia(); });
@@ -905,6 +907,7 @@ OBR.onReady(async () => {
     portais(its,papel,dpi);
     vigiarAgua(its);vigiarSustentados(its);
     Sinc.olha(its.filter(ativo));
+    IniApp.olha(its);
     corrigeAreas(its);
     ajustaMenu(undefined,its);
     if (!toque.matches) return reconcilia(its);

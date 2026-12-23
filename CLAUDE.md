@@ -51,6 +51,7 @@ Visual: o mesmo do aplicativo (`almasimpurasofc/Almas-Impuras-APP`: carmesim, ou
 
 - 0.9.6 — Transformação em token grava app.monstro a partir de mestre.modelo. Não filtrar por npc isoladamente. A tela app-pagina.js filtra só a importação, mantendo sincronização por fid.
 
+- 0.35.0 — Iniciativa compartilhada com o app: `src/iniciativa-app.js` (publica `resumo` em `users/{uid}/fichaWall/combate`, atende `combateCmd`) e `operaIni` em `src/iniciativa.js` (única porta para mudar a ordem, com permissões). Do outro lado, `src/combate.js` do APP: mudar os dois juntos.
 - 0.34.2 — Nada é rolado na extensão (pedido do dono): dados, CD, bônus e iniciativa são só anotação ou digitados. Não criar botão nem sorteio de dado. Segredo Viscoso é o nome certo (`nomeAtualDe` lê o antigo).
 - 0.34.0 — Efeitos criados em criaturas e áreas: `src/tipos-criados.js` (lista), `src/vfx-criados.js` (shaders, `roteiro`, sem o SDK), `src/efeitos-criados.js` (mesa), mira em `conjurar.js` (`s.criado`), alvos por `beneficiarios.js`. Testar com `npm run teste` e `node teste/criados-mira.cjs`; ao mudar desenho, gerar a prévia no APP
 - 0.33.0 — Efeitos criados unificados em `src/criados.js` (formato igual ao `S.efc` do APP 0.20.0, `f.app.efc`); aura dos efeitos em `temporarios[].aura`, desenhada pelo fundo principal com `src/aura-desenho.js`. Extensão Ficha: `manifest-ficha.json`, `ficha.html`, `src/ficha-ver.js` (só leitura). Atributos `data-ce-*`, `data-efa`, `data-fv-*`: não reutilizar. Subir a versão também em `manifest-ficha.json`. Rodar `node teste/criados.mjs`.

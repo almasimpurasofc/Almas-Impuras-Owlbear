@@ -223,6 +223,37 @@ export async function observarConta(uid, recebe, falha) {
     try { recebe(JSON.parse(snap.data()?.ficha || '{}')); } catch { falha(); }
   }, falha);
 }
+/* iniciativa do mapa no app (0.35.0, iniciativa-app.js): documentos pequenos ao lado da ficha. Se as regras do Firestore não deixarem,
+   usa os campos `combate` e `combateCmd` do documento principal (o app lê os dois jeitos). */
+let noPrincipal = false;
+const recusou = e => e?.code === 'permission-denied';
+export async function publicaCombate(uid, d) {
+  const { db, auth, f } = await firebase();
+  if (auth.currentUser?.uid !== uid) return;
+  const s = JSON.stringify(d);
+  if (!noPrincipal) try { return await f.setDoc(f.doc(db, 'users', uid, 'fichaWall', 'combate'), { d: s, at: d.at }); } catch (e) { if (!recusou(e)) throw e; noPrincipal = true; }
+  return f.setDoc(f.doc(db, 'users', uid), { combate: s }, { merge: true });
+}
+/* avisa quando há pedidos novos do app */
+export async function ouvePedidos(uid, tem, falha) {
+  const { db, auth, f } = await firebase();
+  if (auth.currentUser?.uid !== uid) throw new Error('Reconecte a conta da Ficha.');
+  const offs = [], ouve = (ref, l, erro) => offs.push(f.onSnapshot(ref, s => { if (!s.metadata.hasPendingWrites && (l(s.data()) || []).length) tem(); }, erro));
+  ouve(f.doc(db, 'users', uid, 'fichaWall', 'combateCmd'), d => d?.l, e => {
+    if (!recusou(e)) return falha(e);
+    noPrincipal = true; ouve(f.doc(db, 'users', uid), d => d?.combateCmd, falha);
+  });
+  return () => offs.forEach(x => x());
+}
+/* tira da fila os pedidos desta sala e devolve os que ainda valem (um pedido só é feito uma vez, por um aparelho) */
+export async function tomaPedidos(uid, rid) {
+  const { db, f } = await firebase(), r = noPrincipal ? f.doc(db, 'users', uid) : f.doc(db, 'users', uid, 'fichaWall', 'combateCmd'), k = noPrincipal ? 'combateCmd' : 'l';
+  return f.runTransaction(db, async tx => {
+    const l = (await tx.get(r)).data()?.[k] || [], meus = l.filter(c => c && (!c.rid || c.rid === rid)), fica = l.filter(c => !meus.includes(c) && Date.now() - c.at < 90000);
+    if (l.length !== fica.length) tx.set(r, { [k]: fica }, { merge: true });
+    return meus.filter(c => Math.abs(Date.now() - c.at) < 90000);
+  });
+}
 async function token() {
   const c = conta(); if (!c) throw new Error('Entre na conta do app.');
   if (c.live) {

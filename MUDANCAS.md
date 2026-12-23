@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.35.0 · Iniciativa do mapa no app da Ficha · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-23 (NO BRANCH, esperando o dono autorizar publicar)
+
+- Pedido do dono: a iniciativa do app é a mesma do mapa. `src/iniciativa-app.js` publica a iniciativa da cena na conta de quem está conectado e atende os pedidos do app (valor, entrar, tirar, próximo, voltar, encerrar).
+- `operaIni` em `src/iniciativa.js`: a regra dos botões virou função única, com as permissões (jogador só mexe no seu token e só passa a própria vez). Entrada sem token guarda `fid`.
+- Jogador só recebe o que já vê no mapa. Teste: `node teste/iniciativa-app.mjs`. e2e e os outros testes passam. Precisa da Ficha 0.22.0.
+- Não testado: Firestore real (regra de `fichaWall/combate`; se recusar, usa campos do documento principal).
+
 ## 0.34.2 · Nenhuma rolagem na extensão e Segredo Viscoso · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-23
 
 - Pedido do dono: "Nada é para ser rolado, nem iniciativa". Iniciativa: entra sem valor (`v:null`), com o bônus anotado; cada um rola e digita o total. Antes do primeiro ⏭ a vez fica com o maior valor (`on`). Saíram 🎲 e "Rolar os NPCs de novo".

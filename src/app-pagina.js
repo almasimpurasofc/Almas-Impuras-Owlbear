@@ -69,7 +69,7 @@ function desenha() {
   <h3>Conta do app (sincroniza)</h3>
   ${c ? `<p class="nt">Conta: <b>${esc(c.email)}</b>. Escolha ${['o personagem','o monstro','o NPC'][aba]}: PV, PM, PV temporários, condições e contadores do modo sessão passam da ficha para a mesa e da mesa para a ficha enquanto quem vinculou estiver conectado ao Owlbear${c.live ? ' (tempo real)' : ' (a cada 10 s, saia e entre novamente para ativar o tempo real)'}.</p>
     <div class="g2"><button class="btn main" ${pode?'':'hidden'} data-a="lista" ${ocupado ? 'disabled' : ''}>Escolher da minha conta</button><button class="btn o" data-a="sai">Sair da conta</button></div>`
-    : `<p class="nt">A mesma conta do app (e-mail e senha). Fica salva só neste aparelho; a senha não é guardada.</p>
+    : `<p class="nt">A mesma conta do app (e-mail e senha). Com ela, a iniciativa do mapa aparece no app e pode ser mudada por lá. Fica salva só neste aparelho; a senha não é guardada.</p>
     <div class="g"><input id="em" type="email" placeholder="E-mail" autocomplete="username"><input id="se" type="password" placeholder="Senha" autocomplete="current-password"></div>
     <button class="btn main lg" data-a="entra" ${ocupado ? 'disabled' : ''}>Entrar</button>`}
   ` : ''}${pode ? `

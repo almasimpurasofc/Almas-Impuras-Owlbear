@@ -7,7 +7,7 @@
    Aparece na aba Iniciativa do popover e na janela flutuante (iniciativa.html); "Sua vez!" sobre o token. */
 import { reverDuelos } from './duelos.js';
 import OBR from '@owlbear-rodeo/sdk';
-import { esc, ID, META, AVISO, fichaDe, FICHA_PADRAO, podeEditar, num, pagina, naMorte } from './comum.js';
+import { esc, ID, META, AVISO, fichaDe, FICHA_PADRAO, podeEditar, num, novoId, naMorte } from './comum.js';
 import { passaRodada, condDe } from './condicoes.js';
 import { rodadaSurto } from './aura.js';
 import { AREA } from './areas.js';
@@ -98,6 +98,44 @@ export async function comecaTurno(tok) {
   return { fins, avisos };
 }
 
+/* tudo o que se faz na iniciativa, com as permissões: os botões daqui e os pedidos do app da Ficha (iniciativa-app.js) usam a mesma função.
+   op: tira | ordena | prox | volta | fim | valor (v) | entra (tok, ou n para quem não tem token; v opcional) */
+export async function operaIni(op, { id, v, tok, n, b, fid, papel, eu }) {
+  const gm = papel === 'GM', toks = new Map((await OBR.scene.items.getItems(tokenOk)).map(t => [t.id, t]));
+  const pode = e => { const t = e && toks.get(e.tok); return gm || !!(t && podeEditar(t, fichaDe(t), papel, eu)); };
+  const valor = x => x == null || String(x).trim() === '' ? null : Math.round(num(x));
+  let virou = false, anterior, feito = false;
+  await mudaIni(st => {
+    const atual = st.lista[st.vez], x = st.lista.find(y => y.id === id);
+    anterior = atual?.tok;
+    if (op === 'tira' && x && pode(x)) { const i = st.lista.indexOf(x); st.lista.splice(i, 1); if (st.vez > i) st.vez--; feito = true; }
+    if (op === 'valor' && x && pode(x)) { x.v = valor(v); ordena(st, atual); feito = true; }
+    if (op === 'entra') {
+      const t = tok && toks.get(tok);
+      if (t && pode({ tok })) { let e = st.lista.find(y => y.tok === tok); if (!e) st.lista.push(e = entrada(t)); if (valor(v) != null) e.v = valor(v); ordena(st, atual); feito = true; }
+      else if (!tok && gm && n) { if (!fid || !st.lista.some(y => y.fid === fid)) st.lista.push({ id: novoId(), ...(fid ? { fid: String(fid).slice(0, 40) } : {}), n: String(n).slice(0, 60), v: valor(v), ...(b ? { b: num(b), txt: `bônus ${fm(num(b))}` } : {}) }); ordena(st, atual); feito = true; }
+    }
+    if (op === 'ordena' && gm) { ordena(st, atual); feito = true; }
+    if (op === 'prox' && st.lista.length && (gm || pode(atual))) { st.on = true; st.vez++; feito = true; if (st.vez >= st.lista.length) { st.vez = 0; st.rod++; virou = true; } }
+    if (op === 'volta' && st.lista.length && gm) { st.vez--; feito = true; if (st.vez < 0) { st.vez = st.lista.length - 1; st.rod = Math.max(1, st.rod - 1); } }
+    if (op === 'fim' && gm) { st.lista = []; st.rod = 1; st.vez = 0; delete st.on; feito = true; }
+  });
+  if (!feito) return false;
+  if (op === 'fim') await reverDuelos(await OBR.scene.items.getItems(), papel, true);
+  if (op === 'prox') {
+    if (anterior && fichaDe(toks.get(anterior))?.temporarios.some(e => e.terminando))
+      await OBR.scene.items.updateItems([anterior], itens => itens.forEach(t => {
+        const f = fichaDe(t);
+        if (f) t.metadata[META] = { ...f, temporarios: f.temporarios.filter(e => !e.terminando) };
+      }));
+    const st2 = iniDe(await OBR.scene.getMetadata()), cur = st2.lista[st2.vez], acabou = [];
+    if (virou) acabou.push(...(await contaRodada(st2.lista.map(x => x.tok).filter(Boolean))).fins);   // quem não está na iniciativa conta na virada
+    if (cur && cur.tok) acabou.push(...(await comecaTurno(cur.tok)).fins);
+    if (acabou.length) OBR.notification.show(`${virou ? 'Rodada ' + st2.rod + '. ' : ''}Acabou: ${acabou.join(', ')}`);
+  }
+  return true;
+}
+
 /* ---------- interface (aba do popover e janela flutuante) ---------- */
 /* acao = aberta pelo ícone da extensão "Almas Impuras · Iniciativa" (manifest-iniciativa.json) na barra de cima */
 export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
@@ -141,34 +179,12 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
     if (a === 'fecha') return acao ? OBR.action.close() : OBR.popover.close(JANELA_INI);
     if (a === 'sel') { const s = (await OBR.player.getSelection()) || [], its = (await OBR.scene.items.getItems(s)).filter(tokenOk).filter(i => papel === 'GM' || podeEditar(i, fichaDe(i), papel, eu)); if (its.length) await alternaTokens(its); return desenha(); }
     if (a === 'todos') { const its = await OBR.scene.items.getItems(i => tokenOk(i) && i.metadata && i.metadata[META]); await mudaIni(st => { for (const it of its) if (!st.lista.some(x => x.tok === it.id)) st.lista.push(entrada(it)); ordena(st); }); return desenha(); }
-    let fins = null, anterior;
-    await mudaIni(async st => {
-      const atual = st.lista[st.vez];
-      anterior=atual?.tok;
-      if (a === 'tira') { const i = st.lista.findIndex(x => x.id === id); if (i >= 0 && pode(st.lista[i])) { st.lista.splice(i, 1); if (st.vez > i) st.vez--; } }
-      if (a === 'ordena') ordena(st, atual);
-      if (a === 'prox' && st.lista.length) { st.on = true; st.vez++; if (st.vez >= st.lista.length) { st.vez = 0; st.rod++; fins = true; } }
-      if (a === 'volta' && st.lista.length) { st.vez--; if (st.vez < 0) { st.vez = st.lista.length - 1; st.rod = Math.max(1, st.rod - 1); } }
-      if (a === 'fim') { st.lista = []; st.rod = 1; st.vez = 0; delete st.on; }
-    });
-    if(a==='fim'&&papel==='GM')await reverDuelos(await OBR.scene.items.getItems(),papel,true);
-    if (a === 'prox') {
-      if(anterior&&fichaDe(porId.get(anterior))?.temporarios.some(e=>e.terminando))
-        await OBR.scene.items.updateItems([anterior],itens=>itens.forEach(t=>{
-          const f=fichaDe(t);
-          if(f)t.metadata[META]={...f,temporarios:f.temporarios.filter(e=>!e.terminando)};
-        }));
-      const st2 = iniDe(await OBR.scene.getMetadata()), cur = st2.lista[st2.vez], acabou = [];
-      if (fins) acabou.push(...(await contaRodada(st2.lista.map(x => x.tok).filter(Boolean))).fins);   // quem não está na iniciativa conta na virada
-      if (cur && cur.tok) acabou.push(...(await comecaTurno(cur.tok)).fins);
-      if (acabou.length) OBR.notification.show(`${fins ? 'Rodada ' + st2.rod + '. ' : ''}Acabou: ${acabou.join(', ')}`);
-    }
+    await operaIni(a, { id, papel, eu });
     desenha();
   });
   el.addEventListener('change', async e => {
     const t = e.target; if (t.dataset.iv == null) return;
-    const id = t.closest('[data-ie]').dataset.ie, v = String(t.value).trim() === '' ? null : Math.round(num(t.value));
-    await mudaIni(st => { const atual = st.lista[st.vez], x = st.lista.find(y => y.id === id); if (x) x.v = v; ordena(st, atual); });
+    await operaIni('valor', { id: t.closest('[data-ie]').dataset.ie, v: t.value, papel, eu });
     desenha();
   });
 
