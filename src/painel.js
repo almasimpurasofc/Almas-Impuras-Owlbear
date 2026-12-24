@@ -21,7 +21,7 @@ import { altura, metrosVoo } from './regua.js';
 import OBR from '@owlbear-rodeo/sdk';
 import { MORTE_PADRAO } from './ferida.js';
 import { sinal, cdConc, bonusConc, SV_NOMES } from './rolar.js';
-import { esc, nomeAtual, naMorte, veCa, veMorte, vePm, AVISO, ID, META, ELEMENTOS, runa, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, dano, cura, gasta, recupera, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
+import { esc, nomeAtual, naMorte, veCa, veMorte, vePm, AVISO, ID, META, ELEMENTOS, runa, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
 import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoes.js';
 import { acaoDe } from './acoes.js';
 import { AURA_EL, ligaSurto, tiraSurto } from './aura.js';
@@ -59,7 +59,7 @@ const ESCUDO = '<svg viewBox="0 0 24 24" class="esc" aria-hidden="true"><path d=
 export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   let dpi=150, mapa, itensCena=[];
   const atualizaMapa=()=>{mapa=terreno(itensCena,dpi,papel==='GM');};
-  let ultHab = '', eu = '', nome = '', papel = 'PLAYER', jogadores = [], sala = salaDe({}), tokId = null, item = null, qtd = 1, abertos = sec0 ? { [sec0]: true } : {}, vinc = [], nomes = new Map();
+  let ultHab = '', eu = '', nome = '', papel = 'PLAYER', jogadores = [], sala = salaDe({}), tokId = null, item = null, abertos = sec0 ? { [sec0]: true } : {}, vinc = [], nomes = new Map();
   const menu = modo === 'menu', av = modo === 'av';
 
   // A próxima operação precisa ler o resultado da anterior, mesmo em toques rápidos.
@@ -266,21 +266,6 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   /* busca dos efeitos: nome, grupo, elemento e tipo, sem acento */
   const semAcento = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const chave = (e, c) => semAcento([e.n, c, e.el, tipoDe(e.k).n].join(' '));
-
-  function rapido(f) {
-    return `<div class="rap2">
-      <div class="qtd2">
-        <button data-q="-1" aria-label="Diminuir quantidade">−</button>
-        <input type="text" autocomplete="off" data-num id="qtd" value="${qtd}" min="1" aria-label="Quantidade">
-        <button data-q="1" aria-label="Aumentar quantidade">+</button>
-      </div>
-      <button class="btn d" data-a="dano">Dano</button>
-      <button class="btn c" data-a="cura">Cura</button>
-      ${f.besta?`<button class="btn m" data-a="usar-besta">− Uso</button>
-      <button class="btn r" data-a="repor-besta">＋ Uso</button>`:`<button class="btn m" data-a="gasta">− PM</button>
-      <button class="btn r" data-a="recupera">＋ PM</button>`}
-    </div>`;
-  }
 
   function campoRodadas(f, h, pode, surto = false) {
     if(h?.id==='asas-demoniacas')return '<small>1 minuto · 10 rodadas fixas</small>';
@@ -731,13 +716,9 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const desafios=pode?duelosVisiveis(itensCena):'';
     const corpo = topo + desafios + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : morte(f, pode) + concLinha(f, pode) + (menu ? botaoLamina(f,pode)+habLinha(f, pode)+rapidaLinha(f, pode) : '') + salvas(f, pode));
     // A confirmação da conta não deve interromper um toque nem fechar o teclado.
-    const fixo = menu && pode && !!f.besta===!!el.querySelector('[data-a=usar-besta]') && el.querySelector('.rap2');
-    if (fixo && corpo === ultimoCorpo) return;
+    if (menu && pode && corpo === ultimoCorpo && el.querySelector('.bls')) return;
     ultimoCorpo = corpo;
-    if (fixo) {
-      while (fixo.previousSibling) fixo.previousSibling.remove();
-      fixo.insertAdjacentHTML('beforebegin', corpo);
-    } else { el.innerHTML = corpo + (pode ? rapido(f) : '') + (menu || so ? '' : avancado(f, pode)); if (!menu) ordena(f); }
+    el.innerHTML = corpo + (menu || so ? '' : avancado(f, pode)); if (!menu) ordena(f);
   }
 
   el.addEventListener('toggle', e => {
@@ -770,37 +751,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       },acao.texto);
     } catch(e){return OBR.notification.show(e.message,'WARNING');}
   }
-  function quantidade(v) {
-    qtd = Math.max(1, Math.round(num(v, 1)));
-    const campo = el.querySelector('#qtd');
-    if (campo) campo.value = qtd;
-  }
-  let repeticao, pressionado;
-  function parar() {
-    clearTimeout(repeticao);
-    pressionado = null;
-  }
-  el.addEventListener('pointerdown', e => {
-    const b = e.target.closest('[data-q]');
-    if (!b || !e.isPrimary || e.button !== 0) return;
-    parar();
-    pressionado = b;
-    b.setPointerCapture(e.pointerId);
-    const passo = () => quantidade(qtd + Number(b.dataset.q));
-    passo();
-    repeticao = setTimeout(function repetir() {
-      if (!b.isConnected || pressionado !== b) return parar();
-      passo();
-      repeticao = setTimeout(repetir, 105);
-    }, 390);
-  });
-  for (const ev of ['pointerup','pointercancel','lostpointercapture'])
-    el.addEventListener(ev, e => { if (e.target === pressionado) parar(); });
-  window.addEventListener('blur', parar);
-  document.addEventListener('visibilitychange', parar);
   el.addEventListener('input', e => {
     if (e.target.hasAttribute('data-rapb')) { const ws = semAcento(e.target.value.trim()).split(/\s+/); for (const c of el.querySelectorAll('.rapa button')) c.hidden = !ws.every(w => c.dataset.busca.includes(w)); }
-    if (e.target.id === 'qtd') qtd = Math.max(1, Math.round(num(e.target.value, 1)));
   });
   el.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
@@ -830,8 +782,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const id = b.dataset.efpx; mudaPrefs(favs().filter(k => k !== 'p:' + id), presets().filter(p => p.id !== id)); return desenha();
     }
     if (b.dataset.efp) return usaCriado(normaliza(presets().find(x => x.id === b.dataset.efp)));
-    const n = Math.max(1, num(qtd, 1)), f0 = item && fichaDe(item);
-    if (b.dataset.q) { if (!e.detail) quantidade(qtd + Number(b.dataset.q)); return; }
+    const f0 = item && fichaDe(item);
     const a = b.dataset.a;
     if(a==='mods'&&podeEditar(item,f0,papel,eu))return janela({id:MODAL,url:pagina('painel.html?av='+encodeURIComponent(tokId)+'&sec=mods'),width:420,height:620});
     if(a==='rapida'&&podeEditar(item,f0,papel,eu))return janela({id:MODAL,url:pagina('painel.html?av='+encodeURIComponent(tokId)+'&sec=rap'),width:420,height:620});
@@ -874,20 +825,6 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (a === 'avancado') return janela({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId)), width: 420, height: 620 });
     if (a === 'fechar') return OBR.modal.close(MODAL);
     if (a === 'appf') return janela({ id: ID + '/app', url: pagina('app.html?tok=' + encodeURIComponent(tokId)), width: 440, height: 640 });
-    if (a === 'dano') return salva(f => dano(f, n), `−${n} PV (dano)`, a);
-    if (a === 'cura') return salva(f => cura(f, n), `+${n} PV (cura)`, a);
-    if(f0.besta&&(a==='usar-besta'||a==='repor-besta')){
-      const id=f0.besta.id,delta=a==='usar-besta'?-n:n;
-      return salva(f=>{
-        const recurso=f.rec?.find(x=>x.id==='besta');
-        if(f.besta?.id!==id||!recurso)return;
-        const v=Math.min(recurso.m,Math.max(0,recurso.v+delta));
-        if(v===recurso.v)return;
-        return {rec:f.rec.map(x=>x===recurso?{...x,v}:x)};
-      },(delta<0?'Gastar':'Recuperar')+' usos da besta');
-    }
-    if (a === 'gasta') return salva(f => gasta(f, n), `−${n} PM`, a);
-    if (a === 'recupera') return salva(f => recupera(f, n), `+${n} PM`, a);
     if(b.dataset.mt&&!veMorte(f0,papel,sala))return;
     if (b.dataset.mt) { const [k, i] = b.dataset.mt.split(':'); return salva(f => { const m = { ...MORTE_PADRAO(), ...(f.morte || {}) }; m[k] = m[k] === +i + 1 ? +i : +i + 1; return { morte: m }; }, `Contra a morte: ${k === 's' ? 'sucessos' : 'falhas'}`); }
     if (a === 'concok') return fimConc(true);
@@ -1053,7 +990,6 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       t.value=String(q*1.5);
       return voo(f=>({alturaQ:q,vooAtivo:!(f.asasR>0)&&!!(q||altura(f)||f.vooAtivo)}),'Altitude · '+metrosVoo(q));
     }
-    if (t.id === 'qtd') return quantidade(t.value);
     if (t.dataset.efrod != null) { const v = Math.max(0, Math.round(num(t.value))); return salva(() => ({ efxR: v }), 'Rodadas do efeito = ' + v); }
     if (t.dataset.dur) return mudaDuracao(t.dataset.dur, t.value);
     if (t.dataset.hcfg) { const k = t.dataset.hcfg, v = k === 'perf' ? Math.max(1, Math.round(num(t.value, 1))) : +t.value; return salva(f => { const g = { ...f, habCfg: { ...(f.habCfg || {}), [k]: v } }; return { habCfg: g.habCfg, rec: sincHab(g) || g.rec }; }, k === 'dv' ? 'Divindade: ' + DIVINDADES[v][0] : k === 'kata' ? 'Kata: ' + KATAS[v][0] : 'Segredo Perfumado ×' + v); }
@@ -1112,7 +1048,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         return assinaturas.get(n);
       };
       let pendente = false;
-      const editando = () => { const ae = document.activeElement; return ae && el.contains(ae) && ae.matches('input:not([type=checkbox]):not([type=color]), textarea, select, .efp input, .efp button') && ae.id !== 'qtd'; };
+      const editando = () => { const ae = document.activeElement; return ae && el.contains(ae) && ae.matches('input:not([type=checkbox]):not([type=color]), textarea, select, .efp input, .efp button'); };
       el.addEventListener('focusout', () => setTimeout(() => { if (pendente && !editando()) { pendente = false; desenha(); } }, 0));
       OBR.scene.items.onChange(itens => {
         const anterior=naPoeira(item,dpi,mapa), desafios=duelosVisiveis(itensCena);
@@ -1124,13 +1060,11 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         const antes = item;
         item = novo;
         if(antes?.metadata[META]?.besta?.id!==novo?.metadata[META]?.besta?.id){
-          pendente=false;qtd=1;desenha();return;
+          pendente=false;desenha();return;
         }
         if (editando()) { pendente = true; return; }
         if (!mudouDuelo && !pendente && anterior===naPoeira(novo,dpi,mapa) && atualizarVitais(antes, novo)) return;
-        const ae = document.activeElement, qf = ae && ae.id === 'qtd' && el.contains(ae);
         desenha();
-        if (qf && !menu) { const x = el.querySelector('#qtd'); if (x) x.focus(); }
       });
       await carrega(escolheId ? await escolheId() : ((await OBR.player.getSelection()) || [])[0]);
     },

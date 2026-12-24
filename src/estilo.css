@@ -177,14 +177,6 @@ body:not(.embed) .bl:is(.pv, .pm) .vv { grid-template-columns: auto 42px; }
 body:not(.embed) .bl:is(.pv, .pm) .vv input:first-child { width: 84px; min-height: 36px; font-size: 32px; line-height: 36px; }
 body:not(.embed) .bl:is(.pv, .pm) .vv input:last-child { font-size: 14px; }
 
-.rap2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-bottom:6px; }
-.rap2 .btn, .qtd2 button { min-height:44px; touch-action:manipulation; user-select:none; -webkit-touch-callout:none; }
-.rap2 .btn { padding:2px 4px; font-size:13.5px; border-radius:12px; }
-.qtd2 { grid-column:1/-1; display:grid; grid-template-columns:1fr 1.2fr 1fr; border:1px solid var(--borda); border-radius:12px; background:var(--campo); overflow:hidden; }
-.qtd2 input { width:100%; text-align:center; font:600 22px var(--tit); color:var(--texto); background:none; border:0; min-width:0; padding:0; appearance:textfield; }
-.qtd2 input::-webkit-inner-spin-button, .qtd2 input::-webkit-outer-spin-button { appearance:none; margin:0; }
-.qtd2 button { border:0; background:var(--btn); color:var(--ouro); padding:0; font-size:26px; line-height:1; touch-action:none; }
-.qtd2 button:active { color:#fff; background:var(--carm); }
 
 .pe { display: flex; justify-content: flex-end; }
 .cfgb { width: 34px; height: 34px; padding: 7px; border-radius: 50%; border: 1px solid var(--borda); background: var(--card1); color: var(--ouro); }

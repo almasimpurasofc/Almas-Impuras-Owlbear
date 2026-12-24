@@ -298,7 +298,7 @@ servidor.listen(0, async () => {
         if(barra)window.framesPV.add(barra.uniforms.find(u=>u.name==='nivel').value.x);
       });
     });
-    const alteraPV=acao=>painelToque.locator('[data-a='+acao+']').tap({timeout:3000});
+    const alteraPV=async acao=>{await painelToque.locator(hp).tap({timeout:3000});await p.keyboard.type(acao==='dano'?'-1':'+1');await p.keyboard.press('Enter');};
     await alteraPV('dano');
     await espera(220);
     confere('dano mantém trecho perdido e número flutuante no toque',await p.evaluate(()=>{
@@ -314,13 +314,11 @@ servidor.listen(0, async () => {
     }));
     const contagem=await p.evaluate(()=>window.framesPV.size);
     confere('arcos compactos e mais quadros no toque',contagem>=8&&await p.evaluate(()=>window.__obr.locais.filter(i=>/^t1:.*:f$/.test(i.id)).every(i=>i.type==='EFFECT'&&i.uniforms.length===4)),contagem+' quadros distintos');
-    await painelToque.locator('[data-a=recupera]').evaluate(b=>{for(let i=0;i<4;i++)b.click();});
-    await espera(200);
-    const rajada=await ficha(p,'t1');
-    confere('toques de mana no mesmo ciclo mantêm quatro entradas no histórico',rajada.pm===4&&rajada.hist.slice(0,4).every(h=>h.txt==='+1 PM'));
-    await painelToque.locator('[data-a=gasta]').evaluate(b=>{for(let i=0;i<4;i++)b.click();});
-    await espera(200);
-    confere('consumo rápido de mana volta a zero',(await ficha(p,'t1')).pm===0);
+    confere('sem quantidade, Dano, Cura e PM soltos (0.39.0)',await painelToque.locator('[data-a=dano],[data-a=cura],[data-a=gasta],[data-a=recupera],[data-q],#qtd').count()===0);
+    await edicao('[data-k=pm]','+4');await espera(200);
+    confere('mana sobe pelo próprio número',(await ficha(p,'t1')).pm===4&&(await ficha(p,'t1')).hist[0].txt==='PM +4');
+    await edicao('[data-k=pm]','-9');await espera(200);
+    confere('gasto não passa de zero',(await ficha(p,'t1')).pm===0);
     for(const a of ['cura','dano','dano','cura','cura'])await alteraPV(a);
     await espera(2100);
     confere('dano e cura rápidos preservam os campos e o saldo nos dois painéis',await p.evaluate(()=>{
@@ -374,22 +372,13 @@ servidor.listen(0, async () => {
     await emite(p,'itens');await espera(1200);
     confere('mesa atualiza ficha',nuvem.fichas.xyz.f.pv==='25');
     const toque = p.frameLocator('#menu');
-    const mais = toque.locator('[data-q="1"]'), menos = toque.locator('[data-q="-1"]');
-    const tam = await mais.boundingBox();
-    confere('quantidade com alvo de toque de pelo menos 44 px',tam.width>=44 && tam.height>=44);
-    await mais.tap(); await mais.tap(); await menos.tap();
-    confere('toques simples alteram uma unidade',await toque.locator('#qtd').inputValue()==='2');
     await toque.locator('[data-ca="1"]').tap();
     await espera(520);
-    for (let i=0;i<4;i++) await toque.locator('[data-a=gasta]').tap();
+    for (let i=0;i<4;i++) { await toque.locator('[data-k=pm]').tap(); await p.keyboard.type('-4'); await p.keyboard.press('Enter'); }
     await espera(1800);
     const final = await ficha(p,'t1');
     confere('CA e quatro gastos até zero durante resposta lenta',final.pm===0 && final.ca===19 &&
       nuvem.fichas.xyz.f.pm==='0' && nuvem.fichas.xyz.f.ca==='19',JSON.stringify([final.pm,final.ca,nuvem.fichas.xyz.f]));
-    await mais.hover(); await p.mouse.down(); await espera(740); await p.mouse.up();
-    const total = await toque.locator('#qtd').inputValue();
-    await espera(280);
-    confere('segurar repete e soltar interrompe',+total>3 && await toque.locator('#qtd').inputValue()===total);
     await p.close();
     p = await pagina('/teste/mesa.html');
     const barras = await p.evaluate(() => window.__obr.locais.filter(i => /^t1:(pv|pm):f$/.test(i.id)).length);
@@ -1040,8 +1029,8 @@ servidor.listen(0, async () => {
     await p.evaluate(f=>window.__obr.itens[0].metadata['br.almasimpuras/ficha']=f,orig);
     await emite(p,'itens');await espera(500);
     const m = p.frameLocator('#menu');
-    await m.locator('[data-a=dano]').click(); await espera(400);
-    confere('dano tira 1 do PV temporário primeiro', (await ficha(p, 't1')).pvt === 9);
+    await m.locator('input[data-k=pvt]').click(); await p.keyboard.type('-1'); await p.keyboard.press('Enter'); await espera(400);
+    confere('PV temporário muda pelo próprio número', (await ficha(p, 't1')).pvt === 9);
     /* 3. digitar com a cena mudando (bug 0.7.0) */
     await p.evaluate(() => { window.__mexe = setInterval(() => { const E = window.__obr, i = E.itens.find(x => x.id === 't2'); i.position.x += 1; (E.ouv.itens || []).forEach(f => f(JSON.parse(JSON.stringify(E.itens)))); }, 150); });
     await m.locator('input[data-k=pv]').click(); await p.keyboard.press('Control+A'); await p.keyboard.type('12', { delay: 250 }); await p.keyboard.press('Enter'); await espera(400);
