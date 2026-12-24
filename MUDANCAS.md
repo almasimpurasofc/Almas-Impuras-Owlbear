@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.41.0 · Efeito criado é de cada personagem · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (na branch, falta o OK do dono para o `main`)
+## 0.41.0 · Efeito criado é de cada personagem · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada com o OK do dono)
 
 - Pedido do dono: o ✕ cobria a ★ nos cartões dos efeitos criados. Agora o cartão ocupa a linha inteira, com ★ e ✕ lado a lado (44 px cada), e o texto não passa por baixo deles (`.efc:has(.efx-apaga)` em `src/estilo.css`).
 - Pedido do dono: um efeito criado na extensão aparece só no personagem para o qual foi feito. Cada um guarda `de: {f ficha do app, t token, n nome}` (`donoDe` e `ehDele` em `src/criados.js`): com ficha do app, acompanha a ficha em qualquer token; sem ela, vale o token ou outro sem ficha com o mesmo nome. Token que ganha ficha depois leva os efeitos junto (`adota` em `src/painel.js`). Continuam guardados na conta (campo `owlbear`).
