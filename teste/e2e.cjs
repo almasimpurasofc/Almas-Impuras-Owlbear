@@ -1087,7 +1087,7 @@ servidor.listen(0, async () => {
     const secoes=janela.locator('details[data-sec]');
     await secoes.first().waitFor({timeout:3000});
     const ordem=await secoes.evaluateAll(ds=>ds.map(d=>d.dataset.sec));
-    confere('ordem do painel avançado do token',ordem.join() === 'rec,efx,hab,cond,voo,mana,bib,mods,app,perm,hist',ordem.join(' '));
+    confere('ordem do painel avançado do token',ordem.join() === 'rec,efx,hab,cond,voo,mana,bib,rap,mods,app,perm,hist',ordem.join(' '));
     // 0.21.1: no PC a barra de atalhos anda com a roda do mouse, as setas e o arraste
     const nav=janela.locator('.atalhos');
     await nav.hover(); await p.mouse.wheel(0,240); await espera(250);
