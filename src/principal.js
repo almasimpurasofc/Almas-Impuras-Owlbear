@@ -11,7 +11,7 @@ import { AURA_PADRAO } from './aura.js';
 import { reverDuelos } from './duelos.js';
 import { contaRodada } from './iniciativa.js';
 import { FERR_AREA, modoArea, ESCOLHA, escolha, apagaArea, itensArea } from './ferramenta-areas.js';
-import { ELEMENTOS } from './comum.js';
+import { ELEMENTOS, runa } from './comum.js';
 
 const $ = s => document.querySelector(s);
 let aba = 'pers', papel = 'PLAYER', eu = '', painel = null, escolhido = null;
@@ -179,7 +179,7 @@ async function magias(itens) {
   const nomes=new Map([[eu,'você'],...jogadores.map(p=>[p.id,p.name])]);
   const conhecidas=new Set((fp?.app.mag||[]).map(n=>nrm(nomeAtual(n))));
   const doPers=catalogo.filter((m,i)=>conhecidas.has(nomesCatalogo[i]));
-  const botao = m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i></i><b>${esc(m.n)}</b><small>${m.f?rotuloForma(m.f,m.t):esc(m.d)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`;
+  const botao = m => `<button data-mg="${esc(m.n)}" class="${e && e.n === m.n ? 'on' : ''}" style="--c:${corEl(m.el)}${m.el2 ? ';--c2:' + corEl(m.el2) : ''}"><i aria-hidden="true">${runa(m.el)}</i><b>${esc(m.n)}</b><small>${m.f?rotuloForma(m.f,m.t):esc(m.d)}${m.al ? ' · alcance ' + metros(m.al) : ''}</small></button>`;
   const grupo = f => porForma.get(f.id).map(botao).join('');
   box.innerHTML = `<p class="nt">Escolha a magia, toque no conjurador e indique os alvos ou a área. Confira o gasto de PM antes de confirmar.</p>
     ${doPers.length ? `<h3>De ${esc(fp.app.n)}</h3><p class="nt dica">Magias que o personagem conhece (ficha do app).</p><div class="mgs">${doPers.map(botao).join('')}</div>` : ''}

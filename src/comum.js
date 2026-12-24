@@ -11,7 +11,7 @@ export const VINC = ID + '/vinc';     // metadata da cena: [{id, tipo, de, para,
 export const AREAS = ID + '/areas';  // metadata da cena: áreas de magia (ver areas.js)
 export const AVISO = ID + '/aviso';   // canal de mensagens: {tok, txt, cor}
 export const TAG = ID + '/barra';
-export const VERSAO = '0.35.1';
+export const VERSAO = '0.36.0';
 /* Magias renomeadas no livro (0.19.0). Fichas, efeitos e eventos de versões antigas ainda trazem o nome antigo. */
 export const NOMES_ANTIGOS = { ['Kiai'.toUpperCase()]: 'Kiai', 'Palma de Thenebris': 'Palma de Thenebris I', 'Redirecionar Ataque': 'Redirecionar Ataque I', 'Fissura': 'Fissura I', 'Flechas Rúnicas': 'Munições Rúnicas', 'Passo Nebuloso Básico': 'Passo Nebuloso' };
 /* Fissura I e II (livro de 18/12) usam a mesma poeira e o mesmo terreno difícil; 'Fissura' é o nome de efeitos antigos */
@@ -26,6 +26,9 @@ export const ELEMENTOS = [
   ['Fogo', '#e8622c'], ['Água', '#3a8fe0'], ['Terra', '#a8874a'], ['Ar', '#8fd6d0'],
   ['Eletricidade', '#8a6cff'], ['Luz', '#f4d77a'], ['Trevas', '#6a3fa0'], ['Criação', '#d77ae0']
 ];
+/* letra da runa do elemento na fonte do livro ("Almas Impuras Simbolos"); sem elemento = '' (aparece um ponto de luz) */
+const RUNAS = { Fogo: 'F', 'Água': 'A', Terra: 'T', Ar: 'R', Eletricidade: 'E', Luz: 'L', Trevas: 'S', 'Criação': 'C' };
+export const runa = el => RUNAS[el] || '';
 
 /* ---------- ficha guardada no token ---------- */
 export const FICHA_PADRAO = () => ({
@@ -81,18 +84,19 @@ export function visao(item, ficha, papel, sala) {
 export const podeEditar = (item, ficha, papel, eu) =>
   papel === 'GM' || (ficha && ficha.jog && ficha.jog.includes(eu)) || (item && item.createdUserId === eu);
 
-/* altura do menu do token (o Owlbear pede um número fixo): blocos em 2 colunas de 63 px,
+/* altura do menu do token (o Owlbear pede um número fixo): orbes e blocos em 2 colunas,
    cabeçalho e ações rápidas; medida na mesa de teste */
 /* salvaguardas contra a morte aparecem com 0 PV ou a condição Morrendo */
 export const naMorte = f => !!f && ((f.pvm > 0 && !f.semPv && (Number(f.pv) || 0) <= 0) || (f.cond || []).some(c => c.id === 'morrendo'));
 export function alturaMenu(f, pode, so, nh = 0) {
+  /* medido na 0.36.0 em 240 px, com mouse e com toque: orbes 88 + linhas de blocos de 54 (+6) */
   if (!f) return 200;
-  if (so) return 170 + ((f.cond || []).some(c => !c.s) ? 38 : 0);
-  const nCond=f.cond?.length||0;
-  const faixa=pode||nCond?42+40*Math.max(0,Math.ceil((nCond+(pode?4:2))/6)-1):0;   // ícones de 34 px (0.20.0)
+  if (so) return 184 + ((f.cond || []).some(c => !c.s) ? 38 : 0);
+  const nCond = f.cond?.length || 0;
+  const faixa = 42 + 40 * Math.max(0, Math.ceil((nCond + (pode ? 4 : 2)) / 6) - 1);   // ícones de 34 px (0.20.0)
   const linhas = Math.ceil((4 + (f.rec || []).filter(r => !r.hab).length + (f.cont || []).length + 1) / 2);
-  const rols = (pode && (f.app?.tot||f.baseManual||f.temporarios?.length) ? 42 : 0) + (pode && nh ? 6 + 48 * Math.ceil(nh / 2) : 0);   // salvaguardas e habilidades
-  return Math.max(170, Math.min(640, 124 + (pode ? 77 : 0) + faixa + linhas * 63 - (pode ? 0 : 75) + (naMorte(f) && !so ? 44 : 0) + (f.conc && !so ? 42 : 0) + rols + (pode && dancaAtiva(f) ? 50 : 0)));
+  const rols = (pode && (f.app?.tot || f.baseManual || f.temporarios?.length) ? 42 : 0) + (pode && nh ? 6 + 45 * Math.ceil(nh / 2) : 0);   // salvaguardas e habilidades
+  return Math.max(170, Math.min(660, (pode ? 230 : 78) + faixa + linhas * 60 + (naMorte(f) ? 68 : 0) + (f.conc ? (pode ? 68 : 36) : 0) + rols + (pode && dancaAtiva(f) ? 50 : 0)));
 }
 
 /* ---------- ajustes de cada pessoa ---------- */

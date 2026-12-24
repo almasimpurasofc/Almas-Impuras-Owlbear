@@ -46,13 +46,19 @@ const bloco = (n, v, cls = '') => `<div class="fv-b ${cls}"><small>${esc(n)}</sm
 const sec = (t, corpo) => corpo ? `<section class="fv-s"><h3>${esc(t)}</h3>${corpo}</section>` : '';
 const lista = l => l.length ? `<ul class="fv-l">${l.join('')}</ul>` : '';
 
+/* orbes de vida e mana, CA e iniciativa: ficam no alto em todas as abas */
+function numerosTopo(item, f) {
+  const t = totais(f), so = visao(item, f, papel, sala), pode = papel === 'GM' || podeEditar(item, f, papel, eu);
+  const numeros = pode || so === 'tudo';
+  const pct = (v, m) => m > 0 ? Math.max(0, Math.min(100, Math.round(v / m * 100))) : 0;
+  const orbe = (cls, n, v, m, extra) => `<div class="fv-o ${cls}" style="--n:${pct(v, m)}%" role="img" aria-label="${n}: ${numeros ? v + ' de ' + m : pct(v, m) + '%'}"><i></i><span>${numeros ? `<b>${v}</b><small>de ${m} ${cls.toUpperCase()}</small>` : `<b>${m ? pct(v, m) + '%' : '—'}</b><small>${n}</small>`}</span>${extra ? `<em title="PV temporários">+${extra}</em>` : ''}</div>`;
+  const vazio = '<div class="fv-o pm"><i></i><span><b>—</b><small>Mana</small></span></div>', mini = (n, v) => `<div><b>${v}</b><small>${n}</small></div>`;
+  return `<div class="fv-num">${orbe('pv', 'Vida', f.pv, f.pvm, numeros && f.pvt)}<div class="fv-n">${mini('CA', veCa(item, f, papel, sala, eu) ? f.ca : '?')}${mini('Inic.', sinal(t.ini))}</div>${vePm(item, f, papel, sala, eu) ? orbe('pm', 'Mana', f.pm, f.pmm) : vazio}</div>`;
+}
 function resumo(item, f, x) {
   const t = totais(f), a = f.app || {}, so = visao(item, f, papel, sala), pode = papel === 'GM' || podeEditar(item, f, papel, eu);
-  const numeros = pode || so === 'tudo';
-  const vida = numeros ? `${f.pv}/${f.pvm}${f.pvt ? ` <i>+${f.pvt}</i>` : ''}` : f.pvm ? Math.round(f.pv / f.pvm * 100) + '%' : '—';
-  const mana = vePm(item, f, papel, sala, eu) ? (numeros ? `${f.pm}/${f.pmm}` : f.pmm ? Math.round(f.pm / f.pmm * 100) + '%' : '—') : '—';
-  let h = `<div class="fv-g4">${bloco('Vida', vida, 'pv')}${bloco('Mana', mana, 'pm')}${bloco('CA', veCa(item, f, papel, sala, eu) ? f.ca : '?')}${bloco('Iniciativa', sinal(t.ini))}</div>`;
-  if (!pode && so !== 'tudo') return h + '<p class="nt">O mestre mostra só parte deste personagem.</p>';
+  let h = '';
+  if (!pode && so !== 'tudo') return '<p class="nt">O mestre mostra só parte deste personagem.</p>';
   const atr = Object.entries(ATRIBUTOS).map(([k, n]) => {
     const v = t.atr[k]; return bloco(n.slice(0, 3).toUpperCase(), v == null ? sinal(t.md[k] || 0) : `${v} <i>${sinal(md(v))}</i>`);
   }).join('');
@@ -127,12 +133,12 @@ function desenha() {
   /* retrato: foto da conta, senão a imagem do token (token animado é vídeo WebM: vai num <video>) */
   const url = x?.foto || item.image?.url || '';
   const video = !x?.foto && (/^video\//.test(item.image?.mime || '') || /\.(webm|mp4|mov)(\?|#|$)/i.test(url));
-  const foto = !url ? '' : video ? `<video src="${esc(url)}" autoplay loop muted playsinline></video>` : `<img src="${esc(url)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('img'),{src:'./icone.svg'}))">`;
+  const foto = !url ? '' : video ? `<video class="frente" src="${esc(url)}" autoplay loop muted playsinline></video>` : `<img class="fundo" src="${esc(url)}" alt="" onerror="this.remove()"><img class="frente" src="${esc(url)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('img'),{src:'./icone.svg',className:'frente'}))">`;
   const nome = a.n && a.n !== 'Personagem sem nome' ? a.n : item.name || a.n || 'Personagem';
   const sub = [a.cls, a.raca, a.orig].filter(Boolean).join(' · ');
   const corpo = aba === 'per' ? abaPericias(f) : aba === 'mag' ? abaMagias(f) : aba === 'eq' ? abaItens(x) : aba === 'txt' ? abaTextos(x) : resumo(item, f, x);
   const velha = box.querySelector('.fv-foto');   // o vídeo não recomeça a cada mudança do token
-  box.innerHTML = `<header class="fv-cab">${foto ? `<div class="fv-foto" data-u="${esc(url)}">${foto}</div>` : ''}<div><h1>${esc(nome)}</h1><small>${esc(sub || 'Sem ficha do app vinculada')}</small></div>${fichas}</header>
+  box.innerHTML = `<header class="fv-cab${foto ? '' : ' sem'}">${foto ? `<div class="fv-foto${x?.foto ? ' cheia' : ''}" data-u="${esc(url)}">${foto}</div>` : ''}<div class="fv-nome"><h1>${esc(nome)}</h1><small>${esc(sub || 'Sem ficha do app vinculada')}</small></div>${numerosTopo(item, f)}</header>${fichas}
     <nav class="abas">${ABAS.map(([k, n]) => `<button data-fv-aba="${k}" class="${aba === k ? 'on' : ''}">${n}</button>`).join('')}</nav>
     <main class="fv">${corpo}${x || (a.fid && conta() && a.uid === conta()?.uid) ? `<p class="nt fv-pe">Ficha da conta${x?.atualizado ? ' · ' + new Date(x.atualizado).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''} <button class="btn o" data-fv-puxa>Atualizar</button></p>` : ''}</main>`;
   const nova = box.querySelector('.fv-foto');

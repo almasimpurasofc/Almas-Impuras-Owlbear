@@ -4,6 +4,15 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.36.0 · Interface no visual do aplicativo · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (aguardando aprovação do dono)
+
+- Pedido do dono: aprimorar o visual da interface da extensão tendo como base o novo visual do APP (tema Retrato). Só a interface: tokens, barras no mapa, auras, magias e efeitos não mudaram, nem mecânicas, textos, ids ou ordem.
+- `src/estilo.css`: variáveis novas no `:root` (`--card1`, `--campo`, `--linha`, `--carm`, `--marfim`, `--tit`). Fundo quase preto, títulos Cinzel em marfim, ouro nos números, carmesim na ação principal, pílula marfim no escolhido. Cópias das fontes do app: `Cinzel-Bold` e `AlmasImpuras-Simbolos` (OFL em `public/fontes/licencas`).
+- Orbes de vida e mana (menu do token, aba Personagem e janela Ficha): só CSS. São os blocos `.bl.pv`/`.bl.pm` de sempre; o líquido é a barrinha `.mi` girada. Nada se move sozinho (desempenho no tablet).
+- Magias e efeitos: brilho e runa do elemento (`runa(el)` em `comum.js`); sem elemento, ponto de luz. Abas principais em cápsula com ícones (`.nave`).
+- Janela Ficha: retrato no alto, orbes, CA e iniciativa visíveis em todas as abas (`numerosTopo`). Vida e mana saíram do Resumo porque estão no alto.
+- `alturaMenu` medida de novo (240 px, mouse e toque). De quebra: o menu de quem só vê o personagem cortava uns 30 px, e o de Concentração e morte também.
+
 ## 0.35.1 · Barras paradas sem relógio · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada com a autorização do dono)
 
 - Pedido do dono: desempenho no Redmi Pad 2, sem mudar o visual. O programa das barras declarava `uniform float time` mesmo sem pulsar, o que pede desenho contínuo. `BARRA_PARADA_SKSL` é o mesmo programa sem o relógio (32 variações comparadas em Skia: diferença zero). A pulsação abaixo da metade continua igual.

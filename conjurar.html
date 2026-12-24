@@ -1,27 +1,29 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conjurar</title>
-<style>
+<link rel="stylesheet" href="./fontes.css"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:transparent;color:#fff1de;font:13px system-ui}
-main{padding:9px;background:linear-gradient(145deg,#471325,#170811);border:1px solid #c99751;border-radius:14px}
-strong{color:#ffda93;font:600 16px Georgia;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-p{margin:5px 0;min-height:36px;max-height:48px;overflow:auto}
+:root{--linha:#ffffff2b;--ouro:#e9c27a;--tit:'Cinzel','Marcellus',serif}
+body{margin:0;background:transparent;color:#f3e6d6;font:500 12.5px/1.4 Montserrat,system-ui,sans-serif}
+main{padding:9px;background:linear-gradient(180deg,#26121a,#0f0709 70%);border:1px solid #d6a95a;border-radius:16px}
+strong{color:#f8ecdd;font:600 16px/20px var(--tit);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+p{margin:5px 0;min-height:36px;max-height:48px;overflow:auto;color:#dfcdbf}
 div{display:flex;gap:5px}
-button{flex:1;min-width:0;border:1px solid #a87c48;background:#2a0a14;border-radius:9px;color:inherit;min-height:38px;font-size:13px;padding:3px}
-.primary{background:linear-gradient(#ffe1a4,#d19b43);color:#271017;font-weight:bold}
-button:disabled{opacity:.48}
-select,input{width:100%;height:34px;background:#2a0a14;color:#ffdf94;border:1px solid #916535;border-radius:7px;margin:0 0 6px;padding:4px;font:13px system-ui}
-#gear{flex:0 0 37px;color:#ffda93;display:grid;place-items:center}
+button{flex:1;min-width:0;border:1px solid var(--linha);background:#2a1419;border-radius:12px;color:inherit;min-height:38px;font:600 12.5px/1.1 Montserrat,system-ui,sans-serif;padding:3px;cursor:pointer}
+.primary{background:linear-gradient(#c2203a,#8a0f24);border-color:transparent;color:#fff;box-shadow:inset 0 1px #ff9aa844}
+button:disabled{opacity:.48;cursor:default}
+select,input{width:100%;height:34px;background:#120a0d;color:#f3e6d6;border:1px solid var(--linha);border-radius:10px;margin:0 0 6px;padding:4px 8px;font:500 12.5px Montserrat,system-ui,sans-serif}
+#ok{flex-grow:1.3}
+#gear{flex:0 0 38px;color:var(--ouro);display:grid;place-items:center}
 [hidden]{display:none!important}
-label{flex:1;min-width:0;color:#ffd794}
-small{display:block;line-height:15px;min-height:30px;margin:4px 0;color:#f0cfa9}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffdb91}
+label{flex:1;min-width:0;color:#c3aa9c;font-weight:600}
+small{display:block;line-height:15px;min-height:30px;margin:4px 0;color:#c3aa9c}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ouro)}
 #opcoes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:7px 0}
-#opcoes button{min-height:40px;padding:0;font-weight:600;touch-action:manipulation}
-#opcoes button[aria-pressed=true]{background:#ffdc8d;color:#2b0e18;border-color:#fff4bd}
-#resumo{display:block;line-height:1.6}#linha-total{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffda93;font-weight:600;margin:5px 0}
-#total{width:78px;height:40px;margin:0;text-align:center;font-size:17px;font-weight:700}
+#opcoes button{min-height:40px;padding:0;background:none;touch-action:manipulation}
+#opcoes button[aria-pressed=true]{background:#f3e6d6;color:#22090e;border-color:#f3e6d6}
+#resumo{display:block;line-height:1.6}#linha-total{display:flex;align-items:center;justify-content:center;gap:8px;color:#f3e6d6;font-weight:600;margin:5px 0}
+#total{width:78px;height:40px;margin:0;padding:0;text-align:center;color:var(--ouro);font:600 19px var(--tit)}
 #ajuste{display:block;overflow-wrap:anywhere}
-#aviso{display:block;color:#ffb7af;line-height:1.4}
+#aviso{display:block;color:#ff9aa8;line-height:1.4}
 #cm{width:104px;flex:none}#categoria{gap:9px}#stats{margin-top:1px;font-size:11px}#preco{margin-top:9px}#aviso{margin-bottom:5px}</style></head><body><main><strong>Conjurar</strong>
 <section id="mira"><p aria-live="polite">Escolha o conjurador na cena.</p><select aria-label="Escolher criatura"></select>
 <div id="categoria" hidden><select aria-label="Categoria da magia" id="cm">

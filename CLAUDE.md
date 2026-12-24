@@ -3,7 +3,7 @@
 Extensão do Owlbear Rodeo para Almas Impuras RPG. Responder em português. Mesmas regras do dono do APP:
 antes de mudar algo já definido (visual, comportamento, efeitos), perguntar; corrigir bug não é tirar coisas.
 Livro mais atualizado: repositório `almasimpurasofc/Almas-Impuras-Livro` (branch `claude/upbeat-sagan-3n26cz`, `diagramacao/fonte/AIMP_2e.docx`). Usar só regras e nomes do livro.
-Visual: o mesmo do aplicativo (`almasimpurasofc/Almas-Impuras-APP`: carmesim, ouro, Marcellus + Montserrat).
+Visual da interface (0.36.0): o tema Retrato do aplicativo (`almasimpurasofc/Almas-Impuras-APP`, `src/retrato.css`): quase preto, títulos Cinzel em marfim (`--tit`), números em ouro, ação principal carmesim (`--carm`), escolhido = pílula marfim, magias com brilho e runa do elemento (`runa()`), PV e PM em orbes só de CSS (o líquido é `.mi` girado; não animar sozinho). Use as variáveis do `:root` de `src/estilo.css`; `auras.html` e `conjurar.html` têm estilo próprio com as mesmas cores.
 
 ## Estrutura
 - Visibilidade (`vis`, regra da sala): 'tudo' | 'pct' | 'barra' (0.7.1, sem números) | 'nada'.
