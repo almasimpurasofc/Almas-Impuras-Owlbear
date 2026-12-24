@@ -1,3 +1,5 @@
+import { linhasRapida } from './rapida.js';
+import { marcador } from './ponto.js';
 import { ehClasse, programaClasse } from './vfx-classes.js';
 import { continuosSamurai } from './vfx-samurai.js';
 import {observarEspiritos} from './espirito.js';
@@ -814,7 +816,7 @@ async function ajustaMenu(sel, itens) {
     const it = id ? (itens ? itens.find(i => i.id === id) : (await OBR.scene.items.getItems([id]))[0]) : null, f = it && fichaDe(it);
     if (!f) return;
     const pode = podeEditar(it, f, papel, OBR.player.id), v = visao(it, f, papel, sala);
-    await menuPainel(alturaMenu(f, pode, (v === 'pct' || v === 'barra') && !pode, pode ? disponiveis(f).length : 0));
+    await menuPainel(alturaMenu(f, pode, (v === 'pct' || v === 'barra') && !pode, pode ? disponiveis(f).length : 0, pode ? linhasRapida(f) : 0));
   } catch (e) { }
 }
 async function menus() {
@@ -904,6 +906,7 @@ OBR.onReady(async () => {
     if (fim.length) OBR.scene.items.deleteItems(fim.map(i => i.id)).catch(console.warn);
   }, 5000);
   regua({terreno:()=>mapaTerreno,dpi:()=>dpi,blocos:()=>blocosRegua, podeMover:t=>podeEditar(t,fichaDe(t),papel,OBR.player.id)});
+  marcador({papel:()=>papel,dpi:()=>dpi,cfg:()=>C,itens:()=>cenaAtual||[]}).catch(console.warn);
   instalarMira({papel:()=>papel,dpi:()=>dpi});
   ferramentaAreas({ papel: () => papel, dpi: () => dpi, escala: () => escala });
   OBR.scene.onReadyChange(pronta);

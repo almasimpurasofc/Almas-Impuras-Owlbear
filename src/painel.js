@@ -1,3 +1,4 @@
+import { MAX_RAP, itemRapido, rapidaDe, convidaRapida } from './rapida.js';
 import { adotar, bonusDuelo, descricaoPostura, impedido, postura } from './samurai.js';
 import { inconsciente, emFuria } from './automaticos.js';
 import { totais, efeitos, incluir, nivelTotal } from './modificadores.js';
@@ -203,6 +204,23 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const rs = h.id === 'resil' ? `<button class="hb mais" data-hres="1" title="Atingido por um ataque: recupera ${passoResil(f)}">＋${passoResil(f)}</button>` : '';
       return `<span class="hbw"><button class="hb" data-hu="${h.id}" style="--c:${esc(b.cor || h.cor || '#d8b25a')}" ${h.id==='asas-demoniacas'&&f.asasR>0 ? 'data-asas-on="1"' : num(b.v) > 0 ? '' : 'data-vazio="1" disabled'} title="${h.id==='asas-demoniacas'&&f.asasR>0 ? 'Asas ativas: toque para desativar (o uso não volta)' : esc(h.d)}"><span>${h.id==='asas-demoniacas' && f.asasR>0?'Desativar asas · '+num(f.asasR)+' rod.':esc(h.cu || h.b || h.n)}</span><b>${Math.max(0, num(b.m) - num(b.v))}/${num(b.m)} usados</b></button>${rs}</span>`;
     }).join('')}</div>`;
+  }
+
+  /* ---------- barra rápida (rapida.js, 0.37.0): o toque é o mesmo dos cartões da biblioteca ---------- */
+  function rapidaLinha(f, pode) {
+    if (!pode) return '';
+    if (convidaRapida(f)) return '<button class="rap-conv" data-a="rapida">＋ Escolher a barra rápida</button>';
+    const l = rapidaDe(f, presets());
+    return l.length ? `<div class="rapb" role="group" aria-label="Barra rápida">${l.map(x => `<button ${x.attr}="${esc(x.v)}" style="--c:${x.cor}" title="${esc(x.n)}"><i aria-hidden="true">${runa(x.el)}</i><b>${esc(x.n)}</b></button>`).join('')}</div>` : '';
+  }
+  function rapidaSec(f, aprendidas) {
+    const pr = presets(), l = (f.rap || []).slice(0, MAX_RAP).map(k => itemRapido(f, k, pr) || { k, n: 'Efeito que não está neste aparelho', el: '', cor: '#8a7a5a' }), tem = new Set(l.map(x => x.k)), cheia = l.length >= MAX_RAP;
+    /* com ficha do app: o que o personagem tem; sem ela (monstros): a biblioteca do livro. Sempre com os favoritos e os criados */
+    const chaves = [...new Set([...efcDe(f).map(p => 'a:' + p.id), ...favs(), ...pr.map(p => 'p:' + p.id), ...(aprendidas.length ? aprendidas : BIBLIOTECA).map(e => 'n:' + e.n)])];
+    return `<p class="nt">Até ${MAX_RAP} magias, habilidades ou efeitos que aparecem direto no menu do token. O toque faz o mesmo que na lista de Magias.</p>
+      ${l.length ? `<ol class="rapl">${l.map((x, i) => `<li style="--c:${x.cor}"><i aria-hidden="true">${runa(x.el)}</i><span>${esc(x.n)}</span><button data-rapmv="${esc(x.k)}" aria-label="Subir ${esc(x.n)}" ${i ? '' : 'disabled'}>↑</button><button data-raptira="${esc(x.k)}" aria-label="Tirar ${esc(x.n)} da barra rápida">✕</button></li>`).join('')}</ol>` : ''}
+      ${cheia ? '<p class="nt">A barra está cheia. Tire um para trocar.</p>' : `<input class="busca" data-rapb placeholder="Buscar para adicionar" value="">
+      <div class="rapa">${chaves.filter(k => !tem.has(k)).map(k => itemRapido(f, k, pr)).filter(Boolean).map(x => `<button data-rapadd="${esc(x.k)}" data-busca="${esc(semAcento(x.n + ' ' + x.el))}" style="--c:${x.cor}"><i aria-hidden="true">${runa(x.el)}</i><b>${esc(x.n)}</b><u aria-hidden="true">＋</u></button>`).join('')}</div>`}`;
   }
 
   /* ---------- blocos: PV, PM, CA, PV temp., barras e contadores ---------- */
@@ -507,6 +525,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
           : `<p class="nt">${f.app ? 'A ficha do app não tem magias nem habilidades com efeito.' : 'Sem ficha do app vinculada: as magias e habilidades do personagem aparecem aqui depois de vincular (Ficha do app).'} A lista completa fica em Efeitos e Magias.</p>`)
         + `<p class="nt">Instantâneos tocam uma vez para toda a mesa. Contínuos se acumulam nos alvos ou áreas e contam na Próxima rodada se tiverem rodadas. Rodadas dos contínuos (vazio usa a duração da habilidade): <input type="text" autocomplete="off" data-num min="0" data-efrod value="${esc(f.efxR ?? '')}" placeholder="—" style="width:56px">. Só visual: as regras são as do livro.</p>` : ''}`, (f.efx || []).length ? ` <small>${f.efx.length}</small>` : '')}
       ${pode ? sec('bib', 'Efeitos e Magias', biblioteca(f)) : ''}
+      ${pode ? sec('rap', 'Barra rápida', rapidaSec(f, aprendidas), rapidaDe(f, presets()).length ? ` <small>${rapidaDe(f, presets()).length}</small>` : '') : ''}
       ${pode ? sec('mods','Modificadores temporários',painelMod(f,esc)) : ''}
       ${f.app && (f.app.cls || disponiveis(f).length) ? sec('hab', 'Habilidades com usos', habSec(f, pode), habGerais(f).length ? ` <small>${habGerais(f).length}</small>` : '') : ''}
       ${sec('cond', 'Condições', `
@@ -622,10 +641,10 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
 
   /* janela Mais: atalhos fixos no alto, na ordem das ações mais usadas na mesa; abrir uma seção fecha as outras */
   const ATALHOS = [['app0', 'Ficha do app'], ['rec', 'Barras'], ['efx', 'Magias'], ['hab', 'Habilidades'], ['cond', 'Condições'], ['vinc', 'Vínculos'],
-    ['surto', 'Surto'], ...CLASSES.map(c => ['cl-' + c[1], c[3]]), ['voo', 'Voo'], ['mana', 'Mana'], ['bib', 'Efeitos'], ['mods', 'Modificadores'],
+    ['surto', 'Surto'], ...CLASSES.map(c => ['cl-' + c[1], c[3]]), ['voo', 'Voo'], ['mana', 'Mana'], ['bib', 'Efeitos'], ['rap', 'Barra rápida'], ['mods', 'Modificadores'],
     ['app', 'Ficha do app'], ['perm', 'Mestre'], ['hist', 'Histórico']];
   /* ordem pedida pelo autor (0.21.0); Ficha do app vem primeiro enquanto o token não está vinculado */
-  const ORDEM = ['rec', 'efx', 'hab', 'cond', 'vinc', 'surto', ...CLASSES.map(c => 'cl-' + c[1]), 'voo', 'mana', 'bib', 'mods', 'app', 'perm', 'hist'];
+  const ORDEM = ['rec', 'efx', 'hab', 'cond', 'vinc', 'surto', ...CLASSES.map(c => 'cl-' + c[1]), 'voo', 'mana', 'bib', 'rap', 'mods', 'app', 'perm', 'hist'];
   function ordena(f) {
     const ds = [...el.querySelectorAll(':scope > details[data-sec]')];
     const pos = d => d.dataset.sec === 'app' && !f.app ? -1 : (i => i < 0 ? ORDEM.length : i)(ORDEM.indexOf(d.dataset.sec));
@@ -710,7 +729,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     }
     const sec = papel === 'GM' || pode;
     const desafios=pode?duelosVisiveis(itensCena):'';
-    const corpo = topo + desafios + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : morte(f, pode) + concLinha(f, pode) + (menu ? botaoLamina(f,pode)+habLinha(f, pode) : '') + salvas(f, pode));
+    const corpo = topo + desafios + blocos(f, pode, so) + (menu ? faixa(f, pode, sec) : '') + (so ? aviso : morte(f, pode) + concLinha(f, pode) + (menu ? botaoLamina(f,pode)+habLinha(f, pode)+rapidaLinha(f, pode) : '') + salvas(f, pode));
     // A confirmação da conta não deve interromper um toque nem fechar o teclado.
     const fixo = menu && pode && !!f.besta===!!el.querySelector('[data-a=usar-besta]') && el.querySelector('.rap2');
     if (fixo && corpo === ultimoCorpo) return;
@@ -780,6 +799,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   window.addEventListener('blur', parar);
   document.addEventListener('visibilitychange', parar);
   el.addEventListener('input', e => {
+    if (e.target.hasAttribute('data-rapb')) { const ws = semAcento(e.target.value.trim()).split(/\s+/); for (const c of el.querySelectorAll('.rapa button')) c.hidden = !ws.every(w => c.dataset.busca.includes(w)); }
     if (e.target.id === 'qtd') qtd = Math.max(1, Math.round(num(e.target.value, 1)));
   });
   el.addEventListener('click', async e => {
@@ -814,6 +834,19 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (b.dataset.q) { if (!e.detail) quantidade(qtd + Number(b.dataset.q)); return; }
     const a = b.dataset.a;
     if(a==='mods'&&podeEditar(item,f0,papel,eu))return janela({id:MODAL,url:pagina('painel.html?av='+encodeURIComponent(tokId)+'&sec=mods'),width:420,height:620});
+    if(a==='rapida'&&podeEditar(item,f0,papel,eu))return janela({id:MODAL,url:pagina('painel.html?av='+encodeURIComponent(tokId)+'&sec=rap'),width:420,height:620});
+    if((b.dataset.rapadd||b.dataset.raptira||b.dataset.rapmv)&&podeEditar(item,f0,papel,eu)){
+      const {rapadd,raptira,rapmv}=b.dataset;
+      el.querySelector('[data-rapb]')?.blur();   // com o foco na busca, a lista esperaria para se redesenhar
+      return salva(f=>{
+        const l=(f.rap||[]).slice(0,MAX_RAP), i=l.indexOf(rapmv);
+        if(rapadd)return l.includes(rapadd)||l.length>=MAX_RAP?null:{rap:[...l,rapadd]};
+        if(raptira)return {rap:l.filter(k=>k!==raptira)};
+        if(i<1)return;
+        [l[i-1],l[i]]=[l[i],l[i-1]];
+        return {rap:l};
+      },'');
+    }
     if(b.hasAttribute('data-aplicar-rd')&&podeEditar(item,f0,papel,eu)){
       const valor=Number(el.querySelector('[data-fisico]').value);
       if(Number.isSafeInteger(valor)&&valor>0)return salva(g=>dano(g,Math.max(0,valor-(totais(g).v.rd||0))),'Dano físico após RD');

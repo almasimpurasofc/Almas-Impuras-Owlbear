@@ -1,3 +1,4 @@
+import { criaEncontros } from './encontros.js';
 import { pedir } from './mira.js';
 import { BIBLIOTECA } from './efeitos.js';
 /* Popover do botão da extensão: abas Personagem, Ajustes (deste aparelho), Mestre e Sobre. */
@@ -16,12 +17,13 @@ import { ELEMENTOS, runa } from './comum.js';
 const $ = s => document.querySelector(s);
 let aba = 'pers', papel = 'PLAYER', eu = '', painel = null, escolhido = null;
 
+let encontros;
 function abas() {
   document.querySelectorAll('[data-aba]').forEach(b => b.classList.toggle('on', b.dataset.aba === aba));
   document.querySelectorAll('[data-sec-aba]').forEach(s => s.hidden = s.dataset.secAba !== aba);
   $('[data-aba="mestre"]').hidden = papel !== 'GM';
   if (aba === 'ajustes') ajustes();
-  if (aba === 'mestre') mestre();
+  if (aba === 'mestre') { mestre(); (encontros ||= criaEncontros($('#encontros'), { papel: () => papel, eu: () => eu })).abre(); }
   if (aba === 'magias') magias();
 }
 
@@ -268,6 +270,7 @@ OBR.onReady(async () => {
   OBR.player.onChange(async p => {
     if (p.role !== papel) { papel = p.role; abas(); lista(); }
     const s = (p.selection || [])[0];
+    if (aba === 'mestre') encontros?.selecao(p.selection);
     if(aba==='magias'&&JSON.stringify(p.selection||[])!==JSON.stringify(selecaoMagias))magias();
     if (s && s !== escolhido) { escolhido = s; await painel.carrega(s); lista(); }
   });

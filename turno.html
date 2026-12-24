@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel do turno · Almas Impuras</title>
+  <link rel="stylesheet" href="./fontes.css">
+  <link rel="stylesheet" href="./src/estilo.css">
+</head>
+<body class="embed janela-turno">
+  <div id="turno"></div>
+  <script type="module">
+    import OBR from '@owlbear-rodeo/sdk';
+    import { criaTurno } from './src/turno.js';
+    OBR.onReady(() => criaTurno(document.getElementById('turno')));
+  </script>
+</body>
+</html>

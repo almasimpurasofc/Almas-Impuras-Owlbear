@@ -68,12 +68,13 @@ const OBR = {
   contextMenu: { async create(m) { E.menus = E.menus.filter(x => x.id !== m.id); E.menus.push(m); }, async remove(id) { E.menus = E.menus.filter(x => x.id !== id); } },
   notification: { async show(m, t) { E.avisos.push([m, t || 'DEFAULT']); } },
   popover: {
-    async setHeight(id,h){if(id.endsWith('/conjurar'))T.document.querySelector('#miraTeste').height=h;},
+    async setHeight(id,h){if(id.endsWith('/turno')){E.turnoAlto=h;emite('turnoAlto',h);return;}if(id.endsWith('/conjurar'))T.document.querySelector('#miraTeste').height=h;},
     async open(o) {
+    if(o.id.endsWith('/turno')){E.turno=o;emite('turno',o);return;}
     if(!o.id.endsWith('/conjurar'))return;
     const tela=T.document.createElement('iframe');tela.id='miraTeste';tela.src=o.url;tela.width=o.width;tela.height=o.height;
     T.document.body.append(tela);
-  }, async close(id) { if(id.endsWith('/conjurar')) T.document.querySelector('#miraTeste')?.remove(); } },
+  }, async close(id) { if(id.endsWith('/turno')){E.turno=null;emite('turno',null);} if(id.endsWith('/conjurar')) T.document.querySelector('#miraTeste')?.remove(); } },
   modal: { async open(m) { E.modal = m; emite('modal', m); }, async close() { E.modal = null; emite('modal', null); } },
   _ouve: ouve, action: { async setBadgeText() { }, async open() { }, async close() { E.fechou=true; } },
   broadcast: { async sendMessage(c, data, o) { E.msgs.push([c, data]); if(o?.destination!=='REMOTE') emite('msg:' + c, { data, connectionId: 'x' }); }, onMessage: (c, f) => ouve('msg:' + c, f) },
@@ -84,6 +85,7 @@ const OBR = {
   tool: { async remove(id){delete E.ferramentas[id];}, async create(t) { (E.ferramentas ||= {})[t.id] = t; E.ferr = t; }, async createMode(m) { E.modos[m.id] = m; }, async createAction(a) { E.acoesF[a.id] = a; },
     onToolChange: f => ouve('ferr', f), async activateTool(id) { if(E.falhaMira&&id.endsWith('/mapa'))throw Error('Falha de ativação simulada');
       E.ferrAtiva = id; E.modoAtivo=E.ferramentas[id]?.defaultMode; emite('ferr', id); }, async activateMode(t, m) { E.modoAtivo = m; }, async getActiveToolMode(){return undefined;}, async getActiveTool() { return 'x'; } },
+  viewport: { async getWidth(){return 720;}, async getHeight(){return 560;}, async getScale(){return E.zoom||1;}, async inverseTransformPoint(p){return {x:p.x,y:p.y};}, async transformPoint(p){return p;} },
   theme: { async getTheme() { return { mode: 'DARK' }; }, onChange: () => () => { } }
 };
 T.__obrEmite = emite;

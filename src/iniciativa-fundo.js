@@ -2,9 +2,9 @@
    menu do token "Entrar ou sair da iniciativa" e o "Sua vez!" / "Vez de …" sobre o token da vez
    (item local preso ao token; some quando ninguém está na vez). A extensão principal não mostra nada da iniciativa. */
 import OBR, { buildText, buildPath, Command } from '@owlbear-rodeo/sdk';
-import { ID, fichaDe, podeEditar, naMorte } from './comum.js';
+import { ID, fichaDe, podeEditar, naMorte, pagina } from './comum.js';
 import { geoToken } from './geometria.js';
-import { INI, iniDe, menuIniciativa } from './iniciativa.js';
+import { iniDe, menuIniciativa, emCombate, modoTurno, TURNO, JANELA_TURNO } from './iniciativa.js';
 
 const VEZ = ID + '/ini-vez';
 let papel = 'PLAYER', eu = '', dpi = 150, ultimo = '';
@@ -59,6 +59,17 @@ async function pintar(atual,t){
       .position({ x, y }).build()]);
 }
 
+/* painel do turno (turno.js): abre quando o combate começa e fecha no fim; a página acerta a própria altura */
+let turnoAberto = false;
+function janelaTurno() {
+  const quer = !!ini && emCombate(ini) && modoTurno() !== 'nao';
+  if (quer === turnoAberto) return;
+  turnoAberto = quer;
+  (quer ? OBR.popover.open({ id: JANELA_TURNO, url: pagina('turno.html'), width: 300, height: 48, anchorReference: 'POSITION', anchorPosition: { left: 10, top: 64 },
+    anchorOrigin: { horizontal: 'LEFT', vertical: 'TOP' }, transformOrigin: { horizontal: 'LEFT', vertical: 'TOP' }, hidePaper: true, disableClickAway: true, marginThreshold: 0 })
+    : OBR.popover.close(JANELA_TURNO)).catch(e => { turnoAberto = !quer; console.warn('[Turno]', e); });
+}
+
 OBR.onReady(async () => {
   papel = await OBR.player.getRole(); eu = await OBR.player.getId();
   await menuIniciativa();
@@ -66,13 +77,14 @@ OBR.onReady(async () => {
   const pronta = async ok => {
     const chave=++cena;
     ini=itens=undefined;ultimo='';
-    if(!ok)return;
+    if(!ok)return janelaTurno();
     const [d,m]=await Promise.all([OBR.scene.grid.getDpi(),OBR.scene.getMetadata()]);
     if(chave!==cena)return;
-    dpi=d;ini=iniDe(m);rotulo();
+    dpi=d;ini=iniDe(m);rotulo();janelaTurno();
   };
+  addEventListener('storage',e=>{if(e.key===TURNO)janelaTurno();});
   OBR.scene.onReadyChange(pronta);
-  OBR.scene.onMetadataChange(m=>{ini=iniDe(m);rotulo();});
+  OBR.scene.onMetadataChange(m=>{ini=iniDe(m);rotulo();janelaTurno();});
   OBR.scene.items.onChange(l=>{itens=l;if(ini?.lista.length||ultimo!=='null')rotulo();});
   OBR.scene.grid.onChange(g=>{if(g?.dpi&&dpi!==g.dpi){dpi=g.dpi;rotulo();}});
   OBR.player.onChange(p => { if (p.role !== papel) { papel = p.role; ultimo = ''; rotulo(); } });

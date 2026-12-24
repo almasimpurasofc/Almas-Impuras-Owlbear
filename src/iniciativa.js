@@ -14,6 +14,13 @@ import { AREA } from './areas.js';
 
 export const INI = ID + '/ini';
 export const JANELA_INI = ID + '/janela-ini';
+export const JANELA_TURNO = ID + '/turno';
+/* painel do turno (turno.js), escolha de cada aparelho: 'nao' = desligado, 'mini' = recolhido */
+export const TURNO = 'ai-obr:turno';
+export const modoTurno = () => { try { return localStorage.getItem(TURNO) || ''; } catch (e) { return ''; } };
+export const gravaTurno = v => { try { localStorage.setItem(TURNO, v); } catch (e) { } };
+/* o combate começou: alguém já passou a vez ou todos têm valor */
+export const emCombate = st => !!st?.lista.length && (!!st.on || st.rod > 1 || st.lista.every(e => e.v != null && e.v !== ''));
 export const iniDe = m => { const s = (m && m[INI]) || {}; return { lista: s.lista || [], rod: s.rod || 1, vez: s.vez || 0, ...(s.on ? { on: true } : {}) }; };
 const val = e => e.v == null || e.v === '' ? -1e9 : Number(e.v) || 0;
 const fm = v => (v >= 0 ? '+' : '−') + Math.abs(v);
@@ -166,7 +173,7 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
       ${L.length ? `<ol class="ini-l">${L.map(linha).join('')}</ol>` : `<p class="nt">${compacto ? 'Ninguém na iniciativa.' : 'Ninguém na iniciativa. No menu do token: <b>Entrar ou sair da iniciativa</b>, ou use os botões abaixo.'}</p>`}
       <div class="ini-rod">${gm ? '<button data-ia="volta" title="Voltar a vez">⏮</button>' : ''}<span>Rodada ${st.rod}</span>${gm || minha ? `<button data-ia="prox" title="${gm ? 'Próximo' : 'Terminar a minha vez'}">⏭</button>` : ''}</div>
       ${compacto ? '' : `<div class="g2"><button class="btn o" data-ia="sel">Entrar / sair: selecionados</button>${gm ? '<button class="btn o" data-ia="todos">Todos com ficha</button>' : ''}</div>
-      ${gm ? '<div class="g2"><button class="btn o" data-ia="fim">Encerrar</button></div>' : ''}
+      <div class="g2">${gm ? '<button class="btn o" data-ia="fim">Encerrar</button>' : ''}<button class="btn o" data-ia="turno" aria-pressed="${modoTurno() !== 'nao'}">Painel do turno: ${modoTurno() === 'nao' ? 'não' : 'sim'}</button></div>
       <p class="nt">Nada é rolado aqui: role o seu dado e digite o total no campo ao lado do nome. O bônus aparece embaixo do nome, só para lembrar. Toque no retrato para tirar da iniciativa. O bônus de cada um (Destreza, Iniciativa Aprimorada…) fica no menu do token › Mais › Barras e contadores. Na vez de cada um, as durações dele contam 1 rodada, a Cura Acelerada dá 1 PV e, com 0 PV, vem o lembrete do teste contra a morte. Ao voltar ao primeiro, a rodada sobe (quem não está na lista conta aí).</p>`}
     </div>`;
     if (html === ultimoHtml) return;   // nada mudou: não refaz (o vídeo dos tokens animados não reinicia)
@@ -176,6 +183,7 @@ export function criaIniciativa(el, { compacto = false, acao = false } = {}) {
   el.addEventListener('click', async e => {
     const b = e.target.closest('[data-ia]'); if (!b) return;
     const a = b.dataset.ia, li = b.closest('[data-ie]'), id = li && li.dataset.ie;
+    if (a === 'turno') { gravaTurno(modoTurno() === 'nao' ? '' : 'nao'); return desenha(); }
     if (a === 'fecha') return acao ? OBR.action.close() : OBR.popover.close(JANELA_INI);
     if (a === 'sel') { const s = (await OBR.player.getSelection()) || [], its = (await OBR.scene.items.getItems(s)).filter(tokenOk).filter(i => papel === 'GM' || podeEditar(i, fichaDe(i), papel, eu)); if (its.length) await alternaTokens(its); return desenha(); }
     if (a === 'todos') { const its = await OBR.scene.items.getItems(i => tokenOk(i) && i.metadata && i.metadata[META]); await mudaIni(st => { for (const it of its) if (!st.lista.some(x => x.tok === it.id)) st.lista.push(entrada(it)); ordena(st); }); return desenha(); }

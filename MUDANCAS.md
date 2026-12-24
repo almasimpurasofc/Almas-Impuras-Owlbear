@@ -4,6 +4,16 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.37.0 · Painel do turno, encontros prontos, barra rápida e marcar ponto · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (aguardando aprovação do dono; inclui a 0.36.0)
+
+- Pedido do dono (escolhidos da lista de sugestões). Nada é rolado em nenhum deles.
+- Painel do turno: `turno.html` + `src/turno.js` (`dadosTurno` monta, `htmlTurno` desenha), aberto como popover por `src/iniciativa-fundo.js` quando `emCombate` (todos com valor ou a vez já andou). Mestre e quem está na vez veem o cartão; os outros, uma linha. Escondido nunca tem o nome anunciado ao jogador. `localStorage ai-obr:turno` = '' | 'mini' | 'nao'; botão na janela da Iniciativa. Passar a vez = `operaIni`.
+- Encontros prontos: `src/encontros.js`, no alto da aba Mestre. Salva os tokens selecionados (ficha descansada, sem uid da conta), põe no centro da tela, escondidos e na iniciativa sem valor (duas opções), numeração contínua. Guardado em `ai-obr:encontros` e, com a conta, em `users/{uid}/fichaWall/encontros`.
+- Barra rápida: `src/rapida.js`, `f.rap` no token (até 6 chaves iguais às da biblioteca), seção `rap` da janela Mais, linha `.rapb` no menu; `alturaMenu` ganhou `nr`. Personagem do app sem barra vê o convite "Escolher a barra rápida".
+- Marcar ponto: `src/ponto.js`, ferramenta `br.almasimpuras/marcar`; canal `/ponto`, só desenho local por 3,6 s, um por pessoa, cor da mana do personagem. Na qualidade Desempenho ou sem efeitos, sinal parado.
+- Testes: `teste/encontros.mjs` (partes sem tela), `teste/combate.cjs` (47 verificações na mesa de teste), `teste/prefs.mjs`. Desenho do ponto conferido no mapa próprio.
+- Não testado: Owlbear real (posição do painel na tela, `addItems` de muitos tokens) e a regra do Firestore para `fichaWall/encontros` (se recusar, fica só no aparelho e a aba avisa).
+
 ## 0.36.0 · Interface no visual do aplicativo · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (aguardando aprovação do dono)
 
 - Pedido do dono: aprimorar o visual da interface da extensão tendo como base o novo visual do APP (tema Retrato). Só a interface: tokens, barras no mapa, auras, magias e efeitos não mudaram, nem mecânicas, textos, ids ou ordem.

@@ -294,6 +294,20 @@ export async function gravaPrefs(p) {
   if (!r.ok) throw await erroDe(r);
   return c.uid;
 }
+/* encontros prontos do mestre (encontros.js): documento só deles, users/{uid}/fichaWall/encontros {d, at} */
+const ENC = uid => DOC(uid) + '/fichaWall/encontros';
+export async function leEncontros() {
+  const c = await token(), r = await fetch(ENC(c.uid), { headers: { Authorization: 'Bearer ' + c.it } });
+  if (r.status === 404) return {};
+  if (!r.ok) throw await erroDe(r);
+  const v = (await r.json()).fields?.d?.stringValue;
+  return v ? JSON.parse(v) : {};
+}
+export async function gravaEncontros(B) {
+  const c = await token(), r = await fetch(ENC(c.uid), { method: 'PATCH', headers: { Authorization: 'Bearer ' + c.it, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: { d: { stringValue: JSON.stringify(B) }, at: { integerValue: String(Date.now()) } } }) });
+  if (!r.ok) throw await erroDe(r);
+}
 export const fichasConta = B => Object.values((B && B.fichas) || {}).filter(x => x && x.f && !(B.apagadas && B.apagadas[x.id] >= (x.atualizado || 0)));
 /* grava um personagem: lê de novo, troca só ele, grava com a condição do updateTime (tenta 3 vezes) */
 export async function gravaConta(fid, muda, uid = conta()?.uid) {

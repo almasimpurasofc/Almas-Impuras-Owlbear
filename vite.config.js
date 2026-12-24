@@ -23,6 +23,7 @@ export default defineConfig(({ mode }) => ({
         painel: resolve(dir, 'painel.html'),
         fundo: resolve(dir, 'fundo.html'),
         iniciativa: resolve(dir, 'iniciativa.html'),
+        turno: resolve(dir, 'turno.html'),
         app: resolve(dir, 'app.html'),
         'iniciativa-fundo': resolve(dir, 'iniciativa-fundo.html'),
         auras: resolve(dir, 'auras.html'),
