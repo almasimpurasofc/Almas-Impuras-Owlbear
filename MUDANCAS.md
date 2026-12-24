@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.35.1 · Barras paradas sem relógio · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (não publicada; espera o dono)
+## 0.35.1 · Barras paradas sem relógio · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada com a autorização do dono)
 
 - Pedido do dono: desempenho no Redmi Pad 2, sem mudar o visual. O programa das barras declarava `uniform float time` mesmo sem pulsar, o que pede desenho contínuo. `BARRA_PARADA_SKSL` é o mesmo programa sem o relógio (32 variações comparadas em Skia: diferença zero). A pulsação abaixo da metade continua igual.
 - `skslBarra(p)` escolhe; ao cruzar a metade, `reconcilia` troca o item no mesmo envio (mesmo id), partindo do nível na tela.
