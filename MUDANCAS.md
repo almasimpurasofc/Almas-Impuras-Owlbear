@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.38.0 · Painel do turno muda de lugar · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (no branch, aguardando o dono publicar)
+## 0.38.0 · Painel do turno muda de lugar · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada com a autorização do dono)
 
 - Pedido do dono (vídeo no celular: o painel cobria a lista de jogadores e não saía dali).
 - Arrastar pelo alto do painel; tocar na alça ⠿ pula de canto em canto. O lugar fica em `localStorage ai-obr:turno-pos` (`{d,b,x,y,h}`: bordas a que está preso e distâncias), por aparelho. Embaixo, prende pela base e cresce para cima. Virar o aparelho recoloca.
