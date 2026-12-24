@@ -138,3 +138,5 @@ Publicação conjunta das duas entradas anteriores. Para restaurar a versão ant
 
 ### 0.35.1 · repouso do mapa
 Só declarar `uniform float time` em efeito que realmente se move. Barra sem pulsação = `BARRA_PARADA_SKSL` (`skslBarra` em `src/barras.js`), com os mesmos pixels. Mexer nas duas pelo mesmo `programa(pulsa)`.
+
+0.41.1: `src/orbes.js` = orbes de vidro da janela Ficha, cópia adaptada de `src/orbes.js` do APP (mudou lá, mudar aqui); `monta(caixa, id)` depois de cada redesenho. Teste `teste/orbes.cjs`. `src/textos.js` = `blocos` do APP; na janela Ficha, `texto(k, nome, f)` mostra diagramado e a pena abre o campo (`edt`; com ele aberto, `desenha` só refaz os números). Teste `teste/textos.cjs`.

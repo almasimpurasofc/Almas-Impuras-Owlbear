@@ -8,8 +8,10 @@ import { totais, pericias, ATRIBUTOS, CAMPOS } from './modificadores.js';
 import { condDe } from './condicoes.js';
 import { BIBLIOTECA } from './efeitos.js';
 import { normaliza, resumo as resumoCriado } from './criados.js';
-import { conta, leConta, fichasConta } from './app-ficha.js';
+import { conta, leConta, fichasConta, gravaConta } from './app-ficha.js';
 import { sinal } from './rolar.js';
+import * as Orbes from './orbes.js';
+import { diagrama } from './textos.js';
 
 const $ = s => document.querySelector(s);
 let papel = 'PLAYER', eu = '', sala = salaDe({}), itens = [], escolhido = '', selecao = [], cheia = null, lendo = false, erroConta = '';
@@ -51,7 +53,7 @@ function numerosTopo(item, f) {
   const t = totais(f), so = visao(item, f, papel, sala), pode = papel === 'GM' || podeEditar(item, f, papel, eu);
   const numeros = pode || so === 'tudo';
   const pct = (v, m) => m > 0 ? Math.max(0, Math.min(100, Math.round(v / m * 100))) : 0;
-  const orbe = (cls, n, v, m, extra) => `<div class="fv-o ${cls}" style="--n:${pct(v, m)}%" role="img" aria-label="${n}: ${numeros ? v + ' de ' + m : pct(v, m) + '%'}"><i></i><span>${numeros ? `<b>${v}</b><small>de ${m} ${cls.toUpperCase()}</small>` : `<b>${m ? pct(v, m) + '%' : '—'}</b><small>${n}</small>`}</span>${extra ? `<em title="PV temporários">+${extra}</em>` : ''}</div>`;
+  const orbe = (cls, n, v, m, extra) => `<div class="fv-o ${cls}" data-orb="${cls}" data-p="${pct(v, m) / 100}" style="--n:${pct(v, m)}%" role="img" aria-label="${n}: ${numeros ? v + ' de ' + m : pct(v, m) + '%'}"><i></i><span>${numeros ? `<b>${v}</b><small>de ${m} ${cls.toUpperCase()}</small>` : `<b>${m ? pct(v, m) + '%' : '—'}</b><small>${n}</small>`}</span>${extra ? `<em title="PV temporários">+${extra}</em>` : ''}</div>`;
   const vazio = '<div class="fv-o pm"><i></i><span><b>—</b><small>Mana</small></span></div>', mini = (n, v) => `<div><b>${v}</b><small>${n}</small></div>`;
   return `<div class="fv-num">${orbe('pv', 'Vida', f.pv, f.pvm, numeros && f.pvt)}<div class="fv-n">${mini('CA', veCa(item, f, papel, sala, eu) ? f.ca : '?')}${mini('Inic.', sinal(t.ini))}</div>${vePm(item, f, papel, sala, eu) ? orbe('pm', 'Mana', f.pm, f.pmm) : vazio}</div>`;
 }
@@ -74,8 +76,8 @@ function resumo(item, f, x) {
     ...(f.efx || []).map(e => `<li><b>${esc(e.n)}</b> <span>${e.r ? e.r + ' rod.' : 'contínuo'}</span></li>`)];
   h += sec('Agora', lista(ativos));
   const efc = (Array.isArray(a.efc) ? a.efc : []).map(normaliza).filter(Boolean);
-  h += sec('Efeitos e modificadores da ficha', lista(efc.map(p => `<li><b>${esc(p.n)}</b> <span>${esc(resumoCriado(p))}</span>${p.d ? `<p>${esc(p.d)}</p>` : ''}</li>`)));
-  const tal = x?.l?.tal?.length ? x.l.tal.filter(z => z && z.n).map(z => `<li><b>${esc(z.n)}</b>${z.c ? ` <span>${esc(z.c)}</span>` : ''}${z.d ? `<p>${esc(z.d)}</p>` : ''}</li>`)
+  h += sec('Efeitos e modificadores da ficha', lista(efc.map((p, i) => `<li><b>${esc(p.n)}</b> <span>${esc(resumoCriado(p))}</span>${p.d ? `<div class="fv-td" data-fmt="efc:${i}"></div>` : ''}</li>`)));
+  const tal = x?.l?.tal?.length ? x.l.tal.filter(z => z && z.n).map((z, i) => `<li><b>${esc(z.n)}</b>${z.c ? ` <span>${esc(z.c)}</span>` : ''}${z.d ? '<div class="fv-td" data-fmt="tal:' + i + '"></div>' : ''}</li>`)
     : (a.tal || []).map(n => `<li><b>${esc(n)}</b></li>`);
   h += sec('Talentos', lista(tal));
   return h;
@@ -103,16 +105,35 @@ function abaItens(x) {
     + sec('Armas', lista((l.arm || []).filter(w => w && w.n).map(w => `<li><b>${esc(w.n)}</b> <span>${esc([w.d, w.c, w.p].filter(tem).join(' · '))}</span></li>`)))
     + sec('Armaduras e proteção', lista((l.arv || []).filter(w => w && w.n).map(w => `<li><b>${esc(w.n)}</b> <span>${esc([tem(w.c) ? 'CA ' + w.c : '', w.p].filter(tem).join(' · '))}</span></li>`)))
     + sec('Equipamentos', lista((l.eq || []).filter(w => w && w.n).map(w => `<li><b>${esc(w.n)}</b> <span>${num(w.q, 1) > 1 ? '×' + esc(w.q) : ''}</span></li>`)))
-    + (tem(f.magicos) ? sec('Itens mágicos', `<p class="fv-t">${esc(f.magicos)}</p>`) : '');
+    + texto('magicos', 'Itens mágicos', f);
 }
 function abaTextos(x) {
   if (!x) return contaAviso();
   const f = x.f || {};
   const dados = [['alin', 'Alinhamento'], ['div', 'Divindade'], ['tam', 'Tamanho'], ['idi', 'Idiomas'], ['idade', 'Idade'], ['alt', 'Altura'], ['peso', 'Peso'], ['olhos', 'Olhos'], ['cab', 'Cabelo'], ['pele', 'Pele']]
     .filter(([k]) => tem(f[k])).map(([k, n]) => bloco(n, esc(f[k]))).join('');
-  return (dados ? `<div class="fv-g3">${dados}</div>` : '') + [['excl', 'Habilidades especiais'], ['classeinfo', 'Informações da classe'], ['raciais', 'Informações raciais'], ['origem', 'Origem'],
-    ['talentos', 'Anotações de talentos'], ['regras', 'Regras importantes'], ['hist', 'História'], ['nt', 'Notas']]
-    .filter(([k]) => tem(f[k])).map(([k, n]) => sec(n, `<p class="fv-t">${esc(f[k])}</p>`)).join('') || '<p class="nt">Sem textos.</p>';
+  const L = [['excl', 'Habilidades especiais'], ['classeinfo', 'Informações da classe'], ['raciais', 'Informações raciais'], ['origem', 'Origem'],
+    ['talentos', 'Anotações de talentos'], ['regras', 'Regras importantes'], ['hist', 'História'], ['nt', 'Notas']];
+  return (dados ? `<div class="fv-g3">${dados}</div>` : '') + [...L.filter(([k]) => tem(f[k])), ...L.filter(([k]) => !tem(f[k]))].map(([k, n]) => texto(k, n, f)).join('');   // os vazios ficam no fim, só com a pena
+}
+/* ---------- textos: diagramados; a pena mostra o texto para escrever (pedido do dono). Só aparece com a ficha da conta de quem olha ---------- */
+const PENA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3.500c-7 .3-12.500 4.200-14 11.500l-1.500 5.500M6.500 14.500c5.500.8 10.800-2.300 12-7M9 11.500l5.500-4.500"/></svg>';
+let edt = null;   // {fid, k, era: texto quando a pena foi tocada, erro, indo}
+function texto(k, n, f) {
+  const on = edt && edt.k === k, cheio = tem(f[k]);
+  return `<section class="fv-s fv-x${cheio || on ? '' : ' vazia'}"><h3>${esc(n)}${on ? '' : `<button class="fv-pena" data-fv-pena="${k}" title="Escrever" aria-label="Escrever ${esc(n)}">${PENA}</button>`}</h3>${on
+    ? `<textarea class="fv-ed" data-fv-ed aria-label="${esc(n)}">${esc(edt.txt)}</textarea><p class="fv-er" role="alert"></p><div class="fv-eb"><button class="btn o" data-fv-nao>Cancelar</button><button class="btn" data-fv-ok>Salvar</button></div><p class="nt">**negrito**, *itálico*, # Título, ## Subtítulo, - lista, &gt; destaque, @Nome: texto e [fogo] para as runas.</p>`
+    : cheio ? `<div class="fv-t" data-fmt="f:${k}"></div>` : ''}</section>`;
+}
+const leTx = (x, efc) => q => { const [t, k] = [q.slice(0, q.indexOf(':')), q.slice(q.indexOf(':') + 1)]; return t === 'f' ? x?.f?.[k] : t === 'tal' ? x?.l?.tal?.filter(z => z && z.n)[k]?.d : efc[k]?.d; };
+const fechaEd = () => { edt = null; desenha(); };
+async function salvaEd() {
+  const e = edt, campo = $('[data-fv-ed]'), er = $('.fv-er'), ok = $('[data-fv-ok]'); if (!e || !campo || e.indo) return; const novo = campo.value.trimEnd(); if (novo === e.era.trimEnd()) return fechaEd();
+  e.indo = true; ok.disabled = true; ok.textContent = 'Salvando…'; er.textContent = '';
+  try {
+    const y = await gravaConta(e.fid, x => { const la = String(x.f?.[e.k] ?? ''); if (la !== e.era) { e.era = la; throw new Error('Este texto mudou no aplicativo enquanto você escrevia. Salvar de novo fica com o seu.'); } return { ...x, f: { ...x.f, [e.k]: novo }, atualizado: Date.now() }; }, e.uid);
+    cheia = y; if (edt === e) fechaEd();
+  } catch (x) { e.indo = false; if (edt === e && ok.isConnected) { ok.disabled = false; ok.textContent = 'Salvar'; er.textContent = navigator.onLine === false ? 'Sem internet. O texto continua aqui: salve quando ela voltar.' : x.message || 'Não consegui salvar.'; } }
 }
 function contaAviso() {
   const f = fichaDe(atual()) || {}, c = conta();
@@ -123,6 +144,8 @@ function contaAviso() {
   return '<p class="nt">Itens e textos aparecem só para quem vinculou este personagem com a própria conta do app.</p>';
 }
 
+/* abre o campo: refaz tudo mesmo com outro texto aberto */
+const desenha0 = () => { const v = $('[data-fv-ed]'); if (v) v.remove(); desenha(); };
 function desenha() {
   const box = $('#fv'), item = atual();
   const l = visiveis();
@@ -134,6 +157,9 @@ function desenha() {
   const url = x?.foto || item.image?.url || '';
   const video = !x?.foto && (/^video\//.test(item.image?.mime || '') || /\.(webm|mp4|mov)(\?|#|$)/i.test(url));
   const foto = !url ? '' : video ? `<video class="frente" src="${esc(url)}" autoplay loop muted playsinline></video>` : `<img class="fundo" src="${esc(url)}" alt="" onerror="this.remove()"><img class="frente" src="${esc(url)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('img'),{src:'./icone.svg',className:'frente'}))">`;
+  /* escrevendo: só o alto muda, para o campo e o teclado não sumirem quando a mesa muda */
+  if (edt && edt.fid !== a.fid) edt = null; const num0 = box.querySelector('.fv-num');
+  if (edt && num0 && box.querySelector('[data-fv-ed]')) { num0.outerHTML = numerosTopo(item, f); Orbes.monta(box, item.id); return; }
   const nome = a.n && a.n !== 'Personagem sem nome' ? a.n : item.name || a.n || 'Personagem';
   const sub = [a.cls, a.raca, a.orig].filter(Boolean).join(' · ');
   const corpo = aba === 'per' ? abaPericias(f) : aba === 'mag' ? abaMagias(f) : aba === 'eq' ? abaItens(x) : aba === 'txt' ? abaTextos(x) : resumo(item, f, x);
@@ -143,6 +169,8 @@ function desenha() {
     <main class="fv">${corpo}${x || (a.fid && conta() && a.uid === conta()?.uid) ? `<p class="nt fv-pe">Ficha da conta${x?.atualizado ? ' · ' + new Date(x.atualizado).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''} <button class="btn o" data-fv-puxa>Atualizar</button></p>` : ''}</main>`;
   const nova = box.querySelector('.fv-foto');
   if (velha && nova && velha.dataset.u === nova.dataset.u) nova.replaceWith(velha);
+  diagrama(box, leTx(x, (Array.isArray(a.efc) ? a.efc : []).map(normaliza).filter(Boolean)));
+  Orbes.monta(box, item.id);
 }
 
 OBR.onReady(async () => {
@@ -156,9 +184,11 @@ OBR.onReady(async () => {
   OBR.player.onChange(p => { const s = p.selection || []; if (p.role !== papel || s.join() !== selecao.join()) { papel = p.role; selecao = s; desenha(); } });
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.fvAba) { aba = b.dataset.fvAba; desenha(); $('#fv main')?.scrollTo(0, 0); }
-    if (b.hasAttribute('data-fv-puxa')) { cheia = null; erroConta = ''; const f = fichaDe(atual()); if (f) puxaCheia(f); desenha(); }
+    if (b.dataset.fvPena) { const f = fichaDe(atual()), t = String(cheia?.f?.[b.dataset.fvPena] ?? ''); if (!cheia) return; edt = { fid: cheia.id, uid: conta()?.uid, k: b.dataset.fvPena, era: t, txt: t }; desenha0(); const c = $('[data-fv-ed]'); c.focus({ preventScroll: true }); c.setSelectionRange(0, 0); c.closest('section').scrollIntoView({ block: 'start' }); return void f; }
+    if (b.hasAttribute('data-fv-nao')) return fechaEd(); if (b.hasAttribute('data-fv-ok')) return void salvaEd();
+    if (b.dataset.fvAba) { edt = null; aba = b.dataset.fvAba; desenha(); $('#fv main')?.scrollTo(0, 0); }
+    if (b.hasAttribute('data-fv-puxa')) { edt = null; cheia = null; erroConta = ''; const f = fichaDe(atual()); if (f) puxaCheia(f); desenha(); }
   });
-  document.addEventListener('change', e => { if (e.target.matches('[data-fv-tok]')) { escolhido = e.target.value; selecao = []; cheia = null; erroConta = ''; desenha(); } });
+  document.addEventListener('change', e => { if (e.target.matches('[data-fv-tok]')) { edt = null; escolhido = e.target.value; selecao = []; cheia = null; erroConta = ''; desenha(); } });
   await leItens();
 });

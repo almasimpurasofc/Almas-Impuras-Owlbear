@@ -1,16 +1,16 @@
 {
   "name": "Almas Impuras · Auras",
-  "version": "0.41.0",
+  "version": "0.41.1",
   "manifest_version": 1,
   "author": "Almas Impuras RPG",
   "description": "Auras animadas presas aos tokens: 8 elementos e 5 efeitos, em círculo ou quadrado. Salvas na cena; toda a mesa vê.",
-  "background_url": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/auras-fundo.html?v=0.41.0",
+  "background_url": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/auras-fundo.html?v=0.41.1",
   "homepage_url": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/",
   "icon": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/acao/auras-cor.svg",
   "action": {
     "title": "Auras",
     "icon": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/acao/auras.svg",
-    "popover": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/auras.html?v=0.41.0",
+    "popover": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/auras.html?v=0.41.1",
     "height": 600,
     "width": 340
   }

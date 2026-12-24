@@ -566,6 +566,9 @@ body.janela-ficha { min-height: 100vh; }
 .fv-o > i { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; }
 .fv-o > i::before { content: ''; position: absolute; inset: calc(100% - var(--n, 0%)) 0 0; background: linear-gradient(var(--l2), var(--l1)); border-top: 5px solid var(--l3); }
 .fv-o > i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(42% 26% at 50% 13%, #ffffff47, #fff0); }
+/* vidro com líquido (src/orbes.js); sem ele, fica o desenho de cima */
+.fv-o.vidro { background: none; } .fv-o.vidro > i::before, .fv-o.vidro > i::after { display: none; } .fv-o canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fv-o.vidro > span { text-shadow: 0 1px 3px #000, 0 2px 10px #000c, 0 0 2px #000; }
 .fv-o > span { position: absolute; inset: 0; display: grid; place-content: center; text-shadow: 0 1px 4px #000, 0 0 2px #000; }
 .fv-o b { font: 600 30px/1 var(--tit); } .fv-o small { margin-top: 5px; font-size: 11.5px; font-weight: 600; }
 .fv-o em { position: absolute; right: -2px; top: 2px; padding: 3px 7px; border-radius: 99px; background: var(--ouro); color: #2a0e05; font: 700 12px Montserrat, sans-serif; }
@@ -590,7 +593,21 @@ main.fv { padding: 8px 12px 24px; }
 .fv-per { gap: 3px; } .fv-per li { padding: 4px 13px; }
 .fv-per li i { font-style: normal; font-size: 11px; font-weight: 600; color: var(--apagado); }
 .fv-per li span { font: 600 17px var(--tit); color: var(--ouro); }
-.fv-t { white-space: pre-wrap; margin: 0; font-size: 13px; background: var(--card1); border: 1px solid var(--linha); border-radius: 13px; padding: 12px 14px; }
+/* textos diagramados (textos.js), como na ficha do aplicativo */
+:is(.fv-t, .fv-td) { line-height: 1.55; } :is(.fv-t, .fv-td) > :first-child { margin-top: 0; } :is(.fv-t, .fv-td) :is(p, ul, ol) { margin: 0 0 8px; } :is(.fv-t, .fv-td) > :last-child { margin-bottom: 0; }
+:is(.fv-t, .fv-td) h3 { font: 600 17px/1.2 var(--tit); color: var(--ouro); margin: 16px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--linha); } :is(.fv-t, .fv-td) h4 { font: 600 14.5px/1.25 var(--tit); color: var(--ouro); margin: 12px 0 4px; }
+:is(.fv-t, .fv-td) b { color: var(--ouro); font-weight: 600; } .fv-t .lv-lista, .fv-td .lv-lista { padding-left: 20px; } .lv-lista li { display: list-item; background: none; border: 0; padding: 0; margin: 0 0 3px; } .lv-lista li::marker { color: var(--ouro); }
+.lv-caixa { margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--ouro2); border-radius: 0 10px 10px 0; background: #ffffff0a; } .lv-caixa p:last-child { margin: 0 !important; } .lv-caixa-t { font: 600 15px var(--tit); color: var(--ouro); margin-bottom: 4px; }
+.lv-div { height: 1px; margin: 14px 0; background: linear-gradient(90deg, #0000, var(--ouro2), #0000); } .lv-hab b { font: 600 15px var(--tit); }
+:is(.fv-t, .fv-td) table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12.5px; } :is(.fv-t, .fv-td) :is(th, td) { padding: 5px 7px; border: 1px solid var(--linha); text-align: left; vertical-align: top; } :is(.fv-t, .fv-td) th { color: var(--ouro); font-weight: 600; }
+.runa-tx { font: 400 1.25em/1 'Almas Impuras Simbolos'; vertical-align: -.12em; margin: 0 .06em; color: var(--ouro); }
+.fv-l li .fv-td { flex-basis: 100%; margin-top: 4px; font-size: 13px; }
+/* a pena: o texto volta a ser escrito */
+.fv-x > h3 { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: 0 0 2px; } .fv-x.vazia { margin-top: 2px; } .fv-x.vazia > h3 { color: var(--apagado); font-size: 14px; border-bottom: 1px solid var(--linha); }
+.fv-pena { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -6px; padding: 0; border: 0; border-radius: 13px; background: none; color: var(--ouro); } .fv-pena:active { background: #ffffff12; } .fv-pena svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.fv-ed { display: block; width: 100%; height: min(52vh, 420px); padding: 12px 14px; font: 400 16px/1.5 Montserrat, sans-serif; color: var(--texto, #f3e6cf); background: var(--campo); border: 1px solid var(--ouro2); border-radius: 13px; resize: vertical; }
+.fv-eb { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0; } .fv-eb .btn { min-height: 44px; padding: 0 18px; } .fv-er:empty { display: none; } .fv-er { margin: 8px 2px 0; color: #ff9aa4; font-size: 13px; }
+.fv-t { margin: 0; font-size: 13.5px; background: var(--card1); border: 1px solid var(--linha); border-radius: 13px; padding: 12px 14px; }
 .fv-moedas { font-family: var(--tit); color: var(--ouro); margin: 4px 0; }
 .fv-pe { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 14px; }
 .fv-pe .btn { min-height: 32px; padding: 4px 10px; }

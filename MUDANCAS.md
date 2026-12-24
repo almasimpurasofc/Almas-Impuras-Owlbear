@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.41.1 · Janela Ficha com orbes de vidro e textos diagramados · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (falta o OK do dono para publicar)
+
+- Pedido do dono: a Vida e a Mana da janela Ficha são os mesmos vidros da ficha do aplicativo, com o líquido que balança com o aparelho (`src/orbes.js`, cópia do desenho e da física do APP; `data-orb`/`data-p` em `src/ficha-ver.js`; `.fv-o.vidro` no estilo). Perder ou ganhar pontos agita o líquido.
+- Só redesenha enquanto se move e com a janela aberta. No Owlbear, o sensor depende de a página dele repassar: sem isso, o líquido só se mexe quando o valor muda.
+- Pedido do dono: os textos da janela Ficha (habilidades especiais, classe, raça, origem, regras, história, notas, itens mágicos, talentos e efeitos) aparecem diagramados, com a mesma formatação do APP (`src/textos.js`, cópia de `blocos` de `src/config.js` do APP).
+- A pena ao lado do título mostra o texto para escrever, com Salvar e Cancelar. Grava só aquele campo na ficha da conta (`gravaConta`); avisa se o texto mudou no aplicativo enquanto isso e não perde o que foi escrito se a internet falhar. Só para quem está com a conta dona da ficha. Texto vazio fica no fim, só com a pena.
+- Testes `teste/orbes.cjs` e `teste/textos.cjs` (depois de `npm run teste`).
+
 ## 0.41.0 · Efeito criado é de cada personagem · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada com o OK do dono)
 
 - Pedido do dono: o ✕ cobria a ★ nos cartões dos efeitos criados. Agora o cartão ocupa a linha inteira, com ★ e ✕ lado a lado (44 px cada), e o texto não passa por baixo deles (`.efc:has(.efx-apaga)` em `src/estilo.css`).
