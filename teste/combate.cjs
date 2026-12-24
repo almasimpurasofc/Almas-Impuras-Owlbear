@@ -86,7 +86,18 @@ srv.listen(0, async () => {
       for (let i = 0; i < 3; i++) { await t.locator('.main[data-ta=prox]').click(); await espera(700); }
       confere('no começo do turno a duração desce no painel', /Rodada 2/.test(await txt()) && /Cego acaba na próxima vez/.test(await txt()), await txt());
       await t.locator('[data-ta=mini]').click(); await espera(250); await ajusta('turno-recolhido'); confere('recolhe numa linha e ainda passa a vez', await t.locator('.tn.mini [data-ta=prox]').count() === 1 && await p.evaluate(() => window.__obr.turnoAlto) < 60);
-      await t.locator('[data-ta=mini]').click(); await t.locator('[data-ta=fecha]').click(); await espera(300); confere('✕ desliga neste aparelho', !(await aberto()));
+      await t.locator('[data-ta=mini]').click(); await espera(250); await ajusta('turno-alca');
+      /* mover: a mesa de teste tem 720 × 560 */
+      const lugar = () => p.evaluate(() => { const o = window.__obr.turno; return o && [o.anchorPosition.left, o.anchorPosition.top, o.transformOrigin.horizontal, o.transformOrigin.vertical, o.height]; }), h0 = await p.evaluate(() => window.__obr.turnoAlto), cx = await t.locator('.tn header strong').boundingBox();
+      confere('começa no alto à esquerda', JSON.stringify((await lugar()).slice(0, 4)) === '[10,64,"LEFT","TOP"]', await lugar());
+      await p.mouse.move(cx.x + 10, cx.y + 8); await p.mouse.down(); await p.mouse.move(cx.x + 13, cx.y + 9); confere('tremer o dedo não arrasta', !(await p.evaluate(() => window.__obr.modal)));
+      await p.mouse.move(cx.x + 210, cx.y + 38, { steps: 8 }); await espera(500); const g = await p.evaluate(() => window.__obr.modal); confere('ao arrastar aparece a guia transparente e sem toque', g && /guia=1/.test(g.url) && g.fullScreen && g.disablePointerEvents && g.hideBackdrop, g);
+      await p.mouse.move(cx.x + 370, cx.y + 24, { steps: 4 }); await espera(120); const gt = await p.frameLocator('#modal').locator('.tn-guia').evaluate(e => e.style.transform); confere('a guia acompanha o dedo', gt === 'translate(370px, 80px)', gt);
+      await p.mouse.up(); await espera(300); confere('solta: reabre no lugar novo, preso à borda mais perto', JSON.stringify(await lugar()) === JSON.stringify([670, 80, 'RIGHT', 'TOP', h0]) && !(await p.evaluate(() => window.__obr.modal)), await lugar());
+      confere('arrastar não passa a vez nem recolhe', await vez() === 0 && await t.locator('.tn.mini').count() === 0);
+      await t.locator('[data-ta=canto]').click(); await espera(250); confere('tocar na alça vai para o canto seguinte, preso pela base', JSON.stringify(await lugar()) === JSON.stringify([662, 484, 'RIGHT', 'BOTTOM', h0]), await lugar());
+      await t.locator('[data-ta=canto]').click(); await espera(250); await t.locator('[data-ta=canto]').click(); await espera(250); confere('a volta termina no alto à esquerda', JSON.stringify((await lugar()).slice(0, 4)) === '[10,64,"LEFT","TOP"]', await lugar());
+      await t.locator('[data-ta=fecha]').click(); await espera(300); confere('✕ desliga neste aparelho', !(await aberto()));
       await emite(p, 'cena'); await espera(200); confere('continua desligado na vez seguinte', !(await aberto()));
       await quadro(p, 'ini', '../iniciativa.html?acao=1', 300, 480); const I = p.frameLocator('#ini'); await I.locator('[data-ia=turno]').click(); await espera(400); confere('volta pela janela da Iniciativa', /turno/.test(await aberto() || '') && /sim/.test(await I.locator('[data-ia=turno]').innerText())); await foto(p.locator('#ini'), 'turno-iniciativa');
       await I.locator('[data-ia=fim]').click(); await espera(400); confere('fecha quando o mestre encerra', !(await aberto())); await p.close();

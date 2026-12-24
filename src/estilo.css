@@ -612,10 +612,15 @@ main.fv { padding: 8px 12px 24px; }
 .rapa b { flex: 1; min-width: 0; font: 600 12.5px/1.2 var(--tit); color: #f8ecdd; overflow-wrap: anywhere; } .rapa u { flex: none; text-decoration: none; color: #fffc; font-weight: 700; }
 
 /* ---------- Painel do turno (0.37.0) ---------- */
-body.janela-turno { min-height: 0; overflow: hidden; }
+html:has(> body.janela-turno) { background: transparent; } body.janela-turno { min-height: 0; overflow: hidden; }
 .tn { border: 1px solid var(--borda); border-radius: 16px; overflow: hidden; background: linear-gradient(#1d0f13, #0f0709 70%); }
 .tn.meu { border-color: var(--ouro); }
 .tn header { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 7px; background: linear-gradient(90deg, #7a142455, #0000 80%); }
+.tn header { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; } .tn header img, .tn header video { -webkit-user-drag: none; pointer-events: none; }
+.leva .tn { opacity: .45; } .leva .tn header { cursor: grabbing; }
+.tn-g { flex: none; width: 22px; height: 34px; margin: 0 -5px 0 -4px; padding: 0; border: 0; background: none; cursor: inherit; }
+.tn-g i { display: block; width: 8px; height: 18px; margin: auto; background: radial-gradient(circle, var(--apagado) 1.4px, #0000 1.8px) 0 0 / 4px 6px; }
+.tn-guia { position: fixed; left: 0; top: 0; display: grid; place-items: center; border: 2px dashed var(--ouro); border-radius: 16px; background: #1d0f13b0; color: var(--ouro); font-size: 14px; font-weight: 600; }
 .tn-av { flex: none; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #0006; box-shadow: 0 0 0 1px var(--ouro2); }
 .tn header > div { flex: 1; min-width: 0; }
 .tn header small { display: block; font-size: 11px; font-weight: 600; line-height: 1.2; color: var(--apagado); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

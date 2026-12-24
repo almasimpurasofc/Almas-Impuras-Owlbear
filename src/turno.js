@@ -1,14 +1,15 @@
 /* Painel do turno (0.37.0): cartão pequeno no canto, aberto por iniciativa-fundo.js enquanto há combate.
    Na vez de quem você controla (e sempre, para o mestre): vida, mana, CA, o que está acabando, concentração, morte, usos e "Passar a vez".
-   Na vez dos outros, só a linha de quem joga e de quem vem depois. Nada é rolado nem mudado aqui além da vez (operaIni). */
+   Na vez dos outros, só a linha de quem joga e de quem vem depois. Nada é rolado nem mudado aqui além da vez (operaIni).
+   Arrastar pelo alto muda de lugar (a guia transparente é esta mesma página com ?guia=1); tocar em ⠿ pula de canto em canto. */
 import OBR from '@owlbear-rodeo/sdk';
 import { ID, VINC, esc, num, fichaDe, podeEditar, naMorte, veCa, vePm, corCont, pagina, salaDe } from './comum.js';
 import { condDe } from './condicoes.js';
 import { habDe, disponiveis } from './habilidades.js';
 import { coresEfx } from './efeitos.js';
-import { iniDe, operaIni, tokenOk, modoTurno, gravaTurno, JANELA_TURNO, TURNO } from './iniciativa.js';
+import { iniDe, operaIni, tokenOk, modoTurno, gravaTurno, JANELA_TURNO, TURNO, LARG_TURNO, posTurno, gravaPosTurno, cantoTurno, daTelaTurno } from './iniciativa.js';
 
-const MODAL = ID + '/avancado', JANELA = JANELA_TURNO;
+const MODAL = ID + '/avancado', JANELA = JANELA_TURNO, GUIA = ID + '/turno-guia';
 const video = t => /^video\//.test(t.image?.mime || '') || /\.(webm|mp4)(\?|$)/i.test(t.image?.url || '');
 /* as durações contam no começo do turno: 1 = some quando a vez voltar */
 const falta = r => r === 1 ? 'acaba na próxima vez' : r > 1 ? `${r} rod.` : '';
@@ -52,7 +53,7 @@ export function htmlTurno(d, mini) {
   const depois = d.dep ? (d.dep.meu ? '<b>Depois: você</b>' : `Depois: ${esc(d.dep.n)}`) : '';
   const seta = d.pode ? `<button data-ta="mini" class="tn-b" aria-expanded="${!mini}" aria-label="${mini ? 'Abrir o painel do turno' : 'Recolher'}">${mini ? '▾' : '▴'}</button>` : '';
   const passa = `<button data-ta="prox" class="tn-b tn-p" aria-label="Passar a vez">⏭</button>`;
-  const topo = `<header>${retrato}<div><small>${curto && depois ? (mini && d.pode ? '' : quem + ' · ') + depois : `${quem} · Rodada ${d.rod}`}</small><strong>${d.visto ? esc(d.n) : 'Aguarde'}</strong></div>${mini && d.pode ? passa : ''}${seta}<button data-ta="fecha" class="tn-b" aria-label="Fechar o painel do turno">✕</button></header>`;
+  const topo = `<header><button data-ta="canto" class="tn-g" aria-label="Mudar o painel de canto" title="Arraste para mover. Toque para mudar de canto"><i></i></button>${retrato}<div><small>${curto && depois ? (mini && d.pode ? '' : quem + ' · ') + depois : `${quem} · Rodada ${d.rod}`}</small><strong>${d.visto ? esc(d.n) : 'Aguarde'}</strong></div>${mini && d.pode ? passa : ''}${seta}<button data-ta="fecha" class="tn-b" aria-label="Fechar o painel do turno">✕</button></header>`;
   if (curto) return `<div class="tn mini${d.meu ? ' meu' : ''}">${topo}</div>`;
   const f = d.f, barra = (k, v, m, rot, mais = '') => `<div class="tn-v ${k}"><i style="width:${pct(v, m)}%"></i><span><b>${v}</b> / ${m}${mais} <small>${rot}</small></span></div>`;
   const miolo = !f ? '' : `
@@ -65,7 +66,45 @@ export function htmlTurno(d, mini) {
     <footer>${d.gm ? '<button data-ta="volta" class="btn o" aria-label="Voltar a vez">⏮</button>' : ''}${d.tok && f ? '<button data-ta="painel" class="btn o">Abrir ficha</button>' : ''}<button data-ta="prox" class="btn main">Passar a vez</button></footer></div>`;
 }
 
+/* cantos livres dos botões do Owlbear: em cima passa da barra, embaixo passa da doca, à direita passa das ferramentas */
+const CANTOS = [{ d: 0, b: 0, x: 10, y: 64 }, { d: 1, b: 0, x: 58, y: 64 }, { d: 1, b: 1, x: 58, y: 76 }, { d: 0, b: 1, x: 10, y: 76 }];
+const canal = () => { try { return new BroadcastChannel(GUIA); } catch (e) { return { postMessage() { }, close() { } }; } };
+
+/* a guia: tela inteira, transparente e sem toque, só mostra onde o painel vai cair */
+export function criaGuia(el) {
+  const q = new URLSearchParams(location.search); el.className = 'tn-guia'; el.style.cssText = `width:${LARG_TURNO}px;height:${num(q.get('h'))}px`; el.textContent = 'Solte aqui';
+  const vai = p => { el.style.transform = `translate(${p.left}px,${p.top}px)`; }; vai({ left: num(q.get('l')), top: num(q.get('t')) });
+  const c = canal(); c.onmessage = e => vai(e.data); c.postMessage('pronta');
+}
+
+function arrasta(el, altura) {
+  let a = null, solto = 0;
+  const fim = async (e, vale) => {
+    if (!a || e.pointerId !== a.id) return; const m = a; a = null; el.classList.remove('leva'); if (!m.andou) return;
+    solto = Date.now(); m.c?.close(); OBR.modal.close(GUIA).catch(() => { });
+    if (vale && m.tela) gravaPosTurno({ ...daTelaTurno(m.l + m.dx, m.t + m.dy, ...m.tela, m.h), h: m.h });
+  };
+  el.addEventListener('pointerdown', async e => {
+    if (a || e.button || !e.target.closest('header') || e.target.closest('.tn-b')) return;
+    const m = a = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, h: altura() };
+    try { const tela = await Promise.all([OBR.viewport.getWidth(), OBR.viewport.getHeight()]), c = cantoTurno(posTurno(), ...tela, m.h); m.l = c.left; m.t = c.top; m.tela = tela; } catch (e) { }
+  });
+  el.addEventListener('pointermove', e => {
+    if (!a || e.pointerId !== a.id) return; a.dx = e.clientX - a.x; a.dy = e.clientY - a.y;
+    if (!a.andou) {
+      if (!a.tela || Math.hypot(a.dx, a.dy) < 7) return; a.andou = true; el.classList.add('leva'); try { el.setPointerCapture(e.pointerId); } catch (e) { }
+      const m = a; m.c = canal(); m.c.onmessage = () => a === m && m.c.postMessage(onde(m));
+      OBR.modal.open({ id: GUIA, url: pagina(`turno.html?guia=1&h=${m.h}&l=${onde(m).left}&t=${onde(m).top}`), fullScreen: true, hidePaper: true, hideBackdrop: true, disablePointerEvents: true }).then(() => { if (a !== m) OBR.modal.close(GUIA); }).catch(() => { });
+    }
+    a.c.postMessage(onde(a));
+  });
+  const onde = m => cantoTurno({ d: 0, b: 0, x: m.l + m.dx, y: m.t + m.dy }, ...m.tela, m.h);
+  el.addEventListener('pointerup', e => fim(e, true)); el.addEventListener('pointercancel', e => fim(e, false));
+  return () => Date.now() - solto < 300;   // o clique que vem depois de arrastar não conta
+}
+
 export async function criaTurno(el) {
+  if (new URLSearchParams(location.search).has('guia')) return criaGuia(el);
   let papel = await OBR.player.getRole(), sala, st, itens = [], vinc = [], ultimo = '', alto = 0, passando = false;
   const eu = await OBR.player.getId();
   sala = salaDe(await OBR.room.getMetadata());
@@ -82,8 +121,11 @@ export async function criaTurno(el) {
     if (html === ultimo) return;
     ultimo = html; el.innerHTML = html; altura();
   }
+  const acabouDeArrastar = arrasta(el, () => alto || 48);
   el.addEventListener('click', async e => {
+    if (acabouDeArrastar()) return;
     const a = e.target.closest('[data-ta]')?.dataset.ta; if (!a) return;
+    if (a === 'canto') { const p = posTurno(), i = CANTOS.findIndex(c => c.d === (p.d ? 1 : 0) && c.b === (p.b ? 1 : 0)); return gravaPosTurno({ ...CANTOS[(i + 1) % 4], h: alto || 48 }); }
     if (a === 'mini') { gravaTurno(modoTurno() === 'mini' ? '' : 'mini'); return desenha(); }
     if (a === 'fecha') { gravaTurno('nao'); OBR.notification.show('Painel do turno desligado neste aparelho. Para voltar: Iniciativa › Painel do turno.'); return OBR.popover.close(JANELA); }
     const d = st && dadosTurno(st, itens, papel, eu, sala, vinc); if (!d) return;

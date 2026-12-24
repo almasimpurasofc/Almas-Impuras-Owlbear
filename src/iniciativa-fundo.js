@@ -4,7 +4,7 @@
 import OBR, { buildText, buildPath, Command } from '@owlbear-rodeo/sdk';
 import { ID, fichaDe, podeEditar, naMorte, pagina } from './comum.js';
 import { geoToken } from './geometria.js';
-import { iniDe, menuIniciativa, emCombate, modoTurno, TURNO, JANELA_TURNO } from './iniciativa.js';
+import { iniDe, menuIniciativa, emCombate, modoTurno, TURNO, JANELA_TURNO, POS_TURNO, LARG_TURNO, posTurno, cantoTurno } from './iniciativa.js';
 
 const VEZ = ID + '/ini-vez';
 let papel = 'PLAYER', eu = '', dpi = 150, ultimo = '';
@@ -61,14 +61,22 @@ async function pintar(atual,t){
 
 /* painel do turno (turno.js): abre quando o combate começa e fecha no fim; a página acerta a própria altura */
 let turnoAberto = false;
+/* embaixo, a janela fica presa pela base: ao crescer, sobe em vez de sair da tela */
+async function abreTurno() {
+  const p = posTurno(), h = p.h || 48; let left = p.x, top = p.y;
+  if (p.d || p.b) { const [vw, vh] = await Promise.all([OBR.viewport.getWidth(), OBR.viewport.getHeight()]); const c = cantoTurno(p, vw, vh, h); left = c.left + (p.d ? LARG_TURNO : 0); top = c.top + (p.b ? h : 0); }
+  const o = { horizontal: p.d ? 'RIGHT' : 'LEFT', vertical: p.b ? 'BOTTOM' : 'TOP' };
+  return OBR.popover.open({ id: JANELA_TURNO, url: pagina('turno.html'), width: LARG_TURNO, height: h, anchorReference: 'POSITION', anchorPosition: { left, top }, anchorOrigin: o, transformOrigin: o, hidePaper: true, disableClickAway: true, marginThreshold: 0 });
+}
 function janelaTurno() {
   const quer = !!ini && emCombate(ini) && modoTurno() !== 'nao';
   if (quer === turnoAberto) return;
   turnoAberto = quer;
-  (quer ? OBR.popover.open({ id: JANELA_TURNO, url: pagina('turno.html'), width: 300, height: 48, anchorReference: 'POSITION', anchorPosition: { left: 10, top: 64 },
-    anchorOrigin: { horizontal: 'LEFT', vertical: 'TOP' }, transformOrigin: { horizontal: 'LEFT', vertical: 'TOP' }, hidePaper: true, disableClickAway: true, marginThreshold: 0 })
-    : OBR.popover.close(JANELA_TURNO)).catch(e => { turnoAberto = !quer; console.warn('[Turno]', e); });
+  (quer ? abreTurno() : OBR.popover.close(JANELA_TURNO)).catch(e => { turnoAberto = !quer; console.warn('[Turno]', e); });
 }
+/* o painel foi arrastado (turno.js grava o lugar): uma janela do Owlbear não anda, então fecha e abre no lugar novo */
+let mudando = Promise.resolve();
+const mudaTurno = () => { mudando = mudando.then(async () => { if (!turnoAberto) return; await OBR.popover.close(JANELA_TURNO); if (turnoAberto) await abreTurno(); }).catch(e => console.warn('[Turno]', e)); };
 
 OBR.onReady(async () => {
   papel = await OBR.player.getRole(); eu = await OBR.player.getId();
@@ -82,7 +90,9 @@ OBR.onReady(async () => {
     if(chave!==cena)return;
     dpi=d;ini=iniDe(m);rotulo();janelaTurno();
   };
-  addEventListener('storage',e=>{if(e.key===TURNO)janelaTurno();});
+  addEventListener('storage',e=>{if(e.key===TURNO)janelaTurno();else if(e.key===POS_TURNO)mudaTurno();});
+  // virar o aparelho troca as bordas de lugar
+  try{screen.orientation?.addEventListener('change',()=>setTimeout(mudaTurno,400));}catch(e){}
   OBR.scene.onReadyChange(pronta);
   OBR.scene.onMetadataChange(m=>{ini=iniDe(m);rotulo();janelaTurno();});
   OBR.scene.items.onChange(l=>{itens=l;if(ini?.lista.length||ultimo!=='null')rotulo();});

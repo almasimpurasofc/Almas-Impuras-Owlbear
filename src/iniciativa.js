@@ -19,6 +19,13 @@ export const JANELA_TURNO = ID + '/turno';
 export const TURNO = 'ai-obr:turno';
 export const modoTurno = () => { try { return localStorage.getItem(TURNO) || ''; } catch (e) { return ''; } };
 export const gravaTurno = v => { try { localStorage.setItem(TURNO, v); } catch (e) { } };
+/* onde o painel fica neste aparelho: {d,b} = preso à direita / embaixo, {x,y} = distância dessas bordas, h = última altura. Sem escolha: alto à esquerda */
+export const POS_TURNO = 'ai-obr:turno-pos', LARG_TURNO = 300;
+export const posTurno = () => { try { const p = JSON.parse(localStorage.getItem(POS_TURNO)); if (p && [p.x, p.y].every(Number.isFinite)) return p; } catch (e) { } return { d: 0, b: 0, x: 10, y: 64 }; };
+export const gravaPosTurno = p => { try { localStorage.setItem(POS_TURNO, JSON.stringify(p)); } catch (e) { } };
+/* de "distância das bordas" para o canto alto à esquerda, sempre dentro da tela, e de volta */
+export function cantoTurno(p, vw, vh, h) { const l = Math.max(0, vw - LARG_TURNO), t = Math.max(0, vh - h); return { left: Math.min(l, Math.max(0, p.d ? l - p.x : p.x)), top: Math.min(t, Math.max(0, p.b ? t - p.y : p.y)) }; }
+export function daTelaTurno(left, top, vw, vh, h) { const l = Math.max(0, vw - LARG_TURNO), t = Math.max(0, vh - h), x = Math.min(l, Math.max(0, left)), y = Math.min(t, Math.max(0, top)), d = x > l / 2 ? 1 : 0, b = y > t / 2 ? 1 : 0; return { d, b, x: Math.round(d ? l - x : x), y: Math.round(b ? t - y : y) }; }
 /* o combate começou: alguém já passou a vez ou todos têm valor */
 export const emCombate = st => !!st?.lista.length && (!!st.on || st.rod > 1 || st.lista.every(e => e.v != null && e.v !== ''));
 export const iniDe = m => { const s = (m && m[INI]) || {}; return { lista: s.lista || [], rod: s.rod || 1, vez: s.vez || 0, ...(s.on ? { on: true } : {}) }; };

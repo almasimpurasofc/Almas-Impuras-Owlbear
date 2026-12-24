@@ -4,6 +4,15 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.38.0 · Painel do turno muda de lugar · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (no branch, aguardando o dono publicar)
+
+- Pedido do dono (vídeo no celular: o painel cobria a lista de jogadores e não saía dali).
+- Arrastar pelo alto do painel; tocar na alça ⠿ pula de canto em canto. O lugar fica em `localStorage ai-obr:turno-pos` (`{d,b,x,y,h}`: bordas a que está preso e distâncias), por aparelho. Embaixo, prende pela base e cresce para cima. Virar o aparelho recoloca.
+- O Owlbear não deixa mover uma janela aberta: `turno.js` grava o lugar e `iniciativa-fundo.js` (evento `storage`) fecha e abre de novo. Enquanto arrasta, a guia é um modal em tela cheia, transparente e sem toque (`turno.html?guia=1`), avisado por `BroadcastChannel`.
+- `html` ficava pintado atrás do painel (cantos quadrados escuros): agora é transparente em `janela-turno`.
+- Testes: `teste/combate.cjs` (55) e, com dedo em tela de celular, `teste/mapa_extensao.py` do APP. Não testado no Owlbear real: se a guia aparece transparente e se a janela presa pela base sobe ao crescer.
+- Medida do dono no Redmi Pad 2 (Owlbear, 16 janelas de extensão, 8 nossas): Máximo 76 quadros parado e 27 movendo; Equilibrado 60 e 22; Nítido 25 e 19. Cinco vezes mais pontos na tela só leva de 27 a 19: movendo, a resolução não é o gargalo. Travadas longas de 1,8 a 4,4 s em 8 s, nenhuma atribuída a extensão. Falta saber o que anima parado (medir cena vazia na mesma sala).
+
 ## 0.37.0 · Painel do turno, encontros prontos, barra rápida e marcar ponto · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada com a autorização do dono; inclui a 0.36.0)
 
 - Pedido do dono (escolhidos da lista de sugestões). Nada é rolado em nenhum deles.
