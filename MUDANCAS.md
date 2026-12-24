@@ -4,6 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.40.0 · Ícones de condições e efeitos maiores · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (no branch; falta o OK do dono para publicar)
+
+- Pedido do dono: no menu do token, ＋, ±, ✦, ✧ e as condições ativas passam de 30 (34 no toque) para 44 px, com os números das rodadas maiores (`.cds`/`.cd` em `src/estilo.css`). Na janela de condições, os desenhos passam de 30 para 42 px.
+- `alturaMenu` conta os ícones de verdade: quatro por linha em 240 px. O texto "Condições" some quando há o ícone do Surto, para não quebrar a linha.
+- Testes: `e2e.cjs` (316), `combate.cjs` (55), encontros, criados, modificadores, barras, usos; altura conferida em 240 px com 0, 1, 4, 5 e 9 condições. Não testado no Owlbear real.
+
 ## 0.39.0 · Painel sem Dano e Cura · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada com a autorização do dono)
 
 - Pedido do dono: sai do painel do token o bloco de quantidade, Dano, Cura, −PM, +PM e ±Uso da besta (`rapido`, `qtd` em `src/painel.js`; `.rap2` no estilo; 152 px a menos em `alturaMenu`).

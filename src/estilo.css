@@ -225,20 +225,22 @@ body.embed:not(.av) .painel { min-height: 100vh; }
 .bl.mais:hover { border-style: solid; border-color: var(--ouro); }
 
 /* ---------- 0.2.0: condições, avisos e vínculos ---------- */
-.cds { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 32px; margin: -2px 0 7px; }
-.cds small { color: var(--apagado); font-size: 11px; }
-.cd { position: relative; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; }
-.cd img { width: 30px; height: 30px; display: block; }
-.cd i { position: absolute; right: -3px; bottom: -3px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: #1f2a44; border: 1px solid #000; font: 700 10px/13px Montserrat, sans-serif; font-style: normal; color: #fff; }
+/* 0.40.0: ícones de 44 px (pedido do dono); a altura entra em alturaMenu (comum.js) */
+.cds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; margin: 0 0 7px; }
+.cds small { color: var(--apagado); font-size: 12px; }
+.cds:has(.surto:not(.efx)) small { display: none; }   /* com o Surto são quatro ícones: o nome passaria para outra linha */
+.cd { position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; }
+.cd img { width: 44px; height: 44px; display: block; }
+.cd i { position: absolute; right: -3px; bottom: -3px; min-width: 19px; height: 19px; padding: 0 4px; border-radius: 10px; background: #1f2a44; border: 1px solid #000; font: 700 12px/17px Montserrat, sans-serif; font-style: normal; color: #fff; }
 .cd i.v { right: auto; left: -3px; background: #8a1020; }
-.cd.mais { border: 1px dashed var(--borda); color: var(--ouro); font-size: 16px; background: var(--card1); }
+.cd.mais { border: 1px dashed var(--borda); color: var(--ouro); font-size: 24px; background: var(--card1); }
 .cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 5px; margin-bottom: 8px; }
 .cgrid button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 14px; border: 1px solid var(--linha); background: var(--campo); font-size: 11.5px; font-weight: 600; opacity: .8; }
-.cgrid button img { width: 30px; height: 30px; }
+.cgrid button img { width: 42px; height: 42px; }
 .cgrid button.on { opacity: 1; border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset, 0 0 10px color-mix(in srgb, var(--c) 50%, transparent); background: color-mix(in srgb, var(--c) 22%, var(--fundo)); }
 .clis { display: grid; gap: 6px; margin-bottom: 6px; }
-.cli { display: grid; grid-template-columns: 34px 1fr auto; gap: 9px; align-items: start; padding: 9px 8px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c) 45%, #1a0f12); background: color-mix(in srgb, var(--c) 14%, var(--campo)); }
-.cli > img { width: 34px; height: 34px; }
+.cli { display: grid; grid-template-columns: 44px 1fr auto; gap: 9px; align-items: start; padding: 9px 8px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c) 45%, #1a0f12); background: color-mix(in srgb, var(--c) 14%, var(--campo)); }
+.cli > img { width: 44px; height: 44px; }
 .cin { display: grid; gap: 4px; min-width: 0; }
 .cin > small { color: var(--apagado); font-size: 11px; line-height: 1.35; }
 .cin b small { color: var(--apagado); font-weight: 400; }
@@ -276,7 +278,7 @@ body.embed:not(.av) .painel { min-height: 100vh; }
 .li .ac { display: flex; gap: 3px; flex: 0 0 auto; }
 .li .ac button { min-width: 30px; }
 /* Surto Elemental (faixa do menu e janela) */
-.cd.surto { border: 1px solid var(--c); color: var(--c); font: 700 15px/28px Montserrat, sans-serif; background: var(--campo); opacity: 0.8; }
+.cd.surto { border: 1px solid var(--c); color: var(--c); font: 700 24px/42px Montserrat, sans-serif; background: var(--campo); opacity: 0.8; }
 .cd.surto.on { opacity: 1; background: radial-gradient(circle, color-mix(in srgb, var(--c) 45%, transparent), var(--campo) 70%); box-shadow: 0 0 8px var(--c); color: #fff; }
 .lin2 { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--txt2, #cfc6b8); }
 .lin2 input { width: 64px; }
@@ -285,7 +287,7 @@ body.embed:not(.av) .painel { min-height: 100vh; }
 .sec > .busca { width: calc(100% - 20px); }   /* a seção põe 10 px de margem dos lados */
 .busca:focus { border-color: var(--ouro); box-shadow: 0 0 0 2px #e9c27a33; }
 .busca::placeholder { color: var(--apagado); }
-.cd.efx { font-size: 16px; }
+.cd.efx { font-size: 26px; }
 [hidden] { display: none !important; }
 
 /* iniciativa (0.6.0) */
@@ -463,10 +465,8 @@ body.av .painel { padding-top: 0; }
   .av .lista { gap: 8px; }
   /* menu do token: os menores alvos crescem sem mudar o desenho */
   .st button { flex-basis: 30px; width: 30px; height: 32px; }
-  .cd { width: 34px; height: 34px; } .cd img { width: 34px; height: 34px; }
   .rl { min-height: 32px; padding: 5px 10px; }
   .morte .mt, .conc .mt { width: 30px; height: 30px; }
-  .cds { gap: 6px; }
 }
 /* sem isto o body vira o contêiner de rolagem e o topo fixo da janela Mais não acompanha */
 html:has(> body.av), body.av { overflow-x: clip; }
