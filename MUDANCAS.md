@@ -4,6 +4,15 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.41.0 · Efeito criado é de cada personagem · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (na branch, falta o OK do dono para o `main`)
+
+- Pedido do dono: o ✕ cobria a ★ nos cartões dos efeitos criados. Agora o cartão ocupa a linha inteira, com ★ e ✕ lado a lado (44 px cada), e o texto não passa por baixo deles (`.efc:has(.efx-apaga)` em `src/estilo.css`).
+- Pedido do dono: um efeito criado na extensão aparece só no personagem para o qual foi feito. Cada um guarda `de: {f ficha do app, t token, n nome}` (`donoDe` e `ehDele` em `src/criados.js`): com ficha do app, acompanha a ficha em qualquer token; sem ela, vale o token ou outro sem ficha com o mesmo nome. Token que ganha ficha depois leva os efeitos junto (`adota` em `src/painel.js`). Continuam guardados na conta (campo `owlbear`).
+- Eles e os criados no app (`f.app.efc`) aparecem no alto de Magias e Habilidades, em "Criados para <nome>", até serem apagados. Efeito criado que está durando também entra na lista de ativos dali, com ✕ para tirar.
+- Efeitos antigos, sem personagem: seguem em Efeitos e Magias de todos, como "Sem personagem", com o botão "Deixar só neste personagem". Nada é apagado.
+- Barra rápida e Favoritos também só mostram os do personagem.
+- Testes: `e2e.cjs`, `criados.mjs`, `prefs.mjs`, `criados-dono.cjs` (novo, tela de celular), `criados-mira.cjs`, `combate.cjs`, modificadores, barras, usos, encontros, iniciativa-app. Não testado no Owlbear real.
+
 ## 0.40.0 · Ícones de condições e efeitos maiores · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada a pedido do dono)
 
 - Pedido do dono: no menu do token, ＋, ±, ✦, ✧ e as condições ativas passam de 30 (34 no toque) para 44 px, com os números das rodadas maiores (`.cds`/`.cd` em `src/estilo.css`). Na janela de condições, os desenhos passam de 30 para 42 px.

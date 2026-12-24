@@ -38,6 +38,14 @@ export const modsSeguros = v => Object.fromEntries(Object.entries(v && typeof v 
 
 const inteiro = v => { const n = Math.trunc(num(String(v ?? '').replace(/^−/, '-'), NaN)); return Number.isSafeInteger(n) ? n : NaN; };
 
+/* de quem é o efeito criado na extensão (0.41.0): {f: ficha do app, t: token, n: nome}. Com ficha, acompanha a ficha
+   em qualquer token; sem ela, o token ou outro sem ficha com o mesmo nome (cena nova, token posto de novo). */
+export const donoDe = (f, t, nome) => ({ ...(f?.app?.fid ? { f: String(f.app.fid) } : {}), t: String(t || ''), n: String(nome || '').trim().slice(0, 60) });
+export function ehDele(p, f, t, nome) {
+  const d = p?.de; if (!d) return false;
+  if (d.f) return d.f === f?.app?.fid;
+  return !!d.t && d.t === t || !f?.app?.fid && !!d.n && d.n === String(nome || '').trim().slice(0, 60);
+}
 /* deixa qualquer efeito criado (novo, antigo ou vindo do app) no formato atual, sem confiar no que veio */
 export function normaliza(p) {
   if (!p || typeof p !== 'object') return null;

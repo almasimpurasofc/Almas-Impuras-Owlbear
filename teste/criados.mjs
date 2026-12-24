@@ -75,3 +75,13 @@ assert.ok(TIPOS.every(t => VISUAIS_CR.includes(t.id)) && Object.keys(CONTINUAS).
 const lado = (anim, valores) => { const v = visuais({ ...FICHA_PADRAO(), temporarios: [{ id: 'a', n: 'A', anim, valores }] }); return [v.positivo, v.negativo]; };
 assert.deepEqual([lado('forca', {}), lado('fraco', {}), lado('fraco', { ca: 1 }), lado('escudo', {})], [[true, false], [false, true], [true, false], [false, false]]);
 console.log('criaturas e áreas: ok');
+// cada efeito é de um personagem (0.41.0)
+const { ehDele, donoDe } = await import('../src/criados.js');
+const comFicha = { app: { fid: 'F1' } }, sem = {};
+assert.ok(ehDele({ de: donoDe(comFicha, 't1', 'Zero') }, comFicha, 't9', 'Outro'));          // a ficha manda, em qualquer token
+assert.ok(!ehDele({ de: donoDe(comFicha, 't1', 'Zero') }, { app: { fid: 'F2' } }, 't1', 'Zero'));
+assert.ok(ehDele({ de: donoDe(sem, 't1', 'Goblin') }, sem, 't2', 'Goblin'));                  // sem ficha: o token ou o nome
+assert.ok(!ehDele({ de: donoDe(sem, 't1', 'Goblin') }, sem, 't2', 'Orc'));
+assert.ok(!ehDele({ de: donoDe(sem, 't1', 'Zero') }, comFicha, 't2', 'Zero'));
+assert.ok(!ehDele({ n: 'antigo' }, sem, 't1', 'Goblin'));
+console.log('dono do efeito: ok');

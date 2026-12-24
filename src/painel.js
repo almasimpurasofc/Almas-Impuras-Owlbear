@@ -3,7 +3,7 @@ import { adotar, bonusDuelo, descricaoPostura, impedido, postura } from './samur
 import { inconsciente, emFuria } from './automaticos.js';
 import { totais, efeitos, incluir, nivelTotal } from './modificadores.js';
 import { painelMod, acaoMod } from './painel-modificadores.js';
-import { normaliza, resumo as resumoCriado, busca as buscaCriado, usar as usarCriado, anotacao, editor as editorCriado, linhaMod, ajustaEditor, lerEditor } from './criados.js';
+import { normaliza, ehDele, donoDe, resumo as resumoCriado, busca as buscaCriado, usar as usarCriado, anotacao, editor as editorCriado, linhaMod, ajustaEditor, lerEditor } from './criados.js';
 import { editarBarras } from './ajuste.js';
 import { conhecida, escolhasDe, custoEscolha, grupoDe, gaiaDaFicha, vezesPerfume } from './escolhas.js';
 import { terreno,naPoeira,comPoeira } from './terreno.js';
@@ -216,7 +216,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   function rapidaSec(f, aprendidas) {
     const pr = presets(), l = (f.rap || []).slice(0, MAX_RAP).map(k => itemRapido(f, k, pr) || { k, n: 'Efeito que não está neste aparelho', el: '', cor: '#8a7a5a' }), tem = new Set(l.map(x => x.k)), cheia = l.length >= MAX_RAP;
     /* com ficha do app: o que o personagem tem; sem ela (monstros): a biblioteca do livro. Sempre com os favoritos e os criados */
-    const chaves = [...new Set([...efcDe(f).map(p => 'a:' + p.id), ...favs(), ...pr.map(p => 'p:' + p.id), ...(aprendidas.length ? aprendidas : BIBLIOTECA).map(e => 'n:' + e.n)])];
+    const chaves = [...new Set([...efcDe(f).map(p => 'a:' + p.id), ...favsDe(f), ...meus(f).map(p => 'p:' + p.id), ...(aprendidas.length ? aprendidas : BIBLIOTECA).map(e => 'n:' + e.n)])];
     return `<p class="nt">Até ${MAX_RAP} magias, habilidades ou efeitos que aparecem direto no menu do token. O toque faz o mesmo que na lista de Magias.</p>
       ${l.length ? `<ol class="rapl">${l.map((x, i) => `<li style="--c:${x.cor}"><i aria-hidden="true">${runa(x.el)}</i><span>${esc(x.n)}</span><button data-rapmv="${esc(x.k)}" aria-label="Subir ${esc(x.n)}" ${i ? '' : 'disabled'}>↑</button><button data-raptira="${esc(x.k)}" aria-label="Tirar ${esc(x.n)} da barra rápida">✕</button></li>`).join('')}</ol>` : ''}
       ${cheia ? '<p class="nt">A barra está cheia. Tire um para trocar.</p>' : `<input class="busca" data-rapb placeholder="Buscar para adicionar" value="">
@@ -397,6 +397,17 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   const ler = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
   const grava = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
   const favs = () => ler(FAV, []), presets = () => ler(PRE, []);
+  /* cada efeito criado é de um personagem (p.de, 0.41.0): só aparece nele. Os antigos, sem dono, aparecem em
+     Efeitos e Magias de todos até alguém tocar em "Deixar só neste". */
+  const meus = f => presets().filter(p => ehDele(p, f, tokId, item?.name)), semDono = () => presets().filter(p => !p.de);
+  /* favoritos que valem neste personagem (o ★ de um efeito criado para outro não conta aqui) */
+  const favsDe = f => { const fora = new Set(presets().filter(p => p.de && !ehDele(p, f, tokId, item?.name)).map(p => 'p:' + p.id)); return favs().filter(k => !fora.has(k)); };
+  /* o token ganhou uma ficha do app depois: os efeitos feitos nele passam a acompanhar a ficha */
+  function adota(f) {
+    const fid = f?.app?.fid; if (!fid || !tokId) return;
+    const l = presets(); if (!l.some(p => p.de && !p.de.f && p.de.t === tokId)) return;
+    mudaPrefs(null, l.map(p => p.de && !p.de.f && p.de.t === tokId ? { ...p, de: donoDe(f, tokId, item?.name) } : p));
+  }
   /* Favoritos e efeitos criados acompanham a conta do app (campo owlbear do users/{uid}); sem conta, ficam no aparelho.
      Vence o mais novo (at). Trocar de conta não leva os favoritos de uma para a outra. */
   const AT = 'ai-obr:efxat', DONO = 'ai-obr:efxuid';
@@ -428,6 +439,15 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       <button ${x.attrs} style="--c:${x.cor}"><i aria-hidden="true">${runa(x.el)}</i><b>${esc(x.n)}</b><small>${esc(x.sub)}</small></button>
       <button class="fav${on ? ' on' : ''}" data-fav="${esc(x.k)}" aria-pressed="${on}" aria-label="${on ? 'Tirar dos favoritos' : 'Favoritar'} ${esc(x.n)}">★</button>${x.extra || ''}</div>`;
   }
+  /* efeito criado na extensão: `solto` = ainda sem personagem */
+  function cartaoCriado(f, bruto, solto) {
+    const p = normaliza(bruto); if (!p) return null;
+    return { k: 'p:' + p.id, attrs: `data-efp="${esc(p.id)}"`, cor: coresEfx(p.el, f.mana)[0], n: p.n, sub: (solto ? 'Sem personagem · ' : 'Criado · ') + resumoCriado(p), g: 'criado', el: p.el || '', busca: 'criado ' + buscaCriado(p),
+      extra: `<button class="efx-apaga" data-efpx="${esc(p.id)}" aria-label="Apagar ${esc(p.n)}">✕</button>${solto ? `<button class="efx-fica" data-efpde="${esc(p.id)}">Deixar só neste personagem</button>` : ''}` };
+  }
+  /* os criados deste personagem: os da extensão e os da ficha do app */
+  const cartoesCriados = f => [...meus(f).map(p => cartaoCriado(f, p)).filter(Boolean),
+    ...efcDe(f).map(p => ({ k: 'a:' + p.id, attrs: `data-efa="${esc(p.id)}"`, cor: coresEfx(p.el, f.mana)[0], n: p.n, sub: 'Da ficha · ' + resumoCriado(p), g: 'ficha', el: p.el || '', busca: 'ficha app ' + buscaCriado(p) }))];
   let classesBib;
   const buscasBib = new Map();
   function buscaBib(e) {
@@ -435,14 +455,12 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     return buscasBib.get(e);
   }
   function biblioteca(f) {
-    const fv = favs(), pr = presets(), cor = el => coresEfx(el, f.mana)[0];
+    const fv = favsDe(f), cor = el => coresEfx(el, f.mana)[0];
     const itens = [
       ...BIBLIOTECA.filter(e => conhecida(f, e.n)).map(e => ({ k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: cor(e.el), n: e.n, sub: (e.c === 'Magia' || e.c === 'Talento' ? '' : e.c + ' · ') + tipoDe(e.k).n + (e.cont ? ' · contínuo' : ''),
         g: e.c === 'Magia' ? 'magia' : e.c === 'Talento' ? 'talento' : 'classe', c: e.c, el: e.el || '', v: e.c === 'Magia' && !e.el, busca: buscaBib(e) })),
       ...[...TIPOS, ...TIPOS_CR].map(t => ({ k: 't:' + t.id, attrs: `data-eft="${t.id}"`, cor: cor(''), n: t.n, sub: 'Genérico · ' + t.d, g: 'gen', el: '', busca: semAcento(t.n + ' generico ' + t.d) })),
-      ...pr.map(normaliza).filter(Boolean).map(p => ({ k: 'p:' + p.id, attrs: `data-efp="${esc(p.id)}"`, cor: cor(p.el), n: p.n, sub: 'Criado por mim · ' + resumoCriado(p), g: 'criado', el: p.el || '',
-        busca: 'criado ' + buscaCriado(p), extra: `<button class="efx-apaga" data-efpx="${esc(p.id)}" aria-label="Apagar ${esc(p.n)}">✕</button>` })),
-      ...efcDe(f).map(p => ({ k: 'a:' + p.id, attrs: `data-efa="${esc(p.id)}"`, cor: cor(p.el), n: p.n, sub: 'Da ficha · ' + resumoCriado(p), g: 'ficha', el: p.el || '', busca: 'ficha app ' + buscaCriado(p) }))
+      ...cartoesCriados(f), ...semDono().map(p => cartaoCriado(f, p, true)).filter(Boolean)
     ].sort((a, b) => fv.includes(b.k) - fv.includes(a.k));
     const classes = classesBib ??= [...new Set(BIBLIOTECA.filter(e => e.c !== 'Magia' && e.c !== 'Talento').map(e => e.c))];
     const elementos = [...new Set([...ELEMENTOS.map(e => e[0]), ...itens.map(x => x.el).filter(x => x && !/^dv/.test(x))])];
@@ -459,7 +477,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         ${editorCriado(esc, f)}
         <div class="g2"><button class="btn o" data-a="efpcancela">Cancelar</button><button class="btn main" data-a="efpsalva">Salvar efeito</button></div>
       </div>` : '<button class="btn o lg" data-a="efpnovo">＋ Criar efeito</button>'}
-      <p class="nt">Um efeito criado junta o visual ao usar, a animação ou aura enquanto dura e os modificadores (CA, atributos, testes, PV…). Os seus ficam na conta e servem para qualquer personagem que você controla; os da ficha são criados no app, em Efeitos e modificadores, com mais opções.</p>`;
+      <p class="nt">Um efeito criado junta o visual ao usar, a animação ou aura enquanto dura e os modificadores (CA, atributos, testes, PV…). O que você criar aqui é só deste personagem e fica também em Magias e Habilidades até você apagar no ✕; os da ficha são criados no app, em Efeitos e modificadores, com mais opções.</p>`;
   }
   /* efeitos criados no app (S.efc → f.app.efc) */
   const efcDe = f => (Array.isArray(f.app?.efc) ? f.app.efc : []).map(normaliza).filter(Boolean);
@@ -492,7 +510,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   function avancado(f, pode) {
     const dis = pode ? '' : 'disabled', gm = papel === 'GM';
     const seg = gm || pode, ativas = (f.cond || []).filter(c => seg || !c.s);
-    const aprendidas = pode ? doPers(f) : [];
+    const aprendidas = pode ? doPers(f) : [], criados = pode ? cartoesCriados(f) : [], durando = (f.temporarios || []).filter(e => e.criado);
     const vs = vinc.filter(v => v.de === tokId || (v.para || []).includes(tokId));
     return `
       ${sec('rec', 'Barras e contadores', `
@@ -504,11 +522,11 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         <p class="nt">Barras (recursos de classe) aparecem em arcos finos por fora: do lado direito, junto da mana (Dir), ou do esquerdo, junto da vida (Esq); toque para trocar. Contadores ficam nos blocos do menu e, com ◉ ligado, em selos no alto do token.</p>`)}
       ${sec('efx', 'Magias e Habilidades', `
         ${botaoLamina(f,pode)}
-        ${(f.efx || []).length ? `<div class="lista">${f.efx.map(e => `<div class="li vl"><span><i class="pt" style="--c:${coresEfx(e.el, f.mana)[0]}"></i>${esc(e.n)} <small>${Array.isArray(e.alvos)&&e.alvos.length?' → '+esc(e.alvos.map(id=>nomes.get(id)||'alvo').join(', '))+' · ':''}${esc(tipoDe(e.k).n)}${e.r ? ' · ' + e.r + ' rodada(s)' : ''}</small></span>${pode ? `<span class="ac">${['Kettō','Presa Jurada'].includes(e.n)?'':`<button data-efr="${e.id}:-1">−</button><button data-efr="${e.id}:1">＋</button>`}<button data-eftira="${e.id}" title="Tirar">✕</button></span>` : ''}</div>`).join('')}</div>` : '<p class="nt">Nenhum efeito contínuo ativo.</p>'}
-        ${pode ? (aprendidas.length ? `<input class="busca" data-efb placeholder="Buscar magia ou habilidade" value="">
-        <div class="efl">${GRUPOS.map(c => { const l = aprendidas.filter(e => e.c === c); return l.length ? `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${l.map(e => cartaoEf(f, { k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: coresEfx(e.el, f.mana)[0], el: e.el || '', n: e.n, sub: tipoDe(e.k).n + (e.cont ? ' · contínuo' : ''), busca: chave(e, c) })).join('')}</div>` : ''; }).join('')}</div>`
+        ${(f.efx || []).length + durando.length ? `<div class="lista">${durando.map(e => `<div class="li vl"><span><i class="pt" style="--c:${coresEfx(e.elemento, f.mana)[0]}"></i>${esc(e.n)} <small>${e.r ? e.r + ' rodada(s)' : e.descanso ? 'até o Descanso' : 'até tirar'}</small></span>${pode ? `<span class="ac"><button data-fim-mod="${esc(e.id)}" title="Tirar" aria-label="Tirar ${esc(e.n)}">✕</button></span>` : ''}</div>`).join('')}${(f.efx || []).map(e => `<div class="li vl"><span><i class="pt" style="--c:${coresEfx(e.el, f.mana)[0]}"></i>${esc(e.n)} <small>${Array.isArray(e.alvos)&&e.alvos.length?' → '+esc(e.alvos.map(id=>nomes.get(id)||'alvo').join(', '))+' · ':''}${esc(tipoDe(e.k).n)}${e.r ? ' · ' + e.r + ' rodada(s)' : ''}</small></span>${pode ? `<span class="ac">${['Kettō','Presa Jurada'].includes(e.n)?'':`<button data-efr="${e.id}:-1">−</button><button data-efr="${e.id}:1">＋</button>`}<button data-eftira="${e.id}" title="Tirar">✕</button></span>` : ''}</div>`).join('')}</div>` : '<p class="nt">Nenhum efeito contínuo ativo.</p>'}
+        ${pode ? (aprendidas.length || criados.length ? `<input class="busca" data-efb placeholder="Buscar magia ou habilidade" value="">
+        <div class="efl">${criados.length ? `<h4>Criados para ${esc(item.name || 'este personagem')}</h4><div class="mgs">${criados.map(x => cartaoEf(f, x)).join('')}</div>` : ''}${GRUPOS.map(c => { const l = aprendidas.filter(e => e.c === c); return l.length ? `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${l.map(e => cartaoEf(f, { k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: coresEfx(e.el, f.mana)[0], el: e.el || '', n: e.n, sub: tipoDe(e.k).n + (e.cont ? ' · contínuo' : ''), busca: chave(e, c) })).join('')}</div>` : ''; }).join('')}</div>`
           : `<p class="nt">${f.app ? 'A ficha do app não tem magias nem habilidades com efeito.' : 'Sem ficha do app vinculada: as magias e habilidades do personagem aparecem aqui depois de vincular (Ficha do app).'} A lista completa fica em Efeitos e Magias.</p>`)
-        + `<p class="nt">Instantâneos tocam uma vez para toda a mesa. Contínuos se acumulam nos alvos ou áreas e contam na Próxima rodada se tiverem rodadas. Rodadas dos contínuos (vazio usa a duração da habilidade): <input type="text" autocomplete="off" data-num min="0" data-efrod value="${esc(f.efxR ?? '')}" placeholder="—" style="width:56px">. Só visual: as regras são as do livro.</p>` : ''}`, (f.efx || []).length ? ` <small>${f.efx.length}</small>` : '')}
+        + `<p class="nt">Instantâneos tocam uma vez para toda a mesa. Contínuos se acumulam nos alvos ou áreas e contam na Próxima rodada se tiverem rodadas. Rodadas dos contínuos (vazio usa a duração da habilidade): <input type="text" autocomplete="off" data-num min="0" data-efrod value="${esc(f.efxR ?? '')}" placeholder="—" style="width:56px">. Só visual: as regras são as do livro.</p>` : ''}`, (f.efx || []).length + durando.length ? ` <small>${(f.efx || []).length + durando.length}</small>` : '')}
       ${pode ? sec('bib', 'Efeitos e Magias', biblioteca(f)) : ''}
       ${pode ? sec('rap', 'Barra rápida', rapidaSec(f, aprendidas), rapidaDe(f, presets()).length ? ` <small>${rapidaDe(f, presets()).length}</small>` : '') : ''}
       ${pode ? sec('mods','Modificadores temporários',painelMod(f,esc)) : ''}
@@ -636,7 +654,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     ds.sort((a, b) => pos(a) - pos(b)).forEach(d => el.appendChild(d));
   }
   function atalhos(html, f) {
-    const n = { efx: (f.efx || []).length, cond: (f.cond || []).length };
+    const n = { efx: (f.efx || []).length + (f.temporarios || []).filter(e => e.criado).length, cond: (f.cond || []).length };
     return `<div class="atalhos-w"><button class="atseta" data-as="-1" aria-label="Atalhos anteriores" hidden>‹</button><nav class="atalhos" aria-label="Ir para a seção">${ATALHOS.map(([id, t]) => id === 'app0' ? (f.app ? null : ['app', t]) : id === 'app' && !f.app ? null : [id, t]).filter(x => x && html.includes(`data-sec="${x[0]}"`))
       .map(([id, t]) => `<button data-ir="${id}" class="${abertos[id] ? 'on' : ''}">${t}${n[id] ? `<i>${n[id]}</i>` : ''}</button>`).join('')}</nav><button class="atseta dir" data-as="1" aria-label="Próximos atalhos" hidden>›</button></div>`;
   }
@@ -762,7 +780,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const k = b.dataset.fav, l = favs(), on = !l.includes(k);
       mudaPrefs(on ? [...l, k] : l.filter(x => x !== k));
       for (const x of el.querySelectorAll('[data-fav]')) if (x.dataset.fav === k) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }
-      const ab = el.querySelector('[data-bab=fav]'); if (ab) ab.innerHTML = '★ Favoritos' + (favs().length ? ` <i>${favs().length}</i>` : '');
+      const ab = el.querySelector('[data-bab=fav]'); if (ab) { const n = favsDe(fichaDe(item)).length; ab.innerHTML = '★ Favoritos' + (n ? ` <i>${n}</i>` : ''); }
       return filtraBib();
     }
     if (b.dataset.bab) { bib.aba = b.dataset.bab; guardaFiltro(); el.querySelectorAll('[data-bab]').forEach(x => x.classList.toggle('on', x === b)); return filtraBib(); }
@@ -773,10 +791,13 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       let p;
       try { p = lerEditor(el.querySelector('.efp')); } catch (e) { el.querySelector('[data-efpn]')?.focus(); return OBR.notification.show(e.message, 'WARNING'); }
       Object.assign(bib, { q: '', classe: '', mana: '' });
-      mudaPrefs(null, [...presets(), p]); bib.criar = false; bib.aba = 'todos'; bib.tipo = 'criado'; guardaFiltro(); desenha();
+      mudaPrefs(null, [...presets(), { ...p, de: donoDe(fichaDe(item), tokId, item?.name) }]); bib.criar = false; bib.aba = 'todos'; bib.tipo = 'criado'; guardaFiltro(); desenha();
       return OBR.notification.show('Efeito criado: ' + p.n, 'SUCCESS');
     }
     if (b.dataset.efa) { const f1 = item && fichaDe(item); return usaCriado(f1 && efcDe(f1).find(x => x.id === b.dataset.efa)); }
+    if (b.dataset.efpde) {
+      const de = donoDe(fichaDe(item), tokId, item?.name); mudaPrefs(null, presets().map(p => p.id === b.dataset.efpde && !p.de ? { ...p, de } : p)); return desenha();
+    }
     if (b.dataset.efpx) {
       if (!b.dataset.cf) { b.dataset.cf = '1'; b.textContent = 'Apagar?'; b.classList.add('cf'); setTimeout(() => { if (b.isConnected) { delete b.dataset.cf; b.textContent = '✕'; b.classList.remove('cf'); } }, 3500); return; }
       const id = b.dataset.efpx; mudaPrefs(favs().filter(k => k !== 'p:' + id), presets().filter(p => p.id !== id)); return desenha();
@@ -1026,7 +1047,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       eu = OBR.player.id || await OBR.player.getId(); nome = await OBR.player.getName(); papel = await OBR.player.getRole();
       sala = salaDe(await OBR.room.getMetadata()); jogadores = (await OBR.party.getPlayers()).filter(p => p.role !== 'GM');
       OBR.room.onMetadataChange(m => { sala = salaDe(m); desenha(); });
-      if (!menu) puxaPrefs().then(novo => { if (novo) { bib.aba = favs().length ? 'fav' : bib.aba; desenha(); } });
+      if (!menu) puxaPrefs().then(novo => { if (item) adota(fichaDe(item)); if (novo) { bib.aba = favs().length ? 'fav' : bib.aba; desenha(); } });
       OBR.party.onChange(p => { jogadores = p.filter(x => x.role !== 'GM'); desenha(); });
       OBR.player.onChange(p => { if (p.role !== papel) { papel = p.role; atualizaMapa(); desenha(); } nome = p.name; });
       const lerCena = async m => { vinc = (m && m[VINC]) || []; };

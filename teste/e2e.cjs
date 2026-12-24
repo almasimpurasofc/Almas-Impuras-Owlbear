@@ -1128,6 +1128,15 @@ servidor.listen(0, async () => {
     await janela.locator('[data-a=efpsalva]').click();await espera(400);
     const criados=await visiveis();
     confere('efeito criado aparece no filtro Criados por mim',criados.length===1&&criados[0].startsWith('p:'));
+    // 0.41.0: ★ e ✕ separados e à mostra; o efeito é deste personagem e aparece em Magias e Habilidades
+    const lugar=await janela.locator('.efl.bib .efc:not([hidden])').evaluate(c=>{const r=s=>c.querySelector(s).getBoundingClientRect(),a=r('.fav'),b=r('.efx-apaga'),o=c.getBoundingClientRect(),no=(x,s)=>document.elementFromPoint(x.x+x.width/2,x.y+x.height/2)?.closest(s);
+      c.scrollIntoView({block:'center'});const a2=r('.fav'),b2=r('.efx-apaga');return {sep:a.right<=b.left+1,dentro:b.bottom<=o.bottom+1&&b.right<=o.right+1,toca:!!no(a2,'.fav')&&!!no(b2,'.efx-apaga'),tam:Math.min(a.height,b.height)};});
+    confere('★ e ✕ do efeito criado não se cobrem '+JSON.stringify(lugar),lugar.sep&&lugar.dentro&&lugar.toca&&lugar.tam>=40);
+    await janela.locator('[data-ir=efx]').click();await espera(300);
+    confere('efeito criado aparece em Magias e Habilidades',await janela.locator('[data-sec=efx] [data-efp]').filter({hasText:'Escudo de Ossos'}).isVisible());
+    if(process.env.FOTO_EF)await janela.locator('[data-sec=efx]').screenshot({path:process.env.FOTO_EF});
+    await janela.locator('[data-ir=bib]').click();await espera(300);
+    if(process.env.FOTO_EF)await janela.locator('[data-sec=bib]').screenshot({path:process.env.FOTO_EF.replace('.png','-bib.png')});
     await janela.locator('.efl.bib [data-efp]').click();await espera(400);
     confere('efeito criado contínuo vai para o token',(await ficha(p,'t1')).efx.some(e=>e.n==='Escudo de Ossos'&&e.r===3&&e.k==='impacto'&&e.el==='Fogo'));
     await janela.locator('[data-a=efpnovo]').click();
@@ -1153,7 +1162,7 @@ servidor.listen(0, async () => {
     await p.evaluate(()=>window.__obr.ouv.party.forEach(fn=>fn([])));
     const guarda=async()=> (await ficha(p,'t1')).temporarios?.filter(e=>e.n==='Guarda baixa')||[];
     await janela.locator('[data-a=efpsalva]').click();
-    const cartao=janela.locator('[data-efp]').filter({hasText:'Guarda baixa'});
+    const cartao=janela.locator('.efl.bib [data-efp]').filter({hasText:'Guarda baixa'});
     confere('salvar o modelo não aplica a penalidade',await cartao.isVisible()&&!(await guarda()).length);
     await cartao.click();await espera(400);
     const [efeitoGuarda]=await guarda();
@@ -1163,7 +1172,7 @@ servidor.listen(0, async () => {
     const renovados=await guarda();
     confere('reaplicar mantém uma única fonte',renovados.length===1&&renovados[0].id===efeitoGuarda.id);
     await janela.locator('[data-ir=mods]').click();await espera(400);
-    await janela.locator('[data-fim-mod="'+efeitoGuarda.id+'"]').click();await espera(400);
+    await janela.locator('[data-sec=mods] [data-fim-mod="'+efeitoGuarda.id+'"]').click();await espera(400);
     confere('encerrar remove o modificador e preserva o modelo',!(await guarda()).length&&await cartao.count()===1);
     await espera(300);
     confere('aura sai junto com o efeito',await p.evaluate(()=>!window.__obr.locais.some(i=>i.id==='br.almasimpuras/efxaura:t1')));

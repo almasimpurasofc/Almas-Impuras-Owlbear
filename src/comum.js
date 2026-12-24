@@ -11,7 +11,7 @@ export const VINC = ID + '/vinc';     // metadata da cena: [{id, tipo, de, para,
 export const AREAS = ID + '/areas';  // metadata da cena: áreas de magia (ver areas.js)
 export const AVISO = ID + '/aviso';   // canal de mensagens: {tok, txt, cor}
 export const TAG = ID + '/barra';
-export const VERSAO = '0.40.0';
+export const VERSAO = '0.41.0';
 /* Magias renomeadas no livro (0.19.0). Fichas, efeitos e eventos de versões antigas ainda trazem o nome antigo. */
 export const NOMES_ANTIGOS = { ['Kiai'.toUpperCase()]: 'Kiai', 'Palma de Thenebris': 'Palma de Thenebris I', 'Redirecionar Ataque': 'Redirecionar Ataque I', 'Fissura': 'Fissura I', 'Flechas Rúnicas': 'Munições Rúnicas', 'Passo Nebuloso Básico': 'Passo Nebuloso' };
 /* Fissura I e II (livro de 18/12) usam a mesma poeira e o mesmo terreno difícil; 'Fissura' é o nome de efeitos antigos */
@@ -95,7 +95,7 @@ export function alturaMenu(f, pode, so, nh = 0, nr = 0) {
   if (so) return 184 + ((f.cond || []).some(c => !c.s) ? 51 : 0);
   const nCond = f.cond?.length || 0;
   const nIco = nCond + (pode ? 3 : f.efx?.length ? 1 : 0) + (f.surto || (pode && /elementar/i.test(f.app?.cls || '')) ? 1 : 0);
-  const faixa = 51 + 50 * Math.max(0, Math.ceil(nIco / 4) - 1);   // ícones de 44 px, quatro por linha em 240 px (0.40.0)
+  const faixa = 51 + 50 * Math.max(0, Math.ceil(nIco / 4) - 1);   // ícones de 44 px, quatro por linha em 240 px (0.41.0)
   const linhas = Math.ceil((4 + (f.rec || []).filter(r => !r.hab).length + (f.cont || []).length + 1) / 2);
   const rols = (pode && (f.app?.tot || f.baseManual || f.temporarios?.length) ? 42 : 0) + (pode && nh ? 6 + 45 * Math.ceil(nh / 2) : 0) + (!pode || !nr ? 0 : nr < 0 ? 40 : 6 + 46 * nr);   // salvaguardas, habilidades e barra rápida
   return Math.max(170, Math.min(660, 78 + faixa + linhas * 60 + (naMorte(f) ? 68 : 0) + (f.conc ? (pode ? 68 : 36) : 0) + rols + (pode && dancaAtiva(f) ? 50 : 0)));

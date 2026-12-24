@@ -478,8 +478,17 @@ html:has(> body.av), body.av { overflow-x: clip; }
 .efc > button:first-child small { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .efc .fav { position: absolute; top: 0; right: 0; width: 40px; height: 40px; border: 0; background: none; color: #ffffff70; font-size: 19px; text-shadow: 0 1px 3px #000; padding: 0; }
 .efc .fav.on { color: var(--ouro); text-shadow: 0 0 8px #e9c27a99; }
-.efc:has(.efx-apaga) > button:first-child { min-height: 84px; }
-.efc .efx-apaga { position: absolute; bottom: 4px; right: 4px; min-width: 34px; height: 34px; border: 1px solid var(--borda); border-radius: 7px; background: var(--btn); font-size: 11px; padding: 0 6px; }
+/* efeito criado: a linha inteira, com ★ e ✕ lado a lado. A regra de toque (.av .mgs button) não pode esticar um sobre o outro */
+.efc:has(.efx-apaga) { grid-column: 1 / -1; }
+.efc:has(.efx-apaga) > button:first-child { min-height: 64px; padding-right: 104px; }
+.efc:has(.efx-apaga) > button:first-child b { padding-right: 0; }
+.efc:has(.efx-apaga) > button:first-child small { -webkit-line-clamp: 3; }
+.efc .fav, .av .efc .fav { min-height: 0; }
+.efc:has(.efx-apaga) .fav { top: 10px; right: 54px; width: 44px; height: 44px; font-size: 24px; color: #ffffffa8; }
+.efc:has(.efx-apaga) .fav.on { color: var(--ouro); }
+.efc .efx-apaga, .av .efc .efx-apaga { position: absolute; top: 10px; right: 8px; min-width: 44px; height: 44px; min-height: 0; border: 1px solid var(--borda); border-radius: 10px; background: var(--btn); color: var(--texto); font-size: 17px; padding: 0 6px; }
+.efc .efx-apaga.cf { font-size: 13px; z-index: 1; }
+.av .efc .efx-fica, .efc .efx-fica { min-height: 40px; margin-top: 4px; border: 1px dashed var(--borda); border-radius: 10px; background: none; color: var(--ouro); font-size: 12px; padding: 4px 8px; }
 .efc .efx-apaga.cf { color: #ff8a8a; border-color: #c8283a; }
 .efc[hidden] { display: none; }
 .bib-abas { margin: 2px 0 6px; } .bib-abas i { font-style: normal; font-size: 11px; opacity: .8; }
