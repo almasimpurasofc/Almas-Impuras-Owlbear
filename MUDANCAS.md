@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.40.0 · Ícones de condições e efeitos maiores · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (no branch; falta o OK do dono para publicar)
+## 0.40.0 · Ícones de condições e efeitos maiores · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada a pedido do dono)
 
 - Pedido do dono: no menu do token, ＋, ±, ✦, ✧ e as condições ativas passam de 30 (34 no toque) para 44 px, com os números das rodadas maiores (`.cds`/`.cd` em `src/estilo.css`). Na janela de condições, os desenhos passam de 30 para 42 px.
 - `alturaMenu` conta os ícones de verdade: quatro por linha em 240 px. O texto "Condições" some quando há o ícone do Surto, para não quebrar a linha.
