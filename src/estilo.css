@@ -166,6 +166,9 @@ input[type=range] { width: 100%; accent-color: var(--ouro); min-height: 28px; }
 .bl:is(.pv, .pm) .pc { font-size: 24px; color: #fff; text-shadow: 0 1px 4px #000, 0 0 2px #000; min-height: 0; }
 /* vazio: sem a linha do líquido; quem só vê lê os números inteiros */
 .bl:is(.pv, .pm) .mi i:is([style*="width:0%"], [style*="width: 0%"])::after { display: none; }
+/* vidro com líquido (src/orbes.js); sem ele, fica o desenho de cima */
+.bl:is(.pv, .pm).vidro { background: none; } .bl.vidro .mi, .bl.vidro::after { display: none; } .bl > canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; display: block; }
+.bl:is(.pv, .pm).vidro :is(small, input, .pc) { text-shadow: 0 1px 3px #000, 0 2px 9px #000c, 0 0 2px #000; }
 .bl input:disabled { opacity: 1; border-bottom-color: #0000; }
 @media (pointer: coarse) { .embed .bl .st button { height: 30px; } .embed .bl:not(.pv, .pm):has(.st) { padding-bottom: 3px; } }
 /* aba Personagem: orbes nas pontas e CA e PV temporários no meio, como na ficha do aplicativo */

@@ -9,7 +9,7 @@ const confere = (nome, ok, x = '') => { n++; if (!ok) ruim++; console.log((ok ? 
 const foto = async (l, nome) => { if (process.env.FOTOS) await l.screenshot({ path: path.join(process.env.FOTOS, nome + '.png') }); };
 srv.listen(0, async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH }), erros = [];
-  const mesa = async (q = '') => { const c = await b.newContext({ viewport: { width: 1300, height: 900 }, deviceScaleFactor: process.env.FOTOS ? 2 : 1 }), p = await c.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', e => erros.push(e.message)); p.on('console', m => m.type() === 'warning' && erros.push(m.text()));
+  const mesa = async (q = '') => { const c = await b.newContext({ viewport: { width: 1300, height: 900 }, deviceScaleFactor: process.env.FOTOS ? 2 : 1 }), p = await c.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', e => erros.push(e.message)); p.on('console', m => m.type() === 'warning' && !/GPU stall due to ReadPixels/.test(m.text()) && erros.push(m.text()));
     await p.goto(`http://localhost:${srv.address().port}/teste/mesa.html${q}`); await espera(1300); return p; };
   const emite = (p, k) => p.evaluate(k => { const E = window.__obr; (E.ouv[k] || []).forEach(f => f(structuredClone(k === 'cena' ? E.cena : E.itens))); }, k);
   const quadro = (p, id, url, w, h) => p.evaluate(([id, url, w, h]) => { let f = document.getElementById(id); if (!f) { f = document.createElement('iframe'); f.id = id; document.body.append(f); f.style.cssText = 'position:fixed;left:10px;top:20px;border:0;background:none;z-index:9'; } f.width = w; f.height = h; f.src = url; return new Promise(r => { f.onload = () => setTimeout(r, 500); }); }, [id, url, w, h]);

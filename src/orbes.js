@@ -1,8 +1,8 @@
-/* Orbes de vidro da janela Ficha (0.41.1): os mesmos da ficha do aplicativo (`src/orbes.js` de lá; o desenho e a física são cópia, mudou lá, mudar aqui).
- - A Vida e a Mana são líquido numa esfera de vidro e balançam com o aparelho (`devicemotion`), só com a janela Ficha aberta; parado, nada redesenha.
+/* Orbes de vidro da janela Ficha (0.41.1) e das Estatísticas do token (0.41.2): os mesmos da ficha do aplicativo (`src/orbes.js` de lá; o desenho e a física são cópia, mudou lá, mudar aqui).
+ - A Vida e a Mana são líquido numa esfera de vidro e balançam com o aparelho (`devicemotion`), só com o painel à vista; parado, nada redesenha.
  - No mapa próprio e no aplicativo o sensor chega. No Owlbear, a página de fora pode não repassar o sensor: aí o líquido só se mexe quando o valor muda.
  - Qualidade gráfica Equilibrada ou Desempenho: metade dos quadros. "Reduzir movimento": vidro parado. Sem WebGL: o desenho antigo, só CSS.
- monta(caixa, id) depois de redesenhar; cada `.fv-o` tem data-orb (pv/pm) e data-p (0 a 1). */
+ monta(caixa, id) depois de redesenhar; cada orbe (`.fv-o` na Ficha, `.bl` no painel) tem data-orb (pv/pm) e data-p (0 a 1). */
 import { cfg } from './comum.js';
 
 const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
@@ -83,7 +83,7 @@ function liga() {
   tela.addEventListener('webglcontextlost', () => { gl = null; solta(); });
   return true;
 }
-function solta() { cancelAnimationFrame(raf); raf = 0; ouve(false); if (caixa) caixa.querySelectorAll('.fv-o.vidro').forEach(e => { e.classList.remove('vidro'); const c = e.querySelector('canvas'); if (c) c.remove(); }); }
+function solta() { cancelAnimationFrame(raf); raf = 0; ouve(false); if (caixa) caixa.querySelectorAll('[data-orb].vidro').forEach(e => { e.classList.remove('vidro'); const c = e.querySelector('canvas'); if (c) c.remove(); }); }
 
 /* ---------- física ---------- */
 function passo(x, dt) {
@@ -147,14 +147,14 @@ function sente(e) {
 function ouve(sim) { if (sim === ouvindo) return; ouvindo = sim; if (sim) addEventListener('devicemotion', sente); else removeEventListener('devicemotion', sente); }
 let pediu = false;
 document.addEventListener('click', e => {
-  if (pediu || !ios() || !e.target.closest('.fv-o')) return; pediu = true;
+  if (pediu || !ios() || !e.target.closest('[data-orb]')) return; pediu = true;
   if (typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().catch(() => {});
 }, true);
 
 /* ---------- ligação com a ficha ---------- */
 const olho = 'IntersectionObserver' in window ? new IntersectionObserver(l => { vis = l[l.length - 1].isIntersecting; acorda(); }) : null;
 export function monta(cx, id) {
-  const es = [...cx.querySelectorAll('.fv-o[data-p]')]; if (!es.length) return;
+  const es = [...cx.querySelectorAll('[data-orb][data-p]')]; if (!es.length) return;
   vequieto(); if (!liga()) return;
   caixa = cx; const outra = ficha !== id; ficha = id; const dpr = Math.min(leve ? 1.5 : 2.5, devicePixelRatio || 1);
   es.forEach(e => {
@@ -162,7 +162,7 @@ export function monta(cx, id) {
     const n = Math.round((e.clientWidth || 104) * dpr);
     if (!x.cv) { x.cv = document.createElement('canvas'); x.cv.setAttribute('aria-hidden', 'true'); x.cx = x.cv.getContext('2d'); }
     if (x.cv.width !== n) x.cv.width = x.cv.height = n;
-    e.querySelector('i').prepend(x.cv); e.classList.add('vidro');
+    const ninho = e.querySelector(':scope > i') || e; if (x.cv.parentNode !== ninho) ninho.prepend(x.cv); e.classList.add('vidro');
     if (x.h == null || outra || parado()) { x.h = h; x.vh = 0; } else if (Math.abs(h - x.alvo) > .001) { x.ag = Math.min(1, x.ag + .22 + Math.abs(h - x.alvo) * .5); x.v[0] += (Math.random() < .5 ? -1 : 1) * (.5 + Math.abs(h - x.alvo) * 1.6); }
     x.alvo = h;
     if (parado()) { x.u = [0, .97, .24]; x.v = [0, 0, 0]; x.ag = 0; x.b.forEach(b => { b[2] = 0; }); }

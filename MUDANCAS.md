@@ -4,6 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.41.2 · Vidros nas Estatísticas do token e ficha ativada pelo jogador · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (falta o OK do dono para o `main`)
+
+- Pedido do dono: a Vida e a Mana do menu do token são os vidros com líquido da janela Ficha. `src/orbes.js` aceita qualquer `[data-orb][data-p]`; `src/painel.js` chama `Orbes.monta` depois de desenhar e em `atualizarVitais`. Sem WebGL, fica o desenho de antes.
+- Quem ativa a ficha de um token posto pelo mestre passa a ser editor dela (`fichaNova` em `src/comum.js`, usada em `fundo.js` e `painel.js`). Antes, o jogador ativava e não conseguia ligar a ficha do aplicativo.
+- Testes: `e2e.cjs` (318), `combate.cjs` (55, passou a ignorar o aviso de desempenho do WebGL por programa, que os vidros provocam só no navegador de teste), `orbes.cjs`, modificadores, barras, usos, criados, encontros, iniciativa-app. Não testado no Owlbear real.
+
 ## 0.41.1 · Janela Ficha com orbes de vidro e textos diagramados · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada no `main` com o OK do dono)
 
 - Pedido do dono: a Vida e a Mana da janela Ficha são os mesmos vidros da ficha do aplicativo, com o líquido que balança com o aparelho (`src/orbes.js`, cópia do desenho e da física do APP; `data-orb`/`data-p` em `src/ficha-ver.js`; `.fv-o.vidro` no estilo). Perder ou ganhar pontos agita o líquido.

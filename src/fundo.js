@@ -36,7 +36,7 @@ import { auraAtiva } from './criados.js';
 import OBR, { buildPath, buildText, buildImage, buildEffect, Command } from '@owlbear-rodeo/sdk';
 import { visuais } from './modificadores.js';
 import { sincronizarDestinos } from './beneficiarios.js';
-import { ehFissura, META, TAG, ID, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, veMorte, vePm, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO } from './comum.js';
+import { ehFissura, META, TAG, ID, VINC, AREAS, AVISO, fichaDe, salaDe, visao, veCa, veMorte, vePm, cfg, limita, corCont, pagina, alturaMenu, podeEditar, SALA_PADRAO, FICHA_PADRAO, fichaNova } from './comum.js';
 import { skslBarra, ESCUDO_SKSL, desenhoBarra, desenhoEscudo, nivel } from './barras.js';
 import { anel, ponto, geoToken, estado } from './geometria.js';
 import { planejaCond, planejaVinculos } from './combate.js';
@@ -825,7 +825,7 @@ async function menus() {
     id: ID + '/ativar',
     icons: [{ icon: url('icone.svg'), label: 'Ativar ficha de Almas Impuras', filter: { every: [{ key: 'type', value: 'IMAGE' }, { key: 'layer', value: 'MAP', operator: '!=' }, { key: ['metadata', META], value: undefined }], permissions: ['UPDATE'] } }],
     async onClick(ctx) {
-      await OBR.scene.items.updateItems(ctx.items.map(i => i.id), d => d.forEach(x => { if (!x.metadata[META]) x.metadata[META] = FICHA_PADRAO(); }));
+      await OBR.scene.items.updateItems(ctx.items.map(i => i.id), d => d.forEach(x => { if (!x.metadata[META]) x.metadata[META] = fichaNova(papel, OBR.player.id); }));
       OBR.notification.show('Ficha de Almas Impuras ativada. Toque de novo no token para abrir o painel.', 'SUCCESS');
     }
   });

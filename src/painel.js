@@ -21,7 +21,8 @@ import { altura, metrosVoo } from './regua.js';
 import OBR from '@owlbear-rodeo/sdk';
 import { MORTE_PADRAO } from './ferida.js';
 import { sinal, cdConc, bonusConc, SV_NOMES } from './rolar.js';
-import { esc, nomeAtual, naMorte, veCa, veMorte, vePm, AVISO, ID, META, ELEMENTOS, runa, fichaDe, FICHA_PADRAO, podeEditar, aplica, dano, desfaz, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
+import * as Orbes from './orbes.js';
+import { esc, nomeAtual, naMorte, veCa, veMorte, vePm, AVISO, ID, META, ELEMENTOS, runa, fichaDe, FICHA_PADRAO, fichaNova, podeEditar, aplica, dano, desfaz, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
 import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoes.js';
 import { acaoDe } from './acoes.js';
 import { AURA_EL, ligaSurto, tiraSurto } from './aura.js';
@@ -227,7 +228,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   function blocos(f, pode, so) {
     const dis = pode ? '' : 'disabled';
     const n = (attr, v) => `<input type="text" class="ajustavel" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" title="Valor, + para somar ou − para subtrair" ${attr} value="${esc(v)}" ${dis}>`;
-    const fra = (cls, rot, k, km) => `<div class="bl ${cls}"><small>${rot}</small>
+    const fra = (cls, rot, k, km) => `<div class="bl ${cls}" data-orb="${cls}" data-p="${pct(f[k], f[km]) / 100}"><small>${rot}</small>
       ${so ? `<b class="pc">${so === 'barra' ? '' : Math.round(pct(f[k], f[km])) + '%'}</b>` : `<span class="vv">${n(`data-k="${k}"`, f[k])}<i>/</i>${n(`data-k="${km}"`, f[km])}</span>`}<span class="mi"><i style="width:${pct(f[k], f[km])}%"></i></span></div>`;
     if (so) return `<div class="bls">${fra('pv', 'PV', 'pv', 'pvm')}${vePm(item,f,papel,sala,eu)?fra('pm', 'PM', 'pm', 'pmm'):''}</div>`;
     const maisBl = `<button class="bl mais" data-a="avancado" title="Configurações avançadas: barras, contadores, mana, mestre e histórico">${ENGRENAGEM}<small>Mais</small></button>`;
@@ -607,8 +608,9 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       }
       for (const k of ['pv','pm']) {
         const barra=el.querySelector('.bl.'+k+' .mi i');
-        if (barra) barra.style.width=pct(f[k],f[k+'m'])+'%';
+        if (barra) { barra.style.width=pct(f[k],f[k+'m'])+'%'; barra.closest('.bl').dataset.p=pct(f[k],f[k+'m'])/100; }
       }
+      Orbes.monta(el, novo.id);
     }
     for(const [i,r] of (f.rec||[]).entries()){
       if(r.hab||(a.rec[i].v===r.v&&a.rec[i].m===r.m))continue;
@@ -737,6 +739,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (menu && pode && corpo === ultimoCorpo && el.querySelector('.bls')) return;
     ultimoCorpo = corpo;
     el.innerHTML = corpo + (menu || so ? '' : avancado(f, pode)); if (!menu) ordena(f);
+    Orbes.monta(el, item.id);
   }
 
   el.addEventListener('toggle', e => {
@@ -836,7 +839,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const delta=Number(b.dataset.voo);
       return voo(f=>({alturaQ:delta?Math.max(0,altura(f)+delta):0,vooAtivo:!(f.asasR>0)&&(delta>0||!!altura(f)||!!f.vooAtivo)}),delta>0?'Subiu 1,5 m':delta<0?'Desceu 1,5 m':'Pousou');
     }
-    if (a === 'ativar') return OBR.scene.items.updateItems([tokId], d => d.forEach(x => { x.metadata[META] = FICHA_PADRAO(); })).catch(() => OBR.notification.show('Sem permissão para mudar este token.', 'ERROR'));
+    if (a === 'ativar') return OBR.scene.items.updateItems([tokId], d => d.forEach(x => { x.metadata[META] = fichaNova(papel, OBR.player.id); })).catch(() => OBR.notification.show('Sem permissão para mudar este token.', 'ERROR'));
     if (a === 'conds') { return janela({ id: MODAL, url: pagina('painel.html?av=' + encodeURIComponent(tokId) + '&sec=cond'), width: 420, height: 620 }); }
     if (b.dataset.cond) { const id = b.dataset.cond, on = (f0.cond || []).some(c => c.id === id); return salva(f => on ? tiraCond(f, id) : aplicaCond(f, id), (on ? 'Tirou ' : '') + condDe(id).n); }
     if (b.dataset.ctira) { const id = b.dataset.ctira; return salva(f => tiraCond(f, id), 'Tirou ' + condDe(id).n); }
