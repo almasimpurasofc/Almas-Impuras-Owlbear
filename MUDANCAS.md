@@ -4,13 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.39.0 · Painel sem Dano e Cura · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicar só com a autorização do dono)
+## 0.39.0 · Painel sem Dano e Cura · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada com a autorização do dono)
 
 - Pedido do dono: sai do painel do token o bloco de quantidade, Dano, Cura, −PM, +PM e ±Uso da besta (`rapido`, `qtd` em `src/painel.js`; `.rap2` no estilo; 152 px a menos em `alturaMenu`).
 - Continua: tocar no número de PV, PM e PV temp. e escrever `-5`, `+3` ou o valor. Os usos da besta mudam na barra dela.
-- Um `-5` no PV desce o PV direto; o botão Dano gastava o PV temp. antes. A confirmar com o dono se o `-5` deve gastar o PV temp. primeiro.
-- Testes: `e2e.cjs` (313), `combate.cjs` (55), modificadores, usos, barras, iniciativa-app. Não testado no Owlbear real.
-- Painel sem token escolhido: a figura "(A)" virou um personagem com o cursor (`src/painel.js`, `src/estilo.css`). Também sem publicar.
+- Pedido do dono: um `-5` no PV gasta primeiro o PV temp. e só o que passar sai do PV (`editarBarras` em `src/painel.js`, com `dano`). Escrever o valor inteiro muda só o PV.
+- Testes: `e2e.cjs` (316), `combate.cjs` (55), modificadores, usos, barras, iniciativa-app. Não testado no Owlbear real.
+- Painel sem token escolhido: a figura "(A)" virou um personagem com o cursor (`src/painel.js`, `src/estilo.css`).
 
 ## 0.38.0 · Painel do turno muda de lugar · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada com a autorização do dono)
 

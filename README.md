@@ -17,7 +17,7 @@ São duas extensões do mesmo site (o Owlbear dá um ícone por extensão):
 
 ## Ajustar as barras
 
-Toque no valor atual de PV, PM ou de uma barra de recurso. O valor anterior fica como referência enquanto você digita. Com 18 PV, digite `-5` para ficar com 13, `+2` para recuperar dois até o máximo ou `10` para definir 10 PV. Zero é um valor válido.
+Toque no valor atual de PV, PM ou de uma barra de recurso. O valor anterior fica como referência enquanto você digita. Com 18 PV, digite `-5` para ficar com 13 (o PV temp., se houver, é gasto primeiro), `+2` para recuperar dois até o máximo ou `10` para definir 10 PV. Zero é um valor válido.
 
 Use o teclado padrão do aparelho. Confirme com Enter ou ao sair do campo. Deixe em branco ou pressione Esc para cancelar. Os ajustes com sinal usam o saldo da mesa no momento da confirmação. Também funcionam nos máximos, na CA, em PV temporários, nos contadores e nos usos.
 
@@ -80,7 +80,7 @@ Abra **Mais → Efeitos de magias e habilidades** no token. Selecione pelo mapa 
 - **Iniciativa** — toque no número para editar ou no retrato para retirar o personagem da ordem. O token continua no mapa. O mestre pode remover qualquer participante e os jogadores podem remover apenas os que controlam.
 - **Barras curvas** presas à moldura do token: vida à esquerda, mana à direita, vida temporária e recursos de classe em arcos finos por fora. Acompanham o token, animam ao mudar (o pedaço perdido some aos poucos), PV e PM abaixo da metade pulsam suavemente. Só Morrendo altera o retrato. Tokens estáticos e animados.
 - **Visibilidade da mana** em Mestre → O que os jogadores veem. Selecione À mostra, GM e editores ou Só GM para cada grupo.
-- **Painel do personagem** (menu do token): PV, PM, CA, PV temp., dano/cura/mana rápidos, barras e contadores, condições, mana primordial e afinidades, histórico com desfazer. Digite a quantidade ou segure − ou + para repetir. Com a conta vinculada, a CA também volta para a Ficha. As seções lembram se ficaram fechadas.
+- **Painel do personagem** (menu do token): PV, PM, CA, PV temp., barras e contadores, condições, mana primordial e afinidades, histórico com desfazer. Toque num número e escreva `-5`, `+3` ou o valor. Com a conta vinculada, a CA também volta para a Ficha. As seções lembram se ficaram fechadas.
 - **Condições** do livro com ícones ao redor do token, rodadas, valor (Sangramento), origem e "só o mestre vê".
 - **Números flutuantes**: −15 PV, +8 PM, CRÍTICO!, RESISTIU!, IMUNE!, ESQUIVOU!.
 - **Áreas de magia** nos quadrados da grade (regra de distância do 3.5): reta, cone, emanação, círculo, quadrado, retângulo, explosão e personalizada; magias do livro já com forma e tamanho; temporárias ou persistentes, fixas ou presas ao conjurador; nome, quem está na área (aliado/inimigo/conjurador) e enfeite do elemento.

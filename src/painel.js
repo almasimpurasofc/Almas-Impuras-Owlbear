@@ -21,7 +21,7 @@ import { altura, metrosVoo } from './regua.js';
 import OBR from '@owlbear-rodeo/sdk';
 import { MORTE_PADRAO } from './ferida.js';
 import { sinal, cdConc, bonusConc, SV_NOMES } from './rolar.js';
-import { esc, nomeAtual, naMorte, veCa, veMorte, vePm, AVISO, ID, META, ELEMENTOS, runa, fichaDe, FICHA_PADRAO, podeEditar, aplica, desfaz, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
+import { esc, nomeAtual, naMorte, veCa, veMorte, vePm, AVISO, ID, META, ELEMENTOS, runa, fichaDe, FICHA_PADRAO, podeEditar, aplica, dano, desfaz, num, novoId, visao, salaDe, corCont, pagina, VINC } from './comum.js';
 import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoes.js';
 import { acaoDe } from './acoes.js';
 import { AURA_EL, ligaSurto, tiraSurto } from './aura.js';
@@ -947,6 +947,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const positivo = v => Math.max(0, calcular(v));
     if (k) {
       const rotulo = {pv:'PV',pvm:'PV máx.',pvt:'PV temp.',pm:'PM',pmm:'PM máx.',ca:'CA'}[k];
+      // tirar do PV (-5) gasta primeiro o PV temp., como o dano da ficha do app
+      if (k === 'pv' && /^[−-]/.test(texto)) return salva(f => dano(f, -calcular(0)), 'PV ' + texto);
       return salva(f => {
         const v = positivo(f[k]), r = { [k]:v };
         if (k === 'pv') {

@@ -249,7 +249,13 @@ servidor.listen(0, async () => {
     await edicao(hp,''); await edicao(mana,'-'); await edicao(hp,'-7','Escape');
     confere('vazio, sinal isolado e Escape não alteram o token',!(await ficha(p,'t1')).hist.length);
     await edicao(hp,'-5');
-    confere('edição direta de PV aplica -5 sem apagar', (await ficha(p,'t1')).pv===12);
+    { const f=await ficha(p,'t1'); confere('edição direta de PV aplica -5 sem apagar, no PV temp. primeiro', f.pvt===5&&f.pv===17,JSON.stringify([f.pvt,f.pv])); }
+    await edicao(hp,'12'); await edicao('[data-k=pvt]','8'); await edicao(hp,'-5');
+    { const f=await ficha(p,'t1'); confere('tirar do PV gasta primeiro o PV temp.',f.pvt===3&&f.pv===12,JSON.stringify([f.pvt,f.pv])); }
+    await edicao(hp,'-4');
+    { const f=await ficha(p,'t1'); confere('o que passa do PV temp. sai do PV',f.pvt===0&&f.pv===11,JSON.stringify([f.pvt,f.pv])); }
+    await edicao(hp,'12');
+    confere('escrever o valor não mexe no PV temp.',(await ficha(p,'t1')).pv===12);
     await edicao(hp,'+8','Tab');
     confere('sair confirma uma vez e limita ao máximo',(await ficha(p,'t1')).pv===17);
     await painelToque.locator(mana).tap();
