@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.37.0 · Painel do turno, encontros prontos, barra rápida e marcar ponto · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (aguardando aprovação do dono; inclui a 0.36.0)
+## 0.37.0 · Painel do turno, encontros prontos, barra rápida e marcar ponto · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada com a autorização do dono; inclui a 0.36.0)
 
 - Pedido do dono (escolhidos da lista de sugestões). Nada é rolado em nenhum deles.
 - Painel do turno: `turno.html` + `src/turno.js` (`dadosTurno` monta, `htmlTurno` desenha), aberto como popover por `src/iniciativa-fundo.js` quando `emCombate` (todos com valor ou a vez já andou). Mestre e quem está na vez veem o cartão; os outros, uma linha. Escondido nunca tem o nome anunciado ao jogador. `localStorage ai-obr:turno` = '' | 'mini' | 'nao'; botão na janela da Iniciativa. Passar a vez = `operaIni`.
@@ -14,7 +14,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 - Testes: `teste/encontros.mjs` (partes sem tela), `teste/combate.cjs` (47 verificações na mesa de teste), `teste/prefs.mjs`. Desenho do ponto conferido no mapa próprio.
 - Não testado: Owlbear real (posição do painel na tela, `addItems` de muitos tokens) e a regra do Firestore para `fichaWall/encontros` (se recusar, fica só no aparelho e a aba avisa).
 
-## 0.36.0 · Interface no visual do aplicativo · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (aguardando aprovação do dono)
+## 0.36.0 · Interface no visual do aplicativo · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada junto da 0.37.0)
 
 - Pedido do dono: aprimorar o visual da interface da extensão tendo como base o novo visual do APP (tema Retrato). Só a interface: tokens, barras no mapa, auras, magias e efeitos não mudaram, nem mecânicas, textos, ids ou ordem.
 - `src/estilo.css`: variáveis novas no `:root` (`--card1`, `--campo`, `--linha`, `--carm`, `--marfim`, `--tit`). Fundo quase preto, títulos Cinzel em marfim, ouro nos números, carmesim na ação principal, pílula marfim no escolhido. Cópias das fontes do app: `Cinzel-Bold` e `AlmasImpuras-Simbolos` (OFL em `public/fontes/licencas`).
