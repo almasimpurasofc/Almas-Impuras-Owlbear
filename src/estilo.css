@@ -106,7 +106,7 @@ main { padding: 10px 12px 24px; }
 .hist small { color: var(--apagado); }
 
 .vazio { text-align: center; padding: 18px 8px; color: var(--apagado); }
-.vazio img { width: 54px; opacity: .7; }
+.vazio svg { width: 76px; height: 76px; fill: none; stroke: var(--ouro, #e9c98d); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .vazio svg .ch { fill: var(--ouro, #e9c98d); stroke: var(--fundo); stroke-width: 3; paint-order: stroke; }
 
 .tokens { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; }
 .tokens button { flex: 0 0 auto; min-width: 112px; max-width: 150px; text-align: left; border: 1px solid var(--linha); border-radius: 14px; background: var(--card1); padding: 9px 11px; display: grid; gap: 4px; }

@@ -690,7 +690,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
 
   function desenhaFicha() {
     if (!item) {
-      el.innerHTML = `<div class="vazio"><img src="./icone.svg" alt=""><p>${tokId ? 'Este token ainda não tem ficha de Almas Impuras.' : 'Selecione um token na mesa para ver a ficha.'}</p>
+      el.innerHTML = `<div class="vazio"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="28" cy="28" r="21"/><circle cx="28" cy="22" r="6.500"/><path d="M15.500 41c1.500-7 6-10.500 12.500-10.500S39 34 40.500 41"/><path class="ch" d="M39 38l19 7.500-8 3.500-3.500 8z"/></svg><p>${tokId ? 'Este token ainda não tem ficha de Almas Impuras.' : 'Selecione um token na mesa para ver a ficha.'}</p>
         ${tokId && !av ? `<button class="btn main" data-a="ativar">Ativar ficha</button>` : ''}</div>`;
       return;
     }

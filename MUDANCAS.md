@@ -10,6 +10,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 - Continua: tocar no número de PV, PM e PV temp. e escrever `-5`, `+3` ou o valor. Os usos da besta mudam na barra dela.
 - Um `-5` no PV desce o PV direto; o botão Dano gastava o PV temp. antes. A confirmar com o dono se o `-5` deve gastar o PV temp. primeiro.
 - Testes: `e2e.cjs` (313), `combate.cjs` (55), modificadores, usos, barras, iniciativa-app. Não testado no Owlbear real.
+- Painel sem token escolhido: a figura "(A)" virou um personagem com o cursor (`src/painel.js`, `src/estilo.css`). Também sem publicar.
 
 ## 0.38.0 · Painel do turno muda de lugar · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada com a autorização do dono)
 
