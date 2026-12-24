@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.41.1 · Janela Ficha com orbes de vidro e textos diagramados · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (falta o OK do dono para publicar)
+## 0.41.1 · Janela Ficha com orbes de vidro e textos diagramados · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada no `main` com o OK do dono)
 
 - Pedido do dono: a Vida e a Mana da janela Ficha são os mesmos vidros da ficha do aplicativo, com o líquido que balança com o aparelho (`src/orbes.js`, cópia do desenho e da física do APP; `data-orb`/`data-p` em `src/ficha-ver.js`; `.fv-o.vidro` no estilo). Perder ou ganhar pontos agita o líquido.
 - Só redesenha enquanto se move e com a janela aberta. No Owlbear, o sensor depende de a página dele repassar: sem isso, o líquido só se mexe quando o valor muda.
