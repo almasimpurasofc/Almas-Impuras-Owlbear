@@ -1,6 +1,6 @@
 {
   "name": "Almas Impuras · Ficha",
-  "version": "0.41.2",
+  "version": "0.41.3",
   "manifest_version": 1,
   "author": "Almas Impuras RPG",
   "description": "Consulte a ficha do personagem na mesa: atributos, testes, perícias, magias, itens e textos, ligada ao app.",
@@ -9,7 +9,7 @@
   "action": {
     "title": "Ficha",
     "icon": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/acao/ficha.svg",
-    "popover": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/ficha.html?v=0.41.2",
+    "popover": "https://almasimpurasofc.github.io/Almas-Impuras-Owlbear/ficha.html?v=0.41.3",
     "height": 640,
     "width": 380
   }

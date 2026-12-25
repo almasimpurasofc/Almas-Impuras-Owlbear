@@ -4,6 +4,12 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.41.3 · Fotos guardadas à parte pelo app · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-25 (ESPERANDO o OK do dono para publicar)
+
+- A Ficha 0.36.0 tira as imagens do campo `ficha` da conta (limite de 1 MB do Firebase): a imagem fica em `users/{uid}/fichaWall/im_<marca>` e a ficha leva `_im: {foto: marca}`. `comFotos` (`src/app-ficha.js`) põe de volta só para mostrar, na janela Ficha e no mapa. Nunca usar no banco que vai ser gravado.
+- A 0.41.2 continua funcionando com a ficha nova: só mostra a imagem do token no lugar da foto, e não apaga nada.
+- Teste no APP: `teste/imagens_mapa.py`.
+
 ## 0.41.2 · Vidros nas Estatísticas do token e ficha ativada pelo jogador · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (publicada no `main` com o OK do dono)
 
 - Pedido do dono: a Vida e a Mana do menu do token são os vidros com líquido da janela Ficha. `src/orbes.js` aceita qualquer `[data-orb][data-p]`; `src/painel.js` chama `Orbes.monta` depois de desenhar e em `atualizarVitais`. Sem WebGL, fica o desenho de antes.

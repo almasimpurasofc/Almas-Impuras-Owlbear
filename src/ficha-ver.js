@@ -8,7 +8,7 @@ import { totais, pericias, ATRIBUTOS, CAMPOS } from './modificadores.js';
 import { condDe } from './condicoes.js';
 import { BIBLIOTECA } from './efeitos.js';
 import { normaliza, resumo as resumoCriado } from './criados.js';
-import { conta, leConta, fichasConta, gravaConta } from './app-ficha.js';
+import { conta, leConta, fichasConta, gravaConta, comFotos } from './app-ficha.js';
 import { sinal } from './rolar.js';
 import * as Orbes from './orbes.js';
 import { diagrama } from './textos.js';
@@ -39,7 +39,7 @@ async function puxaCheia(f) {
   const c = conta(), a = f.app;
   if (lendo || !c || !a?.fid || a.uid !== c.uid) return;
   lendo = true; erroConta = '';
-  try { const { B } = await leConta(); cheia = fichasConta(B).find(x => x.id === a.fid) || null; }
+  try { const { B } = await leConta(); const x = fichasConta(B).find(x => x.id === a.fid) || null; if (x) await comFotos([x]); cheia = x; }
   catch (e) { erroConta = e.message || 'Não consegui ler a conta.'; }
   lendo = false; desenha();
 }
@@ -132,7 +132,7 @@ async function salvaEd() {
   e.indo = true; ok.disabled = true; ok.textContent = 'Salvando…'; er.textContent = '';
   try {
     const y = await gravaConta(e.fid, x => { const la = String(x.f?.[e.k] ?? ''); if (la !== e.era) { e.era = la; throw new Error('Este texto mudou no aplicativo enquanto você escrevia. Salvar de novo fica com o seu.'); } return { ...x, f: { ...x.f, [e.k]: novo }, atualizado: Date.now() }; }, e.uid);
-    cheia = y; if (edt === e) fechaEd();
+    await comFotos([y]); cheia = y; if (edt === e) fechaEd();
   } catch (x) { e.indo = false; if (edt === e && ok.isConnected) { ok.disabled = false; ok.textContent = 'Salvar'; er.textContent = navigator.onLine === false ? 'Sem internet. O texto continua aqui: salve quando ela voltar.' : x.message || 'Não consegui salvar.'; } }
 }
 function contaAviso() {

@@ -213,6 +213,7 @@ export async function sai() {
     const { auth, a } = await firebase();
     await a.signOut(auth);
   }
+  FOTOS.clear(); try { await globalThis.caches?.delete('ai-fotos'); } catch (e) { /* sem armazenamento */ }
   guarda(null);
 }
 export async function observarConta(uid, recebe, falha) {
@@ -277,6 +278,26 @@ export async function leConta() {
   if (!r.ok) throw await erroDe(r);
   const d = await r.json(), s = d.fields && d.fields.ficha && d.fields.ficha.stringValue;
   return { B: s ? JSON.parse(s) : { fichas: {} }, t: d.updateTime, uid: c.uid };
+}
+/* fotos (app 0.36.0, src/imagens.js do APP): a imagem fica em users/{uid}/fichaWall/im_<marca> {d} e a ficha leva só {_im:{foto:marca}}.
+   Põe as imagens de volta nas fichas dadas, para mostrar. Nunca usar no banco que vai ser gravado (gravaConta lê de novo, com as marcas).
+   Uma imagem nunca muda de conteúdo, então o que já veio fica guardado. exige = falhar se a rede não deixar baixar */
+const FOTOS = new Map();
+async function foto(m) {
+  if (FOTOS.has(m)) return FOTOS.get(m);
+  const g = globalThis.caches ? await caches.open('ai-fotos').catch(() => null) : null, k = 'https://ai-fotos.invalid/' + m, ja = g && await g.match(k).catch(() => null);
+  let s = ja ? await ja.text() : '';
+  if (!s) {
+    const c = await token(), r = await fetch(DOC(c.uid) + '/fichaWall/im_' + m, { headers: { Authorization: 'Bearer ' + c.it } });
+    if (r.status === 404) return ''; if (!r.ok) throw await erroDe(r);
+    s = (await r.json()).fields?.d?.stringValue || ''; if (s && g) await g.put(k, new Response(s)).catch(() => {});
+  }
+  if (s) FOTOS.set(m, s); return s;
+}
+export async function comFotos(fichas, exige) {
+  const l = []; for (const x of fichas) for (const o of [x, x?.tkc]) if (o?._im) for (const k in o._im) if (o[k] == null && /^[0-9a-f]{32}$/.test(o._im[k])) l.push([o, k, o._im[k]]);
+  await Promise.all(l.map(async ([o, k, m]) => { try { const s = await foto(m); if (s) o[k] = s; } catch (e) { if (exige) throw e; } }));
+  return fichas;
 }
 /* preferências da extensão na conta (0.21.0): favoritos e efeitos criados, campo próprio `owlbear` (o app e o TCG não usam) */
 export async function lePrefs() {
