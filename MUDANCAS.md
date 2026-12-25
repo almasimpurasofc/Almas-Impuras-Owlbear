@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.41.3 · Fotos guardadas à parte pelo app · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-25 (ESPERANDO o OK do dono para publicar)
+## 0.41.3 · Fotos guardadas à parte pelo app · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-25 (publicado no `main` com o OK do dono)
 
 - A Ficha 0.36.0 tira as imagens do campo `ficha` da conta (limite de 1 MB do Firebase): a imagem fica em `users/{uid}/fichaWall/im_<marca>` e a ficha leva `_im: {foto: marca}`. `comFotos` (`src/app-ficha.js`) põe de volta só para mostrar, na janela Ficha e no mapa. Nunca usar no banco que vai ser gravado.
 - A 0.41.2 continua funcionando com a ficha nova: só mostra a imagem do token no lugar da foto, e não apaga nada.
