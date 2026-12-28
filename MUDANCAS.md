@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.42.0 · Ícone próprio em cada magia · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (NO BRANCH, espera o OK do dono para publicar)
+## 0.42.0 · Ícone próprio em cada magia · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (publicada com o OK do dono)
 
 - Pedido do dono: as magias com ícones em traço de luz, os mesmos do aplicativo. `public/magias/<id>.webp` (160 px, 460 KB) e `src/magias-ico.js` são GERADOS por `ferramentas/icones_magias/empacota.py` do APP: não editar aqui.
 - `src/simbolo.js`: `simbolo(nome, elemento, criado)` = ícone sobre a runa (a runa aparece se a imagem não vier). Usado na barra rápida, em Magias e Habilidades, em Efeitos e Magias, nas áreas (aba Magias) e na janela Ficha. Habilidades, talentos, genéricos e efeitos criados continuam com a runa.
