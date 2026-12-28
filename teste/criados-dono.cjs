@@ -8,7 +8,7 @@ const confere = (nome, ok, x = '') => { n++; if (!ok) ruim++; console.log((ok ? 
 srv.listen(0, async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH }), erros = [];
   try {
-    const p = await b.newPage({ viewport: { width: 1300, height: 800 }, hasTouch: true, isMobile: true }); p.on('pageerror', e => erros.push(e.message)); p.on('console', m => m.type() === 'warning' && erros.push(m.text()));
+    const p = await b.newPage({ viewport: { width: 1300, height: 800 }, hasTouch: true, isMobile: true }); p.on('pageerror', e => erros.push(e.message)); p.on('console', m => m.type() === 'warning' && !/GPU stall due to ReadPixels/.test(m.text()) && erros.push(m.text()));
     await p.goto(`http://localhost:${srv.address().port}/teste/mesa.html`); await espera(1500);
     p.setDefaultTimeout(5000);
     await p.evaluate(() => localStorage.setItem('ai-obr:efxpre', JSON.stringify([{ id: 'velho', n: 'Bênção antiga', k: 'cura' }])));

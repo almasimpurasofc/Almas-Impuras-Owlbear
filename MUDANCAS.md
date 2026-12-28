@@ -4,6 +4,13 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.42.0 · Ícone próprio em cada magia · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (NO BRANCH, espera o OK do dono para publicar)
+
+- Pedido do dono: as magias com ícones em traço de luz, os mesmos do aplicativo. `public/magias/<id>.webp` (160 px, 460 KB) e `src/magias-ico.js` são GERADOS por `ferramentas/icones_magias/empacota.py` do APP: não editar aqui.
+- `src/simbolo.js`: `simbolo(nome, elemento, criado)` = ícone sobre a runa (a runa aparece se a imagem não vier). Usado na barra rápida, em Magias e Habilidades, em Efeitos e Magias, nas áreas (aba Magias) e na janela Ficha. Habilidades, talentos, genéricos e efeitos criados continuam com a runa.
+- A altura do menu do token não mudou, e na barra rápida cabem os mesmos nomes de antes.
+- Teste `teste/icones-magias.cjs` (depois de `npm run teste`). Não testado no Owlbear real.
+
 ## 0.41.3 · Fotos guardadas à parte pelo app · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-25 (publicado no `main` com o OK do dono)
 
 - A Ficha 0.36.0 tira as imagens do campo `ficha` da conta (limite de 1 MB do Firebase): a imagem fica em `users/{uid}/fichaWall/im_<marca>` e a ficha leva `_im: {foto: marca}`. `comFotos` (`src/app-ficha.js`) põe de volta só para mostrar, na janela Ficha e no mapa. Nunca usar no banco que vai ser gravado.

@@ -7,6 +7,7 @@ import { esc, META, fichaDe, visao, salaDe, veCa, vePm, podeEditar, num } from '
 import { totais, pericias, ATRIBUTOS, CAMPOS } from './modificadores.js';
 import { condDe } from './condicoes.js';
 import { BIBLIOTECA } from './efeitos.js';
+import { simbolo, icone } from './simbolo.js';
 import { normaliza, resumo as resumoCriado } from './criados.js';
 import { conta, leConta, fichasConta, gravaConta, comFotos } from './app-ficha.js';
 import { sinal } from './rolar.js';
@@ -94,7 +95,7 @@ function abaMagias(f) {
   return lista(mags.map(n => {
     const b = BIBLIOTECA.find(e => e.n === n);
     const info = b ? [b.el || 'Vários elementos', b.pm != null ? b.pm + ' PM' : '', b.d || ''].filter(Boolean).join(' · ') : '';
-    return `<li><b>${esc(n)}${foco.has(n) ? ' ◈' : ''}${div.has(n) ? ' ✠' : ''}</b> <span>${esc(info)}</span></li>`;
+    return `<li${icone(n) ? ' class="cm"' : ''}>${icone(n) ? simbolo(n, b?.el) : ''}<b>${esc(n)}${foco.has(n) ? ' ◈' : ''}${div.has(n) ? ' ✠' : ''}</b> <span>${esc(info)}</span></li>`;
   })) + '<p class="nt">◈ no Foco Elemental · ✠ Magia Divina. O texto completo fica no Grimório do app.</p>';
 }
 function abaItens(x) {
