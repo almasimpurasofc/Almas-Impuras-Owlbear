@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.44.0 · Ícones de magias, habilidades e efeitos refeitos · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (falta o OK do dono para publicar)
+## 0.44.0 · Ícones de magias, habilidades e efeitos refeitos · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (publicada com o OK do dono)
 
 - Pedido do dono: tudo no mesmo estilo, emblema entalhado em giz da cor do elemento sobre couro escuro. Trocaram as imagens de `public/magias/`, `public/habilidades/` e `public/efeitos/`, GERADAS no APP (`ferramentas/emblemas/`): ids, nomes e código iguais.
 - Não testado no Owlbear real.
