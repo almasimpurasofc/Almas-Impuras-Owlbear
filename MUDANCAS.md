@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.45.0 · Faixa de ícones ativos, bandeja de condições e condições redesenhadas · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (falta o OK do dono para publicar)
+## 0.45.0 · Faixa de ícones ativos, bandeja de condições e condições redesenhadas · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (publicada com o OK do dono)
 
 - Pedido do dono: melhorar a parte de efeitos e condições do menu do token, com os ícones, mais dinâmica, e refazer os ícones das condições.
 - **Condições**: 13 desenhos em emblema entalhado, GERADOS no APP (`ferramentas/emblemas/condicoes.py`): `public/cond/<id>.webp` nos painéis e `<id>.png` (medalhão redondo, traço mais cheio) em volta do token. Saíram os `.svg` e o `ferramentas/icones.cjs`. `tom` em `CONDICOES` = cor do ícone nos painéis; `cor` (aro no token) não mudou.
