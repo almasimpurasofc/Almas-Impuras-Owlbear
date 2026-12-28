@@ -8,6 +8,7 @@ import { totais, pericias, ATRIBUTOS, CAMPOS } from './modificadores.js';
 import { condDe } from './condicoes.js';
 import { BIBLIOTECA } from './efeitos.js';
 import { simbolo, icone, caminhoEf } from './simbolo.js';
+import { camEfx } from './ativos.js';
 import { normaliza, resumo as resumoCriado } from './criados.js';
 import { conta, leConta, fichasConta, gravaConta, comFotos } from './app-ficha.js';
 import { sinal } from './rolar.js';
@@ -72,9 +73,9 @@ function resumo(item, f, x) {
   h += sec('Armas', lista(t.armas.map(w => `<li><b>${esc(w.n)}</b> <span>${sinal(w.a)} · ${esc(w.d)}${w.extra ? ' ' + sinal(w.extra) : ''}</span></li>`)));
   const recs = [...(f.rec || []).map(r => `<li><b>${esc(r.n)}</b> <span>${r.v}/${r.m}</span></li>`), ...(f.cont || []).map(c => `<li><b>${esc(c.n)}</b> <span>${c.v}</span></li>`)];
   h += sec('Habilidades e recursos', lista(recs));
-  const ativos = [...(f.cond || []).filter(c => !c.s || papel === 'GM').map(c => `<li><b>${esc(condDe(c.id)?.n || c.id)}</b> <span>${c.r ? c.r + ' rod.' : ''}</span></li>`),
-    ...(f.temporarios || []).map(e => `<li><b>${esc(e.n)}</b> <span>${Object.entries(e.valores || {}).map(([k, v]) => sinal(v) + ' ' + (CAMPOS[k] || k)).join(', ')}${e.r ? ' · ' + e.r + ' rod.' : ''}</span></li>`),
-    ...(f.efx || []).map(e => `<li><b>${esc(e.n)}</b> <span>${e.r ? e.r + ' rod.' : 'contínuo'}</span></li>`)];
+  const ativos = [...(f.cond || []).filter(c => !c.s || papel === 'GM').map(c => `<li class="cm">${simbolo('', '', 'cond/' + condDe(c.id).id)}<b>${esc(condDe(c.id)?.n || c.id)}</b> <span>${c.r ? c.r + ' rod.' : 'sem prazo'}</span></li>`),
+    ...(f.temporarios || []).map(e => `<li class="cm">${simbolo('', e.elemento, camEfx(e, f.mana))}<b>${esc(e.n)}</b> <span>${Object.entries(e.valores || {}).map(([k, v]) => sinal(v) + ' ' + (CAMPOS[k] || k)).join(', ')}${e.r ? ' · ' + e.r + ' rod.' : ''}</span></li>`),
+    ...(f.efx || []).map(e => `<li class="cm">${simbolo('', e.el, camEfx(e, f.mana))}<b>${esc(e.n)}</b> <span>${e.r ? e.r + ' rod.' : 'contínuo'}</span></li>`)];
   h += sec('Agora', lista(ativos));
   const efc = (Array.isArray(a.efc) ? a.efc : []).map(normaliza).filter(Boolean);
   h += sec('Efeitos e modificadores da ficha', lista(efc.map((p, i) => `<li class="cm">${simbolo(p.n, p.el, caminhoEf(p, f.mana))}<b>${esc(p.n)}</b> <span>${esc(resumoCriado(p))}</span>${p.d ? `<div class="fv-td" data-fmt="efc:${i}"></div>` : ''}</li>`)));

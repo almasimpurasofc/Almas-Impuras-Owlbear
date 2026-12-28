@@ -228,22 +228,45 @@ body.embed:not(.av) .painel { min-height: 100vh; }
 .bl.mais:hover { border-style: solid; border-color: var(--ouro); }
 
 /* ---------- 0.2.0: condições, avisos e vínculos ---------- */
-/* 0.40.0: ícones de 44 px (pedido do dono); a altura entra em alturaMenu (comum.js) */
-.cds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; margin: 0 0 7px; }
-.cds small { color: var(--apagado); font-size: 12px; }
-.cds:has(.surto:not(.efx)) small { display: none; }   /* com o Surto são quatro ícones: o nome passaria para outra linha */
-.cd { position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; }
-.cd img { width: 44px; height: 44px; display: block; }
-.cd i { position: absolute; right: -3px; bottom: -3px; min-width: 19px; height: 19px; padding: 0 4px; border-radius: 10px; background: #1f2a44; border: 1px solid #000; font: 700 12px/17px Montserrat, sans-serif; font-style: normal; color: #fff; }
-.cd i.v { right: auto; left: -3px; background: #8a1020; }
-.cd.mais { border: 1px dashed var(--borda); color: var(--ouro); font-size: 24px; background: var(--card1); }
-.cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 5px; margin-bottom: 8px; }
-.cgrid button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 14px; border: 1px solid var(--linha); background: var(--campo); font-size: 11.5px; font-weight: 600; opacity: .8; }
-.cgrid button img { width: 42px; height: 42px; }
-.cgrid button.on { opacity: 1; border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset, 0 0 10px color-mix(in srgb, var(--c) 50%, transparent); background: color-mix(in srgb, var(--c) 22%, var(--fundo)); }
+/* ---- faixa do que está ativo (ativos.js, 0.45.0): ícone por condição, efeito e modificador; a altura entra em alturaMenu (comum.js) ---- */
+.ats { position: relative; display: grid; gap: 5px; margin: 0 0 7px; }
+.at-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px; }
+.at { --c: #e9c27a; position: relative; width: 100%; max-width: 52px; aspect-ratio: 1; padding: 0; border: 0; border-radius: 11px; background: #0a0506; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 62%, #1a0f12), 0 0 9px color-mix(in srgb, var(--c) 34%, transparent); transition: transform .12s; }
+.at:active { transform: scale(.92); }
+.at i, .at i.mgi { position: absolute; inset: 0; display: grid; place-items: center; width: auto; height: auto; border-radius: 11px !important; box-shadow: none !important; overflow: hidden; font: 400 20px/1 'Almas Impuras Simbolos'; color: #fff; }
+.at > b, .cgrid button > b, .at-g button > b { position: absolute; right: -3px; bottom: -3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #1f2a44; box-shadow: 0 0 0 1.5px #0a0506; font: 700 11.5px/18px Montserrat, sans-serif; color: #fff; text-align: center; }
+.at > b.v { right: auto; left: -3px; background: #8a1020; }
+.at.fim > b:not(.v) { background: #e9c27a; color: #22090e; }
+.at-n { display: grid; place-items: center; font: 700 14px Montserrat, sans-serif; color: var(--ouro); background: var(--card1); }
+.at-foi { position: absolute; z-index: 3; pointer-events: none; max-width: none; }
+.at-b { display: flex; gap: 4px; }
+.at-b button { --c: #e9c27a; flex: 1 1 auto; min-width: 0; display: grid; justify-items: center; align-content: center; gap: 2px; height: 46px; padding: 0 3px; border-radius: 12px; border: 1px solid var(--linha); background: linear-gradient(180deg, #ffffff0d, #ffffff05); font: 600 10px/1.1 Montserrat, sans-serif; color: var(--texto); transition: transform .12s; }
+.at-b button:active { transform: scale(.95); filter: brightness(1.3); }
+.at-b i.mgi { display: grid; place-items: center; width: 27px; height: 27px; font: 400 14px/1 'Almas Impuras Simbolos'; }
+/* cartão do que foi tocado e bandeja das condições: por cima do menu, sem mudar a altura dele */
+.painel:has(> .ats) { position: relative; }
+.at-p { position: absolute; z-index: 5; left: 0; right: 0; display: grid; gap: 7px; padding: 9px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c) 60%, #1a0f12); background: radial-gradient(120% 90% at 0 0, color-mix(in srgb, var(--c) 20%, #0000), #0000 70%), #140a0e; box-shadow: 0 10px 26px #000c; transform-origin: 50% 0; }
+.at-p header { display: grid; grid-template-columns: 42px 1fr 30px; gap: 8px; align-items: center; }
+.at-p header i.mgi { display: grid; place-items: center; width: 42px; height: 42px; font: 400 20px/1 'Almas Impuras Simbolos'; }
+.at-p header div { display: grid; min-width: 0; } .at-p strong { font: 600 14.5px/1.2 var(--tit); overflow-wrap: anywhere; } .at-p small { font-size: 11px; line-height: 1.3; color: color-mix(in srgb, var(--c) 45%, #f3e6d6); }
+.at-p p { margin: 0; max-height: 96px; overflow-y: auto; font-size: 11.5px; line-height: 1.4; color: #d9c6b8; }
+.at-x { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 9px; background: #ffffff10; font-size: 13px; }
+.at-c { display: flex; flex-wrap: wrap; gap: 6px; } .at-c label { flex: 1 1 90px; display: grid; gap: 3px; font-size: 10.5px; color: var(--apagado); }
+.at-c .st { display: grid; grid-template-columns: 34px 1fr 34px; align-items: center; border: 1px solid var(--borda); border-radius: 11px; overflow: hidden; background: var(--campo); } .at-c .st button { width: auto; height: 34px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: #ffffff10; font-size: 17px; } .at-c .st b { text-align: center; font: 700 15px Montserrat, sans-serif; color: #fff; }
+.at-p footer { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; } .at-p footer .btn { min-height: 36px; padding: 4px 6px; font-size: 12px; }
+.at-m { position: absolute; z-index: 6; inset: 0; display: flex; flex-direction: column; gap: 7px; padding: 10px; border-radius: 15px; overflow-y: auto; overscroll-behavior: contain; background: radial-gradient(120% 40% at 50% 0, #3a1420, #0000), #120a0dfe; }
+.at-m header { display: flex; align-items: center; justify-content: space-between; } .at-m strong { font: 600 16px var(--tit); } .at-m > .btn { flex: none; min-height: 36px; font-size: 12px; padding: 4px 6px; }
+.at-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 5px; }
+.cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; margin-bottom: 8px; }
+:is(.cgrid, .at-g) button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 7px 2px 6px; border-radius: 14px; border: 1px solid var(--linha); background: var(--campo); font-size: 11.5px; font-weight: 600; color: #cdb9ab; transition: transform .12s, background-color .2s, border-color .2s; }
+:is(.cgrid, .at-g) i.mgi { display: grid; place-items: center; width: 52px; height: 52px; font: 400 20px/1 'Almas Impuras Simbolos'; filter: saturate(.8) brightness(.88); transition: filter .2s; }
+:is(.cgrid, .at-g) button.on { color: #fff; border-color: var(--c); background: color-mix(in srgb, var(--c) 20%, var(--fundo)); box-shadow: 0 0 0 1px var(--c) inset, 0 0 12px color-mix(in srgb, var(--c) 38%, transparent); }
+:is(.cgrid, .at-g) button.on i.mgi { filter: none; }
+:is(.cgrid, .at-g) button > b { right: 6px; bottom: auto; top: 6px; }
+.at-g button { padding: 5px 1px 5px; border-radius: 12px; font-size: 9.4px; letter-spacing: -.03em; gap: 4px; } .at-g i.mgi { width: 40px; height: 40px; }
 .clis { display: grid; gap: 6px; margin-bottom: 6px; }
-.cli { display: grid; grid-template-columns: 44px 1fr auto; gap: 9px; align-items: start; padding: 9px 8px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c) 45%, #1a0f12); background: color-mix(in srgb, var(--c) 14%, var(--campo)); }
-.cli > img { width: 44px; height: 44px; }
+.cli { display: grid; grid-template-columns: 52px 1fr auto; gap: 9px; align-items: start; padding: 9px 8px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c) 45%, #1a0f12); background: color-mix(in srgb, var(--c) 14%, var(--campo)); }
+.cli > i.mgi { display: grid; place-items: center; width: 52px; height: 52px; font: 400 20px/1 'Almas Impuras Simbolos'; }
 .cin { display: grid; gap: 4px; min-width: 0; }
 .cin > small { color: var(--apagado); font-size: 11px; line-height: 1.35; }
 .cin b small { color: var(--apagado); font-weight: 400; }
@@ -287,8 +310,6 @@ i.mgi img { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
 .li .ac { display: flex; gap: 3px; flex: 0 0 auto; }
 .li .ac button { min-width: 30px; }
 /* Surto Elemental (faixa do menu e janela) */
-.cd.surto { border: 1px solid var(--c); color: var(--c); font: 700 24px/42px Montserrat, sans-serif; background: var(--campo); opacity: 0.8; }
-.cd.surto.on { opacity: 1; background: radial-gradient(circle, color-mix(in srgb, var(--c) 45%, transparent), var(--campo) 70%); box-shadow: 0 0 8px var(--c); color: #fff; }
 .lin2 { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--txt2, #cfc6b8); }
 .lin2 input { width: 64px; }
 .efl h4, .sec h4 { margin: 14px 0 6px; font: 700 13px Montserrat, sans-serif; color: var(--ouro); }
@@ -296,7 +317,6 @@ i.mgi img { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
 .sec > .busca { width: calc(100% - 20px); }   /* a seção põe 10 px de margem dos lados */
 .busca:focus { border-color: var(--ouro); box-shadow: 0 0 0 2px #e9c27a33; }
 .busca::placeholder { color: var(--apagado); }
-.cd.efx { font-size: 26px; }
 [hidden] { display: none !important; }
 
 /* iniciativa (0.6.0) */
@@ -376,6 +396,14 @@ body.janela-ini .ini { padding-top: 2px; }
   border: 1px solid color-mix(in srgb, var(--c) 42%, #1a0f12); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 17%, var(--card1)), var(--card2)); color: #f8ecdd; transition: transform .12s, filter .12s; }
 .hbw .hb { flex: 1 1 auto; }
 .hb b { color: color-mix(in srgb, var(--c) 60%, #fff); margin-left: 3px; }
+/* com o ícone (0.45.0): desenho à esquerda, nome e usos à direita; aceso = ligada */
+.hb:has(> i) { display: grid; grid-template-columns: 30px 1fr; column-gap: 6px; align-content: center; align-items: center; text-align: left; position: relative; min-height: 40px; padding: 3px 5px 3px 4px; font-size: 11.3px; line-height: 1.15; }
+.hb > i { grid-row: 1 / span 2; position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 17%; font: 400 15px/1 'Almas Impuras Simbolos'; }
+.hb > i + span { overflow: hidden; text-overflow: ellipsis; } .hb > i ~ b { grid-column: 2; margin: 0; font-size: 10.3px; font-weight: 600; } .hb > i + span:last-child, .hb.tg > i + span { grid-row: 1 / span 2; white-space: normal; }
+.hb.tg:not(.on) > i { filter: saturate(.45) brightness(.7); } .hb[data-vazio] > i { filter: grayscale(.7); }
+.hb.tg > b.rd { position: absolute; left: 22px; bottom: 1px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px; background: #1f2a44; box-shadow: 0 0 0 1.5px #0a0506; font: 700 10px/16px Montserrat, sans-serif; color: #fff; text-align: center; }
+.li.vl > span:has(> i.mgi) { display: grid; grid-template-columns: 38px 1fr; column-gap: 8px; align-items: center; } .li.vl > span > i.mgi { grid-row: 1 / span 2; display: grid; place-items: center; width: 38px; height: 38px; font: 400 17px/1 'Almas Impuras Simbolos'; } .li.vl > span:has(> i.mgi) small { grid-column: 2; }
+.md-t { display: flex; align-items: center; gap: 9px; } .md-t i.mgi { flex: none; display: grid; place-items: center; width: 38px; height: 38px; font: 400 17px/1 'Almas Impuras Simbolos'; }
 .hb:active { transform: scale(.95); filter: brightness(1.4); }
 .hb[data-vazio] { opacity: .45; }
 .hb.mais { flex: 0 0 auto; padding: 4px 6px; }
@@ -438,7 +466,7 @@ body.janela-ini .ini { padding-top: 2px; }
 input, select, textarea { scroll-margin-block: 70px; }
 /* resposta imediata ao toque, sem esperar a escrita na mesa */
 button, summary, .sec summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-:is(.btn, .chips button, .mgs button, .seg button, .cgrid button, .li button, .st button, .cd, .fecha, .tira):active:not(:disabled) {
+:is(.btn, .chips button, .mgs button, .seg button, .cgrid button, .li button, .st button, .fecha, .tira):active:not(:disabled) {
   transform: scale(.96); filter: brightness(1.3); transition: transform .06s, filter .06s; }
 .sec summary:active { background: #ffffff0d; }
 
@@ -670,7 +698,7 @@ html:has(> body.janela-turno) { background: transparent; } body.janela-turno { m
 .tn-al.ok { background: #123a5a; }
 .tn-l { list-style: none; margin: 7px 0 0; padding: 0; display: grid; gap: 3px; }
 .tn-l li { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; min-height: 24px; }
-.tn-l img { width: 22px; height: 22px; } .tn-l i { flex: none; width: 10px; height: 10px; margin: 0 6px; border-radius: 50%; background: var(--c); }
+.tn-l img { width: 24px; height: 24px; border-radius: 17%; } .tn-l i { flex: none; width: 10px; height: 10px; margin: 0 6px; border-radius: 50%; background: var(--c); }
 .tn-l span { flex: 1; min-width: 0; } .tn-l small { flex: none; font-size: 11.5px; color: var(--apagado); }
 .tn-l li.fim small { color: #ffb26b; }
 .tn-u { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }

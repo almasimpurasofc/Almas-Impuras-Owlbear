@@ -4,6 +4,7 @@
    Arrastar pelo alto muda de lugar (a guia transparente é esta mesma página com ?guia=1); tocar em ⠿ pula de canto em canto. */
 import OBR from '@owlbear-rodeo/sdk';
 import { ID, VINC, esc, num, fichaDe, podeEditar, naMorte, veCa, vePm, corCont, pagina, salaDe } from './comum.js';
+import { camEfx } from './ativos.js';
 import { condDe } from './condicoes.js';
 import { habDe, disponiveis } from './habilidades.js';
 import { coresEfx } from './efeitos.js';
@@ -30,11 +31,11 @@ export function dadosTurno(st, toks, papel, eu, sala, vinc = []) {
     morte: naMorte(f) ? { s: 0, f: 0, ...(f.morte || {}) } : null, cd: f.conc?.cd || 0,
     mantem: vinc.some(v => v.tipo === 'concentracao' && v.de === t.id),
     dura: [
-      ...(f.cond || []).map(c => marca(condDe(c.id).n + (condDe(c.id).v && c.v ? ' ' + c.v : ''), num(c.r), { img: './cond/' + c.id + '.png', cor: condDe(c.id).cor })),
-      ...(f.surto ? [marca('Surto Elemental', num(f.surto.r), { cor: coresEfx((f.surto.el || [])[0], f.mana)[0] })] : []),
-      ...(num(f.asasR) > 0 ? [marca('Asas Demoníacas', num(f.asasR), { cor: '#c8283a' })] : []),
-      ...(f.efx || []).map(e => marca(e.n, num(e.r), { cor: coresEfx(e.el, f.mana)[0] })),
-      ...(f.temporarios || []).filter(e => !e.origem).map(e => marca(e.n, num(e.r), { cor: '#e9c27a', fim: !!e.terminando }))
+      ...(f.cond || []).map(c => marca(condDe(c.id).n + (condDe(c.id).v && c.v ? ' ' + c.v : ''), num(c.r), { img: './cond/' + c.id + '.webp', cor: condDe(c.id).tom })),
+      ...(f.surto ? [marca('Surto Elemental', num(f.surto.r), { img: './habilidades/surto-elemental.webp', cor: coresEfx((f.surto.el || [])[0], f.mana)[0] })] : []),
+      ...(num(f.asasR) > 0 ? [marca('Asas Demoníacas', num(f.asasR), { img: './habilidades/asas-demoniacas.webp', cor: '#c8283a' })] : []),
+      ...(f.efx || []).map(e => marca(e.n, num(e.r), { img: './' + camEfx(e, f.mana) + '.webp', cor: coresEfx(e.el, f.mana)[0] })),
+      ...(f.temporarios || []).filter(e => !e.origem).map(e => marca(e.n, num(e.r), { img: './' + camEfx(e, f.mana) + '.webp', cor: '#e9c27a', fim: !!e.terminando }))
     ].sort((a, b) => b.fim - a.fim || (a.r || 99) - (b.r || 99)),
     usos: [
       ...disponiveis(f).filter(h => !h.tog).map(h => { const b = (f.rec || []).find(x => x.hab === h.id); return b && num(b.m) > 0 && { n: h.cu || h.n, v: num(b.v), m: num(b.m), cor: b.cor || h.cor || '#d8b25a' }; }).filter(Boolean),

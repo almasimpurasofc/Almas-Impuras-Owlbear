@@ -19,7 +19,7 @@ import { EFEITOS as AURAS, MAX_CASAS } from './auras.js';
 import { TIPOS as TIPOS_L } from './efeitos.js';
 import { TIPOS_CR } from './tipos-criados.js';
 import { novoId, num } from './comum.js';
-import { icBom, SIMBOLOS } from './simbolo.js';
+import { icBom, SIMBOLOS, caminhoEf } from './simbolo.js';
 import { sinal } from './rolar.js';
 import { totais } from './modificadores.js';
 
@@ -136,7 +136,7 @@ export function usar(p, mira) {
     texto: p.n + (p.mods.length ? ' ' + p.mods.map(m => sinal(m.v) + ' ' + CAMPOS_EF[m.k]).join(', ') : ''),
     efx: p.k ? { k: p.k, el: p.el, n: p.n, criado: true } : null,
     mudar: g => {
-      const r = {};
+      const r = {}, cam = caminhoEf(p, (g.mana || [])[0]);   // o ícone vai junto: quem vê o token não tem o efeito criado
       if (p.pm) {
         if ((g.pm || 0) < p.pm) throw Error('PM insuficientes para ' + p.n + ' (' + p.pm + ').');
         r.pm = g.pm - p.pm;
@@ -157,11 +157,11 @@ export function usar(p, mira) {
         }
         // sem elemento escolhido vale a mana do personagem, como no visual ao usar (antes saía dourado)
         const mana = (g.mana || [])[0];
-        r.temporarios = incluir(g.temporarios || [], { ...efeito, elemento: p.el || (ELEMENTOS_MOD.includes(mana) ? mana : '') });
+        r.temporarios = incluir(g.temporarios || [], { ...efeito, elemento: p.el || (ELEMENTOS_MOD.includes(mana) ? mana : ''), cam });
       }
       if (mira && p.u !== 'inst') r.efx = [...(g.efx || []).filter(e => !(e.criado && e.n === p.n)), { id: novoId(), n: p.n, k: p.anim === 'off' ? '' : p.anim.replace(/^efx:/, ''), el: p.el, r: rodadas,
-        alvos: mira.alvos || [], pontos: [], area: mira.area || null, criado: true, dirigido: true, valores: modsSeguros(somados), ...(p.aura ? { aura: p.aura } : {}), ...(p.u === 'descanso' ? { descanso: true } : {}) }];
-      if (cont) r.efx = [...(g.efx || []).filter(e => !(e.criado && e.n === p.n)), { id: novoId(), n: p.n, k: cont, el: p.el, r: rodadas, alvos: [], pontos: [], area: null, criado: true }];
+        alvos: mira.alvos || [], pontos: [], area: mira.area || null, criado: true, cam, dirigido: true, valores: modsSeguros(somados), ...(p.aura ? { aura: p.aura } : {}), ...(p.u === 'descanso' ? { descanso: true } : {}) }];
+      if (cont) r.efx = [...(g.efx || []).filter(e => !(e.criado && e.n === p.n)), { id: novoId(), n: p.n, k: cont, el: p.el, r: rodadas, alvos: [], pontos: [], area: null, criado: true, cam }];
       return r;
     }
   };

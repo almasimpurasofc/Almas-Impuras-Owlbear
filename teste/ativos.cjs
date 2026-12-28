@@ -1,0 +1,48 @@
+/* 0.45.0 na mesa de teste: faixa com o ícone de cada condição, efeito e modificador, cartão ao tocar, bandeja de condições, grade da janela e ícones nas habilidades.
+   Antes: npm run teste. Uso: node teste/ativos.cjs   RAIZ = outra montagem; FOTOS = pasta para as imagens (opcional) */
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const RAIZ = process.env.RAIZ || path.join(__dirname, '..', 'teste-dist'), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, r) => { const f = path.join(RAIZ, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+const espera = ms => new Promise(r => setTimeout(r, ms)), F = 'br.almasimpuras/ficha'; let ruim = 0, n = 0;
+const confere = (nome, ok, x = '') => { n++; if (!ok) ruim++; console.log((ok ? '✓ ' : '✗ ') + nome + (ok ? '' : ' — ' + JSON.stringify(x))); };
+const foto = async (l, nome) => { if (process.env.FOTOS) await l.screenshot({ path: path.join(process.env.FOTOS, nome + '.png') }); };
+srv.listen(0, async () => {
+  const { alturaMenu } = await import('../src/comum.js');
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH }), erros = [];
+  try {
+    const c = await b.newContext({ viewport: { width: 1200, height: 900 }, hasTouch: true, deviceScaleFactor: process.env.FOTOS ? 2 : 1 }), p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => erros.push(e.message)); p.on('response', r => r.status() === 404 && /\.(webp|png)/.test(r.url()) && erros.push(r.url()));
+    await p.goto(`http://localhost:${srv.address().port}/teste/mesa.html`); await espera(1300);
+    const ficha = () => p.evaluate(F => window.__obr.itens[0].metadata[F], F), poe = async o => { await p.evaluate(([F, o]) => { Object.assign(window.__obr.itens[0].metadata[F], o); const E = window.__obr; (E.ouv.itens || []).forEach(f => f(structuredClone(E.itens))); }, [F, o]); await espera(350); };
+    await p.evaluate(() => { document.querySelector('#menu').style.cssText += ';width:240px;height:640px'; });
+    await poe({ app: { n: 'Hoshi', cls: 'Samurai 6', raca: 'Humana', mag: [], tal: [], posturasSamurai: ['Postura da Pedra', 'Postura do Fogo', 'Postura do Vento'], tot: { sv: { fo: 7, re: 5, vo: 4 }, md: {} } }, cond: [], efx: [{ id: 'e1', n: 'Flecha Gélida', k: 'cura', el: 'Água', r: 3 }, { id: 'e2', n: 'Inventado', k: 'nevoa', el: 'Fogo', r: 0, criado: true, cam: 'habilidades/kiai' }, { id: 'e3', n: 'Torto', k: 'nevoa', el: 'Fogo', r: 0, criado: true, cam: '../../x' }], temporarios: [{ id: 't1', n: 'Ébrio', fonte: 'manual:ebrio', valores: { ca: -2 }, r: 1 }] });
+    const m = p.frameLocator('#menu'), at = m.locator('.at');
+    confere('um ícone por efeito e modificador', await at.count() === 4, await at.count());
+    const src = await m.locator('.at img').evaluateAll(l => l.map(i => i.getAttribute('src'))); confere('ícone da magia, o guardado, o do visual e o do modificador', src[0] === './magias/flecha-gelida.webp' && src[1] === './habilidades/kiai.webp' && src[2] === './efeitos/nevoa-fogo.webp' && src[3] === './efeitos/fraco-terra.webp', src);
+    confere('rodadas no canto e destaque no que está acabando', await m.locator('[data-at="x:e1"] > b').innerText() === '3' && await m.locator('.at.fim').count() === 1 && await m.locator('.at.fim').getAttribute('data-at') === 't:t1');
+    confere('habilidades com ícone', await m.locator('.habs .hb i.mgi').count() === await m.locator('.habs .hb[data-hu]').count() && await m.locator('.habs .hb').count() > 2, await m.locator('.habs .hb').count()); await foto(p.locator('#menu'), 'ativos-menu');
+    await m.locator('[data-a=bandeja]').tap(); await espera(300); confere('bandeja com as 13 condições dentro do menu', await m.locator('.at-m [data-cond]').count() === 13); await foto(p.locator('#menu'), 'ativos-bandeja');
+    await m.locator('.at-m [data-cond=caido]').tap(); await espera(250); await m.locator('.at-m [data-cond=sangramento]').tap(); await espera(400);
+    confere('um toque põe e a bandeja continua aberta', (await ficha()).cond.map(c => c.id).join() === 'caido,sangramento' && await m.locator('.at-m button.on').count() === 2, (await ficha()).cond); await foto(p.locator('#menu'), 'ativos-bandeja-duas');
+    await m.locator('.at-m .at-x').tap(); await espera(300); confere('fechar volta ao menu com os ícones das condições', await m.locator('.at-m').count() === 0 && await m.locator('[data-at="c:caido"]').count() === 1 && await at.count() === 6);
+    await m.locator('[data-at="c:sangramento"]').tap(); await espera(300); const cx = m.locator('.at-p'); confere('tocar abre o cartão com a regra', /Sangramento/.test(await cx.innerText()) && /d6 sacrificados/.test(await cx.innerText()));
+    confere('o cartão fica dentro do menu', await cx.evaluate(e => { const q = e.getBoundingClientRect(), o = document.getElementById('painel').getBoundingClientRect(); return q.left >= o.left && q.right <= o.right && q.top >= o.top && q.bottom <= innerHeight; }));
+    await cx.locator('[data-cr="1"]').tap(); await espera(250); await cx.locator('[data-cr="1"]').tap(); await espera(250); await cx.locator('[data-cvv="1"]').tap(); await espera(350); const s = (await ficha()).cond.find(c => c.id === 'sangramento');
+    confere('rodadas e valor mudam no cartão, que continua aberto', s.r === 2 && s.v === 2 && await cx.count() === 1 && await m.locator('[data-at="c:sangramento"] > b').first().innerText() === '2', s); await foto(p.locator('#menu'), 'ativos-cartao');
+    await cx.locator('[data-ctira]').tap(); await espera(400); confere('Tirar tira e fecha', !(await ficha()).cond.some(c => c.id === 'sangramento') && await cx.count() === 0 && await m.locator('.at-foi').count() === 0);
+    await m.locator('[data-at="t:t1"]').tap(); await espera(250); confere('modificador mostra o que muda', /−2 CA|-2 CA/.test(await cx.innerText()), await cx.innerText()); await cx.locator('[data-fim-mod]').tap(); await espera(400); confere('modificador encerrado pela faixa', !(await ficha()).temporarios.length);
+    await m.locator('[data-at="x:e1"]').tap(); await espera(250); await cx.locator('[data-efr$=":1"]').tap(); await espera(300); confere('rodadas da magia', (await ficha()).efx[0].r === 4); await m.locator('.tk h1').tap(); await espera(250); confere('tocar fora fecha o cartão', await cx.count() === 0);
+    await poe({ efx: Array.from({ length: 13 }, (_, i) => ({ id: 'z' + i, n: 'Efeito ' + i, k: 'cura', el: 'Luz', r: i })) }); confere('muita coisa: duas linhas e o resto no +', await m.locator('.at').count() === 10 && await m.locator('.at-n').innerText() === '+5', await m.locator('.at-n').innerText());
+    await poe({ efx: [{ id: 'e1', n: 'Flecha Gélida', k: 'cura', el: 'Água', r: 3 }], cond: [{ id: 'cego', r: 2, v: 0, o: 'Areia', s: false }, { id: 'morrendo', r: 0, v: 0, o: '', s: true }] });
+    confere('faixa: nada passa da caixa e o ícone é quadrado', await m.locator('.at').evaluateAll(l => l.every(b => { const i = b.querySelector('img').getBoundingClientRect(), q = b.getBoundingClientRect(); return Math.abs(i.width - i.height) < 1 && Math.abs(i.width - q.width) < 1; })));
+    /* a altura pedida ao Owlbear é fixa: tem de caber sem sobrar demais, com poucos e com muitos ícones, com e sem Surto */
+    const mede = async (o, nh) => { await poe(o); return [await m.locator('#painel').evaluate(e => { e.style.minHeight = '0'; return e.offsetHeight; }), alturaMenu(await ficha(), true, false, nh, 0)]; }, q = i => Array.from({ length: i }, (_, k) => ({ id: 'q' + k, n: 'E' + k, k: 'cura', el: 'Luz', r: 1 })), l = [];
+    for (const i of [0, 1, 5, 6, 12]) l.push(await mede({ efx: q(i), cond: [] }, 4)); const el = await ficha(); l.push(await mede({ app: { ...el.app, cls: 'Elementar 6' }, efx: q(3) }, 2)); await poe({ app: el.app, efx: [{ id: 'e1', n: 'Flecha Gélida', k: 'cura', el: 'Água', r: 3 }], cond: [{ id: 'cego', r: 2, v: 0, o: 'Areia', s: false }, { id: 'morrendo', r: 0, v: 0, o: '', s: true }] });
+    confere('altura do menu acompanha os ícones', l.every(([a, b]) => b - a >= -4 && b - a < 70), l);
+    const id = await p.evaluate(() => window.__obr.itens[0].id); await p.evaluate(u => new Promise(r => { const f = document.createElement('iframe'); f.id = 'jan'; f.width = 420; f.height = 760; f.style.cssText = 'position:fixed;left:10px;top:20px;border:0;z-index:9'; f.onload = () => setTimeout(r, 600); f.src = u; document.body.append(f); }), `../painel.html?av=${encodeURIComponent(id)}&sec=cond`);
+    const j = p.frameLocator('#jan'); confere('janela: grade com 13 ícones, rodadas no canto e cartões das ativas em cima', await j.locator('.cgrid i.mgi img').count() === 13 && await j.locator('.cgrid [data-cond=cego] > b').innerText() === '2' && await j.locator('.cli').count() === 2 && await j.locator('.clis').evaluate(e => !!(e.compareDocumentPosition(document.querySelector('.cgrid')) & 4))); await foto(p.locator('#jan'), 'ativos-janela');
+    await j.locator('.cgrid [data-cond=cego]').tap(); await espera(350); confere('a grade tira a condição', !(await ficha()).cond.some(c => c.id === 'cego'));
+    confere('nenhuma imagem faltando nem erro', !erros.length, erros);
+  } catch (e) { ruim++; console.log('✗ ' + e.message.slice(0, 700)); }
+  await b.close(); srv.close(); console.log(ruim ? ruim + ' falha(s)' : 'Tudo certo (' + n + ').'); process.exit(ruim ? 1 : 0);
+});

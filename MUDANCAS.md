@@ -4,6 +4,18 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.45.0 · Faixa de ícones ativos, bandeja de condições e condições redesenhadas · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (falta o OK do dono para publicar)
+
+- Pedido do dono: melhorar a parte de efeitos e condições do menu do token, com os ícones, mais dinâmica, e refazer os ícones das condições.
+- **Condições**: 13 desenhos em emblema entalhado, GERADOS no APP (`ferramentas/emblemas/condicoes.py`): `public/cond/<id>.webp` nos painéis e `<id>.png` (medalhão redondo, traço mais cheio) em volta do token. Saíram os `.svg` e o `ferramentas/icones.cjs`. `tom` em `CONDICOES` = cor do ícone nos painéis; `cor` (aro no token) não mudou.
+- **Faixa do menu** (`src/ativos.js`): no lugar do ＋ / ± / ✧ com número, um ícone por condição, efeito e modificador ativo, com as rodadas no canto (dourado quando acaba na próxima vez). Tocar abre um cartão por cima do menu: regra, rodadas, valor, Tirar e Mais opções. Embaixo, os atalhos Condição, Efeito, Modificador e Surto. Mais de dez: os últimos viram "+N".
+- **Bandeja**: Condição abre as 13 dentro do menu; um toque põe, outro tira, e ela continua aberta.
+- Habilidades com usos (Kiai, Kettō, posturas, Kata, Fúria…) com ícone; na janela, ícone também em Condições, nos efeitos em curso e nos modificadores; no painel do turno e na janela Ficha idem.
+- Movimento curto (entra, sai, muda de lugar, muda o número), só `transform`/`opacity`, sem laço, e nada com "reduzir movimento".
+- Efeito criado guarda `cam` (caminho do ícone) para quem não tem o efeito na biblioteca; só vale no formato `pasta/nome`.
+- Corrigido: o ✕ do efeito criado em Magias e Habilidades não fazia nada.
+- `alturaMenu` refeita para a faixa nova. Teste `teste/ativos.cjs`. Não testado no Owlbear real.
+
 ## 0.44.0 · Ícones de magias, habilidades e efeitos refeitos · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (publicada com o OK do dono)
 
 - Pedido do dono: tudo no mesmo estilo, emblema entalhado em giz da cor do elemento sobre couro escuro. Trocaram as imagens de `public/magias/`, `public/habilidades/` e `public/efeitos/`, GERADAS no APP (`ferramentas/emblemas/`): ids, nomes e código iguais.
