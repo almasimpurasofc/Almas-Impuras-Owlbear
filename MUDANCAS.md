@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.43.0 · Ícones nas habilidades e nos efeitos criados · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (na branch, falta o OK do dono)
+## 0.43.0 · Ícones nas habilidades e nos efeitos criados · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (publicada com o OK do dono)
 
 - Pedido do dono: as habilidades de classe e os efeitos que o jogador cria também têm ícone, no mesmo traço de luz das magias (não 3D). `public/habilidades/` (160 px), `public/efeitos/` (128 px) e `src/habilidades-ico.js` são GERADOS por `ferramentas/icones_habilidades/empacota.py` do APP: não editar aqui.
 - `src/simbolo.js`: `icone(nome)` devolve o caminho (magia ou habilidade); `caminhoEf(p, mana)` = ícone do efeito criado, com a MESMA conta do `HabIco.efeito` do APP; `icBom` valida o campo `ic` (`e:`, `m:`, `h:`), que vem da ficha ou do campo Ícone do editor de efeitos. Valor desconhecido cai no automático.
