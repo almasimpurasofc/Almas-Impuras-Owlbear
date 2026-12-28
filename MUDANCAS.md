@@ -14,6 +14,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 - Movimento curto (entra, sai, muda de lugar, muda o número), só `transform`/`opacity`, sem laço, e nada com "reduzir movimento".
 - Efeito criado guarda `cam` (caminho do ícone) para quem não tem o efeito na biblioteca; só vale no formato `pasta/nome`.
 - Corrigido: o ✕ do efeito criado em Magias e Habilidades não fazia nada.
+- Nome e usos cabem inteiros nos botões das habilidades com o ícone (na Resiliência, só `0/15`, sem "usados").
 - `alturaMenu` refeita para a faixa nova. Teste `teste/ativos.cjs`. Não testado no Owlbear real.
 
 ## 0.44.0 · Ícones de magias, habilidades e efeitos refeitos · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (publicada com o OK do dono)
