@@ -11,6 +11,7 @@
      al só para círculo e quadrado, quem: 'todos' | 'aliados' | 'inimigos'). Fora de si, o mapa abre a mira (conjurar.js), e a duração fica em
      f.efx de quem usou ({criado, dirigido, alvos, area, valores}); os modificadores chegam aos alvos por beneficiarios.js;
    - rol/rt: dados anotados ("2d6+3", 'dano' | 'cura'); sv/cd: salvaguarda anotada (cd 0 = CD de magia da ficha). Só informação: nada rola nem muda PV.
+   - ic (0.43.0): ícone escolhido ('' = pelo visual e elemento, ver simbolo.js).
    Vêm de dois lugares com o mesmo formato: a biblioteca da pessoa (preferências `pre`, na conta) e a ficha do app
    (`S.efc` → `f.app.efc`, criados no app em "Efeitos e modificadores"). Formatos antigos (`cont`/`r` e `mod`) são lidos aqui. */
 import { CAMPOS, ATRIBUTOS, ANIMACOES, ELEMENTOS_MOD, incluir } from './modificadores.js';
@@ -18,6 +19,7 @@ import { EFEITOS as AURAS, MAX_CASAS } from './auras.js';
 import { TIPOS as TIPOS_L } from './efeitos.js';
 import { TIPOS_CR } from './tipos-criados.js';
 import { novoId, num } from './comum.js';
+import { icBom, SIMBOLOS } from './simbolo.js';
 import { sinal } from './rolar.js';
 import { totais } from './modificadores.js';
 
@@ -53,7 +55,7 @@ export function normaliza(p) {
   if (!n) return null;
   const tipos = new Set(TIPOS.map(t => t.id));
   const r = { id: String(p.id || 'n' + n.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').slice(0, 30)).slice(0, 40), n, d: String(p.d || '').slice(0, 400), k: '', el: '', anim: 'off', mods: [], u: 'inst', dur: 1, aura: null, pm: 0, gasta: '', gq: 1,
-    alvo: 'eu', qt: 1, al: 9, ar: null, quem: 'todos', rol: '', rt: 'dano', sv: '', cd: 0 };
+    alvo: 'eu', qt: 1, al: 9, ar: null, quem: 'todos', rol: '', rt: 'dano', sv: '', cd: 0, ic: icBom(p.ic) };
   if (p.mod) {             // modificador temporário da 0.32.6: {k, v, u, d, anim, elemento}
     r.mods = [{ k: p.mod.k, v: p.mod.v }];
     r.u = p.mod.u; r.dur = p.mod.d; r.anim = p.mod.anim; r.el = p.mod.elemento || p.el || '';
@@ -203,6 +205,7 @@ export function editor(esc, f) {
     <h4>Ao usar</h4>
     <div class="md-par ce-dois"><label>Visual<select data-ce-tipo>${op('', 'Nenhum', '')}${TIPOS.map(t => op(t.id, esc(t.n), 'impacto')).join('')}</select></label>
     <label>Elemento<select data-ce-el>${ELS.map(e => op(e, e || 'Mana do personagem', '')).join('')}</select></label></div>
+    <label>Ícone<select data-ce-ic>${op('', 'Automático (o do visual)', '')}${SIMBOLOS.map(([k, n]) => op('e:' + k, n, '')).join('')}</select></label>
     <div class="md-par ce-dois"><label>Dados (anotação)<input data-ce-rol maxlength="24" autocomplete="off" placeholder="Ex.: 2d6+3"></label>
     <label>São de<select data-ce-rt>${op('dano', 'Dano', 'dano')}${op('cura', 'Cura', '')}</select></label></div>
     <div class="md-par ce-dois"><label>Salvaguarda<select data-ce-sv>${op('', 'Nenhuma', '')}${Object.entries(SALVAS).map(([k, n]) => op(k, n, '')).join('')}</select></label>
@@ -253,7 +256,7 @@ export function lerEditor(el) {
     mods: [...el.querySelectorAll('.ce-mod')].map(l => ({ k: l.querySelector('[data-ce-k]').value, v: l.querySelector('[data-ce-v]').value })),
     pm: v('[data-ce-pm]'), gasta: v('[data-ce-gs]') === '*' ? v('[data-ce-gasta]') : v('[data-ce-gs]'), gq: v('[data-ce-gq]'),
     alvo: v('[data-ce-alvo]'), qt: v('[data-ce-qt]'), al: v('[data-ce-al]'), ar: { f: v('[data-ce-arf]'), t: v('[data-ce-art]'), l: v('[data-ce-arl]') }, quem: v('[data-ce-quem]'),
-    rol: v('[data-ce-rol]'), rt: v('[data-ce-rt]'), sv: v('[data-ce-sv]'), cd: v('[data-ce-cd]')
+    rol: v('[data-ce-rol]'), rt: v('[data-ce-rt]'), sv: v('[data-ce-sv]'), cd: v('[data-ce-cd]'), ic: v('[data-ce-ic]')
   });
   if (!p) throw Error('Dê um nome ao efeito.');
   const brutos = [...el.querySelectorAll('[data-ce-v]')];

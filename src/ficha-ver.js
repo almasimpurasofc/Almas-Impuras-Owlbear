@@ -7,7 +7,7 @@ import { esc, META, fichaDe, visao, salaDe, veCa, vePm, podeEditar, num } from '
 import { totais, pericias, ATRIBUTOS, CAMPOS } from './modificadores.js';
 import { condDe } from './condicoes.js';
 import { BIBLIOTECA } from './efeitos.js';
-import { simbolo, icone } from './simbolo.js';
+import { simbolo, icone, caminhoEf } from './simbolo.js';
 import { normaliza, resumo as resumoCriado } from './criados.js';
 import { conta, leConta, fichasConta, gravaConta, comFotos } from './app-ficha.js';
 import { sinal } from './rolar.js';
@@ -77,7 +77,7 @@ function resumo(item, f, x) {
     ...(f.efx || []).map(e => `<li><b>${esc(e.n)}</b> <span>${e.r ? e.r + ' rod.' : 'contínuo'}</span></li>`)];
   h += sec('Agora', lista(ativos));
   const efc = (Array.isArray(a.efc) ? a.efc : []).map(normaliza).filter(Boolean);
-  h += sec('Efeitos e modificadores da ficha', lista(efc.map((p, i) => `<li><b>${esc(p.n)}</b> <span>${esc(resumoCriado(p))}</span>${p.d ? `<div class="fv-td" data-fmt="efc:${i}"></div>` : ''}</li>`)));
+  h += sec('Efeitos e modificadores da ficha', lista(efc.map((p, i) => `<li class="cm">${simbolo(p.n, p.el, caminhoEf(p, f.mana))}<b>${esc(p.n)}</b> <span>${esc(resumoCriado(p))}</span>${p.d ? `<div class="fv-td" data-fmt="efc:${i}"></div>` : ''}</li>`)));
   const tal = x?.l?.tal?.length ? x.l.tal.filter(z => z && z.n).map((z, i) => `<li><b>${esc(z.n)}</b>${z.c ? ` <span>${esc(z.c)}</span>` : ''}${z.d ? '<div class="fv-td" data-fmt="tal:' + i + '"></div>' : ''}</li>`)
     : (a.tal || []).map(n => `<li><b>${esc(n)}</b></li>`);
   h += sec('Talentos', lista(tal));

@@ -26,7 +26,7 @@ import { esc, nomeAtual, naMorte, veCa, veMorte, vePm, AVISO, ID, META, ELEMENTO
 import { CONDICOES, condDe, aplicaCond, tiraCond, NAO_ACUMULA } from './condicoes.js';
 import { acaoDe } from './acoes.js';
 import { AURA_EL, ligaSurto, tiraSurto } from './aura.js';
-import { simbolo } from './simbolo.js';
+import { simbolo, caminhoEf } from './simbolo.js';
 import { TIPOS, BIBLIOTECA, efeitoDe, tipoDe, coresEfx, EFX } from './efeitos.js';
 import { habDe, disponiveis, opcionais, maxDe, durAuto, durManual, durDe, rodadasEfeito, limiteAuto, visual, nomeEfx, sincHab, descansa, passoResil, niveis, mods, DIVINDADES, KATAS, divDe, divPossiveis, deusesApp, magDiv } from './habilidades.js';
 
@@ -213,16 +213,16 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (!pode) return '';
     if (convidaRapida(f)) return '<button class="rap-conv" data-a="rapida">＋ Escolher a barra rápida</button>';
     const l = rapidaDe(f, presets());
-    return l.length ? `<div class="rapb" role="group" aria-label="Barra rápida">${l.map(x => `<button ${x.attr}="${esc(x.v)}" style="--c:${x.cor}" title="${esc(x.n)}">${simbolo(x.n, x.el, !/^n:/.test(x.k))}<b>${esc(x.n)}</b></button>`).join('')}</div>` : '';
+    return l.length ? `<div class="rapb" role="group" aria-label="Barra rápida">${l.map(x => `<button ${x.attr}="${esc(x.v)}" style="--c:${x.cor}" title="${esc(x.n)}">${simbolo(x.n, x.el, x.ic)}<b>${esc(x.n)}</b></button>`).join('')}</div>` : '';
   }
   function rapidaSec(f, aprendidas) {
     const pr = presets(), l = (f.rap || []).slice(0, MAX_RAP).map(k => itemRapido(f, k, pr) || { k, n: 'Efeito que não está neste aparelho', el: '', cor: '#8a7a5a' }), tem = new Set(l.map(x => x.k)), cheia = l.length >= MAX_RAP;
     /* com ficha do app: o que o personagem tem; sem ela (monstros): a biblioteca do livro. Sempre com os favoritos e os criados */
     const chaves = [...new Set([...efcDe(f).map(p => 'a:' + p.id), ...favsDe(f), ...meus(f).map(p => 'p:' + p.id), ...(aprendidas.length ? aprendidas : BIBLIOTECA).map(e => 'n:' + e.n)])];
     return `<p class="nt">Até ${MAX_RAP} magias, habilidades ou efeitos que aparecem direto no menu do token. O toque faz o mesmo que na lista de Magias.</p>
-      ${l.length ? `<ol class="rapl">${l.map((x, i) => `<li style="--c:${x.cor}">${simbolo(x.n, x.el, !/^n:/.test(x.k))}<span>${esc(x.n)}</span><button data-rapmv="${esc(x.k)}" aria-label="Subir ${esc(x.n)}" ${i ? '' : 'disabled'}>↑</button><button data-raptira="${esc(x.k)}" aria-label="Tirar ${esc(x.n)} da barra rápida">✕</button></li>`).join('')}</ol>` : ''}
+      ${l.length ? `<ol class="rapl">${l.map((x, i) => `<li style="--c:${x.cor}">${simbolo(x.n, x.el, x.ic)}<span>${esc(x.n)}</span><button data-rapmv="${esc(x.k)}" aria-label="Subir ${esc(x.n)}" ${i ? '' : 'disabled'}>↑</button><button data-raptira="${esc(x.k)}" aria-label="Tirar ${esc(x.n)} da barra rápida">✕</button></li>`).join('')}</ol>` : ''}
       ${cheia ? '<p class="nt">A barra está cheia. Tire um para trocar.</p>' : `<input class="busca" data-rapb placeholder="Buscar para adicionar" value="">
-      <div class="rapa">${chaves.filter(k => !tem.has(k)).map(k => itemRapido(f, k, pr)).filter(Boolean).map(x => `<button data-rapadd="${esc(x.k)}" data-busca="${esc(semAcento(x.n + ' ' + x.el))}" style="--c:${x.cor}">${simbolo(x.n, x.el, !/^n:/.test(x.k))}<b>${esc(x.n)}</b><u aria-hidden="true">＋</u></button>`).join('')}</div>`}`;
+      <div class="rapa">${chaves.filter(k => !tem.has(k)).map(k => itemRapido(f, k, pr)).filter(Boolean).map(x => `<button data-rapadd="${esc(x.k)}" data-busca="${esc(semAcento(x.n + ' ' + x.el))}" style="--c:${x.cor}">${simbolo(x.n, x.el, x.ic)}<b>${esc(x.n)}</b><u aria-hidden="true">＋</u></button>`).join('')}</div>`}`;
   }
 
   /* ---------- blocos: PV, PM, CA, PV temp., barras e contadores ---------- */
@@ -438,18 +438,18 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   function cartaoEf(f, x) {
     const on = favs().includes(x.k);
     return `<div class="efc" data-k="${esc(x.k)}" data-g="${x.g || ''}" data-cl="${esc(x.c || '')}" data-el="${esc(x.el ?? '')}"${x.v ? ' data-v="1"' : ''} data-busca="${esc(x.busca || semAcento(x.n))}">
-      <button ${x.attrs} style="--c:${x.cor}">${simbolo(x.n, x.el, !/^n:/.test(x.k))}<b>${esc(x.n)}</b><small>${esc(x.sub)}</small></button>
+      <button ${x.attrs} style="--c:${x.cor}">${simbolo(x.n, x.el, x.ic)}<b>${esc(x.n)}</b><small>${esc(x.sub)}</small></button>
       <button class="fav${on ? ' on' : ''}" data-fav="${esc(x.k)}" aria-pressed="${on}" aria-label="${on ? 'Tirar dos favoritos' : 'Favoritar'} ${esc(x.n)}">★</button>${x.extra || ''}</div>`;
   }
   /* efeito criado na extensão: `solto` = ainda sem personagem */
   function cartaoCriado(f, bruto, solto) {
     const p = normaliza(bruto); if (!p) return null;
-    return { k: 'p:' + p.id, attrs: `data-efp="${esc(p.id)}"`, cor: coresEfx(p.el, f.mana)[0], n: p.n, sub: (solto ? 'Sem personagem · ' : 'Criado · ') + resumoCriado(p), g: 'criado', el: p.el || '', busca: 'criado ' + buscaCriado(p),
+    return { k: 'p:' + p.id, attrs: `data-efp="${esc(p.id)}"`, cor: coresEfx(p.el, f.mana)[0], n: p.n, ic: caminhoEf(p, f.mana), sub: (solto ? 'Sem personagem · ' : 'Criado · ') + resumoCriado(p), g: 'criado', el: p.el || '', busca: 'criado ' + buscaCriado(p),
       extra: `<button class="efx-apaga" data-efpx="${esc(p.id)}" aria-label="Apagar ${esc(p.n)}">✕</button>${solto ? `<button class="efx-fica" data-efpde="${esc(p.id)}">Deixar só neste personagem</button>` : ''}` };
   }
   /* os criados deste personagem: os da extensão e os da ficha do app */
   const cartoesCriados = f => [...meus(f).map(p => cartaoCriado(f, p)).filter(Boolean),
-    ...efcDe(f).map(p => ({ k: 'a:' + p.id, attrs: `data-efa="${esc(p.id)}"`, cor: coresEfx(p.el, f.mana)[0], n: p.n, sub: 'Da ficha · ' + resumoCriado(p), g: 'ficha', el: p.el || '', busca: 'ficha app ' + buscaCriado(p) }))];
+    ...efcDe(f).map(p => ({ k: 'a:' + p.id, attrs: `data-efa="${esc(p.id)}"`, cor: coresEfx(p.el, f.mana)[0], n: p.n, ic: caminhoEf(p, f.mana), sub: 'Da ficha · ' + resumoCriado(p), g: 'ficha', el: p.el || '', busca: 'ficha app ' + buscaCriado(p) }))];
   let classesBib;
   const buscasBib = new Map();
   function buscaBib(e) {
@@ -461,7 +461,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const itens = [
       ...BIBLIOTECA.filter(e => conhecida(f, e.n)).map(e => ({ k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: cor(e.el), n: e.n, sub: (e.c === 'Magia' || e.c === 'Talento' ? '' : e.c + ' · ') + tipoDe(e.k).n + (e.cont ? ' · contínuo' : ''),
         g: e.c === 'Magia' ? 'magia' : e.c === 'Talento' ? 'talento' : 'classe', c: e.c, el: e.el || '', v: e.c === 'Magia' && !e.el, busca: buscaBib(e) })),
-      ...[...TIPOS, ...TIPOS_CR].map(t => ({ k: 't:' + t.id, attrs: `data-eft="${t.id}"`, cor: cor(''), n: t.n, sub: 'Genérico · ' + t.d, g: 'gen', el: '', busca: semAcento(t.n + ' generico ' + t.d) })),
+      ...[...TIPOS, ...TIPOS_CR].map(t => ({ k: 't:' + t.id, attrs: `data-eft="${t.id}"`, cor: cor(''), n: t.n, ic: caminhoEf({ k: t.id }, f.mana), sub: 'Genérico · ' + t.d, g: 'gen', el: '', busca: semAcento(t.n + ' generico ' + t.d) })),
       ...cartoesCriados(f), ...semDono().map(p => cartaoCriado(f, p, true)).filter(Boolean)
     ].sort((a, b) => fv.includes(b.k) - fv.includes(a.k));
     const classes = classesBib ??= [...new Set(BIBLIOTECA.filter(e => e.c !== 'Magia' && e.c !== 'Talento').map(e => e.c))];
