@@ -449,7 +449,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   }
   /* os criados deste personagem: os da extensão e os da ficha do app */
   const cartoesCriados = f => [...meus(f).map(p => cartaoCriado(f, p)).filter(Boolean),
-    ...efcDe(f).map(p => ({ k: 'a:' + p.id, attrs: `data-efa="${esc(p.id)}"`, cor: coresEfx(p.el, f.mana)[0], n: p.n, ic: caminhoEf(p, f.mana), sub: 'Da ficha · ' + resumoCriado(p), g: 'ficha', el: p.el || '', busca: 'ficha app ' + buscaCriado(p) }))];
+    ...efcDe(f).map(p => p.mg ? { k: 'a:' + p.id, attrs: `data-efa="${esc(p.id)}"`, cor: coresEfx(p.el, f.mana)[0], n: p.n, ic: caminhoEf(p, f.mana), sub: 'Criada · ' + resumoCriado(p), g: 'magia', c: 'Magia', el: p.el || '', busca: 'magia criada ' + buscaCriado(p) } : ({ k: 'a:' + p.id, attrs: `data-efa="${esc(p.id)}"`, cor: coresEfx(p.el, f.mana)[0], n: p.n, ic: caminhoEf(p, f.mana), sub: 'Da ficha · ' + resumoCriado(p), g: 'ficha', el: p.el || '', busca: 'ficha app ' + buscaCriado(p) }))];
   let classesBib;
   const buscasBib = new Map();
   function buscaBib(e) {
@@ -512,7 +512,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   function avancado(f, pode) {
     const dis = pode ? '' : 'disabled', gm = papel === 'GM';
     const seg = gm || pode, ativas = (f.cond || []).filter(c => seg || !c.s);
-    const aprendidas = pode ? doPers(f) : [], criados = pode ? cartoesCriados(f) : [], durando = (f.temporarios || []).filter(e => e.criado);
+    const aprendidas = pode ? doPers(f) : [], todosCr = pode ? cartoesCriados(f) : [], criados = todosCr.filter(x => x.g !== 'magia'), magCr = todosCr.filter(x => x.g === 'magia'), durando = (f.temporarios || []).filter(e => e.criado);
     const vs = vinc.filter(v => v.de === tokId || (v.para || []).includes(tokId));
     return `
       ${sec('rec', 'Barras e contadores', `
@@ -525,8 +525,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       ${sec('efx', 'Magias e Habilidades', `
         ${botaoLamina(f,pode)}
         ${(f.efx || []).length + durando.length ? `<div class="lista">${durando.map(e => `<div class="li vl"><span>${simbolo(e.n, e.elemento, camEfx(e, f.mana))}${esc(e.n)} <small>${e.r ? e.r + ' rodada(s)' : e.descanso ? 'até o Descanso' : 'até tirar'}</small></span>${pode ? `<span class="ac"><button data-fim-mod="${esc(e.id)}" title="Tirar" aria-label="Tirar ${esc(e.n)}">✕</button></span>` : ''}</div>`).join('')}${(f.efx || []).map(e => `<div class="li vl"><span>${simbolo(e.n, e.el, camEfx(e, f.mana))}${esc(e.n)} <small>${Array.isArray(e.alvos)&&e.alvos.length?' → '+esc(e.alvos.map(id=>nomes.get(id)||'alvo').join(', '))+' · ':''}${esc(tipoDe(e.k).n)}${e.r ? ' · ' + e.r + ' rodada(s)' : ''}</small></span>${pode ? `<span class="ac">${['Kettō','Presa Jurada'].includes(e.n)?'':`<button data-efr="${e.id}:-1">−</button><button data-efr="${e.id}:1">＋</button>`}<button data-eftira="${e.id}" title="Tirar">✕</button></span>` : ''}</div>`).join('')}</div>` : '<p class="nt">Nenhum efeito contínuo ativo.</p>'}
-        ${pode ? (aprendidas.length || criados.length ? `<input class="busca" data-efb placeholder="Buscar magia ou habilidade" value="">
-        <div class="efl">${criados.length ? `<h4>Criados para ${esc(item.name || 'este personagem')}</h4><div class="mgs">${criados.map(x => cartaoEf(f, x)).join('')}</div>` : ''}${GRUPOS.map(c => { const l = aprendidas.filter(e => e.c === c); return l.length ? `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${l.map(e => cartaoEf(f, { k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: coresEfx(e.el, f.mana)[0], el: e.el || '', n: e.n, sub: tipoDe(e.k).n + (e.cont ? ' · contínuo' : ''), busca: chave(e, c) })).join('')}</div>` : ''; }).join('')}</div>`
+        ${pode ? (aprendidas.length || todosCr.length ? `<input class="busca" data-efb placeholder="Buscar magia ou habilidade" value="">
+        <div class="efl">${criados.length ? `<h4>Criados para ${esc(item.name || 'este personagem')}</h4><div class="mgs">${criados.map(x => cartaoEf(f, x)).join('')}</div>` : ''}${GRUPOS.map(c => { const l = aprendidas.filter(e => e.c === c), cr = c === 'Magia' ? magCr : []; return l.length || cr.length ? `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${l.map(e => cartaoEf(f, { k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: coresEfx(e.el, f.mana)[0], el: e.el || '', n: e.n, sub: tipoDe(e.k).n + (e.cont ? ' · contínuo' : ''), busca: chave(e, c) })).join('')}${cr.map(x => cartaoEf(f, x)).join('')}</div>` : ''; }).join('')}</div>`
           : `<p class="nt">${f.app ? 'A ficha do app não tem magias nem habilidades com efeito.' : 'Sem ficha do app vinculada: as magias e habilidades do personagem aparecem aqui depois de vincular (Ficha do app).'} A lista completa fica em Efeitos e Magias.</p>`)
         + `<p class="nt">Instantâneos tocam uma vez para toda a mesa. Contínuos se acumulam nos alvos ou áreas e contam na Próxima rodada se tiverem rodadas. Rodadas dos contínuos (vazio usa a duração da habilidade): <input type="text" autocomplete="off" data-num min="0" data-efrod value="${esc(f.efxR ?? '')}" placeholder="—" style="width:56px">. Só visual: as regras são as do livro.</p>` : ''}`, (f.efx || []).length + durando.length ? ` <small>${(f.efx || []).length + durando.length}</small>` : '')}
       ${pode ? sec('bib', 'Efeitos e Magias', biblioteca(f)) : ''}

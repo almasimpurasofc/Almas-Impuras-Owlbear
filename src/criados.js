@@ -12,6 +12,7 @@
      f.efx de quem usou ({criado, dirigido, alvos, area, valores}); os modificadores chegam aos alvos por beneficiarios.js;
    - rol/rt: dados anotados ("2d6+3", 'dano' | 'cura'); sv/cd: salvaguarda anotada (cd 0 = CD de magia da ficha). Só informação: nada rola nem muda PV.
    - ic (0.43.0): ícone escolhido ('' = pelo visual e elemento, ver simbolo.js).
+   - mg (0.46.0): categoria, quando é uma magia criada na ficha (magiaCriada): a CD soma a categoria e o Foco Elemental vale no custo.
    Vêm de dois lugares com o mesmo formato: a biblioteca da pessoa (preferências `pre`, na conta) e a ficha do app
    (`S.efc` → `f.app.efc`, criados no app em "Efeitos e modificadores"). Formatos antigos (`cont`/`r` e `mod`) são lidos aqui. */
 import { CAMPOS, ATRIBUTOS, ANIMACOES, ELEMENTOS_MOD, incluir } from './modificadores.js';
@@ -22,6 +23,7 @@ import { novoId, num } from './comum.js';
 import { icBom, SIMBOLOS, caminhoEf } from './simbolo.js';
 import { sinal } from './rolar.js';
 import { totais } from './modificadores.js';
+import { dadosCusto, calcular } from './custo.js';
 
 export const UNIDADES = { inst: 'Instantâneo', r: 'Rodadas', min: 'Minutos', h: 'Horas', descanso: 'Até o fim do descanso', sem: 'Até encerrar' };
 export const CAMPOS_EF = Object.fromEntries(Object.entries(CAMPOS).filter(([k]) => !['regen', 'voo'].includes(k)));
@@ -48,6 +50,16 @@ export function ehDele(p, f, t, nome) {
   if (d.f) return d.f === f?.app?.fid;
   return !!d.t && d.t === t || !f?.app?.fid && !!d.n && d.n === String(nome || '').trim().slice(0, 60);
 }
+/* CD = base + categoria (livro, cap. 4; a mesma tabela do app) */
+export const CATM = { Comum: 1, Incomum: 2, Sagrada: 3, 'Lendária': 4, Divina: 5, Profana: 6 };
+/* magia criada no app {n,e,c,p,t,r,k,u,d,fx}: vira um efeito criado com o nome, o elemento e o custo dela. Sem efeito feito pelo jogador, toca o impacto */
+export function magiaCriada(s) {
+  if (!s || !String(s.n || '').trim()) return null;
+  const fx = s.fx && typeof s.fx === 'object' ? s.fx : { k: 'impacto', u: 'inst' }, els = ELEMENTOS_MOD.filter(e => String(s.e || '').includes(e));
+  const id = 'mg-' + String(s.n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 36);
+  return normaliza({ ...fx, id, n: s.n, d: s.d, el: fx.el || (els.length === 1 ? els[0] : ''), pm: parseInt(String(s.p || '').replace(/^\D+/, ''), 10) || 0, mg: Object.hasOwn(CATM, s.c) ? s.c : 'Comum' });
+}
+const custoDe = (p, g) => { if (!p.mg || !p.pm) return p.pm; const r = calcular(dadosCusto({ n: p.n, el: p.el, pm: p.pm }, g, { mana: (g.mana || [])[0] }), 0); return r ? r.final : p.pm; };
 /* deixa qualquer efeito criado (novo, antigo ou vindo do app) no formato atual, sem confiar no que veio */
 export function normaliza(p) {
   if (!p || typeof p !== 'object') return null;
@@ -55,7 +67,7 @@ export function normaliza(p) {
   if (!n) return null;
   const tipos = new Set(TIPOS.map(t => t.id));
   const r = { id: String(p.id || 'n' + n.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').slice(0, 30)).slice(0, 40), n, d: String(p.d || '').slice(0, 400), k: '', el: '', anim: 'off', mods: [], u: 'inst', dur: 1, aura: null, pm: 0, gasta: '', gq: 1,
-    alvo: 'eu', qt: 1, al: 9, ar: null, quem: 'todos', rol: '', rt: 'dano', sv: '', cd: 0, ic: icBom(p.ic) };
+    alvo: 'eu', qt: 1, al: 9, ar: null, quem: 'todos', rol: '', rt: 'dano', sv: '', cd: 0, ic: icBom(p.ic), ...(Object.hasOwn(CATM, p.mg) ? { mg: p.mg } : {}) };
   if (p.mod) {             // modificador temporário da 0.32.6: {k, v, u, d, anim, elemento}
     r.mods = [{ k: p.mod.k, v: p.mod.v }];
     r.u = p.mod.u; r.dur = p.mod.d; r.anim = p.mod.anim; r.el = p.mod.elemento || p.el || '';
@@ -137,9 +149,10 @@ export function usar(p, mira) {
     efx: p.k ? { k: p.k, el: p.el, n: p.n, criado: true } : null,
     mudar: g => {
       const r = {}, cam = caminhoEf(p, (g.mana || [])[0]);   // o ícone vai junto: quem vê o token não tem o efeito criado
-      if (p.pm) {
-        if ((g.pm || 0) < p.pm) throw Error('PM insuficientes para ' + p.n + ' (' + p.pm + ').');
-        r.pm = g.pm - p.pm;
+      const pm = custoDe(p, g);
+      if (pm) {
+        if ((g.pm || 0) < pm) throw Error('PM insuficientes para ' + p.n + ' (' + pm + ').');
+        r.pm = g.pm - pm;
       }
       if (p.gasta) {
         const igual = x => x && String(x.n || '').trim().toLowerCase() === p.gasta.toLowerCase();
@@ -169,7 +182,7 @@ export function usar(p, mira) {
 
 /* dados e salvaguarda anotados no efeito, para o jogador ler ao usar. Nada é rolado (pedido do dono, 0.34.1). */
 export function anotacao(p, f) {
-  const l = [p.rol && p.rol + ' de ' + p.rt, p.sv && SALVAS[p.sv] + ' CD ' + (p.cd || totais(f).cd)].filter(Boolean);
+  const l = [p.rol && p.rol + ' de ' + p.rt, p.sv && SALVAS[p.sv] + ' CD ' + (p.cd || totais(f).cd + (CATM[p.mg] || 0))].filter(Boolean);
   return l.length ? p.n + ': ' + l.join(' · ') : '';
 }
 

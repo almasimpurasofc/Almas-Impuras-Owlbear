@@ -47,6 +47,7 @@ import { planejaFerida, planejaMorte, FERIDA_SKSL } from './ferida.js';
 import { EFX_SKSL, EFX, uniformesEfx, coresEfx, shaderDe, DUR_INST } from './efeitos.js';
 import { DIVINA_SKSL } from './divina.js';
 import * as Sinc from './sinc.js';
+import { JANELA_ITENS } from './itens-id.js';
 import * as IniApp from './iniciativa-app.js';
 import { animarCriado, continuosCriados } from './efeitos-criados.js';
 import { programaCriado, ehCriado, coresCr } from './vfx-criados.js';
@@ -821,6 +822,12 @@ async function ajustaMenu(sel, itens) {
 }
 async function menus() {
   await menuPainel(alturaMenu(FICHA_PADRAO(), true, false));
+  /* o que o personagem carrega, com ícone e quantidade (0.46.0) */
+  await OBR.contextMenu.create({
+    id: JANELA_ITENS,
+    icons: [{ icon: url('bolsa.svg'), label: 'Equipamentos', filter: { max: 1, every: [{ key: ['metadata', META, 'app'], value: undefined, operator: '!=' }] } }],
+    onClick(ctx) { const t = ctx.items[0]; if (t) OBR.modal.open({ id: JANELA_ITENS, url: pagina('itens.html?tok=' + encodeURIComponent(t.id)), width: 440, height: 600 }); }
+  });
   await OBR.contextMenu.create({
     id: ID + '/ativar',
     icons: [{ icon: url('icone.svg'), label: 'Ativar ficha de Almas Impuras', filter: { every: [{ key: 'type', value: 'IMAGE' }, { key: 'layer', value: 'MAP', operator: '!=' }, { key: ['metadata', META], value: undefined }], permissions: ['UPDATE'] } }],

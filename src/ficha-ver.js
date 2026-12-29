@@ -14,9 +14,10 @@ import { conta, leConta, fichasConta, gravaConta, comFotos } from './app-ficha.j
 import { sinal } from './rolar.js';
 import * as Orbes from './orbes.js';
 import { diagrama } from './textos.js';
+import { grade } from './itens-grade.js';
 
 const $ = s => document.querySelector(s);
-let papel = 'PLAYER', eu = '', sala = salaDe({}), itens = [], escolhido = '', selecao = [], cheia = null, lendo = false, erroConta = '';
+let papel = 'PLAYER', eu = '', sala = salaDe({}), itens = [], escolhido = '', selecao = [], cheia = null, lendo = false, erroConta = '', lidoAt = 0;
 const tem = v => v != null && String(v).trim() !== '';
 const md = v => Math.floor((v - 10) / 2);
 const ABAS = [['res', 'Resumo'], ['per', 'Perícias'], ['mag', 'Magias'], ['eq', 'Itens'], ['txt', 'Textos']];
@@ -78,7 +79,7 @@ function resumo(item, f, x) {
     ...(f.efx || []).map(e => `<li class="cm">${simbolo('', e.el, camEfx(e, f.mana))}<b>${esc(e.n)}</b> <span>${e.r ? e.r + ' rod.' : 'contínuo'}</span></li>`)];
   h += sec('Agora', lista(ativos));
   const efc = (Array.isArray(a.efc) ? a.efc : []).map(normaliza).filter(Boolean);
-  h += sec('Efeitos e modificadores da ficha', lista(efc.map((p, i) => `<li class="cm">${simbolo(p.n, p.el, caminhoEf(p, f.mana))}<b>${esc(p.n)}</b> <span>${esc(resumoCriado(p))}</span>${p.d ? `<div class="fv-td" data-fmt="efc:${i}"></div>` : ''}</li>`)));
+  h += sec('Efeitos e modificadores da ficha', lista(efc.map((p, i) => p.mg ? '' : `<li class="cm">${simbolo(p.n, p.el, caminhoEf(p, f.mana))}<b>${esc(p.n)}</b> <span>${esc(resumoCriado(p))}</span>${p.d ? `<div class="fv-td" data-fmt="efc:${i}"></div>` : ''}</li>`)));
   const tal = x?.l?.tal?.length ? x.l.tal.filter(z => z && z.n).map((z, i) => `<li><b>${esc(z.n)}</b>${z.c ? ` <span>${esc(z.c)}</span>` : ''}${z.d ? '<div class="fv-td" data-fmt="tal:' + i + '"></div>' : ''}</li>`)
     : (a.tal || []).map(n => `<li><b>${esc(n)}</b></li>`);
   h += sec('Talentos', lista(tal));
@@ -92,14 +93,16 @@ function abaPericias(f) {
 function abaMagias(f) {
   const a = f.app || {}, mags = a.mag || [];
   if (!mags.length) return '<p class="nt">Nenhuma magia conhecida na ficha.</p>';
-  const foco = new Set(a.foco || []), div = new Set(a.dv?.m || []);
+  const foco = new Set(a.foco || []), div = new Set(a.dv?.m || []), criada = new Map((Array.isArray(a.efc) ? a.efc : []).map(normaliza).filter(p => p?.mg).map(p => [p.n, p]));
   return lista(mags.map(n => {
-    const b = BIBLIOTECA.find(e => e.n === n);
+    const b = BIBLIOTECA.find(e => e.n === n), m = !b && criada.get(String(n).trim().slice(0, 48));
+    if (m) return `<li class="cm">${simbolo(n, m.el, caminhoEf(m, f.mana?.[0]))}<b>${esc(n)}${foco.has(n) ? ' ◈' : ''}</b> <span>${esc(['Magia criada', m.mg, m.el, m.pm ? m.pm + ' PM' : '', m.d].filter(Boolean).join(' · '))}</span></li>`;
     const info = b ? [b.el || 'Vários elementos', b.pm != null ? b.pm + ' PM' : '', b.d || ''].filter(Boolean).join(' · ') : '';
     return `<li${icone(n) ? ' class="cm"' : ''}>${icone(n) ? simbolo(n, b?.el) : ''}<b>${esc(n)}${foco.has(n) ? ' ◈' : ''}${div.has(n) ? ' ✠' : ''}</b> <span>${esc(info)}</span></li>`;
   })) + '<p class="nt">◈ no Foco Elemental · ✠ Magia Divina. O texto completo fica no Grimório do app.</p>';
 }
-function abaItens(x) {
+function abaItens(x, a) {
+  if (Array.isArray(a.inv)) return grade(a) + (x ? texto('magicos', 'Itens mágicos', x.f || {}) : '');
   if (!x) return contaAviso();
   const l = x.l || {}, f = x.f || {};
   const moedas = [['pp', 'PL'], ['po', 'PO'], ['pa', 'PP'], ['pc', 'PC']].filter(([k]) => tem(f['mo_' + k])).map(([k, n]) => `${esc(f['mo_' + k])} ${n}`).join(' · ');
@@ -154,7 +157,8 @@ function desenha() {
   const fichas = l.length > 1 ? `<select class="fv-sel" data-fv-tok aria-label="Personagem">${l.map(i => `<option value="${esc(i.id)}"${i.id === escolhido ? ' selected' : ''}>${esc(i.name || 'Token')}</option>`).join('')}</select>` : '';
   if (!item) { box.innerHTML = '<div class="vazio"><img src="./icone.svg" alt=""><p>Nenhum personagem com ficha que você possa ver nesta cena.</p></div>'; return; }
   const f = fichaDe(item), a = f.app || {}, x = cheia && cheia.id === a.fid ? cheia : null;
-  if (!x && !lendo && !erroConta && a.fid && conta() && a.uid === conta().uid) setTimeout(() => puxaCheia(f), 0);
+  /* a ficha mudou no app depois de lida: lê de novo */
+  if (((!x && !erroConta) || (x && (a.at || 0) > (x.atualizado || 0) && lidoAt !== a.at && !edt)) && !lendo && a.fid && conta() && a.uid === conta().uid) { lidoAt = a.at; setTimeout(() => puxaCheia(f), 0); }
   /* retrato: foto da conta, senão a imagem do token (token animado é vídeo WebM: vai num <video>) */
   const url = x?.foto || item.image?.url || '';
   const video = !x?.foto && (/^video\//.test(item.image?.mime || '') || /\.(webm|mp4|mov)(\?|#|$)/i.test(url));
@@ -164,7 +168,8 @@ function desenha() {
   if (edt && num0 && box.querySelector('[data-fv-ed]')) { num0.outerHTML = numerosTopo(item, f); Orbes.monta(box, item.id); return; }
   const nome = a.n && a.n !== 'Personagem sem nome' ? a.n : item.name || a.n || 'Personagem';
   const sub = [a.cls, a.raca, a.orig].filter(Boolean).join(' · ');
-  const corpo = aba === 'per' ? abaPericias(f) : aba === 'mag' ? abaMagias(f) : aba === 'eq' ? abaItens(x) : aba === 'txt' ? abaTextos(x) : resumo(item, f, x);
+  const ve = papel === 'GM' || podeEditar(item, f, papel, eu) || visao(item, f, papel, sala) === 'tudo';   // perícias, magias e itens também respeitam o que o mestre esconde
+  const corpo = !ve ? resumo(item, f, x) : aba === 'per' ? abaPericias(f) : aba === 'mag' ? abaMagias(f) : aba === 'eq' ? abaItens(x, a) : aba === 'txt' ? abaTextos(x) : resumo(item, f, x);
   const velha = box.querySelector('.fv-foto');   // o vídeo não recomeça a cada mudança do token
   box.innerHTML = `<header class="fv-cab${foto ? '' : ' sem'}">${foto ? `<div class="fv-foto${x?.foto ? ' cheia' : ''}" data-u="${esc(url)}">${foto}</div>` : ''}<div class="fv-nome"><h1>${esc(nome)}</h1><small>${esc(sub || 'Sem ficha do app vinculada')}</small></div>${numerosTopo(item, f)}</header>${fichas}
     <nav class="abas">${ABAS.map(([k, n]) => `<button data-fv-aba="${k}" class="${aba === k ? 'on' : ''}">${n}</button>`).join('')}</nav>

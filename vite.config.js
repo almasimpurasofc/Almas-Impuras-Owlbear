@@ -25,6 +25,7 @@ export default defineConfig(({ mode }) => ({
         iniciativa: resolve(dir, 'iniciativa.html'),
         turno: resolve(dir, 'turno.html'),
         app: resolve(dir, 'app.html'),
+        itens: resolve(dir, 'itens.html'),
         'iniciativa-fundo': resolve(dir, 'iniciativa-fundo.html'),
         auras: resolve(dir, 'auras.html'),
         'auras-fundo': resolve(dir, 'auras-fundo.html'),

@@ -12,7 +12,8 @@ import { nomesAtuais } from './comum.js';
    Ficha do app (localStorage 'ai-fichas' / campo `ficha` de users/{uid}): {id, atualizado, f:{nome,pv,pvm,pvt,pm,pmm,
    ca,ini,des,raca,mana,...}, known:[magias], l:{tal:[{n}]}, cls:[{n,l}], ss:{cond:[{n,d,r}], cont:[{n,v,max}]}}. */
 import { escolhasDaFicha } from './escolhas.js';
-import { normaliza } from './criados.js';
+import { normaliza, magiaCriada } from './criados.js';
+import { icoItem } from './itens-ico.js';
 import { novoId, num, ELEMENTOS } from './comum.js';
 import { CONDICOES } from './condicoes.js';
 import { niveis, demonio, sincHab, habDe, totaisFicha, maxDe, disponiveis } from './habilidades.js';
@@ -35,9 +36,9 @@ export async function leTexto(txt) {
   let o;
   if (m) { const u8 = deb64u(m[2]); o = JSON.parse(new TextDecoder().decode(m[1] === '1' ? await gunzip(u8) : u8)); }
   else { try { o = JSON.parse(txt); } catch (e) { throw new Error('Não reconheci: cole o código ou o link de compartilhar do app, ou abra o arquivo .json.'); } }
-  if (o && o.t === 'ficha-almas-impuras' && o.ficha) return [o.ficha];
+  if (o && o.t === 'ficha-almas-impuras' && o.ficha) return [comCriadas(o.ficha, o.magias)];
   if (o && o.t === 'token-almas-impuras' && o.ficha) return [{ token: o.ficha, f: { nome: o.nome || 'Token' } }];   // exportado daqui
-  if (o && o.fichas) return Object.values(o.fichas).filter(x => x && x.f);
+  if (o && o.fichas) return Object.values(o.fichas).filter(x => x && x.f).map(x => comCriadas(x, o.custom));
   if (o && o.f) return [o];
   throw new Error('O arquivo não tem uma ficha de Almas Impuras.');
 }
@@ -48,6 +49,34 @@ export const nomeFicha = x => (x && x.f && String(x.f.nome || '').trim()) || 'Pe
 export const classes = x => (x.cls || []).filter(c => c && c.n).map(c => `${c.n} ${c.l || 1}`).join(' / ');
 
 /* ---------- app → token ---------- */
+/* magias criadas pelo jogador (0.46.0): no app ficam fora das fichas, em B.custom. Aqui cada ficha leva em `mc` as que ela conhece,
+   só para ler: quem grava usa a ficha crua do banco */
+export function comCriadas(x, custom) {
+  const usa = new Set([...(x.known || []), ...(x.foco || []), ...((x.dv && x.dv.m) || [])]), m = new Map();
+  for (const s of [...(Array.isArray(custom) ? custom : []), ...(Array.isArray(x.mc) ? x.mc : [])]) if (s && usa.has(s.n) && !m.has(s.n)) m.set(s.n, s);
+  return m.size || x.mc ? { ...x, mc: [...m.values()] } : x;
+}
+/* formato do que vai da ficha para o token: subiu, o token já posto ganha o que é novo sem esperar a ficha mudar (sinc.js) */
+export const VF = 2;
+const curto = (t, n) => String(t ?? '').trim().slice(0, n);
+/* armas, armaduras e equipamentos com o ícone e a quantidade (janela Equipamentos, 0.46.0): {k, n, q, i ícone, s lugar, d resumo, m efeitos mágicos} */
+export function itensDe(x) {
+  const l = x.l || {}, LUG = { corpo: 'Corpo', cinto: 'Cinto', bolsa: 'Bolsa' }; for (const e of Array.isArray(x.espacos) ? x.espacos : []) if (e && e.id && e.n) LUG[e.id] = curto(e.n, 40);
+  const lugar = (k, r) => { let s = r.s; if (s == null && k === 'eq' && r.l) s = Object.keys(LUG).slice(0, 3).find(c => norm(r.l).includes(c)); return Object.hasOwn(LUG, s) ? LUG[s] : ''; };
+  const faz = (k, r) => {
+    const fl = k === 'eq' && r.flechas && typeof r.flechas === 'object' ? Object.values(r.flechas).reduce((s, v) => s + (Math.max(0, parseInt(v, 10)) || 0), 0) : 0, q = k === 'eq' ? Math.max(0, parseFloat(String(r.q ?? '').replace(',', '.'))) : 1;
+    const d = k === 'arm' ? [r.d, r.c && 'crítico ' + r.c, r.a].filter(Boolean).join(' · ') : k === 'arv' ? [r.c && 'CA ' + r.c, r.f && 'Força ' + r.f, r.x && r.x !== '0' && 'penalidade ' + r.x].filter(Boolean).join(' · ') : fl ? fl + ' de 20 flechas' : r.d;
+    const mg = (Array.isArray(r.mg) ? r.mg : []).map(m => m && m.n).filter(Boolean).slice(0, 4).map(n => curto(n, 40));
+    return { k, n: curto(r.n, 60), q: Number.isFinite(q) && String(r.q ?? '').trim() !== '' ? q : 1, i: icoItem(k, r), ...(lugar(k, r) ? { s: lugar(k, r) } : {}), ...(d ? { d: curto(d, 80) } : {}), ...(mg.length ? { m: mg } : {}) };
+  };
+  return ['arm', 'arv', 'eq'].flatMap(k => (Array.isArray(l[k]) ? l[k] : []).filter(r => r && curto(r.n, 60)).map(r => faz(k, r))).slice(0, 80);
+}
+const moedasDe = f => Object.fromEntries(['pp', 'po', 'pa', 'pc'].map(k => [k, curto(f['mo_' + k], 12)]).filter(p => p[1] && p[1] !== '0'));
+/* o que a mesa só lê da ficha */
+export const lidoDe = x => ({
+  efc: [...(Array.isArray(x.efc) ? x.efc : []).map(normaliza).filter(Boolean).slice(0, 24).map(p => ({ ...p, d: p.d.slice(0, 120) })), ...(Array.isArray(x.mc) ? x.mc : []).map(magiaCriada).filter(Boolean).slice(0, 30).map(p => ({ ...p, d: p.d.slice(0, 240) }))],
+  inv: itensDe(x), mo: moedasDe(x.f || {}), vf: VF
+});
 export function paraToken(x, f0 = {}) {
   const f = x.f || {}, ss = x.ss || {}, r = {};
   const pvm = nn(f.pvm), pmm = nn(f.pmm);
@@ -77,7 +106,7 @@ export function paraToken(x, f0 = {}) {
     ...(f0.app || {}), monstro: monstro(x), npc: tipoFicha(x)===2, fimPresa: ss.fimPresa || 0, ...escolhas, fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '', terrenos: Array.isArray(x.terrenos) ? x.terrenos.slice(0, 10) : [],
     // A duração da Fúria não inclui aumentos temporários de Constituição.
     dados: dadosFicha(x), conBase: nn(f.con) == null ? null : Math.floor((nn(f.con) - 10) / 2),
-    tot: totaisFicha(x, x.id && f0.app?.fid === x.id ? f0.app?.tot : null), dv: x.dv ? { ...x.dv, m: nomesAtuais(x.dv.m) } : null, foco: nomesAtuais(x.foco), mag: nomesAtuais([...(x.known || []), ...(x.foco || [])]), efc: (Array.isArray(x.efc) ? x.efc : []).map(normaliza).filter(Boolean).slice(0, 24).map(p => ({ ...p, d: p.d.slice(0, 120) })), tal: [...new Set([...((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), ...escolhas.marciais])], at: x.atualizado || Date.now()
+    tot: totaisFicha(x, x.id && f0.app?.fid === x.id ? f0.app?.tot : null), dv: x.dv ? { ...x.dv, m: nomesAtuais(x.dv.m) } : null, foco: nomesAtuais(x.foco), mag: nomesAtuais([...(x.known || []), ...(x.foco || [])]), ...lidoDe(x), tal: [...new Set([...((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), ...escolhas.marciais])], at: x.atualizado || Date.now()
   };
   if (f0.app?.fid !== x.id || (ss.fimPresa || 0) > (f0.app?.fimPresa || 0))
     r.efx = (f0.efx || []).filter(e => e.n !== 'Presa Jurada');
@@ -329,13 +358,14 @@ export async function gravaEncontros(B) {
     body: JSON.stringify({ fields: { d: { stringValue: JSON.stringify(B) }, at: { integerValue: String(Date.now()) } } }) });
   if (!r.ok) throw await erroDe(r);
 }
-export const fichasConta = B => Object.values((B && B.fichas) || {}).filter(x => x && x.f && !(B.apagadas && B.apagadas[x.id] >= (x.atualizado || 0)));
+const viva = (B, x) => x && x.f && !(B.apagadas && B.apagadas[x.id] >= (x.atualizado || 0));
+export const fichasConta = B => Object.values((B && B.fichas) || {}).filter(x => viva(B, x)).map(x => comCriadas(x, B.custom));
 /* grava um personagem: lê de novo, troca só ele, grava com a condição do updateTime (tenta 3 vezes) */
 export async function gravaConta(fid, muda, uid = conta()?.uid) {
   for (let i = 0; i < 3; i++) {
     const { B, t, uid: atual } = await leConta();
     if (!uid || atual !== uid) throw new Error('Conta diferente da vinculada.');
-    const x = fichasConta(B).find(y => y.id === fid);
+    const x = Object.values(B.fichas || {}).find(y => y && y.id === fid && viva(B, y));   // a crua: as magias criadas não vão para dentro da ficha
     if (!x) throw new Error('O personagem não está mais na conta.');
     const y = muda(x); if (!y) return x;
     B.fichas[fid] = y;

@@ -21,11 +21,13 @@ function tipo(p) {
 export const icBom = ic => { const s = String(ic || ''), k = s.slice(2); return s[1] === ':' && (s[0] === 'm' ? tem.has(k) : s[0] === 'h' ? temH.has(k) : s[0] === 'e' && Object.hasOwn(ICOE, k)) ? s : ''; };
 /* ícone de um efeito criado ou genérico: o escolhido, ou o do visual, na cor do elemento (ou da mana do personagem) */
 export function caminhoEf(p, mana) {
+  if (Array.isArray(mana)) mana = mana[0];   // f.mana é a lista do personagem
   const ic = icBom(p.ic), k = ic.slice(2);
   if (ic[0] === 'm') return 'magias/' + k;
   if (ic[0] === 'h') return 'habilidades/' + k;
   return `efeitos/${ic ? k : tipo(p)}-${EL[p.el] || (!p.k && p.aura && AURA_EL[p.aura.e]) || EL[mana] || 'neutro'}`;
 }
 export const SIMBOLOS = Object.entries(ICOE);
-/* `cam` = caminho pronto (efeito criado, genérico); sem ele, procura pelo nome */
-export const simbolo = (n, el, cam) => { const k = cam ?? icone(n); return `<i aria-hidden="true"${k ? ' class="mgi"' : ''}>${runa(el)}${k ? `<img src="./${k}.webp" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('mgi');this.remove()">` : ''}</i>`; };
+/* `cam` = caminho pronto (efeito criado, genérico); sem ele, procura pelo nome; sem ícone próprio, a runa do elemento no mesmo entalhe
+   (public/runas, feitas no APP por ferramentas/emblemas/runas.py). A letra só aparece se a imagem não vier */
+export const simbolo = (n, el, cam) => { const k = (cam ?? icone(n)) || (runa(el) ? 'runas/' + EL[el] : ''); return `<i aria-hidden="true"${k ? ' class="mgi"' : ''}>${runa(el)}${k ? `<img src="./${k}.webp" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('mgi');this.remove()">` : ''}</i>`; };

@@ -4,12 +4,30 @@ import { dadosFicha } from './modificadores.js';
    trafega apenas o pedido de atualização de um token, nunca a sessão. */
 import OBR from '@owlbear-rodeo/sdk';
 import { META, SINC, fichaDe, podeVincular, nomesAtuais } from './comum.js';
-import { conta, leConta, gravaConta, paraToken, doToken, assinatura, observarConta, fichasConta } from './app-ficha.js';
+import { conta, leConta, gravaConta, paraToken, doToken, assinatura, observarConta, fichasConta, lidoDe, comCriadas, VF } from './app-ficha.js';
 
 const estados = new Map();
 let conectado = '', cancelar, geracao = 0, vivo = false, lendo = false;
 const chave = a => JSON.stringify([a?.uid, a?.fid, a?.por]);
-const meu = (f,uid=conta()?.uid) => f?.app?.fid && f.app.uid && f.app.uid === uid && (!f.app.por || f.app.por === OBR.player.id);
+/* `por` = quem vinculou. Enquanto ele está na mesa, só ele grava; sem ele, vale qualquer aparelho com a mesma conta (0.46.0: antes, o
+   token posto no computador parava de acompanhar a ficha quando a pessoa abria a mesa no celular). `loc` = ficha sem conta, deste aparelho */
+let presentes = new Set();
+const daMesma = (f,uid) => f?.app?.fid && f.app.uid && f.app.uid === uid && (!f.app.por || f.app.por === OBR.player.id || !presentes.has(f.app.por));
+const meu = (f,uid=conta()?.uid) => daMesma(f,uid) || (f?.app?.fid && !f.app.uid && f.app.loc && f.app.loc === OBR.player.id);
+
+/* A ficha aberta neste mesmo navegador (o mapa dentro do aplicativo): o app guarda o banco em localStorage['ai-fichas'] a cada mudança.
+   Ler dali mostra a mudança na hora, sem esperar a nuvem. Fora do aplicativo não existe e nada muda. */
+const DAQUI = 'ai-fichas', PARA_APP = 'ficha:domapa';
+const banco = () => { try { const B = JSON.parse(localStorage.getItem(DAQUI)); return B && B.fichas ? B : null; } catch (e) { return null; } };
+let tDaqui = 0;
+function daqui() { if (!globalThis.localStorage?.getItem(DAQUI)) return; clearTimeout(tDaqui); tDaqui = setTimeout(() => { const B = estados.size && banco(); if (B) receber(B, conta()?.uid).catch(() => {}); }, 120); }
+/* sem conta: grava no banco do aparelho e avisa a ficha aberta (app.js) */
+function gravaDaqui(fid, muda) {
+  const B = banco(), x = B && B.fichas[fid]; if (!x || (B.apagadas && B.apagadas[fid] >= (x.atualizado || 0))) throw Error('A ficha não está mais neste aparelho.');
+  const y = muda(x); B.fichas[fid] = y; localStorage.setItem(DAQUI, JSON.stringify(B));
+  const leve = ({ foto, tkc, itim, ...r }) => r; localStorage.setItem(PARA_APP, JSON.stringify({ antes: leve(x), x: leve(y) }));
+  return comCriadas(y, B.custom);
+}
 const mesmo = (f, e) => meu(f) && chave(f.app) === e.chave;
 
 function escuta(uid) {
@@ -67,6 +85,11 @@ async function receber(B, uid, forcarId) {
       });
       e.incompleta=false;
     }
+    // token posto numa versão anterior: ganha itens e magias criadas mesmo sem a ficha ter mudado
+    if (x && e.velho && (x.atualizado || 0) === e.at && !e.timer && !e.gravando) {
+      await OBR.scene.items.updateItems([id], itens => { const f=itens[0]?.metadata?.[META]; if (mesmo(f,e) && f.app.at===e.at) Object.assign(f.app, lidoDe(x)); });
+      e.velho=false;
+    }
     if (!x || (!forcarId && (x.atualizado || 0) <= (e.at || 0))) continue;
     if (e.gravando || e.timer) {
       if (!e.pendente || x.atualizado >= e.pendente.atualizado) e.pendente = x;
@@ -86,10 +109,11 @@ async function grava(id, e) {
     if (!mesmo(f, e) || estados.get(id) !== e) return;
     const s = assinatura(f);
     if (e.base === s) return;
-    const y = await gravaConta(e.fid, x => {
+    const muda = x => {
       if (estados.get(id) !== e) throw Error('O vínculo mudou.');
       return doToken(x, f, e.base);
-    }, f.app.uid);
+    };
+    const y = f.app.uid ? await gravaConta(e.fid, muda, f.app.uid) : gravaDaqui(e.fid, muda);
     if (estados.get(id) !== e) return;
     e.base = s;
     e.gravando = false;
@@ -127,7 +151,7 @@ export function olha(tokens) {
     const s = assinatura(f), e = estados.get(t.id);
     if (!e || chave(f.app)!==e.chave || f.app.at !== e.at) {
       clearTimeout(e?.timer);
-      estados.set(t.id, { chave: chave(f.app), fid: f.app.fid, base:s, ultima:s, at:f.app.at, incompleta:!Array.isArray(f.app.foco)||!f.app.dados||(/Samurai/i.test(f.app.cls)&&!Array.isArray(f.app.posturasSamurai)) });
+      estados.set(t.id, { chave: chave(f.app), fid: f.app.fid, base:s, ultima:s, at:f.app.at, velho:(f.app.vf||0)<VF, incompleta:!Array.isArray(f.app.foco)||!f.app.dados||(/Samurai/i.test(f.app.cls)&&!Array.isArray(f.app.posturasSamurai)) });
       novo = true;
     } else if (s !== e.ultima) {
       e.ultima = s;
@@ -137,12 +161,12 @@ export function olha(tokens) {
     }
   }
   for (const [id,e] of estados) if (!ativos.has(id)) { clearTimeout(e.timer); estados.delete(id); }
-  escuta(ativos.size ? uid : '');
-  if (novo) puxa();
+  escuta(tokens.some(t => ativos.has(t.id) && t.metadata[META].app.uid) ? uid : '');
+  if (novo) { puxa(); daqui(); }
 }
 
 async function puxa(id) {
-  if (!estados.size || (lendo && !id)) return;
+  if (!estados.size || !conta() || (lendo && !id)) return;
   lendo = true;
   try {
     const {B,uid} = await leConta();
@@ -155,6 +179,8 @@ async function recarrega() {
   olha(await OBR.scene.items.getItems(i => !!i.metadata?.[META]));
 }
 export function liga() {
+  const gente = l => { const n = new Set((l || []).map(p => p.id)), muda = [...presentes].some(i => !n.has(i)) || [...n].some(i => !presentes.has(i)); presentes = n; if (muda) recarrega(); };
+  OBR.party.onChange(gente); OBR.party.getPlayers().then(gente).catch(() => {});
   OBR.scene.onReadyChange(pronta => pronta ? recarrega() : olha([]));
   OBR.broadcast.onMessage(SINC, async ({data,connectionId}) => {
     const id = data?.tok;
@@ -167,6 +193,7 @@ export function liga() {
     if (meu(fichaDe(t)) && podeVincular(t, autor.role, autor.id, autor.id === OBR.player.id ? conta()?.uid : null)) await puxa(id);
   });
   addEventListener('storage', e => {
+    if (e.key === DAQUI) daqui();
     if (e.key === 'ai-obr:conta') { escuta(''); recarrega(); }
   });
   addEventListener('online', () => puxa());

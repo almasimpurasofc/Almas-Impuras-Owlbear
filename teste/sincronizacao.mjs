@@ -5,7 +5,7 @@ import {FICHA_PADRAO,META} from '../src/comum.js';
 import {paraToken} from '../src/app-ficha.js';
 const texto=readFileSync(new URL('../src/sinc.js',import.meta.url),'utf8')
  .replace("import OBR from '@owlbear-rodeo/sdk';","const OBR=globalThis.mesa;")
- .replace(/^import .*from '.\/app-ficha.js';$/m,`import {paraToken,doToken,assinatura} from './app-ficha.js';
+ .replace(/^import .*from '.\/app-ficha.js';$/m,`import {paraToken,doToken,assinatura,lidoDe,comCriadas,VF} from './app-ficha.js';
  const {conta,leConta,gravaConta,observarConta,fichasConta}=globalThis.servico;`)
  .replaceAll("from './","from '"+new URL('../src/',import.meta.url).href);
 const espera=()=>new Promise(ok=>setImmediate(ok));
@@ -34,7 +34,7 @@ globalThis.servico={conta:()=>({uid:'u',live:true}),fichasConta:x=>[x],
   if(aguarda)await aguarda;
   return conta=fn(conta);
  }};
-const {olha}=await import('data:text/javascript;base64,'+Buffer.from(texto).toString('base64'));
+const {olha,liga}=await import('data:text/javascript;base64,'+Buffer.from(texto).toString('base64'));
 const editar=r=>{Object.assign(ficha(),r);olha([t])};
 olha([t]);await espera();
 assert.equal(escritas,0);
@@ -59,6 +59,17 @@ assert.equal(conta.f.pm,'0');assert.equal(ficha().pm,5);
 falhar=false;await passar(5000);assert.equal(conta.f.pm,'5');
 editar({pm:2});olha([]);await espera();
 assert.equal(tarefas.size,0);assert.equal(observar,null);assert.equal(gravar,5);
+// outra pessoa vinculou e está na mesa: só o aparelho dela grava. Saiu: vale qualquer aparelho com a mesma conta
+let gente;mesa.party={getPlayers:async()=>[{id:'outro'}],onChange:fn=>{gente=fn}};
+mesa.scene.onReadyChange=()=>{};mesa.broadcast={onMessage(){}};globalThis.addEventListener=()=>{};globalThis.setInterval=()=>{};mesa.scene.items.getItems=async()=>[structuredClone(t)];
+liga();await espera();await espera();
 ficha().app.por='outro';olha([t]);editar({pm:1});
 assert.equal(tarefas.size,0);
-console.log('Fila, PM zero, edição concorrente, eco, falha, saída e autoria OK');
+gente([]);await espera();await espera();conta={...conta,atualizado:conta.atualizado+50,known:['Muralha Minha'],mc:[{n:'Muralha Minha',e:'Terra',c:'Sagrada',p:'8 PM',d:'Sobe.'}],l:{eq:[{n:'Corda',q:'2',s:'bolsa'}]}};
+observar(conta);await espera();await espera();
+const efm=ficha().app.efc.find(p=>p.mg);assert.deepEqual([ficha().app.mag,efm.n,efm.pm,efm.el,efm.mg,efm.k],[['Muralha Minha'],'Muralha Minha',8,'Terra','Sagrada','impacto']);
+assert.deepEqual(ficha().app.inv,[{k:'eq',n:'Corda',q:2,i:'corda',s:'Bolsa'}]);
+// token de uma versão anterior: ganha os itens sem a ficha mudar e sem perder o que a mesa mudou
+olha([]);delete ficha().app.inv;delete ficha().app.vf;ficha().pv=3;olha([t]);await espera();await espera();
+assert.equal(ficha().pv,3);assert.equal(ficha().app.inv.length,1);
+console.log('Outro aparelho, magia criada, itens, fila, PM zero, edição concorrente, eco, falha, saída e autoria OK');

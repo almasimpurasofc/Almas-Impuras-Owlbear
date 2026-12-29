@@ -4,6 +4,17 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.46.0 · Ficha do app na hora, magias criadas e janela Equipamentos · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (falta o OK do dono)
+
+- Pedido do dono: magia posta no APP não aparecia de imediato no VTT; ver os equipamentos com ícone e quantidade; magia criada com efeito próprio.
+- **`src/sinc.js`**: três causas corrigidas. (1) Dentro do aplicativo, lê o banco da ficha aberta (`localStorage['ai-fichas']`, evento `storage`) e mostra a mudança na hora, sem esperar a nuvem; sem conta também sincroniza (`app.loc`, ida por `ficha:domapa`). (2) Token posto em outro aparelho da mesma conta: se quem vinculou não está na mesa, este aparelho assume (`daMesma`, `presentes`); com ele presente, só ele grava. (3) Token posto em versão anterior ganha o que é novo sem a ficha mudar (`vf`/`VF`).
+- **Magias criadas** (`B.custom` do app): `comCriadas` anexa em `mc` as que a ficha conhece (só leitura, nunca gravada), `magiaCriada` (criados.js) vira um efeito com `mg` = categoria; aparece em Magias, na janela Ficha, na barra rápida. A CD soma a categoria e o Foco Elemental vale no custo. Sem efeito próprio, toca o impacto do elemento.
+- **Equipamentos** (menu do token; `itens.html`, `src/itens-pagina.js`, `src/itens-grade.js`): grade por lugar com ícone, ×quantidade e moedas; tocar mostra os detalhes. A mesma grade na aba Itens da janela Ficha. Dados em `f.app.inv`/`f.app.mo`. Vê quem é mestre, quem pode editar ou quando o mestre mostra tudo.
+- `src/itens-ico.js` e `public/itens/` são GERADOS no APP (`ferramentas/itens_extensao.py`).
+- Corrigido: a janela Ficha não relia a conta quando a ficha mudava; as abas Perícias, Magias e Itens dela agora respeitam o que o mestre esconde; `caminhoEf` aceita a lista de mana (alguns ícones saíam sem a cor do elemento).
+- 28 ícones de magia redesenhados e runas dos elementos no mesmo entalhe (`public/runas/`, gerados no APP; a forma é a da fonte do livro). `simbolo()` usa a runa quando a coisa não tem ícone; a letra só aparece se a imagem não vier.
+- Testes: `teste/sincronizacao.mjs` (outro aparelho, magia criada, itens, token antigo); no APP, `teste/mapa_ficha_viva.py`.
+
 ## 0.45.0 · Faixa de ícones ativos, bandeja de condições e condições redesenhadas · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (publicada com o OK do dono)
 
 - Pedido do dono: melhorar a parte de efeitos e condições do menu do token, com os ícones, mais dinâmica, e refazer os ícones das condições.

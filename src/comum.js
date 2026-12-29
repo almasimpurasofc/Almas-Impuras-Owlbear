@@ -11,7 +11,7 @@ export const VINC = ID + '/vinc';     // metadata da cena: [{id, tipo, de, para,
 export const AREAS = ID + '/areas';  // metadata da cena: áreas de magia (ver areas.js)
 export const AVISO = ID + '/aviso';   // canal de mensagens: {tok, txt, cor}
 export const TAG = ID + '/barra';
-export const VERSAO = '0.45.0';
+export const VERSAO = '0.46.0';
 /* Magias renomeadas no livro (0.19.0). Fichas, efeitos e eventos de versões antigas ainda trazem o nome antigo. */
 export const NOMES_ANTIGOS = { ['Kiai'.toUpperCase()]: 'Kiai', 'Palma de Thenebris': 'Palma de Thenebris I', 'Redirecionar Ataque': 'Redirecionar Ataque I', 'Fissura': 'Fissura I', 'Flechas Rúnicas': 'Munições Rúnicas', 'Passo Nebuloso Básico': 'Passo Nebuloso' };
 /* Fissura I e II (livro de 18/12) usam a mesma poeira e o mesmo terreno difícil; 'Fissura' é o nome de efeitos antigos */
@@ -161,7 +161,7 @@ export function podeVincular(item, papel, eu, uid) {
   if (papel === 'GM') return true;
   const f = fichaDe(item), a = f?.app;
   if (!a?.uid) return podeEditar(item, f, papel, eu);
-  return a.por ? a.por === eu : a.uid === uid && podeEditar(item, f, papel, eu);
+  return a.por === eu || a.uid === uid && podeEditar(item, f, papel, eu);   // a mesma conta em outro aparelho também manda no vínculo
 }
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
