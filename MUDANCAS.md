@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.48.0 · Ícones de itens desenhados e Mochila · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (falta o OK para publicar)
+## 0.48.0 · Ícones de itens desenhados e Mochila · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (publicada com o OK do dono)
 
 - Pedido do dono, junto da Ficha 0.48.0: os 231 ícones da janela Equipamentos agora são os desenhos a lápis e aquarela do app (`public/itens`, GERADOS por `ferramentas/itens_extensao.py` do APP).
 - O lugar Bolsa se chama Mochila (`src/app-ficha.js`, `src/itens-grade.js`); o id lido da ficha continua `bolsa`. `VF` 4: ficha já posta no mapa se atualiza sozinha.
