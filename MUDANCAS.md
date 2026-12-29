@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.46.0 · Ficha do app na hora, magias criadas e janela Equipamentos · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (falta o OK do dono)
+## 0.46.0 · Ficha do app na hora, magias criadas e janela Equipamentos · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (publicada com o OK do dono)
 
 - Pedido do dono: magia posta no APP não aparecia de imediato no VTT; ver os equipamentos com ícone e quantidade; magia criada com efeito próprio.
 - **`src/sinc.js`**: três causas corrigidas. (1) Dentro do aplicativo, lê o banco da ficha aberta (`localStorage['ai-fichas']`, evento `storage`) e mostra a mudança na hora, sem esperar a nuvem; sem conta também sincroniza (`app.loc`, ida por `ficha:domapa`). (2) Token posto em outro aparelho da mesma conta: se quem vinculou não está na mesa, este aparelho assume (`daMesma`, `presentes`); com ele presente, só ele grava. (3) Token posto em versão anterior ganha o que é novo sem a ficha mudar (`vf`/`VF`).
