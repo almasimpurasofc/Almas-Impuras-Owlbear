@@ -30,6 +30,8 @@ import { simbolo, icone, caminhoEf } from './simbolo.js';
 import { ativos, camEfx, htmlFaixa, htmlBandeja, gradeCond, foto, move, encosta } from './ativos.js';
 import { TIPOS, BIBLIOTECA, efeitoDe, tipoDe, coresEfx, EFX } from './efeitos.js';
 import { habDe, disponiveis, opcionais, maxDe, durAuto, durManual, durDe, rodadasEfeito, limiteAuto, visual, nomeEfx, sincHab, descansa, passoResil, niveis, mods, DIVINDADES, KATAS, divDe, divPossiveis, deusesApp, magDiv } from './habilidades.js';
+/* abrir um editor nunca chama o teclado na tela (pedido do dono) */
+const temTeclado = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
 
 const pct = (v, m) => m > 0 ? Math.max(0, Math.min(100, v / m * 100)) : 0;
 const relogio = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -790,8 +792,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       return filtraBib();
     }
     if (b.dataset.bab) { bib.aba = b.dataset.bab; guardaFiltro(); el.querySelectorAll('[data-bab]').forEach(x => x.classList.toggle('on', x === b)); return filtraBib(); }
-    if (['efpnovo','efpcancela'].includes(b.dataset.a)) { bib.criar = b.dataset.a === 'efpnovo'; desenha(); if (bib.criar) el.querySelector('[data-efpn]')?.focus(); return; }
-    if (b.hasAttribute('data-ce-mais')) { const box = el.querySelector('.ce-mods'); if (box && box.children.length < 8) { box.insertAdjacentHTML('beforeend', linhaMod(b.dataset.ceMais)); const l = box.lastElementChild; ajustaEditor(el, l.querySelector('[data-ce-k]')); l.querySelector('input').focus({ preventScroll: true }); } return; }
+    if (['efpnovo','efpcancela'].includes(b.dataset.a)) { bib.criar = b.dataset.a === 'efpnovo'; desenha(); if (bib.criar && temTeclado()) el.querySelector('[data-efpn]')?.focus(); return; }
+    if (b.hasAttribute('data-ce-mais')) { const box = el.querySelector('.ce-mods'); if (box && box.children.length < 8) { box.insertAdjacentHTML('beforeend', linhaMod(b.dataset.ceMais)); const l = box.lastElementChild; ajustaEditor(el, l.querySelector('[data-ce-k]')); if (temTeclado()) l.querySelector('input').focus({ preventScroll: true }); } return; }
     if (b.hasAttribute('data-ce-tira')) { b.closest('.ce-mod')?.remove(); return; }
     if (b.dataset.a === 'efpsalva') {
       let p;
