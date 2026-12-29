@@ -14,7 +14,7 @@ export function peca(r) {
 }
 /* agrupado por lugar, na ordem da ficha: o que está no Corpo primeiro, o que não tem lugar por último */
 export function grade(a) {
-  const inv = Array.isArray(a?.inv) ? a.inv.filter(r => r && r.n) : [], mo = a?.mo || {}, lug = new Map([['Corpo', []], ['Cinto', []], ['Bolsa', []]]), sem = [];
+  const inv = Array.isArray(a?.inv) ? a.inv.filter(r => r && r.n) : [], mo = a?.mo || {}, lug = new Map([['Corpo', []], ['Cinto', []], ['Mochila', []]]), sem = [];
   for (const r of inv) { if (!r.s) sem.push(r); else { if (!lug.has(r.s)) lug.set(r.s, []); lug.get(r.s).push(r); } }
   const bloco = (n, l) => l.length ? `<section class="ig-s"><h3>${esc(n)} <small>${l.length}</small></h3><div class="ig-g">${l.map(peca).join('')}</div></section>` : '';
   const m = MOEDA.filter(([k]) => mo[k]).map(([k, n]) => `<span>${esc(mo[k])} <small>${n}</small></span>`).join('');

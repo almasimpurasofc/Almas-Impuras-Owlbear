@@ -68,7 +68,7 @@ assert.equal(tarefas.size,0);
 gente([]);await espera();await espera();conta={...conta,atualizado:conta.atualizado+50,known:['Muralha Minha'],mc:[{n:'Muralha Minha',e:'Terra',c:'Sagrada',p:'8 PM',d:'Sobe.'}],l:{eq:[{n:'Corda',q:'2',s:'bolsa'}]}};
 observar(conta);await espera();await espera();
 const efm=ficha().app.efc.find(p=>p.mg);assert.deepEqual([ficha().app.mag,efm.n,efm.pm,efm.el,efm.mg,efm.k],[['Muralha Minha'],'Muralha Minha',8,'Terra','Sagrada','impacto']);
-assert.deepEqual(ficha().app.inv,[{k:'eq',n:'Corda',q:2,i:'corda',s:'Bolsa'}]);
+assert.deepEqual(ficha().app.inv,[{k:'eq',n:'Corda',q:2,i:'corda',s:'Mochila'}]);
 // token de uma versão anterior: ganha os itens sem a ficha mudar e sem perder o que a mesa mudou
 olha([]);delete ficha().app.inv;delete ficha().app.vf;ficha().pv=3;olha([t]);await espera();await espera();
 assert.equal(ficha().pv,3);assert.equal(ficha().app.inv.length,1);

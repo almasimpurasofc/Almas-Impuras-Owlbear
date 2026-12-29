@@ -57,12 +57,12 @@ export function comCriadas(x, custom) {
   return m.size || x.mc ? { ...x, mc: [...m.values()] } : x;
 }
 /* formato do que vai da ficha para o token: subiu, o token já posto ganha o que é novo sem esperar a ficha mudar (sinc.js) */
-export const VF = 3;
+export const VF = 4;
 const curto = (t, n) => String(t ?? '').trim().slice(0, n);
 /* armas, armaduras e equipamentos com o ícone e a quantidade (janela Equipamentos, 0.46.0): {k, n, q, i ícone, s lugar, d resumo, m efeitos mágicos} */
 export function itensDe(x) {
-  const l = x.l || {}, LUG = { corpo: 'Corpo', cinto: 'Cinto', bolsa: 'Bolsa' }; for (const e of Array.isArray(x.espacos) ? x.espacos : []) if (e && e.id && e.n) LUG[e.id] = curto(e.n, 40);
-  const lugar = (k, r) => { let s = r.s; if (s == null && k === 'eq' && r.l) s = Object.keys(LUG).slice(0, 3).find(c => norm(r.l).includes(c)); return Object.hasOwn(LUG, s) ? LUG[s] : ''; };
+  const l = x.l || {}, LUG = { corpo: 'Corpo', cinto: 'Cinto', bolsa: 'Mochila' }; for (const e of Array.isArray(x.espacos) ? x.espacos : []) if (e && e.id && e.n) LUG[e.id] = curto(e.n, 40);
+  const lugar = (k, r) => { let s = r.s; if (s == null && k === 'eq' && r.l) s = Object.keys(LUG).slice(0, 3).find(c => norm(r.l).includes(c) || c === 'bolsa' && norm(r.l).includes('mochila')); return Object.hasOwn(LUG, s) ? LUG[s] : ''; };
   const faz = (k, r) => {
     const fl = k === 'eq' && r.flechas && typeof r.flechas === 'object' ? Object.values(r.flechas).reduce((s, v) => s + (Math.max(0, parseInt(v, 10)) || 0), 0) : 0, q = k === 'eq' ? Math.max(0, parseFloat(String(r.q ?? '').replace(',', '.'))) : 1;
     const d = k === 'arm' ? [r.d, r.c && 'crítico ' + r.c, r.a].filter(Boolean).join(' · ') : k === 'arv' ? [r.c && 'CA ' + r.c, r.f && 'Força ' + r.f, r.x && r.x !== '0' && 'penalidade ' + r.x].filter(Boolean).join(' · ') : fl ? fl + ' de 20 flechas' : r.d;
