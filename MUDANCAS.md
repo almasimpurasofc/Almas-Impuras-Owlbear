@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.48.2 · Teclado não abre sozinho · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (falta o OK para publicar)
+## 0.48.2 · Teclado não abre sozinho · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (publicada com o OK do dono)
 
 - Pedido do dono, junto da Ficha 0.49.0.1: no celular, abrir o editor de efeito ou acrescentar uma linha não chama mais o teclado (`temTeclado` em `src/painel.js`).
 
