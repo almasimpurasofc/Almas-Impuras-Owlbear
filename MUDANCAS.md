@@ -4,6 +4,11 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.48.1 · Contador de rodadas no lugar · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (falta o OK para publicar)
+
+- Vídeo do dono: no menu do token, o número de rodadas da postura caía em cima do nome "Trocar postura". Volta para o canto do ícone (`.hb.tg > b.rd` em `src/estilo.css`; a regra `grid-column: 2` dos usos também pegava nele).
+- O resto do vídeo (a ficha mudando de tamanho sem parar) era do mapa do app: ver Ficha 0.49.0. Teste `teste/mapa_caca.py` no APP.
+
 ## 0.48.0 · Ícones de itens desenhados e Mochila · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (publicada com o OK do dono)
 
 - Pedido do dono, junto da Ficha 0.48.0: os 231 ícones da janela Equipamentos agora são os desenhos a lápis e aquarela do app (`public/itens`, GERADOS por `ferramentas/itens_extensao.py` do APP).
