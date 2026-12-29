@@ -576,8 +576,19 @@ html:has(> body.av), body.av { overflow-x: clip; }
 
 /* ---------- Efeitos criados (0.33.0) ---------- */
 .ce .ce-mod { grid-template-columns: minmax(58px,1fr) minmax(0,2.4fr) 40px; }
+.ce .ce-mod.txt { grid-template-columns: minmax(0,1.5fr) minmax(0,1fr) 40px; }
+.ce :is(.ce-dura,.ce-mods) { display: grid; gap: 8px; min-width: 0; }
+.ce .ce-mods:empty { display: none; }
+.av :is(.modificadores,.efp-mod) :is(.md-par,.md-grade,label) select { white-space: nowrap; text-overflow: ellipsis; }
+.av :is(.modificadores,.efp-mod) .md-grade select { font-size: 14px; padding-inline: 8px 4px; }
+.ce .ce-mais { display: grid; grid-template-columns: repeat(auto-fit,minmax(100px,1fr)); gap: 6px; }
+.ce .ce-mais .btn { padding: 6px 4px; font-size: 12px; line-height: 1.2; }
+.modificadores .md-atalhos { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+.modificadores .md-atalhos .btn { padding: 5px 3px; font-size: 11.5px; line-height: 1.2; }
+.ef-uso { margin: 14px 0; padding: 12px 0; border: solid var(--linha); border-width: 1px 0; }
+.ef-uso > h4 { margin: 0 0 8px; }
 .ce .ce-x { padding: 0; }
-.ce .ce-dois { grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: end; }
+.ce :is(.ce-dois,.ce-aurao) { grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: end; }
 .ce [hidden] { display: none; }
 .ce h4 { margin: 6px 0 0; }
 

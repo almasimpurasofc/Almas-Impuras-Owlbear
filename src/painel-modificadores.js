@@ -13,8 +13,8 @@ function opcoes(anim,auto=false){
 function elementos(atual){
   return ['',...ELEMENTOS_MOD].map(el=>`<option value="${el}" ${atual===el?'selected':''}>${el||'Nenhum'}</option>`).join('');
 }
-const botoes=negativo=>Object.entries(atalhos).map(([k,v])=>`<button class="btn o" data-atalho="${negativo?'-':''}${k}">${sinal(negativo?-v:v)} ${CAMPOS[k]}</button>`).join('');
-const atalhos={ca:1,pvm:5,pmm:5,pvt:5};
+const botoes=negativo=>Object.entries(atalhos).map(([k,v])=>`<button class="btn o" data-atalho="${negativo?'-':''}${k}">${sinal(negativo?-v:v)} ${CURTO[k]||CAMPOS[k]}</button>`).join('');
+const atalhos={ca:1,pvm:5,pmm:5,pvt:5}, CURTO={pvm:'PV máx.',pmm:'PM máx.',pvt:'PV temp.'};
 function tempo(e){
   if(e.descanso)return 'Até o fim do descanso';
 
@@ -22,23 +22,19 @@ function tempo(e){
   if(nomeAtualDe(e.n)==='Segredo Viscoso'&&!e.r)return 'Até gastar';
   return e.r?+e.r+(e.r===1?' rodada':' rodadas'):'Até encerrar';
 }
-function duracaoVisual(prefixo){
-  return `<h4>Duração</h4>
-    <div class="md-par"><input aria-label="Duração" data-${prefixo}-dur type="text" autocomplete="off" data-num min="1" step="1" value="1">
+const duracao=prefixo=>`<div class="md-par"><input aria-label="Duração" data-${prefixo}-dur type="text" autocomplete="off" data-num min="1" step="1" value="1">
     <select aria-label="Unidade de duração" data-${prefixo}-un>
       <option value="r">Rodadas</option><option value="min">Minutos</option><option value="h">Horas</option>
-      <option value="descanso">Até o fim do descanso</option></select></div>
-    <label>Animação durante o efeito<select data-${prefixo}-anim>${opcoes('off')}</select></label>
+      <option value="descanso">Até o fim do descanso</option></select></div>`;
+const visual=prefixo=>`<label>Animação<select data-${prefixo}-anim>${opcoes('off')}</select></label>
     <label>Elemento<select data-${prefixo}-elemento>${elementos('')}</select></label>`;
-}
 function valorCampo(prefixo){
   return `<div class="md-par"><input aria-label="Valor com sinal" type="text" data-${prefixo}-val value="2">
     <select data-${prefixo}-campo aria-label="Valor a modificar">${Object.entries(CAMPOS).filter(([k])=>!['regen','voo'].includes(k)).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>`;
 }
-export function editorMod(){
-  return `<div class="efp-mod"><h4>Modificador temporário</h4>${valorCampo('modelo')}${duracaoVisual('modelo')}</div>`;
-}
-export function painelMod(f,esc){
+// Efeitos e modificadores numa seção só (0.47.0, pedido do dono): o que está valendo e o modificador rápido, depois criar e usar
+// efeitos (`efeitosHtml`, de painel.js), por fim os totais e os dados de base.
+export function painelMod(f,esc,efeitosHtml=''){
   const dados=f.app?.dados||{},t=totais(f),base=t.atr;
   const atributos=Object.entries(ATRIBUTOS);
   const faltam=atributos.filter(([k])=>dados.atr?.[k]==null);
@@ -50,18 +46,20 @@ export function painelMod(f,esc){
   return `<div class="modificadores">
     ${f.app?.orig==='Campeão'?'<button class="btn o" data-poder="Olhar do Campeão">Olhar do Campeão · escolher adversário</button>':''}
     ${temSegredo(f,'Segredo Viscoso')?'<button class="btn o" data-poder="Segredo Viscoso">Segredo Viscoso · escolher aliados</button>':''}
-    ${efeitos(f).map(linha).join('')}
+    ${efeitos(f).length?'<h4>Valendo agora</h4>':''}${efeitos(f).map(linha).join('')}
     ${t.v.rd>0?`<label>Dano físico antes da RD<input data-fisico type="text" autocomplete="off" data-num min="1" step="1" value="1"></label><button class="btn o" data-aplicar-rd>Aplicar dano físico com RD ${+t.v.rd}</button>`:''}
     ${(t.v.arma||t.v.igneo)&&t.armas.length?`<label>Arma tocada<select data-arma-mod>${t.armas.map((w,i)=>`<option value="${i}" ${i===+(f.armaMod||0)?'selected':''}>${esc(w.n)}</option>`).join('')}</select></label>`:''}
-    ${duracaoVisual("md")}
-    <h4>Fortalecimento</h4>
-    <div class="md-grade">${botoes(false)}</div>
-    <h4>Enfraquecimento</h4>
-    <div class="md-grade">${botoes(true)}</div>
-    <h4>Personalizado</h4><p class="nt">Fontes diferentes somam. Repetir o mesmo nome renova a duração. 1 min = 10 rodadas.</p>
-    <input placeholder="Nome do efeito (opcional)" aria-label="Nome do efeito" data-md-nome maxlength="48">
+    <h4>Modificador rápido</h4>
     ${valorCampo("md")}
+    ${duracao("md")}
+    <div class="md-grade">${visual("md")}</div>
+    <input placeholder="Nome do efeito (opcional)" aria-label="Nome do efeito" data-md-nome maxlength="48">
     <button class="btn main" data-aplica-mod>Aplicar modificador</button>
+    <div class="md-grade md-atalhos">${botoes(false)}${botoes(true)}</div>
+    <p class="nt">Fontes diferentes somam. Repetir o mesmo nome renova a duração. 1 min = 10 rodadas.</p>
+  </div>
+  <div class="ef-uso"><h4>Efeitos</h4>${efeitosHtml}</div>
+  <div class="modificadores">
     <h4>Atributos e testes</h4>
     <div class="md-grade">${atributos.map(([k,n])=>{
       const v=base[k];
@@ -87,7 +85,7 @@ export function painelMod(f,esc){
 }
 
 export function acaoMod(b,el){
-  const area=el.querySelector('.modificadores'), ler=q=>area.querySelector('[data-md-'+q+']').value.trim();
+  const area=b.closest('.modificadores')||el, ler=q=>area.querySelector('[data-md-'+q+']').value.trim();
   if(b.hasAttribute('data-salvar-base')){
     const baseManual={};
     for(const t of area.querySelectorAll('[data-base-mod]')){
@@ -107,18 +105,6 @@ export function acaoMod(b,el){
 }
 
 // O modelo não guarda ID de aplicação, saldo gasto ou rodadas restantes.
-export function resumoModelo(m){
-  const tempo=m.u==='descanso'?'até o descanso':m.d+' '+({r:'rod.',min:'min',h:'h'}[m.u]);
-  return 'Modificador · '+sinal(m.v)+' '+CAMPOS[m.k]+' · '+tempo;
-}
-export function lerModelo(el){
-  const ler=k=>el.querySelector('[data-modelo-'+k+']').value.trim();
-  const texto=ler('val').replace(/^−/,'-');
-  const modelo={k:ler('campo'),v:/^[+-]?[0-9]+$/.test(texto)?Number(texto):NaN,
-    u:ler('un'),d:Number(ler('dur')),anim:ler('anim'),elemento:ler('elemento')};
-  validarModelo(modelo);
-  return modelo;
-}
 function validarModelo({k,v,u,d,anim,elemento}){
   if(!Number.isSafeInteger(v)||!v||!Object.hasOwn(CAMPOS,k)||['regen','voo'].includes(k))throw Error('Informe um valor inteiro diferente de zero.');
   if(!['r','min','h','descanso'].includes(u)||u!=='descanso'&&(!Number.isSafeInteger(d)||d<1||d>99999))throw Error('Use uma duração inteira entre 1 e 99999.');

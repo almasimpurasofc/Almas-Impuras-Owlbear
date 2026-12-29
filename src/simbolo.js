@@ -14,7 +14,7 @@ function tipo(p) {
   if (ICOE[p.k]) return p.k;
   if (p.u !== 'inst' && p.aura) return 'aura';
   const an = String(p.anim || '').replace('efx:', ''); if (p.u !== 'inst' && ICOE[an]) return an;
-  const m = (p.mods || [])[0]; if (!m) return 'estrela';
+  const m = (p.mods || [])[0], q = m ? '' : ((p.faz || [])[0] || {}).t; if (!m) return /^(cura|pvt|pmr)$/.test(q) ? 'cura' : q === 'fere' ? 'impacto' : 'estrela';
   return m.v < 0 ? 'fraco' : /^mov/.test(m.k) ? 'pes' : /^(ca|rd)$/.test(m.k) ? 'escudo' : /^pv/.test(m.k) ? 'cura' : /^(arma|dano|igneo|bc)$/.test(m.k) ? 'arma' : 'forca';
 }
 /* `ic` de um efeito criado, só se existir: 'e:<símbolo>' | 'm:<magia>' | 'h:<habilidade>' */

@@ -4,6 +4,14 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.47.0 · Efeitos e modificadores numa aba só; o efeito pode dar mais que dano e cura · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (falta o OK do dono)
+
+- Pedido do dono: poder escolher a aura ao criar um efeito; nem toda magia dá dano ou cura (PV temporário, modificador…); unir a aba de modificadores temporários com a de efeitos.
+- **Seção única `mods`, "Efeitos e modificadores"** (`painelMod(f, esc, biblioteca(f))`): valendo agora, modificador rápido, efeitos (lista, favoritos, criar) e os totais. A seção `bib` saiu. Na faixa do menu do token, os botões são Condição, Magia (Magias e Habilidades) e Efeito (a seção única).
+- **Editor** (`criados.js`): aura e animação sempre à vista; com Instantâneo, escolher uma delas, um modificador ou PV temporários põe 1 minuto. "Dados" e "Modificadores" viraram a lista **O que faz**: dano, cura, PV temporários, recuperar PM, qualquer campo ou texto livre.
+- Formato: `faz: [{t, q}]`, igual ao do APP 0.46.0. Número inteiro num campo, com duração, vai para `mods` e vale sozinho; dados e texto são só anotação (nada rola). `rol`/`rt` antigos continuam lidos e gravados. `VF` = 3.
+- Testes: `criados.mjs`, `criados-mira.cjs`, `criados-dono.cjs`, `e2e.cjs`.
+
 ## 0.46.0 · Ficha do app na hora, magias criadas e janela Equipamentos · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-28 (publicada com o OK do dono)
 
 - Pedido do dono: magia posta no APP não aparecia de imediato no VTT; ver os equipamentos com ícone e quantidade; magia criada com efeito próprio.

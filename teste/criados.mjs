@@ -67,6 +67,14 @@ assert.equal(normaliza({ n: 'x', k: 'cura', rol: 'alert(1)', alvo: 'mundo', qt: 
 assert.deepEqual(normaliza(JSON.parse(JSON.stringify(bola))), bola);
 assert.match(anotacao(bola, FICHA_PADRAO()), /^Bola: 4d6\+1 de dano · Reflexo CD \d+$/);
 assert.equal(anotacao(normaliza({ n: 'x', k: 'cura' }), FICHA_PADRAO()), '');
+// o que faz (0.47.0): dano, cura, PV temporários, PM, modificadores e texto numa lista só
+const varios = normaliza({ n: 'Vários', u: 'min', mods: [{ k: 'ca', v: 2 }], faz: [{ t: 'pvt', q: '1d8' }, { t: 'fere', q: '2D6 + 3' }, { t: 'ataque', q: '1d4' }, { t: 'txt', q: ' Fica Caído ' }, { t: 'pmr', q: '1d4' }, { t: 'mau', q: '1' }, { t: 'cura', q: 'abc' }, { t: 'cura', q: '0' }] });
+assert.deepEqual(varios.faz, [{ t: 'pvt', q: '1d8' }, { t: 'fere', q: '2d6+3' }, { t: 'ataque', q: '1d4' }, { t: 'txt', q: 'Fica Caído' }, { t: 'pmr', q: '1d4' }]);
+assert.deepEqual([varios.rol, varios.rt, varios.mods.length], ['2d6+3', 'dano', 1]);
+assert.equal(anotacao(varios, FICHA_PADRAO()), 'Vários: 1d8 PV temporários · 2d6+3 de dano · +1d4 Ataques · Fica Caído · recupera 1d4 PM');
+assert.deepEqual(normaliza(JSON.parse(JSON.stringify(varios))), varios);
+assert.deepEqual(normaliza({ n: 'Antigo', k: 'cura', rol: '1d8', rt: 'cura' }).faz, [{ t: 'cura', q: '1d8' }]);
+assert.equal(normaliza({ n: 'Só cura', faz: [] , rol: '1d8' }).rol, '');
 assert.deepEqual(modsSeguros({ ca: 2, x: 1, for: 'a', bc: 1e9 }), { ca: 2 });
 assert.equal(areaSegura({ f: 'circulo', R: 999, o: [0, 0] }), null);
 assert.equal(areaSegura({ f: 'livre', R: 2, o: [0, 0] }), null);

@@ -57,7 +57,7 @@ export function comCriadas(x, custom) {
   return m.size || x.mc ? { ...x, mc: [...m.values()] } : x;
 }
 /* formato do que vai da ficha para o token: subiu, o token já posto ganha o que é novo sem esperar a ficha mudar (sinc.js) */
-export const VF = 2;
+export const VF = 3;
 const curto = (t, n) => String(t ?? '').trim().slice(0, n);
 /* armas, armaduras e equipamentos com o ícone e a quantidade (janela Equipamentos, 0.46.0): {k, n, q, i ícone, s lugar, d resumo, m efeitos mágicos} */
 export function itensDe(x) {

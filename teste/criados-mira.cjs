@@ -63,11 +63,12 @@ srv.listen(0, async () => {
     await p.evaluate(() => { const f = document.getElementById('modal'); f.hidden = false; f.src = '../painel.html?av=t1&sec=efx'; f.style.cssText = 'display:block;width:420px;height:700px'; }); await espera(900);
     p.setDefaultTimeout(5000);
     const j = p.frameLocator('#modal'), ce = k => j.locator('[data-ce-' + k + ']');
-    await j.locator('[data-ir=bib]').click(); await espera(300); await j.locator('[data-a=efpnovo]').click(); await j.locator('[data-efpn]').fill('Muralha');
+    await j.locator('[data-ir=mods]').click(); await espera(300); await j.locator('[data-a=efpnovo]').click(); await j.locator('[data-efpn]').fill('Muralha');
     confere('editor começa em mim', await ce('arf').isHidden() && await ce('al').isHidden());
     await ce('alvo').selectOption('area'); confere('campos de área aparecem', await ce('arf').isVisible() && await ce('al').isVisible() && await ce('aura').count() === 1);
     await ce('arf').selectOption('reta'); confere('linha pede largura e dispensa alcance', await ce('arl').isVisible() && await ce('al').isHidden());
-    await ce('art').fill('9'); await ce('arl').fill('3'); await ce('tipo').selectOption('chamas'); await ce('rol').fill('2d6'); await ce('un').selectOption('r'); await ce('anim').selectOption('efx:chamas');
+    await ce('art').fill('9'); await ce('arl').fill('3'); await ce('tipo').selectOption('chamas'); await ce('mais=fere').click(); await ce('v').fill('2d6'); confere('aura some na área, o resto fica à vista', await ce('aura').isHidden() && await ce('anim').isVisible() && await ce('un').inputValue() === 'inst');
+    await ce('anim').selectOption('efx:chamas'); confere('escolher a animação já põe 1 minuto', await ce('un').inputValue() === 'min' && await ce('dur').isEnabled()); await ce('un').selectOption('r');
     await j.locator('.efp').screenshot({ path: process.env.FOTO || '/tmp/editor-criado.png' });
     await j.locator('[data-a=efpsalva]').click(); await espera(400);
     confere('resumo na lista', /linha 9 m.*2d6 de dano.*Labaredas/.test(await j.locator('.efl.bib .efc:has([data-efp])').first().innerText()), await j.locator('.efl.bib .efc:not([hidden])').allInnerTexts());

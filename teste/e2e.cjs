@@ -35,7 +35,7 @@ servidor.listen(0, async () => {
         await emite(jogador,'itens');await espera(380);
       };
       await mestre.frameLocator('#menu').locator('[data-a=mods]').click({timeout:3300});
-      const md=mestre.frameLocator('#modal').locator('.modificadores');
+      const md=mestre.frameLocator('#modal').locator('[data-sec=mods]');
       await md.locator('[data-md-anim]').selectOption('forca');
       await md.locator('[data-md-elemento]').selectOption('Luz');
       await md.locator('[data-atalho=ca]').click();await espera(420);
@@ -155,7 +155,7 @@ servidor.listen(0, async () => {
     const ativo=await ficha(p,'t1');
     confere('Fúria no botão do token',ativo.pv===31&&ativo.pvm===31&&ativo.ca===16,JSON.stringify([ativo.pv,ativo.pvm,ativo.ca]));
     await menu.locator('[data-a=mods]').tap();
-    const md=av.locator('.modificadores');
+    const md=av.locator('[data-sec=mods]');
     await md.waitFor();
     await p.locator('#modal').evaluate(x=>{x.style.width='355px';x.style.height='680px';});
     await md.locator('[data-fim-mod]').tap();await espera(380);
@@ -187,7 +187,7 @@ servidor.listen(0, async () => {
     p=await pagina('/teste/mesa.html?toque=1');
     const menuMod=p.frameLocator('#menu'), painelMod=p.frameLocator('#modal');
     await menuMod.locator('[data-a=mods]').tap({timeout:3000});
-    const painelTemp=painelMod.locator('.modificadores');
+    const painelTemp=painelMod.locator('[data-sec=mods]');
     await painelTemp.waitFor({timeout:4000});
     confere('painel de modificadores cabe na largura',await painelTemp.evaluate(x=>x.scrollWidth<=x.clientWidth+1));
     await painelTemp.locator('[data-md-un]').selectOption('min');
@@ -1082,7 +1082,7 @@ servidor.listen(0, async () => {
     const secoes=janela.locator('details[data-sec]');
     await secoes.first().waitFor({timeout:3000});
     const ordem=await secoes.evaluateAll(ds=>ds.map(d=>d.dataset.sec));
-    confere('ordem do painel avançado do token',ordem.join() === 'rec,efx,hab,cond,voo,mana,bib,rap,mods,app,perm,hist',ordem.join(' '));
+    confere('ordem do painel avançado do token',ordem.join() === 'rec,efx,hab,cond,voo,mana,mods,rap,app,perm,hist',ordem.join(' '));
     // 0.21.1: no PC a barra de atalhos anda com a roda do mouse, as setas e o arraste
     const nav=janela.locator('.atalhos');
     await nav.hover(); await p.mouse.wheel(0,240); await espera(250);
@@ -1095,7 +1095,7 @@ servidor.listen(0, async () => {
     await p.mouse.move(caixa.x+40,caixa.y+caixa.height/2,{steps:6}); await p.mouse.up(); await espera(200);
     confere('arrastar com o mouse move os atalhos sem abrir seção',await nav.evaluate(n=>n.scrollLeft)>0 && !await janela.locator('details[data-sec][open]').count());
     // Efeitos e Magias: favoritos, filtros e efeito criado (0.20.0)
-    await janela.locator('[data-ir=bib]').click();await espera(300);
+    await janela.locator('[data-ir=mods]').click();await espera(300);
     await janela.locator('[data-bab=todos]').click();
     await janela.locator('[data-fav="n:Palma de Thenebris II"]').click();
     await janela.locator('[data-bab=fav]').click();await espera(150);
@@ -1103,7 +1103,7 @@ servidor.listen(0, async () => {
     const visiveis=()=>janela.locator('.efl.bib .efc:not([hidden])').evaluateAll(l=>l.map(x=>x.dataset.k));
     confere('aba Favoritos mostra só a estrela marcada',(await visiveis()).join()==='n:Palma de Thenebris II');
     await janela.locator('[data-bab=todos]').click();await buscaBib.pressSequentially('Fissura',{delay:20});await espera(150);
-    confere('busca filtra a lista de Efeitos e Magias',(await visiveis()).join()==='n:Fissura I,n:Fissura II,n:Fissura no Ar');
+    confere('busca filtra a lista de efeitos',(await visiveis()).join()==='n:Fissura I,n:Fissura II,n:Fissura no Ar');
     await buscaBib.fill('');await janela.locator('[data-bab=fav]').click();await espera(100);
     await janela.locator('[data-bab=todos]').click();await janela.locator('[data-bf=mana]').selectOption('Trevas');await espera(150);
     const trevas=await visiveis();
@@ -1135,8 +1135,8 @@ servidor.listen(0, async () => {
     await janela.locator('[data-ir=efx]').click();await espera(300);
     confere('efeito criado aparece em Magias e Habilidades',await janela.locator('[data-sec=efx] [data-efp]').filter({hasText:'Escudo de Ossos'}).isVisible());
     if(process.env.FOTO_EF)await janela.locator('[data-sec=efx]').screenshot({path:process.env.FOTO_EF});
-    await janela.locator('[data-ir=bib]').click();await espera(300);
-    if(process.env.FOTO_EF)await janela.locator('[data-sec=bib]').screenshot({path:process.env.FOTO_EF.replace('.png','-bib.png')});
+    await janela.locator('[data-ir=mods]').click();await espera(300);
+    if(process.env.FOTO_EF)await janela.locator('[data-sec=mods]').screenshot({path:process.env.FOTO_EF.replace('.png','-bib.png')});
     await janela.locator('.efl.bib [data-efp]').click();await espera(400);
     confere('efeito criado contínuo vai para o token',(await ficha(p,'t1')).efx.some(e=>e.n==='Escudo de Ossos'&&e.r===3&&e.k==='impacto'&&e.el==='Fogo'));
     await janela.locator('[data-a=efpnovo]').click();
@@ -1149,7 +1149,7 @@ servidor.listen(0, async () => {
     await janela.locator('[data-efpn]').fill('Guarda baixa');
     await ce('tipo').selectOption('fraco');
     await ce('un').selectOption('min');
-    await ce('mais').click();
+    await ce('mais=ca').click();
     await ce('k').selectOption('ca');
     await ce('v').fill('0');
     await janela.locator('[data-a=efpsalva]').click();
@@ -1176,9 +1176,9 @@ servidor.listen(0, async () => {
     confere('encerrar remove o modificador e preserva o modelo',!(await guarda()).length&&await cartao.count()===1);
     await espera(300);
     confere('aura sai junto com o efeito',await p.evaluate(()=>!window.__obr.locais.some(i=>i.id==='br.almasimpuras/efxaura:t1')));
-    await janela.locator('[data-ir=bib]').click();await espera(400);
+    await janela.locator('[data-ir=mods]').click();await espera(400);
     await janela.locator('[data-bf=tipo]').selectOption('');
-    await janela.locator('[data-ir=bib]').click();
+    await janela.locator('[data-ir=mods]').click();
     await janela.locator('[data-sec=hab] summary').click({timeout:3000});
     await janela.locator('[data-desc]').click();await espera(350);
     confere('Descanso recupera Asas Demoníacas',await asas.isEnabled());
