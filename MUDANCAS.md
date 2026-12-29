@@ -4,6 +4,10 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.47.1 · Ícones novos de 19 itens · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (falta o OK)
+
+- Pedido do dono: pote de óleo de meio litro pela foto dele e 3D melhor de armas, armaduras e equipamentos. `public/itens/` gerado de novo no APP (`ferramentas/itens_extensao.py`); nenhum código mudou além do número da versão.
+
 ## 0.47.0 · Efeitos e modificadores numa aba só; o efeito pode dar mais que dano e cura · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (publicada com o OK do dono)
 
 - Pedido do dono: poder escolher a aura ao criar um efeito; nem toda magia dá dano ou cura (PV temporário, modificador…); unir a aba de modificadores temporários com a de efeitos.
