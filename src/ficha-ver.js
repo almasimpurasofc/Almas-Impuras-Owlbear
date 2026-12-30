@@ -4,7 +4,7 @@
    Mostra o token selecionado; sem seleção, o primeiro que a pessoa controla. Respeita o que o mestre esconde (visao). */
 import OBR from '@owlbear-rodeo/sdk';
 import { esc, META, fichaDe, visao, salaDe, veCa, vePm, podeEditar, num } from './comum.js';
-import { totais, pericias, ATRIBUTOS, CAMPOS } from './modificadores.js';
+import { ataqueTotal, totais, pericias, ATRIBUTOS, CAMPOS } from './modificadores.js';
 import { condDe } from './condicoes.js';
 import { BIBLIOTECA } from './efeitos.js';
 import { simbolo, icone, caminhoEf } from './simbolo.js';
@@ -72,6 +72,8 @@ function resumo(item, f, x) {
     ${bloco('Corpo a corpo', sinal(t.ataque.bc))}${bloco('Distância', sinal(t.ataque.bd))}${bloco('Mágico', sinal(t.ataque.bg))}
     ${bloco('CD de magia', t.cd)}${t.mov != null ? bloco('Deslocamento', String(t.mov).replace('.', ',') + ' m') : ''}${a.tot?.conc != null ? bloco('Concentração', sinal(a.tot.conc)) : ''}</div>`);
   h += sec('Armas', lista(t.armas.map(w => `<li><b>${esc(w.n)}</b> <span>${sinal(w.a)} · ${esc(w.d)}${w.extra ? ' ' + sinal(w.extra) : ''}</span></li>`)));
+  const at = ataqueTotal(f, t);
+  if (at.length > 1) h += sec('Ataque Total', lista(at.map((w, i) => `<li><b>${i + 1}. ${esc(w.n)}</b> <span>${sinal(w.a)} · ${esc(w.d)}${w.extra ? ' ' + sinal(w.extra) : ''}${w.nota ? ' · ' + esc(w.nota) : ''}</span></li>`)) + '<p class="nt">Usa a Ação Padrão e a de Movimento. De movimento, só o Passo de Ajuste.</p>');
   const recs = [...(f.rec || []).map(r => `<li><b>${esc(r.n)}</b> <span>${r.v}/${r.m}</span></li>`), ...(f.cont || []).map(c => `<li><b>${esc(c.n)}</b> <span>${c.v}</span></li>`)];
   h += sec('Habilidades e recursos', lista(recs));
   const ativos = [...(f.cond || []).filter(c => !c.s || papel === 'GM').map(c => `<li class="cm">${simbolo('', '', 'cond/' + condDe(c.id).id)}<b>${esc(condDe(c.id)?.n || c.id)}</b> <span>${c.r ? c.r + ' rod.' : 'sem prazo'}</span></li>`),

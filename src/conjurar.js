@@ -11,21 +11,23 @@ import { tokenNaArea, conjuradorFora, rotuloForma, dist35, celulas, contornoCmd,
 import { geoToken } from './geometria.js';
 import { efeitoDe, EFX } from './efeitos.js';
 import { foraDoDuelo } from './samurai.js';
-import { disponiveis, rodadasEfeito, durDe, visual, nomeEfx } from './habilidades.js';
+import { disponiveis, rodadasEfeito, durDe, visual, nomeEfx, contextoDe } from './habilidades.js';
 import { MIRA, canalMira } from './mira.js';
 import { normaliza, usar as usarCriado, anotacao } from './criados.js';
 import { PRANCHA_N, idPrancha, pranchaDe, aoLado } from './prancha.js';
 import { ladoDe, ladoPadrao, setaPortal } from './portal.js';
 import { dadosCusto, calcular } from './custo.js';
+import { tecnica, lembrete, comTecnica } from './tecnicas.js';
 const FERR_MIRA=MIRA+'/mapa';
 
 const opcionais={'Olhar do Campeão':{k:'fraco',el:'Neutro'},'Segredo Viscoso':{k:'cura',el:'Criação'}};
 const podeUsar=(f,n)=>n==='Olhar do Campeão'?f.app?.orig==='Campeão':n!=='Segredo Viscoso'||temSegredo(f,n);
 const locais=['Espelho Negro','Invocar Espírito da Natureza I','Passo Nebuloso','Portal'];
-const proprio=['Prancha Telúrica','Casca Rochosa','Dança das Lâminas','Escudo Pétreo','Golpe Veloz','Passos Leves','Transmutação Bestial I','Transmutação Bestial II'];
-const coletivos=['Lanças de Terra','Troca de Portais','Guardião do Refúgio','Estrategista','Grito de Guerra','Fado','Equinócio'];
+const proprio=['Duplicatas de Sombra','Prancha Telúrica','Casca Rochosa','Dança das Lâminas','Escudo Pétreo','Golpe Veloz','Passos Leves','Transmutação Bestial I','Transmutação Bestial II'];
+const coletivos=['Sombra Guia','Lanças de Terra','Troca de Portais','Guardião do Refúgio','Estrategista','Grito de Guerra','Fado','Equinócio'];
 const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Munições Rúnicas|Flechas Rúnicas|Indulgência e Julgamento|Ataque com Escudo|Inferioridade|Cura Acelerada|Passos do Vento|Precisão Elétrica|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Golpe Pesado|Impacto Elemental|Canalização Divina|Égide|Kiai|Kettō/;
 function destino(e){
+  if(tecnica(e.n))return tecnica(e.n).alvo?'alvo':'eu';
   if(e.n==='Olhar do Campeão')return 'alvo';
   if(e.n==='Segredo Viscoso')return 'grupo';
   if(seletiva(e.n))return 'grupo';
@@ -160,7 +162,13 @@ export function instalarMira(ctx){
     if(s.lamina)return 'Lâmina · corte a 1,5 m ou arremesso até 9 m.';
     if(s.prancha)return s.pergunta?'A prancha atingiu uma criatura?':(s.resumo?s.resumo+' · ':'')+'Toque na direção do arremesso (linha de 6 m). Cancelar estilhaça a prancha.';
     if(s.n===AJUDANTE)return 'Escolha o token do ajudante com PV acima de zero a até '+metrosMira().toLocaleString('pt-BR')+' m.';
-    if(s.n==='Kettō')return 'Escolha um adversário que possa ver ou ouvir.';
+    if(s.n==='Kettō')return 'Escolha um adversário que você possa ver.';
+    if(!s.criado&&tecnica(s.n)){
+      if(s.tipo==='alvo'&&!s.alvos.length)return 'Escolha a criatura'+(metrosMira()?' a até '+metrosMira().toLocaleString('pt-BR')+' m':'')+'.';
+      return lembrete(s.n,contextoDe(fichaDe(s.de)||{})).split(' · ').slice(1).join(' · ');
+    }
+    if(s.n==='Sombra Guia')return s.alvos.length+'/3 criaturas a até 9 m. Aliado soma 1d4 num teste de d20; de inimigo, você subtrai.';
+    if(s.n==='Duplicatas de Sombra')return 'Duas duplicatas. Se acertarem você: 1d6, e 3 ou mais atinge uma delas (4 ou mais com uma só).';
     if(s.n==='Armadura de Terra')return 'Toque · escolha uma criatura sem armadura.';
     if(sangue())return !s.alvos.length?'1/2 · Escolha a vítima do ataque.':s.alvos.length===1?'2/2 · A mesma vítima ou alvo a até '+metrosMira()+' m dela.':'Ataque → magia';
     if(s.n==='Segredo Viscoso')return 'Escolha 2 ou mais aliados afetados pela magia.';
@@ -363,7 +371,7 @@ export function instalarMira(ctx){
     }else if(s.tipo!=='eu'){
       if(!visivel(t))return estado('Toque em uma criatura visível.');
       if(dinamica()&&invalido(t))return estado(invalido(t));
-      if(t.id===s.de.id && ['Presa Jurada','Olhar do Campeão'].includes(s.n))return estado('Escolha outra criatura.');
+      if(t.id===s.de.id && (['Presa Jurada','Olhar do Campeão'].includes(s.n)||!s.criado&&tecnica(s.n)))return estado('Escolha outra criatura.');
       if(sangue()){
         if(!s.alvos.length)s.alvos.push(t);
         else s.alvos[1]=t;
@@ -511,7 +519,10 @@ export function instalarMira(ctx){
     const r=s.n==='Kettō'||s.n==='Segredo Viscoso'?0:opcionais[s.n]?1:s.r??(e.n==='Presa Jurada'?0:(h&&durDe(f,h))||(e.cont?(rodadasEfeito(f,e)||e.r||0):0));
     const efeito={id:novoId(),n:e.n,k:e.k,el:e.el,r,alvos,pontos,area,hab:s.hab};
     if(e.n==='Portal'&&s.lados?.length===2)efeito.lados=s.lados.slice(0,2);
-    if(opcionais[s.n]||(h&&Object.hasOwn(dirigidos,e.n)))efeito.dirigido=true;
+    if(opcionais[s.n]||(h&&Object.hasOwn(dirigidos,e.n))||tecnica(e.n)?.dir)efeito.dirigido=true;
+    if(e.n==='Ataque Sangrento')efeito.sangra=tecnica(e.n).sangra(contextoDe(f));
+    if(e.n==='Ataque Lacerante')efeito.sangra=s.op?.dados||1;
+    if(e.n==='Duplicatas de Sombra')efeito.duplicatas=2;
     if(e.n===DANCA)efeito.laminas=3;
     if(sangue()){efeito.ferido=alvos[0];efeito.alvos=[alvos[1]];}
     if(e.n==='Deteriorar Ferimento'||e.n===PRANCHA_N)efeito.por=OBR.player.id;
@@ -571,7 +582,7 @@ export function instalarMira(ctx){
         }
         if(permanente){
           const lista=(atual.efx||[]).filter(x=>x.n!==e.n||(!efeito.dirigido&&!['Kettō','Presa Jurada',DANCA,AJUDANTE].includes(e.n)));
-          mudancas.efx=[...lista,efeito];
+          mudancas.efx=tecnica(e.n)?.dir?comTecnica(atual.efx,efeito):[...lista,efeito];
         }
         if(passo||troca){
           validandoDestino=true;
@@ -620,6 +631,8 @@ export function instalarMira(ctx){
     finally {
       // só anotação: o 1d4 é rolado pelo jogador e os PV temporários são lançados à mão (pedido do dono, 0.34.1)
       if(s?.n==='Segredo Viscoso')OBR.notification.show('Segredo Viscoso: 1d4 de PV temporários para cada aliado escolhido.');
+      const nota=s&&!s.criado&&tecnica(s.n)&&lembrete(s.n,contextoDe(f));
+      if(nota)OBR.notification.show(nota);
       const vicoso=magia&&temSegredo(f,'Segredo Viscoso')&&(alvos.length>=2||area&&s.atingidos>=2);
       await fechar();
       if(vicoso)await iniciar({n:'Segredo Viscoso',origem:de.id});

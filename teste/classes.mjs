@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { paraToken } from '../src/app-ficha.js';
 import { BIBLIOTECA, efeitoDe } from '../src/efeitos.js';
 import { HABS, KATAS } from '../src/habilidades.js';
+import { TECNICAS, tecnica } from '../src/tecnicas.js';
 import { ehSamurai } from '../src/vfx-samurai.js';
 import { nomesClasse, ehClasse, janelasClasse, programaClasse, persistirClasse } from '../src/vfx-classes.js';
 
@@ -12,12 +13,17 @@ const r=samurai.rec.find(r=>r.hab==='kiai');
 assert.deepEqual([r.n,r.v,r.m],['Kiai',1,3]);
 
 for(const {n,c} of BIBLIOTECA){
-  if(c==='Talento'||c==='Magia')assert(!ehClasse(n),n);
+  if(c==='Magia')assert(!ehClasse(n),n);
   else assert(ehClasse(n)||ehSamurai(n),n);
 }
 // Voo racial, talentos e opções que abrem uma segunda escolha têm fluxos próprios.
 const delegados=['asas-demoniacas','gaia-invoca','pal-divina','pal-magia','kamae'];
 for(const {id,n} of HABS)if(!id.startsWith('t-')&&!delegados.includes(id))assert(ehClasse(n)||ehSamurai(n),n);
+for(const n of Object.keys(TECNICAS)){
+  const e=efeitoDe(n);
+  assert(e&&ehClasse(n)&&ehClasse(e.n)&&e.n===n,n);
+  assert(tecnica(n).d({nv:7,ass:5,int:3}).length>15,n);
+}
 for(const [nome] of KATAS)assert(ehClasse('Kata '+nome));
 const de={x:150,y:150,r:50,id:'a'},alvo={...de,x:450,id:'b'},mira={de,destinos:[alvo,alvo]};
 const entradas=new Set();

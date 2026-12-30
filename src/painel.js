@@ -1,5 +1,7 @@
 import { MAX_RAP, itemRapido, rapidaDe, convidaRapida } from './rapida.js';
-import { adotar, bonusDuelo, descricaoPostura, impedido, postura } from './samurai.js';
+import { adotar, descricaoPostura, duelo, impedido, nivelSamurai, passoKata, postura } from './samurai.js';
+import { ARTIMANHAS, TALENTO_PRECISO, lembrete, tecnica } from './tecnicas.js';
+import { gastarDuplicata, gastarGuia, duplicatas } from './sombras.js';
 import { inconsciente, emFuria } from './automaticos.js';
 import { totais, efeitos, incluir, nivelTotal } from './modificadores.js';
 import { painelMod, acaoMod } from './painel-modificadores.js';
@@ -29,7 +31,7 @@ import { AURA_EL, ligaSurto, tiraSurto } from './aura.js';
 import { simbolo, icone, caminhoEf } from './simbolo.js';
 import { ativos, camEfx, htmlFaixa, htmlBandeja, gradeCond, foto, move, encosta } from './ativos.js';
 import { TIPOS, BIBLIOTECA, efeitoDe, tipoDe, coresEfx, EFX } from './efeitos.js';
-import { habDe, disponiveis, opcionais, maxDe, durAuto, durManual, durDe, rodadasEfeito, limiteAuto, visual, nomeEfx, sincHab, descansa, passoResil, niveis, mods, DIVINDADES, KATAS, divDe, divPossiveis, deusesApp, magDiv } from './habilidades.js';
+import { contextoDe, habDe, disponiveis, opcionais, maxDe, durAuto, durManual, durDe, rodadasEfeito, limiteAuto, visual, nomeEfx, sincHab, descansa, passoResil, niveis, mods, DIVINDADES, KATAS, divDe, divPossiveis, deusesApp, magDiv } from './habilidades.js';
 /* abrir um editor nunca chama o teclado na tela (pedido do dono) */
 const temTeclado = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
 
@@ -41,7 +43,7 @@ const elSurto = f => (f.surto && f.surto.el && f.surto.el.length ? f.surto.el : 
 const nrm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 /* efeitos que o personagem tem pela ficha do app: magias conhecidas, talentos e habilidades das classes */
 /* nível mínimo das habilidades de classe da biblioteca (livro, cap. 3) */
-const NV_MIN = { 'Guardião do Refúgio':2,'Munições Rúnicas':3,'Indulgência e Julgamento':4,'Dobrador de Essência':4, 'Aparar': 3, 'Estudar Alvo': 5, 'Postura Defensiva': 2, 'Guarda Fechada': 4, 'Grito de Guerra': 7, 'Impulso Decisivo': 10, 'Kettō': 3, 'Sentō no Kata': 2 };
+const NV_MIN = { 'Guardião do Refúgio':2,'Munições Rúnicas':3,'Indulgência e Julgamento':4,'Dobrador de Essência':4, 'Estudar Alvo': 4, 'Postura Defensiva': 2, 'Guarda Fechada': 4, 'Grito de Guerra': 7, 'Impulso Decisivo': 10, 'Kettō': 3, 'Sentō no Kata': 2 };
 function doPers(f) {
   if (!f.app) return [];
   const nomes = new Set([...(f.app.mag || []), ...(f.app.tal || [])].map(n => nrm(nomeAtual(n))));
@@ -52,6 +54,9 @@ function doPers(f) {
     // Um talento homônimo (Disparo Preciso) não concede uma habilidade de Foco.
     const grupo = grupoDe(e.n);
     if (grupo) return nivel >= (grupo === 'dobras' ? 4 : 1);
+    if (e.c === 'Combate') return true;
+    if (ARTIMANHAS.includes(e.n)) return true;   // conhecida() já conferiu a escolha na ficha
+    if (e.n === TALENTO_PRECISO) return nomes.has('disparo preciso');
     if (nomes.has(nrm(e.n))) return true;
     return e.c !== 'Magia' && e.c !== 'Talento' && nivel >= (NV_MIN[e.n] || 1)
       && (!/^dv-/.test(e.k) || e.n === dv);
@@ -151,6 +156,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if(id==='furia'&&inconsciente(f0))return OBR.notification.show('Não é possível entrar em Fúria inconsciente.','WARNING');
     if (h.tog) {
       const on = (f0.efx || []).some(e => e.hab === h.id);
+      if (!on && tecnica(nm)) OBR.notification.show(lembrete(nm, contextoDe(f0)));
       if (!on) OBR.broadcast.sendMessage(EFX, { tok: tokId, k: vis.k, el: vis.el, n: nm, mana: f0.mana }, { destination: 'ALL' }).catch(() => { });
       return salva(f => ({ efx: on ? (f.efx || []).filter(e => e.hab !== h.id) : [...(f.efx || []).filter(e => e.hab !== h.id), { id: novoId(), n: nm, k: vis.k, el: vis.el, r: durDe(f, h), hab: h.id }] }), (on ? 'Desfez: ' : 'Ativou: ') + nm);
     }
@@ -172,7 +178,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         Object.assign(r, ligaSurto(f, f.surtoEl, durDe(f, h)));
         r.pm = Math.min(num(f.pmm), num(f.pm) + Math.max(0, md.int + Math.floor(nv / 2)));
       } else if (durDe(f, h)) {
-        r.efx = [...(f.efx || []).filter(e => e.hab !== h.id && e.n !== nm), { id: novoId(), n: nm, k: vis.k, el: vis.el, r: durDe(f, h), hab: h.id }];
+        r.efx = [...(f.efx || []).filter(e => e.hab !== h.id && (e.n !== nm || e.hab === 'kata-duelo')), { id: novoId(), n: nm, k: vis.k, el: vis.el, r: durDe(f, h), hab: h.id }];
         if(id==='furia'){
           r.efx=r.efx.filter(e=>!/concentração/i.test(efeitoDe(e.n)?.d||''));
           interrompe=vinc.some(v=>v.de===origem&&v.tipo==='concentracao');
@@ -187,6 +193,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       await OBR.scene.setMetadata({[VINC]:(m[VINC]||[]).filter(v=>v.de!==origem||v.tipo!=='concentracao')});
     });
   }
+  const textoKata=(n,f)=>{const k=KATAS.find(k=>n==='Kata '+k[0]);return k?n+': '+k[1](passoKata(nivelSamurai(f))):n;};
   function duelosVisiveis(itens){
     let html='';
     for(const t of itens){
@@ -194,8 +201,10 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       const ef=t.metadata?.[META]?.efx?.find(e=>e.hab==='ketto'&&(t.id===tokId||e.alvos?.includes(tokId)));
       if(!ef)continue;
       const outro=t.id===tokId?itens.find(i=>i.id===ef.alvos?.[0]&&(i.visible||papel==='GM'))?.name:t.name;
-      const v=bonusDuelo(niveis(t.metadata[META]).samurai);
-      html+=`<p class="nt"><b>Kettō</b> · Ataque e dano +${v} contra ${esc(outro||'o adversário')} e −${v} contra os demais.</p>`;
+      const g=t.metadata[META], quem=esc(outro||'o adversário'), eleDuelo=(g.efx||[]).find(e=>e.hab==='kata-duelo'), geral=(g.efx||[]).find(e=>e.hab==='sento');
+      const kata=eleDuelo?` ${esc(textoKata(eleDuelo.n,g))} só contra ${t.id===tokId?quem:'você'}${geral?` (o ${esc(geral.n)} fica suspenso contra ${t.id===tokId?'esse alvo':'você'})`:''}.`:'';
+      html+=t.id===tokId?`<p class="nt"><b>Kettō</b> · contra ${quem}: +1 nas salvaguardas contra magias, habilidades e manobras. −2 na CA contra os demais.${kata}</p>`
+        :`<p class="nt"><b>Kettō</b> · duelo com ${quem}: +1 nas salvaguardas contra as suas magias, habilidades e manobras.${kata}</p>`;
     }
     return html;
   }
@@ -269,7 +278,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
 
   /* busca dos efeitos: nome, grupo, elemento e tipo, sem acento */
   const semAcento = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const chave = (e, c) => semAcento([e.n, c, e.el, tipoDe(e.k).n].join(' '));
+  const chave = (e, c) => semAcento([e.n, c, e.el, nomeTipo(e)].join(' '));
 
   function campoRodadas(f, h, pode, surto = false) {
     if(h?.id==='asas-demoniacas')return '<small>1 minuto · 10 rodadas fixas</small>';
@@ -292,9 +301,10 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
 
   function opcoesHab(f,h,b,pode){
     if(h.id==='ketto'){
-      const v=bonusDuelo(niveis(f).samurai), e=f.efx?.find(x=>x.hab==='ketto');
-      return `<small>Ambos recebem +${v} em ataque e dano entre si e −${v} contra terceiros.</small>
-        ${e&&pode?`<button class="btn o" data-eftira="${esc(e.id)}">Aliado causou dano · encerrar duelo</button>`:''}`;
+      const e=duelo(f), k=(f.efx||[]).find(x=>x.hab==='kata-duelo');
+      if(!e||!pode)return '';
+      return `${k?`<small>${esc(textoKata(k.n,f))} contra o desafiado${k.r?' · '+k.r+' rodada(s)':''}</small>`:e.kata?'':`<small>Kata de graça, só contra o desafiado:</small><div class="chips">${KATAS.map(([n,t])=>`<button data-kduelo="${esc(n)}" title="${esc(t(passoKata(nivelSamurai(f))))}">${esc(n)}</button>`).join('')}</div>`}
+        <button class="btn o" data-eftira="${esc(e.id)}">Encerrar duelo</button>`;
     }
     const opcoes=escolhasDe(f,h.id);
     if(!opcoes)return '';
@@ -345,7 +355,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const sel = (k, ops, v) => `<select data-hcfg="${k}" ${dis}>${ops.map(([val, txt]) => `<option value="${val}" ${String(v) === String(val) ? 'selected' : ''}>${esc(txt)}</option>`).join('')}</select>`;
     const extra = h => h.id === 'pal-divina' ? `<label class="lin"><span>Divindade</span>${divPossiveis(f).length > 1 ? sel('dv', divPossiveis(f).map(d => [DIVINDADES.indexOf(d), `${d[0]} · ${d[1]}`]), DIVINDADES.indexOf(divDe(f))) : `<b>${esc(divDe(f)[0])} · ${esc(divDe(f)[1])}</b>`}</label>${deusesApp(f).length ? `<small>Da ficha do app: ${esc(deusesApp(f).join(', '))}</small>` : ''}`
       : h.id === 'pal-magia' ? (magDiv(f) ? `<small>Magia escolhida: <b>${esc(magDiv(f))}</b></small>` : '<small>Marque a Magia Divina com ✠ no Grimório do app.</small>')
-      : h.id === 'sento' ? `<label class="lin"><span>Kata</span>${sel('kata', KATAS.map((k, i) => [i, `${k[0]} (${k[1]})`]), cfg.kata || 0)}</label>`
+      : h.id === 'sento' ? `<label class="lin"><span>Kata</span>${sel('kata', KATAS.map((k, i) => [i, `${k[0]} (${k[1](passoKata(nivelSamurai(f)))})`]), cfg.kata || 0)}</label>`
       : h.id === 'gaia-perfume' && gaiaDaFicha(f) ? `<small>Escolhas na ficha · ${vezesPerfume(f)}</small>`
       : h.id === 'gaia-perfume' ? `<label class="lin"><span>Vezes que escolheu</span><input type="text" autocomplete="off" data-num min="1" data-hcfg="perf" value="${esc(cfg.perf || 1)}" ${dis}></label>` : '';
     const linha = h => {
@@ -371,6 +381,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     const todas = disponiveis(f), deClasse = todas.length - l.length;
     return `<p class="nt">Classes da ficha do app: <b>${esc(f.app.cls)}</b>.</p>
       ${f.app.segredosGaia?.length?`<p class="nt">Segredos da Natureza · ${esc(f.app.segredosGaia.join(', '))}</p>`:''}
+      ${f.app.artimanhas?.length?`<p class="nt">Artimanhas · ${esc(f.app.artimanhas.join(', '))}</p>`:''}
       ${f.app.marciais?.length?`<p class="nt">Talentos do Guerreiro · ${esc(f.app.marciais.join(', '))}</p>`:''}
       ${l.length ? `<div class="lista">${l.map(linha).join('')}</div>` : `<p class="nt">${deClasse ? 'As habilidades de classe ficam na seção de cada classe.' : Object.keys(nv).length ? 'Nenhuma habilidade com usos nesses níveis.' : 'A ficha do app não tem classe.'}</p>`}
       ${pode && todas.length ? `<button class="btn o lg" data-desc="1">Descanso: recuperar os usos${deClasse ? ' (todas)' : ''}</button>` : ''}
@@ -392,11 +403,12 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     return sec('hist', 'Histórico', `${(f.hist || []).length ? `<ol class="hist">${f.hist.map(h => `<li><time>${hora(h.t)}</time> ${esc(h.txt)}${h.u ? ` <small>· ${esc(h.u)}</small>` : ''}</li>`).join('')}</ol>${desfazivel ? '<button class="btn o lg" data-a="desfaz">↶ Desfazer a última</button>' : ''}` : '<p class="nt">Nenhuma mudança ainda.</p>'}`, (f.hist || []).length ? ` <small>${f.hist.length}</small>` : '');
   }
   function botaoLamina(f,pode){
-    const e=pode&&dancaAtiva(f);
-    return e?`<button class="btn main lg" data-lamina="${esc(e.id)}">Usar lâmina · ${laminas(e)}/3</button>`:'';
+    const e=pode&&dancaAtiva(f), q=pode?duplicatas(f):null, g=pode?(f.efx||[]).filter(x=>x.n==='Sombra Guia'&&x.alvos?.length):[];
+    return (q?`<button class="btn main lg" data-duplicata="${esc(q.id)}" title="1d6: ${q.duplicatas>1?'3':'4'} ou mais atinge a duplicata">Duplicata atingida · ${q.duplicatas===1?'resta 1':'restam '+q.duplicatas}</button>`:'')
+      +g.map(x=>`<div class="guias"><small>Sombra Guia · dado usado por</small>${x.alvos.map(id=>`<button class="btn o" data-guia="${esc(x.id)}:${esc(id)}">${esc(nomes.get(id)||'alvo')}</button>`).join('')}</div>`).join('')+(e?`<button class="btn main lg" data-lamina="${esc(e.id)}">Usar lâmina · ${laminas(e)}/3</button>`:'');
   }
   /* Efeitos e Magias: lista completa com favoritos (★, neste aparelho), filtros e efeitos criados pelo jogador */
-  const GRUPOS = ['Magia', 'Assassino', 'Berserker', 'Caçador', 'Discípulo de Gaia', 'Elementar', 'Escudeiro', 'Monge', 'Guerreiro', 'Paladino', 'Samurai', 'Talento'];
+  const GRUPOS = ['Magia', 'Assassino', 'Berserker', 'Caçador', 'Discípulo de Gaia', 'Elementar', 'Escudeiro', 'Monge', 'Guerreiro', 'Paladino', 'Samurai', 'Talento', 'Combate'];
   const FAV = 'ai-obr:efxfav', PRE = 'ai-obr:efxpre', FIL = 'ai-obr:efxfil';
   const ler = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
   const grava = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
@@ -437,6 +449,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   }
   let bib = { aba: favs().length ? 'fav' : 'todos', tipo: '', classe: '', mana: '', ...ler(FIL, {}), q: '', criar: false };
   const guardaFiltro = () => grava(FIL, { aba: bib.aba, tipo: bib.tipo, classe: bib.classe, mana: bib.mana });
+  const nomeTipo = e => { const n = tipoDe(e.k).n; return e.c === 'Talento' || e.c === 'Combate' ? n.split(' / ')[0] : n; };   /* talento e ação de combate não são ataque mágico */
   function cartaoEf(f, x) {
     const on = favs().includes(x.k);
     return `<div class="efc" data-k="${esc(x.k)}" data-g="${x.g || ''}" data-cl="${esc(x.c || '')}" data-el="${esc(x.el ?? '')}"${x.v ? ' data-v="1"' : ''} data-busca="${esc(x.busca || semAcento(x.n))}">
@@ -461,12 +474,12 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
   function biblioteca(f) {
     const fv = favsDe(f), cor = el => coresEfx(el, f.mana)[0];
     const itens = [
-      ...BIBLIOTECA.filter(e => conhecida(f, e.n)).map(e => ({ k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: cor(e.el), n: e.n, sub: (e.c === 'Magia' || e.c === 'Talento' ? '' : e.c + ' · ') + tipoDe(e.k).n + (e.cont ? ' · contínuo' : ''),
-        g: e.c === 'Magia' ? 'magia' : e.c === 'Talento' ? 'talento' : 'classe', c: e.c, el: e.el || '', v: e.c === 'Magia' && !e.el, busca: buscaBib(e) })),
+      ...BIBLIOTECA.filter(e => conhecida(f, e.n)).map(e => ({ k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: cor(e.el), n: e.n, sub: (['Magia', 'Talento', 'Combate'].includes(e.c) ? '' : e.c + ' · ') + nomeTipo(e) + (e.cont ? ' · contínuo' : ''),
+        g: e.c === 'Magia' ? 'magia' : e.c === 'Talento' ? 'talento' : e.c === 'Combate' ? 'combate' : 'classe', c: e.c, el: e.el || '', v: e.c === 'Magia' && !e.el, busca: buscaBib(e) })),
       ...[...TIPOS, ...TIPOS_CR].map(t => ({ k: 't:' + t.id, attrs: `data-eft="${t.id}"`, cor: cor(''), n: t.n, ic: caminhoEf({ k: t.id }, f.mana), sub: 'Genérico · ' + t.d, g: 'gen', el: '', busca: semAcento(t.n + ' generico ' + t.d) })),
       ...cartoesCriados(f), ...semDono().map(p => cartaoCriado(f, p, true)).filter(Boolean)
     ].sort((a, b) => fv.includes(b.k) - fv.includes(a.k));
-    const classes = classesBib ??= [...new Set(BIBLIOTECA.filter(e => e.c !== 'Magia' && e.c !== 'Talento').map(e => e.c))];
+    const classes = classesBib ??= [...new Set(BIBLIOTECA.filter(e => !['Magia', 'Talento', 'Combate'].includes(e.c)).map(e => e.c))];
     const elementos = [...new Set([...ELEMENTOS.map(e => e[0]), ...itens.map(x => x.el).filter(x => x && !/^dv/.test(x))])];
     const op = (v, t, atual) => `<option value="${esc(v)}" ${atual === v ? 'selected' : ''}>${esc(t)}</option>`;
     return `${bib.criar ? `<div class="efp">
@@ -476,7 +489,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       <div class="seg bib-abas"><button data-bab="fav" class="${bib.aba === 'fav' ? 'on' : ''}">★ Favoritos${fv.length ? ` <i>${fv.length}</i>` : ''}</button><button data-bab="todos" class="${bib.aba === 'todos' ? 'on' : ''}">Todos</button></div>
       <input class="busca" data-efb placeholder="Buscar efeito ou magia" value="${esc(bib.q)}">
       <div class="bib-fil">
-        <label>Tipo<select data-bf="tipo">${[['', 'Tudo'], ['magia', 'Magias'], ['classe', 'Habilidades de classe'], ['talento', 'Talentos'], ['gen', 'Genéricos'], ['criado', 'Criados por mim'], ['ficha', 'Da ficha do app']].map(([v, t]) => op(v, t, bib.tipo)).join('')}</select></label>
+        <label>Tipo<select data-bf="tipo">${[['', 'Tudo'], ['magia', 'Magias'], ['classe', 'Habilidades de classe'], ['talento', 'Talentos'], ['combate', 'Ações de combate'], ['gen', 'Genéricos'], ['criado', 'Criados por mim'], ['ficha', 'Da ficha do app']].map(([v, t]) => op(v, t, bib.tipo)).join('')}</select></label>
         <label>Classe<select data-bf="classe">${op('', 'Todas', bib.classe)}${classes.map(c => op(c, c, bib.classe)).join('')}</select></label>
         <label>Mana<select data-bf="mana">${op('', 'Todas', bib.mana)}${op('-', 'Cor do personagem', bib.mana)}${elementos.map(e => op(e, e, bib.mana)).join('')}</select></label>
       </div>
@@ -526,9 +539,9 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         <p class="nt">Barras (recursos de classe) aparecem em arcos finos por fora: do lado direito, junto da mana (Dir), ou do esquerdo, junto da vida (Esq); toque para trocar. Contadores ficam nos blocos do menu e, com ◉ ligado, em selos no alto do token.</p>`)}
       ${sec('efx', 'Magias e Habilidades', `
         ${botaoLamina(f,pode)}
-        ${(f.efx || []).length + durando.length ? `<div class="lista">${durando.map(e => `<div class="li vl"><span>${simbolo(e.n, e.elemento, camEfx(e, f.mana))}${esc(e.n)} <small>${e.r ? e.r + ' rodada(s)' : e.descanso ? 'até o Descanso' : 'até tirar'}</small></span>${pode ? `<span class="ac"><button data-fim-mod="${esc(e.id)}" title="Tirar" aria-label="Tirar ${esc(e.n)}">✕</button></span>` : ''}</div>`).join('')}${(f.efx || []).map(e => `<div class="li vl"><span>${simbolo(e.n, e.el, camEfx(e, f.mana))}${esc(e.n)} <small>${Array.isArray(e.alvos)&&e.alvos.length?' → '+esc(e.alvos.map(id=>nomes.get(id)||'alvo').join(', '))+' · ':''}${esc(tipoDe(e.k).n)}${e.r ? ' · ' + e.r + ' rodada(s)' : ''}</small></span>${pode ? `<span class="ac">${['Kettō','Presa Jurada'].includes(e.n)?'':`<button data-efr="${e.id}:-1">−</button><button data-efr="${e.id}:1">＋</button>`}<button data-eftira="${e.id}" title="Tirar">✕</button></span>` : ''}</div>`).join('')}</div>` : '<p class="nt">Nenhum efeito contínuo ativo.</p>'}
+        ${(f.efx || []).length + durando.length ? `<div class="lista">${durando.map(e => `<div class="li vl"><span>${simbolo(e.n, e.elemento, camEfx(e, f.mana))}${esc(e.n)} <small>${e.r ? e.r + ' rodada(s)' : e.descanso ? 'até o Descanso' : 'até tirar'}</small></span>${pode ? `<span class="ac"><button data-fim-mod="${esc(e.id)}" title="Tirar" aria-label="Tirar ${esc(e.n)}">✕</button></span>` : ''}</div>`).join('')}${(f.efx || []).map(e => `<div class="li vl"><span>${simbolo(e.n, e.el, camEfx(e, f.mana))}${esc(e.n)} <small>${Array.isArray(e.alvos)&&e.alvos.length?' → '+esc(e.alvos.map(id=>nomes.get(id)||'alvo').join(', '))+' · ':''}${esc(nomeTipo(e))}${e.r ? ' · ' + e.r + ' rodada(s)' : ''}</small></span>${pode ? `<span class="ac">${['Kettō','Presa Jurada'].includes(e.n)?'':`<button data-efr="${e.id}:-1">−</button><button data-efr="${e.id}:1">＋</button>`}<button data-eftira="${e.id}" title="Tirar">✕</button></span>` : ''}</div>`).join('')}</div>` : '<p class="nt">Nenhum efeito contínuo ativo.</p>'}
         ${pode ? (aprendidas.length || todosCr.length ? `<input class="busca" data-efb placeholder="Buscar magia ou habilidade" value="">
-        <div class="efl">${criados.length ? `<h4>Criados para ${esc(item.name || 'este personagem')}</h4><div class="mgs">${criados.map(x => cartaoEf(f, x)).join('')}</div>` : ''}${GRUPOS.map(c => { const l = aprendidas.filter(e => e.c === c), cr = c === 'Magia' ? magCr : []; return l.length || cr.length ? `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${l.map(e => cartaoEf(f, { k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: coresEfx(e.el, f.mana)[0], el: e.el || '', n: e.n, sub: tipoDe(e.k).n + (e.cont ? ' · contínuo' : ''), busca: chave(e, c) })).join('')}${cr.map(x => cartaoEf(f, x)).join('')}</div>` : ''; }).join('')}</div>`
+        <div class="efl">${criados.length ? `<h4>Criados para ${esc(item.name || 'este personagem')}</h4><div class="mgs">${criados.map(x => cartaoEf(f, x)).join('')}</div>` : ''}${GRUPOS.map(c => { const l = aprendidas.filter(e => e.c === c), cr = c === 'Magia' ? magCr : []; return l.length || cr.length ? `<h4>${c === 'Magia' ? 'Magias' : c === 'Talento' ? 'Talentos' : c}</h4><div class="mgs">${l.map(e => cartaoEf(f, { k: 'n:' + e.n, attrs: `data-efn="${esc(e.n)}"`, cor: coresEfx(e.el, f.mana)[0], el: e.el || '', n: e.n, sub: nomeTipo(e) + (e.cont ? ' · contínuo' : ''), busca: chave(e, c) })).join('')}${cr.map(x => cartaoEf(f, x)).join('')}</div>` : ''; }).join('')}</div>`
           : `<p class="nt">${f.app ? 'A ficha do app não tem magias nem habilidades com efeito.' : 'Sem ficha do app vinculada: as magias e habilidades do personagem aparecem aqui depois de vincular (Ficha do app).'} A lista completa fica em Efeitos e modificadores.</p>`)
         + `<p class="nt">Instantâneos tocam uma vez para toda a mesa. Contínuos se acumulam nos alvos ou áreas e contam na Próxima rodada se tiverem rodadas. Rodadas dos contínuos (vazio usa a duração da habilidade): <input type="text" autocomplete="off" data-num min="0" data-efrod value="${esc(f.efxR ?? '')}" placeholder="—" style="width:56px">. Só visual: as regras são as do livro.</p>` : ''}`, (f.efx || []).length + durando.length ? ` <small>${(f.efx || []).length + durando.length}</small>` : '')}
       ${pode ? sec('rap', 'Barra rápida', rapidaSec(f, aprendidas), rapidaDe(f, presets()).length ? ` <small>${rapidaDe(f, presets()).length}</small>` : '') : ''}
@@ -829,7 +842,8 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     }
     if(b.hasAttribute('data-aplicar-rd')&&podeEditar(item,f0,papel,eu)){
       const valor=Number(el.querySelector('[data-fisico]').value);
-      if(Number.isSafeInteger(valor)&&valor>0)return salva(g=>dano(g,Math.max(0,valor-(totais(g).v.rd||0))),'Dano físico após RD');
+      const magico=b.dataset.aplicarRd==='rdm';
+      if(Number.isSafeInteger(valor)&&valor>0)return salva(g=>dano(g,Math.max(0,valor-(totais(g).v[magico?'rdm':'rd']||0))),`Dano ${magico?'mágico':'físico'} após RD`);
       return;
     }
     if(b.dataset.poder&&podeEditar(item,f0,papel,eu))return pedir(b.dataset.poder,tokId,'',av?MODAL:'');
@@ -901,6 +915,16 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (b.dataset.tk) { const i = +b.dataset.tk; return salva(f => ({ cont: f.cont.map((c, j) => j === i ? { ...c, tk: c.tk === false } : c) }), 'Contador no token'); }
     if (b.dataset.mv) { const [k, i, d] = b.dataset.mv.split(':'), a2 = +i; return salva(f => { const l = [...f[k]]; let b2 = a2 + +d; while (k === 'rec' && l[b2]?.hab) b2 += +d; if (b2 < 0 || b2 >= l.length) return; [l[a2], l[b2]] = [l[b2], l[a2]]; return { [k]: l }; }, 'Ordem mudou'); }
     if (b.dataset.del) { const [k, i] = b.dataset.del.split(':'); return salva(f => ({ [k]: f[k].filter((_, j) => j !== +i) }), 'Tirou ' + ((f0[k][+i] || {}).n || 'item')); }
+    if(b.dataset.duplicata)return salva(f=>gastarDuplicata(f,b.dataset.duplicata),'Duplicata atingida');
+    if(b.dataset.guia){const [id,alvo]=b.dataset.guia.split(':');return salva(f=>gastarGuia(f,id,alvo),'Sombra Guia: dado usado');}
+    if(b.dataset.kduelo){
+      const n='Kata '+b.dataset.kduelo;
+      return salva(f=>{
+        const e=duelo(f);if(!e||e.kata||!KATAS.some(k=>'Kata '+k[0]===n))return;
+        OBR.broadcast.sendMessage(EFX,{tok:tokId,k:'transf',el:'Neutro',n,mana:f.mana},{destination:'ALL'}).catch(()=>{});
+        return {efx:[...f.efx.map(x=>x===e?{...x,kata:1}:x),{id:novoId(),n,k:'transf',el:'Neutro',r:durDe(f,habDe('sento')),hab:'kata-duelo',contra:e.alvos}]};
+      },n+' no duelo');
+    }
     if(b.dataset.lamina&&podeEditar(item,f0,papel,eu)){
       if(dancaAtiva(f0)?.id===b.dataset.lamina)return pedir(DANCA,tokId,'',av?MODAL:'',b.dataset.lamina);
       return;
@@ -919,12 +943,14 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
         }
         if(e.k.startsWith('dv-')&&divDe(f0)[1]===e.n&&disponiveis(f0).some(h=>h.id==='pal-divina'))return usaHab('pal-divina');
 
+        const liga=disponiveis(f0).find(h=>h.tog&&h.n===e.n&&h.c==='Talento');
+        if(liga)return usaHab(liga.id);
         if(e.n==='Postura Defensiva'&&disponiveis(f0).some(h=>h.id==='postura'))return usaHab('postura');
         const h=disponiveis(f0).find(h=>!h.tog&&h.n===e.n);
         if(h && !['ketto','presa','flechas-runicas','dobras','grito','estrategista','kiai','gaia-espinho'].includes(h.id))return usaHab(h.id);
         return pedir(e.n,tokId,h?.id||'',av?MODAL:'');
       }
-      return OBR.broadcast.sendMessage(EFX, { tok: tokId, k: e.k, el: e.el, n: e.n || tipoDe(e.k).n, mana: f0.mana, criado: true }, { destination: 'ALL' });
+      return OBR.broadcast.sendMessage(EFX, { tok: tokId, k: e.k, el: e.el, n: e.n || nomeTipo(e), mana: f0.mana, criado: true }, { destination: 'ALL' });
     }
     if (b.dataset.eftira) { const id = b.dataset.eftira;
       /* Prancha Telúrica: o ✕ abre a Conjuração para arremessar a placa (cancelar a estilhaça) */

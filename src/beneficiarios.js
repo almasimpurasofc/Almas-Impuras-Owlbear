@@ -3,6 +3,7 @@
 import { dirigidos, inconsciente } from './automaticos.js';
 import { modsSeguros } from './criados.js';
 import { nomeAtualDe } from './escolhas.js';
+import { noAlvo, tecnica } from './tecnicas.js';
 import { META, fichaDe, podeEditar, aplica } from './comum.js';
 
 export function fontes(tokens){
@@ -18,6 +19,12 @@ export function fontes(tokens){
           if(!mapa.has(id))mapa.set(id,[]);
           mapa.get(id).push({id:t.id+':'+e.id,n:e.n,fonte:t.id+':criado:'+e.n,origem:t.id,r:e.r,criado:true,anim:'off',valores,...(e.aura?{aura:e.aura}:{})});
         }
+        continue;
+      }
+      if(tecnica(e.n)?.dir){   // Artimanhas e talentos que ficam no alvo (0.49.0)
+        const id=e.alvos[0];
+        if(!mapa.has(id))mapa.set(id,[]);
+        mapa.get(id).push({id:t.id+':'+e.id,n:e.n,fonte:t.id+':'+e.n+':'+(e.atr||''),origem:t.id,r:e.r,visual:{k:e.k,el:e.el},valores:noAlvo(e),...(e.sangra?{sangra:e.sangra}:{})});
         continue;
       }
       if(!Object.hasOwn(dirigidos,e.n)&&nomeAtualDe(e.n)!=='Segredo Viscoso')continue;

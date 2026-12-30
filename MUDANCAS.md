@@ -4,6 +4,16 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.49.0 · Livro de 30/12: Artimanhas, Samurai, talentos, ações de combate e duas magias · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-30 (falta o OK para publicar)
+
+- Pedido do dono, junto da Ficha 0.50.0. Regras em `src/tecnicas.js` (10 Artimanhas, 31 talentos, 4 ações de combate; não importa nada, porque o APP usa o mesmo arquivo) e desenhos em `src/vfx-tecnicas.js`, um por técnica. `d` é o lembrete mostrado ao usar: nada rola.
+- Efeito que fica no alvo (`dir`): Ataque Sangrento, Ataque Lacerante, Pontos de Pressão, Reações Lentas (`comTecnica`, `noAlvo`, `beneficiarios.js`). A perda de PV do sangramento é fixa e entra em `comecaTurno`; `estancado` para quando o alvo recupera PV.
+- Samurai: `passoKata`, RD mágica (`rdm`), PV temporários e Kata de graça do Kettō (`hab: 'kata-duelo'`, só anotada, porque vale contra um alvo). `bonusDuelo` saiu.
+- Magias Duplicatas de Sombra e Sombra Guia (`src/sombras.js`, `vfx-trevas.js`): botões Duplicata atingida e dado usado no painel.
+- Ficha do token mostra o Ataque Total (`ataqueTotal` em `modificadores.js`, lista `tot.at` do app).
+- Assassino: Aparar saiu, Estudar Alvo no 4º nível. Condição Sangramento com as duas origens.
+- Teste novo `teste/tecnicas.mjs`; mudados `classes`, `samurai`, `animacoes`, `usos`, `modificadores`, `custo` e `e2e.cjs`, que cobravam as regras antigas.
+
 ## 0.48.2 · Teclado não abre sozinho · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (publicada com o OK do dono)
 
 - Pedido do dono, junto da Ficha 0.49.0.1: no celular, abrir o editor de efeito ou acrescentar uma linha não chama mais o teclado (`temTeclado` em `src/painel.js`).

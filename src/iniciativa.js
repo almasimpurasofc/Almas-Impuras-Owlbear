@@ -100,7 +100,15 @@ export async function comecaTurno(tok) {
       if ((f.temporarios.some(e=>e.valores?.regen>0)||(f.efx||[]).some(e=>!e.dirigido&&e.n==='Cura Acelerada')) && f.pv<f.pvm) {
         f.pv = Math.min(f.pvm, (Number(f.pv) || 0) + 1); if (f.pv > 0) f.morte = null;
         f.hist = [{ t: Date.now(), u: '', txt: 'Cura Acelerada: +1 PV no início do turno', m: [] }, ...(f.hist || [])].slice(0, 15);
+        const seco = estancado(f, f.pv - 1, f.pv);
+        if (seco.length) { f.temporarios = f.temporarios.filter(e => !seco.includes(e)); f.dispensados = [...(f.dispensados || []), ...seco.map(e => e.id)].slice(-80); }
         avisos.push(['+1 PV', '#7fd8ff']);
+      }
+      // Ataque Sangrento e Ataque Lacerante (0.49.0): a perda é fixa, sem dado
+      const sangra = f.temporarios.reduce((s, e) => s + (Number(e.sangra) || 0), 0);
+      if (sangra > 0 && f.pvm > 0 && f.pv > 0) {
+        f.hist = [{ t: Date.now(), u: '', txt: `Sangrando: −${sangra} PV no início do turno`, m: [] }, ...(f.hist || [])].slice(0, 15);
+        f.pv = Math.max(0, f.pv - sangra); avisos.push([`−${sangra} PV · sangrando`, '#ff6a76']);
       }
       if (f.pv>0&&f.cond.some(c=>c.fimFuria))f.cond=f.cond.filter(c=>!c.fimFuria);
       if (temDuracao(f)) f = passaUma(f, x.name, fins,true);

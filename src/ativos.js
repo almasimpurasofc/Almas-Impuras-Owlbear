@@ -5,10 +5,11 @@ import { esc, num } from './comum.js';
 import { condDe, CONDICOES } from './condicoes.js';
 import { simbolo, icone, caminhoEf } from './simbolo.js';
 import { coresEfx, efeitoDe, tipoDe } from './efeitos.js';
-import { habDe, mods } from './habilidades.js';
+import { contextoDe, habDe, mods } from './habilidades.js';
 import { nomeAtualDe } from './escolhas.js';
 import { CAMPOS } from './modificadores.js';
 import { descricaoPostura } from './samurai.js';
+import { lembrete, tecnica } from './tecnicas.js';
 import { sinal } from './rolar.js';
 
 const CAM = /^(efeitos|magias|habilidades)\/[a-z0-9-]+$/, FIXAS = ['Kettō', 'Presa Jurada'];
@@ -27,8 +28,8 @@ export function ativos(f, { sec = true, pode = true, nomes = new Map() } = {}) {
   if (f.surto) l.push({ k: 's', n: 'Surto Elemental', cam: 'habilidades/surto-elemental', el: (f.surto.el || [])[0], cor: coresEfx((f.surto.el || [])[0], mana)[0], r: num(f.surto.r), sub: rod(num(f.surto.r)), d: '+2 em Jogadas de Ataque Mágico e +1 na CD das magias.' });
   if (num(f.asasR) > 0) l.push({ k: 'a', n: 'Asas Demoníacas', cam: 'habilidades/asas-demoniacas', cor: '#f0544a', r: num(f.asasR), sub: rod(num(f.asasR)), d: '9 m de voo. O uso não volta ao desativar.' });
   for (const e of f.efx || []) { const h = e.hab && habDe(e.hab), alvo = (Array.isArray(e.alvos) ? e.alvos : []).map(i => nomes.get(i)).filter(Boolean).join(', ');
-    l.push({ k: 'x:' + e.id, id: e.id, n: e.n, cam: camEfx(e, mana), el: e.el, cor: coresEfx(e.el, mana)[0], r: num(e.r), fixo: FIXAS.includes(e.n), sub: [rod(num(e.r)), alvo && '→ ' + alvo].filter(Boolean).join(' · '), d: valores(e) || (e.hab === 'kamae' && descricaoPostura(e.n, mods(f).sab, null)) || h?.d || efeitoDe(e.n)?.d || (e.k ? tipoDe(e.k).n : '') }); }
-  if (pode) for (const e of f.temporarios || []) if (!(f.efx || []).some(x => x.n === e.n)) l.push({ k: 't:' + e.id, id: e.id, n: e.n, cam: camEfx(e, mana), el: e.elemento, cor: coresEfx(e.elemento, mana)[0], r: num(e.r), sub: e.terminando ? 'até o fim do turno' : rod(num(e.r)) || (e.descanso ? 'até o Descanso' : 'até tirar'), d: valores(e) });
+    l.push({ k: 'x:' + e.id, id: e.id, n: e.n, cam: camEfx(e, mana), el: e.el, cor: coresEfx(e.el, mana)[0], r: num(e.r), fixo: FIXAS.includes(e.n), sub: [rod(num(e.r)), alvo && '→ ' + alvo].filter(Boolean).join(' · '), d: valores(e) || (!e.criado && tecnica(e.n) && lembrete(e.n, contextoDe(f)).split(' · ').slice(1).join(' · ')) || (e.hab === 'kamae' && descricaoPostura(e.n, mods(f).sab, null)) || h?.d || efeitoDe(e.n)?.d || (e.k ? tipoDe(e.k).n : '') }); }
+  if (pode) for (const e of f.temporarios || []) if (!(f.efx || []).some(x => x.n === e.n)) l.push({ k: 't:' + e.id, id: e.id, n: e.n, cam: camEfx(e, mana), el: e.elemento, cor: coresEfx(e.elemento, mana)[0], r: num(e.r), sub: e.terminando ? 'até o fim do turno' : rod(num(e.r)) || (e.descanso ? 'até o Descanso' : 'até tirar'), d: [valores(e), e.sangra && `−${e.sangra} PV no início de cada turno`, e.n === 'Reações Lentas' && 'Sem Reações'].filter(Boolean).join(' · ') });
   return l;
 }
 

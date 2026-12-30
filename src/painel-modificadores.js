@@ -1,5 +1,5 @@
 import { encerrar, emFuria } from './automaticos.js';
-import { ELEMENTOS_MOD, ANIMACOES, ATRIBUTOS, CAMPOS, totais, pericias, incluir, efeitos } from './modificadores.js';
+import { ataqueTotal, ELEMENTOS_MOD, ANIMACOES, ATRIBUTOS, CAMPOS, totais, pericias, incluir, efeitos } from './modificadores.js';
 import { sinal } from './rolar.js';
 import { nomeAtualDe, temSegredo } from './escolhas.js';
 import { novoId } from './comum.js';
@@ -47,7 +47,7 @@ export function painelMod(f,esc,efeitosHtml=''){
     ${f.app?.orig==='Campeão'?'<button class="btn o" data-poder="Olhar do Campeão">Olhar do Campeão · escolher adversário</button>':''}
     ${temSegredo(f,'Segredo Viscoso')?'<button class="btn o" data-poder="Segredo Viscoso">Segredo Viscoso · escolher aliados</button>':''}
     ${efeitos(f).length?'<h4>Valendo agora</h4>':''}${efeitos(f).map(linha).join('')}
-    ${t.v.rd>0?`<label>Dano físico antes da RD<input data-fisico type="text" autocomplete="off" data-num min="1" step="1" value="1"></label><button class="btn o" data-aplicar-rd>Aplicar dano físico com RD ${+t.v.rd}</button>`:''}
+    ${t.v.rd>0||t.v.rdm>0?`<label>Dano antes da RD<input data-fisico type="text" autocomplete="off" data-num min="1" step="1" value="1"></label>${t.v.rd>0?`<button class="btn o" data-aplicar-rd="rd">Aplicar dano físico com RD ${+t.v.rd}</button>`:''}${t.v.rdm>0?`<button class="btn o" data-aplicar-rd="rdm">Aplicar dano mágico com RD ${+t.v.rdm}</button>`:''}`:''}
     ${(t.v.arma||t.v.igneo)&&t.armas.length?`<label>Arma tocada<select data-arma-mod>${t.armas.map((w,i)=>`<option value="${i}" ${i===+(f.armaMod||0)?'selected':''}>${esc(w.n)}</option>`).join('')}</select></label>`:''}
     <h4>Modificador rápido</h4>
     ${valorCampo("md")}
@@ -70,6 +70,7 @@ export function painelMod(f,esc,efeitosHtml=''){
     <p>Fort ${sinal(t.sv.fo)} · Ref ${sinal(t.sv.re)} · Von ${sinal(t.sv.vo)}</p>
     <p>Corpo a corpo ${sinal(t.ataque.bc)} · Distância ${sinal(t.ataque.bd)} · Mágico ${sinal(t.ataque.bg)} · CD ${t.cd} + categoria</p>
     ${t.armas.map(w=>`<p>${esc(w.n)} · ataque ${sinal(w.a)} · ${esc(w.d)} ${w.extra?sinal(w.extra):''} ${w.igneo?sinal(w.igneo)+' ígneo':''}</p>`).join('')}
+    ${ataqueTotal(f,t).length>1?`<p><b>Ataque Total</b> · ${ataqueTotal(f,t).map(x=>`${esc(x.n)} ${sinal(x.a)}`).join(' · ')}</p>`:''}
     ${t.mov!=null?`<p>Deslocamento ${t.mov} m</p>`:''}
     ${emFuria(f)?'<p>Fúria impede concentração e perícias de DES, INT e CAR, exceto Intimidação.</p>':''}
     <div class="md-grade">${pericias(f,t.md).map(([n,v])=>`<span>${n} ${sinal(v)}</span>`).join('')}</div>

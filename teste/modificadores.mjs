@@ -91,7 +91,8 @@ assert.equal(totais(sur).ataque.bg,totais(f).ataque.bg+2);
 assert.equal(totais(sur).cd,totais(f).cd+1);
 const sam=structuredClone(f);
 aplica(sam,{efx:[{hab:'sento',n:'Kata Tartaruga',id:'a'}]},'Kata');
-assert.equal(sam.ca,15);
+assert.equal(sam.ca,14);   // Tartaruga agora é RD
+assert.equal(totais(sam).v.rd,1);
 aplica(sam,{efx:[{hab:'postura',n:'Postura Defensiva',id:'b'}],baseManual:{desl:9}},'Postura');
 assert.equal(sam.ca,14);
 assert.equal(totais(sam).mov,4.5);

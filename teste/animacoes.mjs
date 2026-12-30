@@ -19,7 +19,7 @@ globalThis.performance={now:()=>hora};
 globalThis.setTimeout=(f,m)=>{hora+=m;f();};
 const t={id:'a',position:{x:150,y:350},visible:true,metadata:{}};
 const mapa=new Map([['b',{...t,id:'b',position:{x:650,y:350}}]]);
-assert.equal(BIBLIOTECA.filter(e=>e.c==='Magia').length,61);
+assert.equal(BIBLIOTECA.filter(e=>e.c==='Magia').length,63);
 assert.equal(new Set(BIBLIOTECA.map(e=>e.n)).size,BIBLIOTECA.length);
 for(const e of BIBLIOTECA){
   quadros=0;
@@ -42,6 +42,7 @@ for(const e of BIBLIOTECA){
     if(propria&&e.n!=='Lufada de Vento'&&e.c==='Magia'){
       if(e.n==='Lanças de Terra')assert.ok(itens.length<=3);
       else if(e.n==='Fado')assert.equal(itens.length,3);
+      else if(e.n==='Sombra Guia')assert.ok(itens.length<=2);
       else assert.equal(itens.length,1);
       const [fx]=itens;
       assert.equal(fx.blendMode,e.el==='Ar'?'PLUS':'SRC_OVER');
@@ -98,7 +99,8 @@ for(const nome of ['Palma de Thenebris','Redirecionar Ataque','Taqat Thenebris']
   if(partes[nome])assert.deepEqual(partes[nome],um);
 }
 const escuras=BIBLIOTECA.filter(e=>e.el==='Trevas'&&e.c==='Magia');
-assert.equal(escuras.length,23);
+assert.equal(escuras.length,25);
+assert.equal(limite('Sombra Guia'),3);
 for(const e of escuras.filter(e=>e.cont)){
   const pontos=[{x:50,y:150},{x:150,y:550}];
   const ev={...e,id:'ex',alvos:e.n==='Portal'?[]:['b'],pontos};

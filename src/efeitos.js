@@ -4,6 +4,7 @@
    - contínuo: fica na ficha (f.efx = [{id, n, k, el, r rodadas, d duração do livro}]) até tirar ou acabar as rodadas.
    As magias de área (cones, explosões, emanações) ficam com a ferramenta Áreas de magia. */
 import { FOCOS, DOBRAS } from './escolhas.js';
+import { TECNICAS } from './tecnicas.js';
 import { ID, nomeAtual } from './comum.js';
 import { AURA_EL, hexRGB } from './aura.js';
 import { TIPOS_DV } from './divina.js';
@@ -28,6 +29,8 @@ export const shaderDe = id => tipoDe(id).sk || 'efx';
 
 /* [nome do livro, tipo, elemento ('' = cor da mana do personagem; 'Neutro' = dourado), contínuo?, onde] */
 const L = (n, k, el, cont, c) => ({ n, k, el, cont: !!cont, c });
+/* talentos de liga e desliga: a animação fica enquanto o talento está ligado */
+const CONTINUAS = ['Ataque Poderoso', 'Arma Consagrada', 'Lâmina Arcana'];
 export const BIBLIOTECA = [
   /* Livro atualizado, capítulo 7. O turno de 6 s dá 10 rodadas por minuto. */
   { ...L('Absorção Sanguínea', 'cura', 'Água', 0, 'Magia'), pm:7, r:0, d:'Instantânea' },
@@ -49,6 +52,7 @@ export const BIBLIOTECA = [
   { ...L('Dança das Lâminas', 'arma', 'Terra', 1, 'Magia'), pm:7, r:10, d:'Concentração, até 1 minuto' },
   { ...L('Deteriorar Ferimento', 'fraco', 'Água', 1, 'Magia'), pm:7, r:1, d:'1 rodada' },
   { ...L('Espírito da Sorte', 'forca', 'Luz', 1, 'Magia'), pm:6, r:10, d:'Concentração, 1 minuto' },
+  { ...L('Duplicatas de Sombra', 'invoca', 'Trevas', 1, 'Magia'), pm:6, r:10, d:'1 minuto' },
   /* Envolver Elemento: só na Tabela 7–1 do livro de 18/12 (Vários Elementos), ainda sem verbete; visual de arma envolvida na mana */
   { ...L('Envolver Elemento I', 'arma', '', 1, 'Magia'), pm:5, r:600, d:'1 hora' },
   { ...L('Envolver Elemento II', 'arma', '', 1, 'Magia'), pm:8, r:600, d:'1 hora' },
@@ -85,6 +89,7 @@ export const BIBLIOTECA = [
   { ...L('Prancha Telúrica', 'invoca', 'Terra', 1, 'Magia'), pm:12, r:600, d:'1 hora' },
   { ...L('Retorno', 'impacto', 'Ar', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },
   { ...L('Sede Carmesim', 'cura', 'Água', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },
+  { ...L('Sombra Guia', 'forca', 'Trevas', 1, 'Magia'), pm:6, r:5, d:'Especial (5 rodadas)' },
   { ...L('Taqat Thenebris I', 'impacto', 'Trevas', 0, 'Magia'), pm:5, r:0, d:'Instantânea' },
   { ...L('Taqat Thenebris II', 'impacto', 'Trevas', 0, 'Magia'), pm:8, r:0, d:'Instantânea' },
   { ...L('Thenebris Hudur', 'impacto', 'Trevas', 0, 'Magia'), pm:7, r:0, d:'Instantânea' },
@@ -109,9 +114,8 @@ export const BIBLIOTECA = [
   L('Surto Elemental','forca','',1,'Elementar'),
   L('Mente Paciente','forca','Luz',0,'Monge'),
   L('Resiliência','escudo','Terra',0,'Escudeiro'),
-  L('Foco Expandido','arma','',0,'Talento'),
   /* habilidades de classe (cap. 3) */
-  L('Ataque Furtivo', 'impacto', 'Neutro', 0, 'Assassino'), L('Aparar', 'escudo', 'Neutro', 0, 'Assassino'), L('Estudar Alvo', 'fraco', 'Neutro', 1, 'Assassino'),
+  L('Ataque Furtivo', 'impacto', 'Neutro', 0, 'Assassino'), L('Estudar Alvo', 'fraco', 'Neutro', 1, 'Assassino'),
   L('Fúria Incontrolável', 'transf', 'Fúria', 1, 'Berserker'), L('Foco de Caça', 'fraco', 'Neutro', 0, 'Caçador'),
   L('Ataque com Escudo', 'impacto', 'Neutro', 0, 'Escudeiro'), L('Postura Defensiva', 'escudo', 'Neutro', 1, 'Escudeiro'),
   {...L('Grito de Guerra', 'forca', 'Neutro', 1, 'Guerreiro'),r:1}, L('Guarda Fechada', 'escudo', 'Neutro', 1, 'Guerreiro'), L('Impulso Decisivo', 'forca', 'Neutro', 0, 'Guerreiro'),
@@ -121,10 +125,8 @@ export const BIBLIOTECA = [
   L('Cura Acelerada', 'dv-aqua', 'Água', 1, 'Paladino'), L('Arma Flamejante', 'dv-ignis', 'Fogo', 1, 'Paladino'),
   L('Escudo Rochoso', 'dv-tharion', 'Terra', 1, 'Paladino'), L('Inferioridade', 'dv-thenebris', 'Trevas', 1, 'Paladino'),
   L('Precisão Elétrica', 'dv-tonitrus', 'Eletricidade', 1, 'Paladino'), L('Passos do Vento', 'dv-tyfa', 'Ar', 1, 'Paladino'), L('Kettō','impacto','Neutro',1,'Samurai'), L('Kiai', 'impacto', 'Neutro', 0, 'Samurai'), L('Sentō no Kata', 'transf', 'Neutro', 1, 'Samurai'),
-  /* talentos (cap. 6) */
-  L('Arma Consagrada', 'arma', 'Luz', 1, 'Talento'), L('Canalização Divina', 'cura', 'Luz', 0, 'Talento'), L('Égide', 'escudo', 'Neutro', 0, 'Talento'),
-  L('Impacto Elemental', 'impacto', '', 0, 'Talento'), L('Lâmina Arcana', 'arma', '', 1, 'Talento'), L('Ataque Poderoso', 'forca', 'Neutro', 0, 'Talento'),
-  L('Investida Aprimorada', 'impacto', 'Neutro', 0, 'Talento'), L('Golpe Pesado', 'impacto', 'Neutro', 0, 'Talento')
+  /* Artimanhas, talentos e ações de combate (tecnicas.js) */
+  ...Object.entries(TECNICAS).map(([n, t]) => ({ ...L(n, t.k, t.el, t.dur || CONTINUAS.includes(n), t.c), ...(t.dur ? { r: 1 } : {}) }))
 ];
 export const efeitoDe = n => { n = nomeAtual(n); return BIBLIOTECA.find(e => e.n === n) || null; };
 

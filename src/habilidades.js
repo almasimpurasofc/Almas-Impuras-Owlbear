@@ -9,6 +9,7 @@
 import { gaiaDaFicha, temSegredo, vezesPerfume } from './escolhas.js';
 import { novoId, num } from './comum.js';
 import { efeitoDe } from './efeitos.js';
+import { tecnica, contexto } from './tecnicas.js';
 
 const nrm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const pos = x => Math.max(0, x);
@@ -19,7 +20,7 @@ export const DIVINDADES = [
   ['Tharion', 'Escudo Rochoso', 'Terra', 'dv-tharion'], ['Thenebris', 'Inferioridade', 'Trevas', 'dv-thenebris'],
   ['Tonitrus', 'Precisão Elétrica', 'Eletricidade', 'dv-tonitrus'], ['Tyfã', 'Passos do Vento', 'Ar', 'dv-tyfa']
 ];
-export const KATAS = [['Tartaruga', '+1 na CA'], ['Falcão', '+1 nas jogadas de ataque'], ['Tigre', '+2 no dano com armas']];
+export const KATAS = [['Tartaruga', p => `RD ${p}/Físico e RD ${p}/Mágico`], ['Falcão', p => `+${p} nas jogadas de ataque`], ['Tigre', p => `+${2 * p} no dano com armas`]];
 const MANA_DV = { 'Água': 0, 'Fogo': 1, 'Terra': 2, 'Trevas': 3, 'Eletricidade': 4, 'Ar': 5 };
 /* deuses marcados na ficha do app (S.dv.d; podem ser escritos à mão, sem habilidade conhecida) */
 export const deusesApp = f => ((f.app && f.app.dv && f.app.dv.d) || []);
@@ -55,16 +56,16 @@ export const HABS = [
   H({ id: 'pal-magia', n: 'Magia Divina', b: 'Magia div.', c: 'Paladino', min: 2, max: () => 1, k: 'impacto', el: 'dv', cor: '#ffe9a8', d: 'Magia da divindade sem PM (Comum; Incomum no 4º, Sagrada no 7º, Lendária no 10º), 1 vez por Descanso.' }),
   H({ id: 'pal-arma', n: 'Arma Abençoada', cu: 'Arma aben.', c: 'Paladino', tog: 1, k: 'arma', el: 'dv', d: 'Empunhar a arma da divindade (+1 no 3º nível, +2 no 5º, +3 no 7º, +4 no 9º).' }),
   H({ id: 'kiai', n: 'Kiai', b: 'Kiai', c: 'Samurai', max: (nv, md) => pos(md.sab), rec: 'curto', k: 'impacto', cor: '#ff8a5a', d: 'Errou o ataque: Ação Bônus, +1d4 na jogada. Mod. de Sabedoria vezes por Descanso.' }),
-  H({ id:'ketto', n:'Kettō', b:'Kettō', c:'Samurai', min:3, max:()=>1, rec:'curto', k:'impacto', cor:'#ed7272', d:'Ação Livre. Desafie uma criatura que possa ver ou ouvir. O duelo termina ao perder a consciência, morrer, encerrar o combate ou se um aliado seu causar dano ao desafiado.' }),
+  H({ id:'ketto', n:'Kettō', b:'Kettō', c:'Samurai', min:3, max:n=>1+(n>=6)+(n>=9), rec:'curto', k:'impacto', cor:'#ed7272', d:'Ação Livre. Desafie uma criatura que possa ver: PV temporários iguais ao nível de Samurai + Sabedoria, +1 nas salvaguardas contra magias, habilidades e manobras dela e −2 na CA contra os demais. Pode ativar um Kata de graça, só contra ela. Termina se um dos dois ficar inconsciente ou morrer, ou no fim do combate.' }),
   H({ id:'kamae', n:'Kamae no Waza', b:'Kamae', c:'Samurai', min:4, max:(nv,md)=>Math.max(1,md.sab), rec:'curto', k:'transf', cor:'#88d9e6', dur:()=>10, d:'Ação Bônus. Trocar de postura mantém o tempo e não gasta uso. Termina ao cair, ficar incapacitado ou contido.' }),
-  H({ id: 'sento', n: 'Sentō no Kata', b: 'Kata', c: 'Samurai', min: 2, max: () => 2, rec: 'curto', k: 'transf', cor: '#e0607a', dur: (nv, md) => Math.max(1, 3 + md.sab), d: 'Kata da Tartaruga (+1 CA), do Falcão (+1 ataque) ou do Tigre (+2 dano), 3 + mod. de Sabedoria rodadas, 2 vezes por Descanso.' }),
+  H({ id: 'sento', n: 'Sentō no Kata', b: 'Kata', c: 'Samurai', min: 2, max: () => 2, rec: 'curto', k: 'transf', cor: '#e0607a', dur: (nv, md) => Math.max(1, 3 + md.sab), d: 'Kata da Tartaruga (RD 1/Físico e 1/Mágico), do Falcão (+1 no ataque) ou do Tigre (+2 no dano com armas); a RD e o ataque sobem 1, e o dano 2, no 6º e no 10º nível. 3 + mod. de Sabedoria rodadas, 2 vezes por Descanso.' }),
   H({ id: 'furia', n: 'Fúria Incontrolável', b: 'Fúria', c: 'Berserker', max: () => 2, rec: 'curto', k: 'transf', el: 'Fúria', cor: '#e0323f', dur: (nv, md, f) => Math.max(1, 3 + Math.min(md.con, f.app?.conBase ?? md.con)), d: 'Ação Bônus: +4 FOR e CON, +1 Von., −2 CA; 3 + mod. de Constituição rodadas. 2 vezes, volta no Descanso.' }),
   H({ id: 'estrategista', n: 'Estrategista', b: 'Estrategista', c: 'Guerreiro', min: 2, max: () => 1, k: 'tele', cor: '#7ab8e8', d: 'Ao rolar iniciativa, você e aliados a 9 m movem até 3 m. 1 vez por Descanso.' }),
   H({ id: 'grito', n: 'Grito de Guerra', b: 'Grito', c: 'Guerreiro', min: 7, max: () => 2, k: 'forca', cor: '#f0b04a', d: 'Ação Bônus: aliados a 9 m +1 no ataque até o seu próximo turno. 2 vezes por Descanso.' }),
   H({ id: 'impulso', n: 'Impulso Decisivo', b: 'Impulso', c: 'Guerreiro', min: 10, max: () => 1, rec: 'combate', k: 'forca', cor: '#f07a4a', d: 'Uma Ação Padrão a mais neste turno, 1 vez por combate.' }),
   /* talentos */
   H({ id: 't-foco-exp', n: 'Foco Expandido', b: 'Foco exp.', c: 'Talento', max: () => 1, k: 'arma', el: '', cor: '#a98cff', d: 'Guarda uma magia no Foco Elemental e solta com Ação Bônus, 1 vez por Descanso.' }),
-  H({ id: 't-ataque-pod', n: 'Ataque Poderoso', cu: 'At. poderoso', c: 'Talento', tog: 1, k: 'forca', d: '−1 no ataque, +1 no dano (dobra com duas mãos).' }),
+  H({ id: 't-ataque-pod', n: 'Ataque Poderoso', cu: 'At. poderoso', c: 'Talento', tog: 1, k: 'forca', dur: () => 1, d: '−1 no ataque e +1 no dano (o dobro com duas mãos, metade na mão inábil); sobe 1 nos níveis 4, 7 e 10. Até o início do seu próximo turno.' }),
   H({ id: 't-arma-cons', n: 'Arma Consagrada', cu: 'Consagrada', c: 'Talento', tog: 1, k: 'arma', el: 'Luz', d: 'Empunhando a Arma Abençoada: +1 em todas as salvaguardas.' })
 ];
 export const habDe = id => HABS.find(h => h.id === id) || null;
@@ -113,8 +114,12 @@ export const maxDe = (f, h) => Math.max(0, Math.round(h.max(nivelDe(f, h), modsB
 export const durAuto = (f, h) => Math.max(0, Math.round(h.dur(nivelDe(f, h), h.id==='furia'?modsBase(f):mods(f), f) || 0));
 export const durManual = (f, h) => Math.max(0, Math.round(num(h.id === 'surto' ? f.surtoR : f.habDur?.[h.id])));
 export const durDe = (f, h) => h.id==='asas-demoniacas'?10:durManual(f, h) || durAuto(f, h);
+/* níveis e Inteligência para as contas das técnicas (tecnicas.js) */
+export const contextoDe = f => contexto(f, mods(f).int);
 export function rodadasEfeito(f, e) {
   if (num(f.efxR) > 0) return num(f.efxR);
+  const t = tecnica(e.n);
+  if (t?.dur && !HABS.some(h => h.n === e.n)) return Math.max(1, t.dur(contextoDe(f)));
   const h = /^dv-/.test(e.k) ? habDe('pal-divina') : HABS.find(h => h.n === e.n);
   return h && (f.app || durManual(f, h)) ? durDe(f, h) : 0;
 }

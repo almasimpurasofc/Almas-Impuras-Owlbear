@@ -5,7 +5,7 @@ import { automaticos, condicoesAuto, emFuria } from './automaticos.js';
 export const ATRIBUTOS = {for:'Força',des:'Destreza',con:'Constituição',int:'Inteligência',sab:'Sabedoria',car:'Carisma'};
 export const CAMPOS = {...ATRIBUTOS, ca:'CA',pvm:'PV máximos',pmm:'PM máximos',pvt:'PV temporários',
   fo:'Fortitude',re:'Reflexo',vo:'Vontade',ini:'Iniciativa',bc:'Ataque corpo a corpo',bd:'Ataque à distância',bg:'Ataque mágico',cd:'CD de magia',
-  ataque:'Ataques',dano:'Dano com armas',mov:'Movimento (m)',rd:'RD físico',arma:'Ataque com arma tocada',igneo:'Dano ígneo da arma',
+  ataque:'Ataques',dano:'Dano com armas',mov:'Movimento (m)',rd:'RD físico',rdm:'RD mágico',arma:'Ataque com arma tocada',igneo:'Dano ígneo da arma',
   movPct:'Movimento (%)',voo:'Voo (m)',regen:'Cura por turno'};
 const numero = v => v != null && String(v).trim() && Number.isFinite(+v) ? Math.trunc(+v) : null;
 export const mod = v => Math.floor((v-10)/2);
@@ -120,6 +120,15 @@ export function totais(f){
     ajuste:{ca,pvm:delta.con*nivelTotal(f)+(v.pvm||0),pmm:v.pmm||0,pvt:v.pvt||0}};
 }
 
+// Ataque Total (0.49.0): a lista vem pronta do app (tot.at); aqui entra só o que mudou no token.
+export function ataqueTotal(f,t=totais(f)){
+  const {at,arm}=f.app?.tot||{};
+  if(!Array.isArray(at)||!Array.isArray(arm))return [];
+  return at.slice(0,24).filter(x=>x&&Number.isFinite(x.a)).map(x=>{
+    const w=t.armas[x.i],base=arm[x.i]?.a;
+    return {n:String(x.n||'Arma').slice(0,60),a:x.a+(w&&Number.isFinite(base)?w.a-base:t.v.ataque||0),d:String(x.d||'').slice(0,40),extra:t.v.dano||0,nota:String(x.nota||'').slice(0,120)};
+  });
+}
 // Os componentes que consomem a ficha diretamente (barras, custos e outros jogadores)
 // recebem totais prontos. Só a diferença efetivamente aplicada vai para ajustes.
 export function atualizar(f,r,daConta=false){

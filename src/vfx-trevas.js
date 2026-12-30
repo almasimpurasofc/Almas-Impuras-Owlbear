@@ -1,6 +1,7 @@
 // Trevas 30–50. Silhueta de obsidiana, aresta violeta e incrustações de ouro.
 // Cada janela percorre a sua própria geometria, sem escrever quadros na cena.
 import {biblioteca} from './vfx.js';
+import {DUPLICATAS,GUIA,quantas} from './sombras.js';
 
 const sombra=biblioteca+`
 float2 gira(float2 p,float a){
@@ -129,6 +130,35 @@ const mantidos={
     tinta=.94*(1.-smoothstep(-.05,.04,d));
     luzV=1.48*brilho(d,.033)+.72*brilho(d+.08,.022)+tinta*.29*(1.+sin(3.*ang+19.*d-4.*h));
     ouro=glifos(q,.74*f,(1.-2.*par)*h*.55,12.)+brilho(d,.023)*(.6+.54*cos(3.*h));
+  `,
+  // Duas silhuetas do próprio token, só para fora dele. par = quantas restam.
+  [DUPLICATAS]:`
+    for(int i=0;i<2;i++){
+      float s=i==0?1.:-1.;
+      float vivo=step(float(i)+.5,par);
+      float2 q=p-float2(s*f*(.31+.035*sin(2.1*h+2.*float(i))),.03*sin(1.7*h+s));
+      float d=length(q)-.465,ang=atan(q.y,q.x+.00001);
+      float fora=smoothstep(.465,.5,r)*vivo;
+      float2 g=q-float2(s*.24,0.);
+      float vulto=min(length(g+float2(0.,.12))-.085,length((g-float2(0.,.17))*float2(1.,.8))-.15);
+      tinta+=fora*.8*(1.-smoothstep(-.02,.015,d));
+      luzV+=fora*(1.25*brilho(d,.02)+.34*brilho(d+.09+.026*sin(7.*ang+3.*h),.016)+.55*brilho(vulto,.016)*step(d,0.));
+      ouro+=fora*brilho(d+.043,.01)*smoothstep(.25,.95,sin(3.*ang-2.*h*s));
+    }
+  `,
+  // Poça de sombra sob a criatura e o d4 dela, em ouro, por cima.
+  [GUIA]:`
+    float2 q=float2(p.x,(p.y-.4)*2.2);
+    float fora=smoothstep(.465,.5,r);
+    float poca=length(q)-(.62+.045*sin(5.*atan(q.y,q.x+.00001)+2.*h))*f;
+    float fita=r-.56-.045*sin(3.*a-3.*h);
+    tinta=.84*(1.-smoothstep(-.05,.03,poca))*fora+.4*fio(fita,.07)*smoothstep(-.35,.5,p.y);
+    luzV=(brilho(poca,.03)+.75*brilho(fita,.018)*smoothstep(-.35,.5,p.y))*fora;
+    float2 g=p-float2(0.,-.7-.022*sin(2.4*h));
+    float tri=max(g.y,abs(g.x)*.866-g.y*.5)-.105*f;
+    tinta+=.92*(1.-smoothstep(-.008,.012,tri));
+    ouro=1.3*brilho(tri,.011)+step(tri,0.)*(brilho(haste(g,float2(0.,-.2),float2(0.,.03)),.008)+brilho(haste(float2(abs(g.x),g.y),float2(0.,.03),float2(.17,.1)),.008));
+    luzV+=.4*brilho(length(g)-.17,.03)*(.6+.4*sin(3.*h));
   `
 };
 for(const grau of ['I','II']){
@@ -321,6 +351,18 @@ trevas['Portal do Destino']=[1380,quadro(`
   ouro=glifos(q,.69*sino(t),0.,12.)+brilho(abs(q.x)-.61*abs(q.y),.02)*fio(q.y,.4)*sino(t);
 `)];
 
+// A sombra do conjurador corre pelo chão até cada criatura.
+const rastroGuia=quadro(`
+  float x=dot(p,eixo)+par*.5,y=dot(p,float2(-eixo.y,eixo.x));
+  float u=x/par;
+  if(u<0.||u>1.)return half4(0.);
+  y+=.13*sin(4.2*x-7.*t)*sino(u);
+  float corre=rastro(u,1.12*fase(t,.02,.66),.62)*(1.-fase(t,.66,.94));
+  float larg=.2-.09*u;
+  tinta=.9*corre*fio(y,larg);
+  luzV=corre*brilho(abs(y)-larg*.72,.028);
+  ouro=.8*corre*brilho(y,.012)*smoothstep(.3,.9,sin(9.*x-16.*t));
+`);
 function geometria(e,{de,destinos,cel,area,pontos},d){
   const n=e.n,p=destinos[0];
   if(!p)return [];
@@ -331,6 +373,8 @@ function geometria(e,{de,destinos,cel,area,pontos},d){
     const dx=b.x-a.x,dy=b.y-a.y,r=Math.hypot(dx,dy);
     return r?{x:dx/r,y:dy/r}:{x:1,y:0};
   }
+  if(n===GUIA)return destinos.map(p=>janela(p,4*(p.r||d/2)));
+  if(n===DUPLICATAS)return [janela(p,4*(p.r||d/2),2,quantas(e))];
   if(n.startsWith('Taqat ')){
     if(!cel.length)return [];
     const a=area.ang*Math.PI/180;
@@ -369,12 +413,20 @@ const hudur=t=>({x:.94-.69*sai(t,.13,.54)+.76*sai(t,.71,.91),y:sino(t,.06,.67),z
 export function janelasTrevas(e,dados,d){
   const [ms,shader]=trevas[e.n];
   const curva=e.n.startsWith('Palma ')?palma:e.n.startsWith('Redirecionar ')?desvio:e.n==='Thenebris Hudur'?hudur:null;
-  return geometria(e,dados,d).map(j=>{
+  const rastros=[];
+  if(e.n===GUIA&&!e.encerrarTrevas)for(const p of dados.destinos){
+    const dx=p.x-dados.de.x,dy=p.y-dados.de.y,dist=Math.hypot(dx,dy)/d;
+    if(dist<1||dist>24)continue;
+    const lado=(dist+1)*d;
+    rastros.push({lado,position:{x:dados.de.x+dx/2-lado/2,y:dados.de.y+dy/2-lado/2},shader:rastroGuia,ms:900,
+      uni:{escala:dist+1,par:dist,eixo:{x:dx/dist/d,y:dy/dist/d},lado,fim:0},reserva:false});
+  }
+  return rastros.concat(geometria(e,dados,d).map(j=>{
     const uni={...j.uni,lado:j.lado,fim:Number(!!e.encerrarTrevas)};
     if(curva)uni.batidas=curva(0);
     const mover=curva?(x,t)=>{x.uniforms.find(u=>u.name==='batidas').value=curva(t);}:undefined;
     return {...j,shader,ms:e.encerrarTrevas?650:ms,uni,mover,reserva:!!curva};
-  });
+  }));
 }
 export function persistirTrevas(out,id,e,dados,d){
   if(!Object.hasOwn(continuosTrevas,e.n))return;

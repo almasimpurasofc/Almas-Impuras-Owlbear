@@ -19,7 +19,7 @@ Gerado de `src/` por `npm run docs`: não edite à mão. Os nomes e regras são 
 | ![](../public/cond/inconsciente.svg) | inconsciente | Inconsciente | #3a4f8a | Citada no livro sem regra própria: siga o que diz o efeito que a causou. |
 | ![](../public/cond/morrendo.svg) | morrendo | Morrendo | #a3182b | Recebida quando os Pontos de Vida chegam a 0. |
 | ![](../public/cond/surdo.svg) | surdo | Surdo | #5a6a7a | Citada no livro sem regra própria: siga o que diz o efeito que a causou. |
-| ![](../public/cond/sangramento.svg) | sangramento | Sangramento | #8a1020 | Ataque Furtivo (talento): perde, no início de cada turno, Pontos de Vida iguais ao valor (d6 sacrificados), por metade do nível + 1 rodadas, a menos que recupere todos os PV. |
+| ![](../public/cond/sangramento.svg) | sangramento | Sangramento | #8a1020 | Perde, no início de cada turno, Pontos de Vida iguais ao valor. Ataque Lacerante (talento): valor = d6 sacrificados, por metade do nível + 1 rodadas, até recuperar todos os PV. Ataque Sangrento (Artimanha): valor = dados do Ataque Furtivo, por mod. de Inteligência rodadas, até recuperar PV. |
 
 ## Vínculos de cenas antigas (2)
 Ícones em `public/acao/<id>.svg`.
@@ -78,7 +78,7 @@ Shader `EFX_SKSL` em `src/efeitos.js` (uniforme `k`).
 | 7 | impacto | Impacto / ataque mágico | Onda de choque e faíscas. |
 | 8 | arma | Arma encantada | Arco de energia girando em volta. |
 
-## Efeitos de magias, habilidades e talentos (123)
+## Efeitos de magias, habilidades e talentos (160)
 Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada; senão toca uma vez para toda a mesa.
 
 | Nome | Origem | Tipo | Elemento | Contínuo |
@@ -102,6 +102,7 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Dança das Lâminas | Magia | Arma encantada | Terra | sim |
 | Deteriorar Ferimento | Magia | Enfraquecimento | Água | sim |
 | Espírito da Sorte | Magia | Fortalecimento | Luz | sim |
+| Duplicatas de Sombra | Magia | Invocação | Trevas | sim |
 | Envolver Elemento I | Magia | Arma encantada | mana do personagem | sim |
 | Envolver Elemento II | Magia | Arma encantada | mana do personagem | sim |
 | Equinócio | Magia | Invocação | Luz | sim |
@@ -137,6 +138,7 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Prancha Telúrica | Magia | Invocação | Terra | sim |
 | Retorno | Magia | Impacto / ataque mágico | Ar |  |
 | Sede Carmesim | Magia | Cura | Água |  |
+| Sombra Guia | Magia | Fortalecimento | Trevas | sim |
 | Taqat Thenebris I | Magia | Impacto / ataque mágico | Trevas |  |
 | Taqat Thenebris II | Magia | Impacto / ataque mágico | Trevas |  |
 | Thenebris Hudur | Magia | Impacto / ataque mágico | Trevas |  |
@@ -176,9 +178,7 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Surto Elemental | Elementar | Fortalecimento | mana do personagem | sim |
 | Mente Paciente | Monge | Fortalecimento | Luz |  |
 | Resiliência | Escudeiro | Escudo / barreira | Terra |  |
-| Foco Expandido | Talento | Arma encantada | mana do personagem |  |
 | Ataque Furtivo | Assassino | Impacto / ataque mágico | Neutro |  |
-| Aparar | Assassino | Escudo / barreira | Neutro |  |
 | Estudar Alvo | Assassino | Enfraquecimento | Neutro | sim |
 | Fúria Incontrolável | Berserker | Transformação | Fúria | sim |
 | Foco de Caça | Caçador | Enfraquecimento | Neutro |  |
@@ -198,14 +198,51 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Kettō | Samurai | Impacto / ataque mágico | Neutro | sim |
 | Kiai | Samurai | Impacto / ataque mágico | Neutro |  |
 | Sentō no Kata | Samurai | Transformação | Neutro | sim |
+| Ataque Furtivo Arcano | Assassino | Impacto / ataque mágico | mana do personagem |  |
+| Ataque Sangrento | Assassino | Enfraquecimento | Neutro | sim |
+| Esconder Arma | Assassino | Fortalecimento | Neutro |  |
+| Finta Ardilosa | Assassino | Impacto / ataque mágico | Neutro |  |
+| Gatuno dos Telhados | Assassino | Fortalecimento | Neutro |  |
+| Golpe de Abertura | Assassino | Impacto / ataque mágico | Neutro |  |
+| Passo Silencioso | Assassino | Fortalecimento | Neutro |  |
+| Pontos de Pressão | Assassino | Enfraquecimento | Neutro | sim |
+| Reações Lentas | Assassino | Enfraquecimento | Neutro | sim |
+| Olhos da Noite | Assassino | Fortalecimento | Neutro |  |
+| Agarrar Aprimorado | Talento | Impacto / ataque mágico | Neutro |  |
+| Arremessador | Talento | Impacto / ataque mágico | Neutro |  |
+| Ataque Lacerante | Talento | Enfraquecimento | Neutro | sim |
+| Ataque Poderoso | Talento | Fortalecimento | Neutro | sim |
 | Arma Consagrada | Talento | Arma encantada | Luz | sim |
 | Canalização Divina | Talento | Cura | Luz |  |
+| Combatente Bélico | Talento | Fortalecimento | mana do personagem |  |
+| Conexão de Gaia | Talento | Cura | Criação |  |
+| Conjuração Persistente | Talento | Fortalecimento | mana do personagem |  |
+| Conjuração Ressoante | Talento | Fortalecimento | mana do personagem |  |
+| Conjuração Silenciosa | Talento | Fortalecimento | mana do personagem |  |
+| Disparo Preciso (talento) | Talento | Impacto / ataque mágico | Neutro |  |
+| Disparo à Queima-Roupa | Talento | Impacto / ataque mágico | Neutro |  |
+| Disparo Rápido | Talento | Impacto / ataque mágico | Neutro |  |
+| Duelismo | Talento | Impacto / ataque mágico | Neutro |  |
+| Elemento Secundário Aprimorado | Talento | Fortalecimento | mana do personagem |  |
+| Empunhadura Dupla | Talento | Impacto / ataque mágico | Neutro |  |
 | Égide | Talento | Escudo / barreira | Neutro |  |
-| Impacto Elemental | Talento | Impacto / ataque mágico | mana do personagem |  |
-| Lâmina Arcana | Talento | Arma encantada | mana do personagem | sim |
-| Ataque Poderoso | Talento | Fortalecimento | Neutro |  |
-| Investida Aprimorada | Talento | Impacto / ataque mágico | Neutro |  |
+| Foco Expandido | Talento | Arma encantada | mana do personagem |  |
+| Foco em Arma | Talento | Impacto / ataque mágico | Neutro |  |
+| Foco Primordial | Talento | Fortalecimento | mana do personagem |  |
+| Golpe Desarmado Aprimorado | Talento | Impacto / ataque mágico | Neutro |  |
 | Golpe Pesado | Talento | Impacto / ataque mágico | Neutro |  |
+| Impacto Elemental | Talento | Impacto / ataque mágico | mana do personagem |  |
+| Iniciativa Aprimorada | Talento | Fortalecimento | Neutro |  |
+| Investida Aprimorada | Talento | Impacto / ataque mágico | Neutro |  |
+| Lâmina Arcana | Talento | Arma encantada | mana do personagem | sim |
+| Mobilidade | Talento | Fortalecimento | Neutro |  |
+| Rapidez de Recarga | Talento | Fortalecimento | Neutro |  |
+| Saque Rápido | Talento | Fortalecimento | Neutro |  |
+| Vigoroso | Talento | Escudo / barreira | Neutro |  |
+| Ataque Total | Combate | Impacto / ataque mágico | Neutro |  |
+| Lutar na Defensiva | Combate | Escudo / barreira | Neutro | sim |
+| Lutar com Duas Armas | Combate | Impacto / ataque mágico | Neutro |  |
+| Flanquear | Combate | Impacto / ataque mágico | Neutro |  |
 
 ## Elementos e Surto Elemental (8)
 Shader `AURA_SKSL` em `src/aura.js` (uniforme `el1`/`el2` = índice).

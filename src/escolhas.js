@@ -1,4 +1,5 @@
 import { POSTURAS } from './samurai.js';
+import { ARTIMANHAS } from './tecnicas.js';
 // Cap. 3. Só o nível da classe concede escolhas, nunca o máximo editável de usos.
 export const FOCOS = ['Tensionar','Disparo Preciso','Disparo Desarmante','Disparo Rasteiro','Disparo Arrastado','Reconhecimento','Vigília','Preparo','Rastrear','Recuar'];
 export const DOBRAS = ['Acelerada','Estendida','Certeira','Eficiente','Mirada'].map(n=>'Dobra '+n);
@@ -7,7 +8,7 @@ const SEGREDOS = ['Segredo Espinhoso', PERFUME, 'Segredo Frutífero','Segredo Vi
 /* nome antigo (até a 0.34.1), ainda guardado em fichas e tokens */
 const ANTIGOS = {'Segredo Viçoso':'Segredo Viscoso'};
 export const nomeAtualDe = n => ANTIGOS[n]||n;
-const MARCIAIS = ['Agarrar Aprimorado','Arremessador','Ataque Poderoso','Combatente Bélico','Disparo Preciso','Disparo à Queima-Roupa','Disparo Rápido','Duelismo','Empunhadura Dupla','Égide','Golpe Desarmado Aprimorado','Golpe Pesado','Iniciativa Aprimorada','Investida Aprimorada','Mobilidade','Proficiência com Armaduras Leve','Proficiente com Armas Exóticas','Rapidez de Recarga','Saque Rápido'];
+const MARCIAIS = ['Agarrar Aprimorado','Arremessador','Ataque Poderoso','Combatente Bélico','Disparo Preciso','Disparo à Queima-Roupa','Disparo Rápido','Duelismo','Empunhadura Dupla','Égide','Foco em Arma','Golpe Desarmado Aprimorado','Golpe Pesado','Iniciativa Aprimorada','Investida Aprimorada','Mobilidade','Proficiência com Armaduras Leve','Proficiente com Armas Exóticas','Rapidez de Recarga','Saque Rápido'];
 const norm = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 function ativas(lista, catalogo, classe, niveis, x) {
   const nv=(x.cls||[]).reduce((v,c)=>v+(norm(c?.n)===norm(classe)?Math.max(0,Math.floor(+c.l)||0):0),0);
@@ -27,6 +28,7 @@ export function escolhasDaFicha(x) {
     dobras:ativas(x.dobras,DOBRAS,'Elementar',[4,4,7,10],x),
     // null preserva os segredos configurados no token antes de a Ficha ter esse campo.
     segredosGaia:Array.isArray(x.segredosGaia)?ativas(x.segredosGaia,SEGREDOS,'Discípulo de Gaia',[1,4,7,10],x):null,
+    artimanhas:ativas(x.artimanhas,ARTIMANHAS,'Assassino',[2,4,6,8,10],x),
     marciais:ativas(x.marciais,MARCIAIS,'Guerreiro',[1,4,7,10],x)
   };
 }
@@ -42,6 +44,7 @@ export function conhecida(f,n) {
   const grupo=grupoDe(n);
   if(grupo)return escolhasDe(f,grupo).includes(n);
   if(n==='Dobrador de Essência')return false;
+  if(ARTIMANHAS.includes(n))return !!f.app.artimanhas?.includes(n);
   if(SEGREDOS.includes(n)&&gaiaDaFicha(f))return temSegredo(f,n);
   return true;
 }

@@ -1,6 +1,7 @@
 // Cap. 3. Abertura e sustentação das habilidades de classe. Na abertura p é local ao impacto.
 // Em sustentação os emblemas encolhem e o tempo passa a vir do Owlbear.
 import { biblioteca } from './vfx.js';
+import { estilosTecnicas, tingidasTecnicas, trajetosTecnicas } from './vfx-tecnicas.js';
 
 const desenho=biblioteca+`
 float2 gira(float2 p,float a){
@@ -64,10 +65,6 @@ const estilos={
     q.x+=.63-1.26*sai(fase(u,.18,.54));
     v=corte(q,.94,.18,.075)+.33*corte(q-float2(.14,.12),.71,.16,.045);
     c=corte(q,.92,.18,.019)+.7*particulas(p,fase(u,.41,.88),budget);`],
-  'Aparar':[820,gelo,`
-    float2 q=gira(p,.79);
-    v=lamina(q+float2(.0,.12))+.7*corte(gira(p,-.71)+float2(.52*sino(u)-.54,0.),.83,.14,.044);
-    c=particulas(p,fase(u,.3,.85),budget)+.5*brilho(r,.13)*h;`],
   'Estudar Alvo':[1240,'.97,.28,.5',`
     v=olho(p,.65+.35*h)+.63*mira(p,.72,6.);
     c=los(p-float2(.14*sin(t*3.),0.),float2(.058,.18))+.6*fio(p.y-.5*sin(t*4.),.018)*fio(p.x,.58);`,'selo'],
@@ -301,13 +298,14 @@ const estilos={
   'Kata Tigre':[1080,'1.,.43,.07',`
     float2 q=float2(abs(p.x)-.61,p.y);
     v=garra(gira(q,-.28),.52);
-    c=.39*garra(gira(q,-.28),.46)*h;`]
+    c=.39*garra(gira(q,-.28),.46)*h;`],
+  ...estilosTecnicas
 };
 
 export const nomesClasse=Object.keys(estilos);
 export const ehClasse=n=>Object.hasOwn(estilos,n);
 const cache=new Map();
-const tingidos=new Set(['Surto Elemental','Munições Rúnicas','Isca Elemental','Indulgência e Julgamento','Arma Abençoada']);
+const tingidos=new Set(['Surto Elemental','Munições Rúnicas','Isca Elemental','Indulgência e Julgamento','Arma Abençoada',...tingidasTecnicas]);
 function tinta(n,hex){
   if(!tingidos.has(n)||!/^#[0-9a-f]{6}$/i.test(hex))return estilos[n][1];
   return hex.slice(1).match(/../g).map(x=>(parseInt(x,16)/255).toFixed(3)).join(',');
@@ -370,7 +368,7 @@ export function persistirClasse(out,id,e,mira,d,cor){
 // permanecem ligados à origem. O alvo não se move por conta do desenho.
 const trajetos={
   'Segredo Espinhoso':1,'Disparo Arrastado':2,'Disparo Rasteiro':3,'Disparo Preciso':3,
-  'Disparo Desarmante':3,'Tensionar':3,'Munições Rúnicas':4
+  'Disparo Desarmante':3,'Tensionar':3,'Munições Rúnicas':4,...trajetosTecnicas
 };
 const voo=desenho+`
 uniform float prog,budget,lado,tipo;
