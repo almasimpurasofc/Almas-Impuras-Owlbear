@@ -46,7 +46,7 @@ export function dadosFicha(x) {
   const conj=f.conj || (maior==='Paladino'?'car':maior==='Discípulo de Gaia'?'sab':maior?'int':'');
   const armas=(x.l?.arm||[]).filter(w=>w&&(w.n||w.d)).map(w=>{
     const p=((w.p||'')+' '+(w.a||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-    return {n:String(w.n||'Arma').trim(),fixo:numero(w.b),tipo:/alcance \d|municao/.test(p)?'bd':/acuidade/.test(p)?'melhor':'bc',d:String(w.d||'')};
+    return {n:String(w.n||'Arma').trim(),fixo:numero(w.b),tipo:/alcance \d|municao/.test(p)?'bd':/acuidade/.test(p)?'melhor':'bc',d:String(w.d||''),...(/duas maos/.test(p)?{dm:1}:{})};
   });
   return {atr,per,sv,armas,bba:Math.floor(b/4),desl:parseFloat(String(f.desl).replace(',','.'))||null,conj,cd:numero(f.cd_o)||0,iniManual:numero(f.ini)!=null,
     ataque:['bc','bd','bg'].map(k=>[numero(f[k+'_b']),numero(f[k+'_m'])+numero(f[k+'_o'])]),
@@ -82,8 +82,10 @@ export const efeitos=f=>[...(f.temporarios||[]),...automaticos(f)];
 const saldo=e=>Math.max(0,(e.valores?.pvt||0)-(e.gastos||0));
 export function totais(f){
   const v={},atr={},md={},delta={},d=f.app?.dados||{},t=f.app?.tot||{};
+  let poder=0;   // Ataque Poderoso: só corpo a corpo; o dano depende das mãos
   for(const e of efeitos(f)){
     if(!e?.valores)continue;
+    poder+=e.poder||0;
     for(const [k,b] of Object.entries(e.valores)){
       if(!Object.hasOwn(CAMPOS,k))continue;
       v[k]=(v[k]||0)+(k==='pvt'&&b>0?saldo(e):Number(b));
@@ -110,12 +112,12 @@ export function totais(f){
   }
   const armas=(d.armas||[]).map((w,i)=>{
     const especial=+(f.armaMod||0)===i;
-    const a=w.fixo!=null?w.fixo+(v.ataque||0):w.tipo==='melhor'?Math.max(ataque.bc,ataque.bd):ataque[w.tipo];
-    return {n:w.n,a:a+(especial?v.arma||0:0),d:w.d,extra:v.dano||0,igneo:especial?v.igneo||0:0};
+    const a=w.fixo!=null?w.fixo+(v.ataque||0)-(w.tipo==='bd'?0:poder):w.tipo==='melhor'?Math.max(ataque.bc+poder,ataque.bd)-poder:ataque[w.tipo];
+    return {n:w.n,a:a+(especial?v.arma||0:0),d:w.d,extra:(v.dano||0)+(w.tipo==='bd'?0:poder*(w.dm?3:2)),igneo:especial?v.igneo||0:0};
   });
   const deslocamento=d.desl??f.baseManual?.desl;
   const mov=deslocamento==null?null:Math.max(0,(deslocamento+(v.mov||0))*(1+(v.movPct||0)/100));
-  return {atr,md,sv,v,ataque,mov,armas,cd:10+(md[d.conj]||0)+(d.cd||0)+(v.cd||0),
+  return {atr,md,sv,v,poder,ataque,mov,armas,cd:10+(md[d.conj]||0)+(d.cd||0)+(v.cd||0),
     ini:(f.inib||0)+(d.iniManual?0:delta.des)+(v.ini||0),
     ajuste:{ca,pvm:delta.con*nivelTotal(f)+(v.pvm||0),pmm:v.pmm||0,pvt:v.pvt||0}};
 }
@@ -125,8 +127,10 @@ export function ataqueTotal(f,t=totais(f)){
   const {at,arm}=f.app?.tot||{};
   if(!Array.isArray(at)||!Array.isArray(arm))return [];
   return at.slice(0,24).filter(x=>x&&Number.isFinite(x.a)).map(x=>{
-    const w=t.armas[x.i],base=arm[x.i]?.a;
-    return {n:String(x.n||'Arma').slice(0,60),a:x.a+(w&&Number.isFinite(base)?w.a-base:t.v.ataque||0),d:String(x.d||'').slice(0,40),extra:t.v.dano||0,nota:String(x.nota||'').slice(0,120)};
+    const w=t.armas[x.i],base=arm[x.i]?.a,dano=t.v.dano||0,nota=String(x.nota||'').slice(0,120);
+    /* Ataque Poderoso: metade na mão inábil e no natural secundário, 1,5 × no único ataque natural */
+    const pod=w?w.extra-dano:0,com=!pod?0:x.m||/^secund/.test(nota)?t.poder:/^único/.test(nota)?3*t.poder:pod;
+    return {n:String(x.n||'Arma').slice(0,60),a:x.a+(w&&Number.isFinite(base)?w.a-base:t.v.ataque||0),d:String(x.d||'').slice(0,40),extra:dano+com,nota};
   });
 }
 // Os componentes que consomem a ficha diretamente (barras, custos e outros jogadores)

@@ -18,7 +18,7 @@ export function camEfx(e, mana) {
   if (CAM.test(e.cam || '')) return e.cam;
   return icone(nomeAtualDe(e.n)) || (e.hab && icone(habDe(e.hab)?.n)) || caminhoEf({ k: e.k, el: e.el ?? e.elemento, anim: e.anim, aura: e.aura, mods: Object.entries(e.valores || {}).map(([k, v]) => ({ k, v })) }, (mana || [])[0]);
 }
-const valores = e => Object.entries(e.valores || {}).map(([k, v]) => sinal(k === 'pvt' && v > 0 ? Math.max(0, v - (e.gastos || 0)) : v) + ' ' + (CAMPOS[k] || k)).join(' · ');
+const valores = e => [...Object.entries(e.valores || {}), ...(e.poder ? [['dano', 2 * e.poder]] : [])].map(([k, v]) => sinal(k === 'pvt' && v > 0 ? Math.max(0, v - (e.gastos || 0)) : v) + ' ' + (CAMPOS[k] || k)).join(' · ');
 const rod = r => r === 1 ? 'acaba na próxima vez' : r > 1 ? r + ' rodadas' : '';
 
 /* [{k chave, n, cam, el, cor, r, v, sub, d}]; `sec` = vê o que é só do mestre, `pode` = vê os modificadores */

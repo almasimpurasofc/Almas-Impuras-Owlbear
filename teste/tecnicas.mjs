@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import { paraToken } from '../src/app-ficha.js';
 import { aplica, FICHA_PADRAO, META } from '../src/comum.js';
-import { totais, rodar } from '../src/modificadores.js';
+import { ataqueTotal, totais, rodar } from '../src/modificadores.js';
 import { fontes, receber } from '../src/beneficiarios.js';
 import { contextoDe, disponiveis, rodadasEfeito } from '../src/habilidades.js';
-import { ARTIMANHAS, comTecnica, furtivo, lembrete, passoPoderoso } from '../src/tecnicas.js';
+import { ARTIMANHAS, comTecnica, furtivo, lembrete, passoPoderoso, TECNICAS } from '../src/tecnicas.js';
 import { gastarDuplicata, gastarGuia, duplicatas } from '../src/sombras.js';
 import { exigeOpcao, validaOpcao } from '../src/opcoes-magia.js';
 
@@ -13,7 +13,7 @@ const criar=x=>({...FICHA_PADRAO(),...paraToken({f:{pv:30,pvm:30,ca:15,int:16},.
 const a=criar({cls:[{n:'Assassino',l:6}],artimanhas:['Ataque Sangrento','Pontos de Pressão','Reações Lentas','Finta Ardilosa'],l:{tal:[{n:'Ataque Poderoso'},{n:'Disparo Preciso'}]}});
 assert.deepEqual(a.app.artimanhas,['Ataque Sangrento','Pontos de Pressão','Reações Lentas']);   // 6º nível: três escolhas
 assert.deepEqual([0,1,3,5,7,9].map(furtivo),[0,2,3,4,5,6]);
-assert.deepEqual([1,4,7,10].map(passoPoderoso),[1,2,3,4]);
+assert.deepEqual([0,3,4,8,10].map(passoPoderoso),[1,1,2,3,3]);
 const x=contextoDe(a);
 assert.deepEqual([x.ass,x.nv,x.int],[6,6,3]);
 assert.match(lembrete('Pontos de Pressão',x),/CD 16/);
@@ -32,11 +32,6 @@ assert.equal(b.temporarios.length,1);assert.equal(b.temporarios[0].sangra,4);
 aplica(b,{pv:21},'cura');
 assert.equal(b.temporarios.length,0);
 assert.equal(receber(b,mapa().get('b')),null,'estancado não volta');
-// Ataque Lacerante só para com todos os PV
-efx=[{id:'l',n:'Ataque Lacerante',alvos:['b'],r:4,sangra:2,dirigido:true}];
-aplica(b,receber(b,mapa().get('b')),'x');
-aplica(b,{pv:25},'cura');assert.equal(b.temporarios.length,1);
-aplica(b,{pv:30},'cura');assert.equal(b.temporarios.length,0);
 
 // Pontos de Pressão: −2 por acerto, até −4 em cada atributo
 efx=[];
@@ -52,7 +47,14 @@ assert.ok(exigeOpcao('Pontos de Pressão')&&validaOpcao('Pontos de Pressão',{at
 const g=criar({cls:[{n:'Guerreiro',l:4}],l:{tal:[{n:'Ataque Poderoso'}]}}),t0=totais(g);
 assert.ok(disponiveis(g).some(h=>h.id==='t-ataque-pod'));
 aplica(g,{efx:[{id:'x',n:'Ataque Poderoso',hab:'t-ataque-pod',r:1}]},'x');
-assert.equal(totais(g).ataque.bc,t0.ataque.bc-2);assert.equal(totais(g).v.dano,2);
+assert.equal(totais(g).ataque.bc,t0.ataque.bc-2);assert.equal(totais(g).ataque.bd,t0.ataque.bd,'só corpo a corpo');
+// livro revisto em 30/12: −1 e +2 a cada 4 de BBA; 1,5 × com duas mãos, metade na mão inábil, nada à distância
+const h=criar({cls:[{n:'Guerreiro',l:4}],l:{tal:[{n:'Ataque Poderoso'}],arm:[{n:'Montante',d:'2d6',p:'Duas Mãos'},{n:'Adaga',d:'1d4',p:'Acuidade, Leve'},{n:'Arco',d:'1d8',p:'Alcance 18 m, Munição, Duas Mãos'}]}}),h0=totais(h);
+h.app.tot={arm:h0.armas.map(w=>({a:w.a})),at:[{i:0,n:'Montante',a:h0.armas[0].a,d:'2d6'},{i:1,n:'Adaga',a:h0.armas[1].a,d:'1d4',m:1},{i:2,n:'Arco',a:h0.armas[2].a,d:'1d8'}]};
+aplica(h,{efx:[{id:'x',n:'Ataque Poderoso',hab:'t-ataque-pod',r:1}]},'x');
+assert.deepEqual(totais(h).armas.map((w,i)=>[w.a-h0.armas[i].a,w.extra]),[[-2,6],[-2,4],[0,0]]);
+assert.deepEqual(ataqueTotal(h).map((w,i)=>[w.a-h0.armas[i].a,w.extra]),[[-2,6],[-2,2],[0,0]]);
+assert.ok(!('Ataque Lacerante' in TECNICAS));
 aplica(g,{efx:[{id:'y',n:'Lutar na Defensiva',r:1}]},'x');
 assert.equal(g.ca,17);assert.equal(totais(g).ataque.bc,t0.ataque.bc-4);
 aplica(g,{efx:[]},'x');assert.equal(g.ca,15);
@@ -67,7 +69,7 @@ aplica(m,gastarGuia(m,'g','b'),'x');assert.deepEqual(m.efx[0].alvos,['c']);
 aplica(m,gastarGuia(m,'g','c'),'x');assert.equal(m.efx.length,0);
 console.log('OK · Artimanhas, talentos, Lutar na Defensiva, Duplicatas de Sombra e Sombra Guia');
 { // Ataque Total: a lista do app mais o que mudou no token
-  const { ataqueTotal } = await import('../src/modificadores.js');
+
   const w=criar({cls:[{n:'Guerreiro',l:6}],l:{arm:[{n:'Espada Longa',d:'1d8+3',b:'9'}]},tot:{md:{for:3},sv:{},arm:[{n:'Espada Longa',a:9,d:'1d8+3'}],at:[{i:0,n:'Espada Longa',a:9,d:'1d8+3'},{i:0,n:'Espada Longa',a:5,d:'1d8+3',nota:'2º do BBA'}]}});
   assert.deepEqual(ataqueTotal(w).map(x=>x.a),[9,5]);
   aplica(w,{efx:[{id:'y',n:'Lutar na Defensiva',r:1}]},'x');

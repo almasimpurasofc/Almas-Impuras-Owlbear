@@ -16,7 +16,7 @@ export const CONDICOES = [
   { id: 'inconsciente', n: 'Inconsciente', cor: '#3a4f8a', tom: '#9a8cf4', d: SEM_REGRA },
   { id: 'morrendo', n: 'Morrendo', cor: '#a3182b', tom: '#f0544a', d: 'Recebida quando os Pontos de Vida chegam a 0.' },
   { id: 'surdo', n: 'Surdo', cor: '#5a6a7a', tom: '#4fd8b0', d: SEM_REGRA },
-  { id: 'sangramento', n: 'Sangramento', cor: '#8a1020', tom: '#f0544a', v: true, d: 'Perde, no início de cada turno, Pontos de Vida iguais ao valor. Ataque Lacerante (talento): valor = d6 sacrificados, por metade do nível + 1 rodadas, até recuperar todos os PV. Ataque Sangrento (Artimanha): valor = dados do Ataque Furtivo, por mod. de Inteligência rodadas, até recuperar PV.' }
+  { id: 'sangramento', n: 'Sangramento', cor: '#8a1020', tom: '#f0544a', v: true, d: 'Perde, no início de cada turno, Pontos de Vida iguais ao valor. Ataque Sangrento (Artimanha): valor = dados do Ataque Furtivo, por mod. de Inteligência rodadas, até recuperar PV.' }
 ];
 export const NAO_ACUMULA = 'Uma criatura não pode ser afetada pela mesma condição mais de uma vez ao mesmo tempo.';
 export const condDe = id => CONDICOES.find(c => c.id === id) || { id, n: id, cor: '#666', tom: '#999', d: '' };

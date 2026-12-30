@@ -12,7 +12,7 @@ const porNivel={
   'Kata Tartaruga':f=>{const p=passoKata(nivelSamurai(f));return {rd:p,rdm:p};},
   'Kata Falcão':f=>({ataque:passoKata(nivelSamurai(f))}),
   'Kata Tigre':f=>({dano:2*passoKata(nivelSamurai(f))}),
-  'Ataque Poderoso':f=>{const p=passoPoderoso(contexto(f).nv);return {ataque:-p,dano:p};},
+  'Ataque Poderoso':f=>({bc:-passoPoderoso(contexto(f).bba)}),
   'Arma Consagrada':()=>({fo:1,re:1,vo:1})
 };
 export const valoresKata=(n,f)=>porNivel[n]?.(f);
@@ -29,7 +29,7 @@ export function automaticos(f){
     if(e.criado||e.hab==='kata-duelo')continue;   // o Kata do duelo vale só contra o desafiado: fica anotado
     const combate=Object.hasOwn(COMBATE_T,e.n)?COMBATE_T[e.n].v:null;
     const valores=combate||(e.hab==='furia'?locais['Fúria Incontrolável']:Object.hasOwn(locais,e.n)?locais[e.n]:Object.hasOwn(porNivel,e.n)?porNivel[e.n](f):null);
-    if(valores&&(e.hab||combate))lista.push({...e,valores,id:'efx:'+e.id});
+    if(valores&&(e.hab||combate))lista.push({...e,valores,id:'efx:'+e.id,...(e.n==='Ataque Poderoso'?{poder:-valores.bc}:{})});
   }
   if(f.surto)lista.push({id:'surto',n:'Surto Elemental',r:f.surto.r,valores:{bg:2,cd:1}});
   if(f.asasR>0)lista.push({id:'asas',n:'Asas Demoníacas',r:f.asasR,valores:{voo:9}});

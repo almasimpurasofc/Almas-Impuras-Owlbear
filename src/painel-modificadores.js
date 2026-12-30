@@ -39,7 +39,7 @@ export function painelMod(f,esc,efeitosHtml=''){
   const atributos=Object.entries(ATRIBUTOS);
   const faltam=atributos.filter(([k])=>dados.atr?.[k]==null);
   const linha=e=>`<article><div class="md-t">${simbolo(e.n,e.elemento||e.el,camEfx(e,f.mana))}<span><strong>${esc(e.n)}</strong> · ${tempo(e)}</span></div>
-    <p>${Object.entries(e.valores??{}).map(([k,v])=>esc(sinal(k==='pvt'&&v>0?Math.max(0,v-(e.gastos||0)):v)+' '+CAMPOS[k])).join(' · ')}</p>
+    <p>${[...Object.entries(e.valores??{}),...(e.poder?[['dano',2*e.poder]]:[])].map(([k,v])=>esc(sinal(k==='pvt'&&v>0?Math.max(0,v-(e.gastos||0)):v)+' '+CAMPOS[k])).join(' · ')}</p>
     <label>Animação<select data-md-animar="${esc(e.id)}">${opcoes(f.visualMod?.[e.id]??e.anim,!!e.hab||!!e.origem||['asas','surto'].includes(e.id))}</select></label>
     <label>Elemento<select data-md-elemento-ativo="${esc(e.id)}">${elementos(f.elementoMod?.[e.id]??e.elemento)}</select></label>
     <button class="btn o" data-fim-mod="${esc(e.id)}">Encerrar</button></article>`;

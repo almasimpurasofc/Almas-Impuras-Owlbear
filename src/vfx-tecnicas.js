@@ -97,18 +97,6 @@ export const estilosTecnicas={
     float2 q=gira(p,11.*u);
     v=lamina(q*1.12+float2(0.,-.1))+.6*corte(q-float2(.6,0.),.6,.5,.05)*step(0.,q.x);
     c=.8*brilho(r-.62-.05*sin(3.*a-14.*u),.02)*sino(fract(a/6.283-2.2*u));`],
-  'Ataque Lacerante':[1180,'.86,.05,.2',`
-    float ab=step(.5,budget);
-    float2 q=gira(p,.5);
-    for(int i=0;i<3;i++){
-      float j=float(i)-1.;
-      float2 g=q-float2(.27*j,.06*j);
-      float corta=mix(1.,sai(fase(u,.12+.1*float(i),.4+.1*float(i))),ab);
-      float dente=.024*abs(fract(9.*g.y+.3*j)-.5);
-      float risco=sino(fase(g.y,-.62,.62))*step(g.y,-.62+1.24*corta);
-      v+=brilho(g.x-.09*g.y*g.y+dente,.034)*risco*(.6+.4*h);
-      c+=brilho(g.x-.09*g.y*g.y+dente,.009)*risco;
-    }`],
   'Ataque Poderoso':[960,brasa,`
     float ab=step(.5,budget);
     float2 q=p;

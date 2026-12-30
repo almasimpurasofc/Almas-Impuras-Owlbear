@@ -25,7 +25,6 @@ OBR.onReady(()=>{
     if(n==='Fissura II')passo('Qual forma a Fissura II toma?',[['Linha de 9 m',()=>usar({forma:'reta'})],['Cone de 4,5 m',()=>usar({forma:'cone'})]]);
     if(envolve(n))passo('Qual elemento envolve a arma?',ELEM_ENVOLVER.map(mana=>[mana,()=>usar({mana})]));
     if(n==='Pontos de Pressão')passo('Qual atributo perde 2 pontos?',[['Força',()=>usar({atr:'for'})],['Destreza',()=>usar({atr:'des'})]]);
-    if(n==='Ataque Lacerante')passo('Quantos d6 do Ataque Furtivo você sacrifica?',[1,2,3,4,5,6].map(dados=>[dados+'d6',()=>usar({dados})]));
     if(n==='Equinócio')passo('Qual aspecto rege a magia?',['Dia','Noite'].map(fase=>[fase,()=>usar({fase})]));
     if(n==='Retorno')passo('Ainda está no ponto do arremesso?',[
       ['Sim · retorno',()=>usar({mesmaOrigem:true})],['Não · só na arma',()=>usar({mesmaOrigem:false})]]);

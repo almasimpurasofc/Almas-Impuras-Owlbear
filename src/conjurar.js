@@ -521,7 +521,6 @@ export function instalarMira(ctx){
     if(e.n==='Portal'&&s.lados?.length===2)efeito.lados=s.lados.slice(0,2);
     if(opcionais[s.n]||(h&&Object.hasOwn(dirigidos,e.n))||tecnica(e.n)?.dir)efeito.dirigido=true;
     if(e.n==='Ataque Sangrento')efeito.sangra=tecnica(e.n).sangra(contextoDe(f));
-    if(e.n==='Ataque Lacerante')efeito.sangra=s.op?.dados||1;
     if(e.n==='Duplicatas de Sombra')efeito.duplicatas=2;
     if(e.n===DANCA)efeito.laminas=3;
     if(sangue()){efeito.ferido=alvos[0];efeito.alvos=[alvos[1]];}

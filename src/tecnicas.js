@@ -2,9 +2,9 @@
    Cada técnica tem uma animação própria em vfx-classes.js. Nada é rolado: `d` é o lembrete que aparece ao usar.
    nome: { c origem, k visual genérico (barra de efeitos), el elemento ('' = mana do personagem), alvo = escolhe a criatura no mapa,
            m alcance em metros, dir = o efeito fica no alvo, dur rodadas(contexto), v valores no próprio token, d texto(contexto) }
-   contexto: { ass nível de Assassino, nv nível total, int mod. de Inteligência } */
+   contexto: { ass nível de Assassino, nv nível total, int mod. de Inteligência, bba corpo a corpo } */
 export const furtivo = nv => nv < 1 ? 0 : 2 + (nv >= 3) + (nv >= 5) + (nv >= 7) + (nv >= 9);
-export const passoPoderoso = nv => 1 + (nv >= 4) + (nv >= 7) + (nv >= 10);
+export const passoPoderoso = bba => 1 + Math.floor(Math.max(0, bba) / 4);   // −1 no ataque e +2 no dano, e de novo a cada 4 de BBA
 const cd = x => 10 + x.int + Math.floor(x.ass / 2), rod = x => Math.max(1, x.int);
 const A = (alvo, d, o = {}) => ({ c: 'Assassino', k: alvo ? 'impacto' : 'forca', el: 'Neutro', alvo, d, ...o });
 const T = (alvo, d, o = {}) => ({ c: 'Talento', k: alvo ? 'impacto' : 'forca', el: 'Neutro', alvo, d, ...o });
@@ -28,8 +28,7 @@ export const TALENTO_PRECISO = 'Disparo Preciso (talento)';   // o Foco de Caça
 export const TALENTOS_T = {
   'Agarrar Aprimorado': T(1, () => '+3 para agarrar e para resistir a ser agarrado.', { m: 1.5 }),
   'Arremessador': T(1, () => 'Soma metade do modificador de Destreza ao dano da arma de Arremesso.'),
-  'Ataque Lacerante': T(1, x => `Cada d6 sacrificado do Ataque Furtivo tira 1 PV no início dos turnos dele, por ${Math.floor(x.nv / 2) + 1} rodada(s). Acaba com Medicina CD 15. Elementais, constructos e plantas são imunes.`, { k: 'fraco', dir: 1, dur: x => Math.floor(x.nv / 2) + 1 }),
-  'Ataque Poderoso': T(0, x => `−${passoPoderoso(x.nv)} no ataque e +${passoPoderoso(x.nv)} no dano (o dobro com duas mãos, metade na mão inábil), até o início do seu próximo turno.`, { dur: () => 1 }),
+  'Ataque Poderoso': T(0, x => { const p = passoPoderoso(x.bba); return `−${p} nos ataques corpo a corpo e manobras, e +${2 * p} no dano corpo a corpo (+${3 * p} com duas mãos, +${p} na mão inábil), até o início do seu próximo turno.`; }, { dur: () => 1 }),
   'Arma Consagrada': T(0, () => 'Empunhando a Arma Abençoada: +1 em todas as salvaguardas.', { k: 'arma', el: 'Luz' }),
   'Canalização Divina': T(1, () => 'A habilidade divina que exigia toque alcança 9 m.', { k: 'cura', el: 'Luz', m: 9 }),
   'Combatente Bélico': T(0, () => 'Componentes somáticos sem mão livre, com armas e escudo em punho.', { el: '' }),
@@ -73,7 +72,8 @@ export const temDuracao = t => !!(t && t.dur);
 export function contexto(f, int = 0) {
   let nv = 0, ass = 0;
   for (const p of String(f?.app?.cls || '').split('/')) { const m = p.trim().match(/^(.*?)\s*(\d+)?$/); if (!m || !m[1]) continue; const n = +m[2] || 1; nv += n; if (/^assassino/i.test(m[1])) ass += n; }
-  return { nv: nv || 1, ass, int };
+  const d = f?.app?.dados;
+  return { nv: nv || 1, ass, int, bba: Number(d?.ataque?.[0]?.[0] ?? d?.bba) || 0 };
 }
 export const lembrete = (n, x) => { const t = tecnica(n); return t ? n.replace(/ \(talento\)$/, '') + ' · ' + t.d(x) : ''; };
 
@@ -82,10 +82,10 @@ export function noAlvo(e) {
   if (e.n === 'Pontos de Pressão') return { [e.atr === 'des' ? 'des' : 'for']: -2 * Math.min(2, Math.max(1, e.vezes || 1)) };
   return {};
 }
-/* o sangramento que para quando o alvo recupera PV: Ataque Sangrento com qualquer cura, Ataque Lacerante só com todos os PV */
+/* o Ataque Sangrento para quando o alvo recupera qualquer PV */
 export function estancado(f, antes, agora) {
   if (!(agora > antes)) return [];
-  return (f.temporarios || []).filter(e => e.sangra && (e.n === 'Ataque Sangrento' || agora >= f.pvm));
+  return (f.temporarios || []).filter(e => e.sangra);
 }
 export const chaveAlvo = e => e.n + (e.n === 'Pontos de Pressão' ? ':' + (e.atr === 'des' ? 'des' : 'for') : '');
 /* lista nova de efeitos ao aplicar `novo`: no mesmo alvo reinicia (e soma os Pontos de Pressão); em outro alvo, os dois valem */

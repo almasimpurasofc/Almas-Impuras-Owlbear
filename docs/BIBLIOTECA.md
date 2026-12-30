@@ -19,7 +19,7 @@ Gerado de `src/` por `npm run docs`: não edite à mão. Os nomes e regras são 
 | ![](../public/cond/inconsciente.svg) | inconsciente | Inconsciente | #3a4f8a | Citada no livro sem regra própria: siga o que diz o efeito que a causou. |
 | ![](../public/cond/morrendo.svg) | morrendo | Morrendo | #a3182b | Recebida quando os Pontos de Vida chegam a 0. |
 | ![](../public/cond/surdo.svg) | surdo | Surdo | #5a6a7a | Citada no livro sem regra própria: siga o que diz o efeito que a causou. |
-| ![](../public/cond/sangramento.svg) | sangramento | Sangramento | #8a1020 | Perde, no início de cada turno, Pontos de Vida iguais ao valor. Ataque Lacerante (talento): valor = d6 sacrificados, por metade do nível + 1 rodadas, até recuperar todos os PV. Ataque Sangrento (Artimanha): valor = dados do Ataque Furtivo, por mod. de Inteligência rodadas, até recuperar PV. |
+| ![](../public/cond/sangramento.svg) | sangramento | Sangramento | #8a1020 | Perde, no início de cada turno, Pontos de Vida iguais ao valor. Ataque Sangrento (Artimanha): valor = dados do Ataque Furtivo, por mod. de Inteligência rodadas, até recuperar PV. |
 
 ## Vínculos de cenas antigas (2)
 Ícones em `public/acao/<id>.svg`.
@@ -78,7 +78,7 @@ Shader `EFX_SKSL` em `src/efeitos.js` (uniforme `k`).
 | 7 | impacto | Impacto / ataque mágico | Onda de choque e faíscas. |
 | 8 | arma | Arma encantada | Arco de energia girando em volta. |
 
-## Efeitos de magias, habilidades e talentos (160)
+## Efeitos de magias, habilidades e talentos (159)
 Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada; senão toca uma vez para toda a mesa.
 
 | Nome | Origem | Tipo | Elemento | Contínuo |
@@ -210,7 +210,6 @@ Contínuo = acompanha os alvos ou a área até o fim da duração ou a retirada;
 | Olhos da Noite | Assassino | Fortalecimento | Neutro |  |
 | Agarrar Aprimorado | Talento | Impacto / ataque mágico | Neutro |  |
 | Arremessador | Talento | Impacto / ataque mágico | Neutro |  |
-| Ataque Lacerante | Talento | Enfraquecimento | Neutro | sim |
 | Ataque Poderoso | Talento | Fortalecimento | Neutro | sim |
 | Arma Consagrada | Talento | Arma encantada | Luz | sim |
 | Canalização Divina | Talento | Cura | Luz |  |

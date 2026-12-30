@@ -65,7 +65,7 @@ export const HABS = [
   H({ id: 'impulso', n: 'Impulso Decisivo', b: 'Impulso', c: 'Guerreiro', min: 10, max: () => 1, rec: 'combate', k: 'forca', cor: '#f07a4a', d: 'Uma Ação Padrão a mais neste turno, 1 vez por combate.' }),
   /* talentos */
   H({ id: 't-foco-exp', n: 'Foco Expandido', b: 'Foco exp.', c: 'Talento', max: () => 1, k: 'arma', el: '', cor: '#a98cff', d: 'Guarda uma magia no Foco Elemental e solta com Ação Bônus, 1 vez por Descanso.' }),
-  H({ id: 't-ataque-pod', n: 'Ataque Poderoso', cu: 'At. poderoso', c: 'Talento', tog: 1, k: 'forca', dur: () => 1, d: '−1 no ataque e +1 no dano (o dobro com duas mãos, metade na mão inábil); sobe 1 nos níveis 4, 7 e 10. Até o início do seu próximo turno.' }),
+  H({ id: 't-ataque-pod', n: 'Ataque Poderoso', cu: 'At. poderoso', c: 'Talento', tog: 1, k: 'forca', dur: () => 1, d: '−1 nos ataques corpo a corpo e +2 no dano (+3 com duas mãos, +1 na mão inábil), e de novo a cada 4 de BBA. Até o início do seu próximo turno.' }),
   H({ id: 't-arma-cons', n: 'Arma Consagrada', cu: 'Consagrada', c: 'Talento', tog: 1, k: 'arma', el: 'Luz', d: 'Empunhando a Arma Abençoada: +1 em todas as salvaguardas.' })
 ];
 export const habDe = id => HABS.find(h => h.id === id) || null;

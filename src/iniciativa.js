@@ -104,7 +104,7 @@ export async function comecaTurno(tok) {
         if (seco.length) { f.temporarios = f.temporarios.filter(e => !seco.includes(e)); f.dispensados = [...(f.dispensados || []), ...seco.map(e => e.id)].slice(-80); }
         avisos.push(['+1 PV', '#7fd8ff']);
       }
-      // Ataque Sangrento e Ataque Lacerante (0.49.0): a perda é fixa, sem dado
+      // Ataque Sangrento (0.49.0): a perda é fixa, sem dado
       const sangra = f.temporarios.reduce((s, e) => s + (Number(e.sangra) || 0), 0);
       if (sangra > 0 && f.pvm > 0 && f.pv > 0) {
         f.hist = [{ t: Date.now(), u: '', txt: `Sangrando: −${sangra} PV no início do turno`, m: [] }, ...(f.hist || [])].slice(0, 15);

@@ -6,9 +6,9 @@ export const DOBRAS = ['Acelerada','Estendida','Certeira','Eficiente','Mirada'].
 const PERFUME = 'Segredo Perfumado';
 const SEGREDOS = ['Segredo Espinhoso', PERFUME, 'Segredo Frutífero','Segredo Viscoso','Segredo Frondoso'];
 /* nome antigo (até a 0.34.1), ainda guardado em fichas e tokens */
-const ANTIGOS = {'Segredo Viçoso':'Segredo Viscoso'};
+const ANTIGOS = {'Segredo Viçoso':'Segredo Viscoso','Proficiência com Armaduras Leve':'Proficiência com Armaduras Leves'};
 export const nomeAtualDe = n => ANTIGOS[n]||n;
-const MARCIAIS = ['Agarrar Aprimorado','Arremessador','Ataque Poderoso','Combatente Bélico','Disparo Preciso','Disparo à Queima-Roupa','Disparo Rápido','Duelismo','Empunhadura Dupla','Égide','Foco em Arma','Golpe Desarmado Aprimorado','Golpe Pesado','Iniciativa Aprimorada','Investida Aprimorada','Mobilidade','Proficiência com Armaduras Leve','Proficiente com Armas Exóticas','Rapidez de Recarga','Saque Rápido'];
+const MARCIAIS = ['Agarrar Aprimorado','Arremessador','Ataque Poderoso','Combatente Bélico','Disparo Preciso','Disparo à Queima-Roupa','Disparo Rápido','Duelismo','Empunhadura Dupla','Égide','Foco em Arma','Golpe Desarmado Aprimorado','Golpe Pesado','Iniciativa Aprimorada','Investida Aprimorada','Mobilidade','Proficiência com Armaduras Leves','Proficiente com Armas Exóticas','Rapidez de Recarga','Saque Rápido'];
 const norm = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 function ativas(lista, catalogo, classe, niveis, x) {
   const nv=(x.cls||[]).reduce((v,c)=>v+(norm(c?.n)===norm(classe)?Math.max(0,Math.floor(+c.l)||0):0),0);
