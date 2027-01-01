@@ -4,6 +4,10 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.50.1 · Ícones dos escudos leves e pesados · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-01 (falta o OK para publicar)
+
+- Junto da Ficha 0.51.1: `public/itens/escudo-*.webp` e `src/itens-ico.js`, gerados por `ferramentas/itens_extensao.py` do APP. Nenhuma regra mudou.
+
 ## 0.50.0 · Livro 0.2: talentos, manobras, condições e Concentração · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-01 (publicada com o OK do dono)
 
 - Pedido do dono, junto da Ficha 0.51.0. `src/tecnicas.js`: 26 talentos e 8 ações de combate novos, com desenho próprio em `vfx-tecnicas.js`; Golpe Pesado virou Golpe Vital e Mobilidade virou Esquiva (nome antigo aceito em `escolhas.js`). `v` agora pode ser função do contexto e vale também para talentos.
