@@ -5,7 +5,7 @@ import { ICOM } from './magias-ico.js';
 import { ICOH, ICOE } from './habilidades-ico.js';
 import { runa } from './comum.js';
 const tem = new Set(ICOM), temH = { has: k => Object.hasOwn(ICOH, k) }, id = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const OUTRO = { 'invocacao-gratis': 'ligacao-primordial', 'dados-de-dobra': 'dobrador-de-essencia', 'disparo-preciso-talento': 'disparo-preciso', 'proficiencia-com-armaduras-leve': 'proficiencia-com-armaduras-leves' };
+const OUTRO = { agarrar: 'agarrar-aprimorado', derrubar: 'derrubar-aprimorado', desarmar: 'desarmar-aprimorado', empurrar: 'empurrar-aprimorado', fintar: 'fintar-aprimorado', ultrapassar: 'ultrapassar-aprimorado', 'invocacao-gratis': 'ligacao-primordial', 'dados-de-dobra': 'dobrador-de-essencia', 'disparo-preciso-talento': 'disparo-preciso', 'proficiencia-com-armaduras-leve': 'proficiencia-com-armaduras-leves' };
 const EL = { Ar: 'ar', 'Água': 'agua', Terra: 'terra', Fogo: 'fogo', 'Fúria': 'fogo', Eletricidade: 'eletricidade', Trevas: 'trevas', Luz: 'luz', 'Criação': 'criacao' };
 const AURA_EL = { fogo: 'fogo', agua: 'agua', terra: 'terra', ar: 'ar', raio: 'eletricidade', trevas: 'trevas', luz: 'luz', gelo: 'agua' };
 /* caminho do ícone de uma magia ou habilidade do livro; '' = não tem */

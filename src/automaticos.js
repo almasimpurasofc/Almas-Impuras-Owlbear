@@ -1,6 +1,6 @@
 // Habilidades com duração. A contagem permanece no efeito que já existe no token.
 import { nivelSamurai, passoKata } from './samurai.js';
-import { COMBATE_T, contexto, estancado, passoPoderoso } from './tecnicas.js';
+import { tecnica, contexto, estancado, passoPoderoso } from './tecnicas.js';
 const locais={
   'Fúria Incontrolável':{for:4,con:4,vo:1,ca:-2},
   'Postura Defensiva':{ataque:-2,movPct:-50},
@@ -27,7 +27,7 @@ export function automaticos(f){
   const lista=[];
   for(const e of f.efx||[]){
     if(e.criado||e.hab==='kata-duelo')continue;   // o Kata do duelo vale só contra o desafiado: fica anotado
-    const combate=Object.hasOwn(COMBATE_T,e.n)?COMBATE_T[e.n].v:null;
+    const vt=tecnica(e.n)?.v,combate=typeof vt==='function'?vt(contexto(f)):vt||null;   // ações de combate e talentos com valores próprios
     const valores=combate||(e.hab==='furia'?locais['Fúria Incontrolável']:Object.hasOwn(locais,e.n)?locais[e.n]:Object.hasOwn(porNivel,e.n)?porNivel[e.n](f):null);
     if(valores&&(e.hab||combate))lista.push({...e,valores,id:'efx:'+e.id,...(e.n==='Ataque Poderoso'?{poder:-valores.bc}:{})});
   }
@@ -46,7 +46,7 @@ export function condicoesAuto(f,g,r){
   if(emFuria(g)&&g.conc)r.conc=null;
   if(emFuria(f)&&!emFuria(g)){
     const atual=g.cond.find(c=>c.id==='exaustao');
-    g.cond=r.cond=[...g.cond.filter(c=>c!==atual),{r:0,o:'Fúria',s:false,...atual,id:'exaustao',v:atual?Math.max(1,atual.v||0)+1:1}];
+    g.cond=r.cond=[...g.cond.filter(c=>c!==atual),{r:0,o:'Fúria',s:false,...atual,id:'exaustao',v:atual?Math.min(4,Math.max(1,atual.v||0)+1):1}];
   }
   if(g.pv>0&&g.cond?.some(c=>c.fimFuria))g.cond=r.cond=g.cond.filter(c=>!c.fimFuria);
 }

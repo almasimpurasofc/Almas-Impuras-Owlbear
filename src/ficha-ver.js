@@ -11,7 +11,7 @@ import { simbolo, icone, caminhoEf } from './simbolo.js';
 import { camEfx } from './ativos.js';
 import { normaliza, resumo as resumoCriado } from './criados.js';
 import { conta, leConta, fichasConta, gravaConta, comFotos } from './app-ficha.js';
-import { sinal } from './rolar.js';
+import { sinal, bonusConc } from './rolar.js';
 import * as Orbes from './orbes.js';
 import { diagrama } from './textos.js';
 import { grade } from './itens-grade.js';
@@ -70,7 +70,7 @@ function resumo(item, f, x) {
   h += sec('Atributos', `<div class="fv-g6">${atr}</div>`);
   h += sec('Testes', `<div class="fv-g3">${bloco('Fortitude', sinal(t.sv.fo))}${bloco('Reflexo', sinal(t.sv.re))}${bloco('Vontade', sinal(t.sv.vo))}
     ${bloco('Corpo a corpo', sinal(t.ataque.bc))}${bloco('Distância', sinal(t.ataque.bd))}${bloco('Mágico', sinal(t.ataque.bg))}
-    ${bloco('CD de magia', t.cd)}${t.mov != null ? bloco('Deslocamento', String(t.mov).replace('.', ',') + ' m') : ''}${a.tot?.conc != null ? bloco('Concentração', sinal(a.tot.conc)) : ''}</div>`);
+    ${bloco('CD de magia', t.cd)}${t.mov != null ? bloco('Deslocamento', String(t.mov).replace('.', ',') + ' m') : ''}${a.tot ? bloco('Concentração', sinal(bonusConc(f))) : ''}${a.tot?.mn ? bloco('Manobra', sinal(a.tot.mn.t)) + bloco('Defesa de Manobra', a.tot.mn.d) : ''}</div>`);
   h += sec('Armas', lista(t.armas.map(w => `<li><b>${esc(w.n)}</b> <span>${sinal(w.a)} · ${esc(w.d)}${w.extra ? ' ' + sinal(w.extra) : ''}</span></li>`)));
   const at = ataqueTotal(f, t);
   if (at.length > 1) h += sec('Ataque Total', lista(at.map((w, i) => `<li><b>${i + 1}. ${esc(w.n)}</b> <span>${sinal(w.a)} · ${esc(w.d)}${w.extra ? ' ' + sinal(w.extra) : ''}${w.nota ? ' · ' + esc(w.nota) : ''}</span></li>`)) + '<p class="nt">Usa a Ação Padrão e a de Movimento. De movimento, só o Passo de Ajuste.</p>');

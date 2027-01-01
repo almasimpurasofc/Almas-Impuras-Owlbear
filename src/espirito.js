@@ -23,8 +23,10 @@ export function estatisticas(e){
   return {pv:p.pv+p.extra*(cm-1),ca:p.ca+cm,usos:e.besta==='Céus'?cm:Math.ceil(cm/2),poder:poderes[e.mana]};
 }
 export function fichaBesta(e,origem,anterior){
-  const {pv,ca,usos,poder}=estatisticas(e);
-  const {atr:[forca,des,con,int,sab,car],desl}=perfis[e.besta];
+  const {pv:pv0,ca:ca0,usos,poder}=estatisticas(e);
+  // Convocação Ampliada: +2 em For, Des e Con, +1 na CA e PV a mais iguais à CM
+  const mais=(origem.app?.tal||[]).includes('Convocação Ampliada')?2:0,pv=pv0+(mais?e.cm:0),ca=ca0+mais/2;
+  const {atr:[for0,des0,con0,int,sab,car],desl}=perfis[e.besta],[forca,des,con]=[for0+mais,des0+mais,con0+mais];
   const cor=ELEMENTOS.find(([el])=>el===e.mana)[1];
   const sv=totais(origem).sv;
   return {...FICHA_PADRAO(),pv,pvm:pv,ca,pm:0,pmm:0,mana:[e.mana],

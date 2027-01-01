@@ -110,7 +110,7 @@ export const BIBLIOTECA = [
   L('Segredo Frondoso','escudo','Terra',0,'Discípulo de Gaia'),
   L('Segredo Frutífero','cura','Terra',0,'Discípulo de Gaia'),
   L('Estrategista','tele','Ar',0,'Guerreiro'),
-  L('Resposta Tática','arma','Neutro',0,'Guerreiro'),
+  L('Resposta Tática','arma','Neutro',0,'Guerreiro'), L('Especialização Marcial','impacto','Neutro',0,'Guerreiro'),
   L('Surto Elemental','forca','',1,'Elementar'),
   L('Mente Paciente','forca','Luz',0,'Monge'),
   L('Resiliência','escudo','Terra',0,'Escudeiro'),

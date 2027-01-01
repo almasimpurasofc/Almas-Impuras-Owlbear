@@ -25,7 +25,7 @@ const podeUsar=(f,n)=>n==='Olhar do Campeão'?f.app?.orig==='Campeão':n!=='Segr
 const locais=['Espelho Negro','Invocar Espírito da Natureza I','Passo Nebuloso','Portal'];
 const proprio=['Duplicatas de Sombra','Prancha Telúrica','Casca Rochosa','Dança das Lâminas','Escudo Pétreo','Golpe Veloz','Passos Leves','Transmutação Bestial I','Transmutação Bestial II'];
 const coletivos=['Sombra Guia','Lanças de Terra','Troca de Portais','Guardião do Refúgio','Estrategista','Grito de Guerra','Fado','Equinócio'];
-const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Munições Rúnicas|Flechas Rúnicas|Indulgência e Julgamento|Ataque com Escudo|Inferioridade|Cura Acelerada|Passos do Vento|Precisão Elétrica|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Golpe Pesado|Impacto Elemental|Canalização Divina|Égide|Kiai|Kettō/;
+const ataque=/Ataque Furtivo|Estudar Alvo|Presa Jurada|Munições Rúnicas|Flechas Rúnicas|Indulgência e Julgamento|Ataque com Escudo|Inferioridade|Cura Acelerada|Passos do Vento|Precisão Elétrica|Segredo |Disparo |Tensionar|Dobra Mirada|Resposta Tática|Investida|Especialização Marcial|Impacto Elemental|Canalização Divina|Égide|Kiai|Kettō/;
 function destino(e){
   if(tecnica(e.n))return tecnica(e.n).alvo?'alvo':'eu';
   if(e.n==='Olhar do Campeão')return 'alvo';

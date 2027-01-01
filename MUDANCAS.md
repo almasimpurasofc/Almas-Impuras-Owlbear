@@ -4,6 +4,15 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
+## 0.50.0 · Livro 0.2: talentos, manobras, condições e Concentração · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-01 (falta o OK para publicar)
+
+- Pedido do dono, junto da Ficha 0.51.0. `src/tecnicas.js`: 26 talentos e 8 ações de combate novos, com desenho próprio em `vfx-tecnicas.js`; Golpe Pesado virou Golpe Vital e Mobilidade virou Esquiva (nome antigo aceito em `escolhas.js`). `v` agora pode ser função do contexto e vale também para talentos.
+- Concentração: `cdConc` = 10 + dano, mais a CM da magia, que o token não conhece e por isso aparece escrita "+ CM". `bonusConc` = nível de conjurador + atributo + `cc_o` + Estabilidade Arcana.
+- `modificadores.js`: BBA e salvaguardas do livro 0.2; atributo de conjuração é o da classe do 1º nível.
+- Condições com as regras novas, Surpreso, e Exaustão até o 4º nível. `teste/tecnicas.mjs` confere que nenhuma condição fica sem nome, cor ou texto.
+- Contadores novos: Especialização Marcial, Resposta Tática e as três salvaguardas Aprimoradas. Fúria Prolongada na duração da Fúria. Convocação Ampliada nas bestas.
+- Ficha do token mostra Concentração, Manobra e Defesa de Manobra. `VF` 6.
+
 ## 0.49.0 · Livro de 30/12: Artimanhas, Samurai, talentos, ações de combate e duas magias · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-30 (publicada com o OK do dono)
 
 - Pedido do dono, junto da Ficha 0.50.0. Regras em `src/tecnicas.js` (10 Artimanhas, 30 talentos, 4 ações de combate; não importa nada, porque o APP usa o mesmo arquivo) e desenhos em `src/vfx-tecnicas.js`, um por técnica. `d` é o lembrete mostrado ao usar: nada rola.

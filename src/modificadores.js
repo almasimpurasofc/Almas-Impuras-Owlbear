@@ -22,8 +22,8 @@ export function dadosFicha(x) {
     per.push(g+(numero(f['so'+i])||0)+(x.pr?.['sk_'+i]&&g>=1?2:0));
   });
   // Mesmas progressões de csum() em APP/src/app.js. Preserva bases digitadas.
-  const prog={Assassino:'MMAR',Berserker:'MARR','Caçador':'MRMM','Discípulo de Gaia':'RRMA',
-    Elementar:'RRMA',Escudeiro:'MARM',Guerreiro:'BAMR',Monge:'BMMM',Paladino:'RMRM',Samurai:'BAMR'};
+  const prog={Assassino:'MMAR',Berserker:'BARR','Caçador':'BRMM','Discípulo de Gaia':'RRMA',
+    Elementar:'RRMA',Escudeiro:'MARM',Guerreiro:'BAMR',Monge:'BMMM',Paladino:'MMRM',Samurai:'BAMR'};
   let b=0;
   const graus={A:[12,48],M:[9,24],R:[8,0]},som=[0,0,0],fix=[0,0,0];
   for(const c of x.cls||[]){
@@ -42,13 +42,14 @@ export function dadosFicha(x) {
       +Number(f[k+'_m']||0)+Number(f[k+'_o']||0);
   });
   const classes=(x.cls||[]).filter(c=>c.n&&Object.hasOwn(prog,c.n)&&+c.l>0);
-  const maior=classes.sort((a,b)=>b.l-a.l)[0]?.n;
-  const conj=f.conj || (maior==='Paladino'?'car':maior==='Discípulo de Gaia'?'sab':maior?'int':'');
+  // livro 0.2: o atributo de conjuração é o da classe do 1º nível (a primeira da lista)
+  const prim=classes[0]?.n;
+  const conj=f.conj || (prim==='Paladino'?'car':prim==='Discípulo de Gaia'?'sab':prim?'int':'');
   const armas=(x.l?.arm||[]).filter(w=>w&&(w.n||w.d)).map(w=>{
     const p=((w.p||'')+' '+(w.a||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     return {n:String(w.n||'Arma').trim(),fixo:numero(w.b),tipo:/alcance \d|municao/.test(p)?'bd':/acuidade/.test(p)?'melhor':'bc',d:String(w.d||''),...(/duas maos/.test(p)?{dm:1}:{})};
   });
-  return {atr,per,sv,armas,bba:Math.floor(b/4),desl:parseFloat(String(f.desl).replace(',','.'))||null,conj,cd:numero(f.cd_o)||0,iniManual:numero(f.ini)!=null,
+  return {atr,per,sv,armas,bba:Math.floor(b/4),desl:parseFloat(String(f.desl).replace(',','.'))||null,conj,cd:numero(f.cd_o)||0,cc:numero(f.cc_o)||0,iniManual:numero(f.ini)!=null,
     ataque:['bc','bd','bg'].map(k=>[numero(f[k+'_b']),numero(f[k+'_m'])+numero(f[k+'_o'])]),
     magiaManual:numero(f.bg_a)};
 }

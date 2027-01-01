@@ -111,7 +111,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (!ok) { const m = await OBR.scene.getMetadata(); await OBR.scene.setMetadata({ [VINC]: (m[VINC] || []).filter(v => !(v.tipo === 'concentracao' && v.de === tokId)) }); }
   }
   /* depois de cada mudança: dano em quem tem Cura Acelerada (livro: ao chegar a 0 PV, recupera PV igual às rodadas
-     restantes e encerra) e em quem mantém concentração (pede o teste: CD 10 ou metade do dano) */
+     restantes e encerra) e em quem mantém concentração (pede o teste: CD 10 + dano + CM) */
   function posDano(f, dn, x) {
     if (!(dn > 0)) return;
     const ca = f.temporarios.find(e=>e.n==='Cura Acelerada')||(f.efx||[]).find(e=>!e.dirigido&&e.n==='Cura Acelerada');
@@ -128,15 +128,15 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
     if (!emFuria(f) && vinc.some(v => v.tipo === 'concentracao' && v.de === x.id)) {
       const cd = Math.max(cdConc(dn), (f.conc && f.conc.cd) || 0);
       f.conc = { cd, t: Date.now() };
-      OBR.broadcast.sendMessage(AVISO, { tok: x.id, txt: `Concentração! CD ${cd}`, cor: '#6fe0ff' }, { destination: 'ALL' }).catch(() => { });
+      OBR.broadcast.sendMessage(AVISO, { tok: x.id, txt: `Concentração! CD ${cd} + CM`, cor: '#6fe0ff' }, { destination: 'ALL' }).catch(() => { });
     }
   }
   /* concentração pendente: CD e o teste */
   function concLinha(f, pode) {
     if (!f.conc) return '';
     const b = bonusConc(f);
-    return `<div class="conc" title="Levou dano mantendo uma concentração. Teste: d20 ${sinal(b)} (Fortitude${f.app && f.app.tot && f.app.tot.conc ? ' + Estabilidade Arcana' : ''}) contra a CD.">
-      <span class="mtl">Concentração · <b>CD ${f.conc.cd}</b></span>
+    return `<div class="conc" title="Levou dano mantendo uma concentração. Teste: d20 ${sinal(b)} (nível de conjurador + atributo de conjuração${f.app && f.app.tot && f.app.tot.conc ? ' + Estabilidade Arcana' : ''}) contra 10 + dano + CM da magia: Comum 1, Incomum 2, Sagrada 3, Lendária 4, Divina 5, Profana 6.">
+      <span class="mtl">Concentração · <b>CD ${f.conc.cd} + CM</b></span>
       ${pode ? `<span class="mrola" title="Role e marque o resultado">d20 ${sinal(b)}</span><button class="mt s" data-a="concok" title="Manteve">✓</button><button class="mt f" data-a="concfalha" title="Perdeu (desfaz o vínculo)">✕</button>` : ''}</div>`;
   }
   /* salvaguardas da ficha do app, só para ler: nada é rolado (0.34.2). Só as salvaguardas (o dono pediu sem armas no menu) */
@@ -533,7 +533,7 @@ export function criaPainel(el, { modo = 'cheio', sec: sec0 = '' } = {}) {
       ${sec('rec', 'Barras e contadores', `
         <div class="lista">${(f.rec || []).map((r, i) => r.hab ? '' : `<div class="li" data-r="${r.id}"><input class="nm" data-rk="n" value="${esc(r.n)}" ${dis} placeholder="Nome"><input type="text" class="ajustavel" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" title="Valor, + para somar ou − para subtrair" data-rk="v" value="${r.v}" ${dis}><span>/</span><input type="text" class="ajustavel" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" title="Valor, + para somar ou − para subtrair" data-rk="m" value="${r.m}" ${dis}>${pode ? `<input type="color" data-rk="cor" value="${esc(r.cor || '#d8b25a')}" title="Cor"><button data-lado="${i}" class="lado" title="Lado da barra no token: ${r.lado === 'esq' ? 'esquerda (vida)' : 'direita (mana)'}">${r.lado === 'esq' ? 'Esq' : 'Dir'}</button><button data-mv="rec:${i}:-1" title="Subir">↑</button><button data-mv="rec:${i}:1" title="Descer">↓</button><button data-del="rec:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}
         ${(f.cont || []).map((c, i) => `<div class="li ct" data-c="${c.id}"><input class="nm" data-ck="n" value="${esc(c.n)}" ${dis} placeholder="Contador"><input type="text" class="ajustavel" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" title="Valor, + para somar ou − para subtrair" data-ck="v" value="${c.v}" ${dis}>${pode ? `<input type="color" data-ck="cor" value="${esc(corCont(c, i))}" title="Cor"><button data-tk="${i}" class="tg ${c.tk === false ? '' : 'on'}" title="Mostrar no token">◉</button><button data-mv="cont:${i}:-1" title="Subir">↑</button><button data-mv="cont:${i}:1" title="Descer">↓</button><button data-del="cont:${i}" title="Tirar">✕</button>` : ''}</div>`).join('')}</div>
-        ${f.app && f.app.tot ? '' : `<div class="li ini-b"><span class="nm">Bônus de concentração</span><input type="text" autocomplete="off" data-num data-concb value="${esc(f.concB || 0)}" ${dis} title="Aparece ao lado da CD, para somar ao seu d20 no teste de concentração (Fortitude + Estabilidade Arcana…). Com a ficha do app, vem dela."></div>`}
+        ${f.app && f.app.tot ? '' : `<div class="li ini-b"><span class="nm">Bônus de concentração</span><input type="text" autocomplete="off" data-num data-concb value="${esc(f.concB || 0)}" ${dis} title="Aparece ao lado da CD, para somar ao seu d20 no Teste de Concentração (nível de conjurador + atributo de conjuração + outros). Com a ficha do app, vem dela."></div>`}
         <div class="li ini-b"><span class="nm">Bônus de iniciativa</span><input type="text" autocomplete="off" data-num data-inib value="${esc(f.inib || 0)}" ${dis} title="Aparece embaixo do nome na iniciativa, para somar ao seu d20 (Destreza, Iniciativa Aprimorada +3…)"></div>
         ${pode ? `<div class="g2"><button class="btn o" data-a="novorec">＋ Barra</button><button class="btn o" data-a="novocont">＋ Contador</button></div>` : ''}
         <p class="nt">Barras (recursos de classe) aparecem em arcos finos por fora: do lado direito, junto da mana (Dir), ou do esquerdo, junto da vida (Esq); toque para trocar. Contadores ficam nos blocos do menu e, com ◉ ligado, em selos no alto do token.</p>`)}

@@ -112,6 +112,10 @@ const estilos={
     q.x=abs(q.x);
     v=linha(q,float2(0.,-.5),float2(.44,-.03),.066)+linha(q,float2(0.,-.13),float2(.36,.24),.042);
     c=brilho(r-.63,.028)*sino(fract(a/6.283-t*1.4));`],
+  'Especialização Marcial':[940,ouro,`
+    float2 q=gira(p,.66),b=gira(p,-.5);
+    v=corte(q,.92,.2,.05)*sino(fase(u,.04,.52))+corte(b,.96,.2,.064)*sino(fase(u,.4,.98));
+    c=corte(q,.88,.2,.014)*sino(fase(u,.04,.46))+corte(b,.92,.2,.018)*sino(fase(u,.4,.92))+brilho(r,.12)*sino(fase(u,.5,.86))+particulas(p,fase(u,.52,1.),budget);`],
   'Impulso Decisivo':[920,ouro,`
     float2 q=float2(abs(p.x),p.y+.22*k);
     v=linha(q,float2(0.,-.5),float2(.49,.08),.05)+linha(q,float2(0.,-.14),float2(.49,.44),.035);

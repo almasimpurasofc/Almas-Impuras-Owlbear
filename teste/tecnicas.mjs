@@ -75,3 +75,23 @@ console.log('OK · Artimanhas, talentos, Lutar na Defensiva, Duplicatas de Sombr
   aplica(w,{efx:[{id:'y',n:'Lutar na Defensiva',r:1}]},'x');
   assert.deepEqual(ataqueTotal(w).map(x=>x.a),[5,1]);
 }
+{ // livro 0.2 (0.50.0): concentração, ações de combate com valores próprios, progressões e talentos renomeados
+  const { bonusConc, cdConc, conjurador } = await import('../src/rolar.js');
+  const { CONDICOES } = await import('../src/condicoes.js');
+  assert.deepEqual([cdConc(0),cdConc(7),cdConc(23)],[10,17,33]);
+  const e=criar({cls:[{n:'Elementar',l:4},{n:'Guerreiro',l:2}],f:{pv:20,pvm:20,ca:12,int:18,cc_o:'1'},tot:{sv:{fo:3,re:1,vo:5},md:{int:4},conc:3}});
+  assert.equal(conjurador(e),4);assert.equal(bonusConc(e),4+4+1+3);
+  const v=criar({cls:[{n:'Guerreiro',l:4}],l:{tal:[{n:'Mobilidade'},{n:'Especialização em Combate'}]}}),b=totais(v).ataque.bc,ca=v.ca;
+  assert.ok(v.app.tal.includes('Esquiva')&&!v.app.tal.includes('Mobilidade'));
+  for(const [n,dca,dbc] of [['Defesa Total',4,0],['Investida',-2,0],['Trespassar',-2,0],['Estocada',-2,0],['Especialização em Combate',2,-2]]){
+    aplica(v,{efx:[{id:'z',n,r:1}]},'x');assert.deepEqual([v.ca-ca,totais(v).ataque.bc-b],[dca,dbc],n);aplica(v,{efx:[]},'x');assert.equal(v.ca,ca,n);
+  }
+  assert.match(TECNICAS['Golpe Vital'].d({bba:5}),/2 vezes/);assert.match(TECNICAS['Golpe Vital'].d({bba:10}),/4 vezes/);
+  assert.ok(CONDICOES.some(c=>c.n==='Surpreso'));
+  assert.equal(CONDICOES.length,14);for(const c of CONDICOES){assert.match(c.id,/^[a-z]+$/);assert.ok(c.n&&c.cor&&c.tom&&c.d.length>20,c.id);}
+  console.log('OK · livro 0.2: concentração, ações de combate e talentos');
+}
+{ // ícone de item pelo nome, os do livro 0.2 também
+  const { icoItem } = await import('../src/itens-ico.js');
+  assert.equal(icoItem('arv',{n:'Camisão de Malha'}),'cota-de-malha-parcial');assert.notEqual(icoItem('arm',{n:'Espada Longa'}),'bau');
+}

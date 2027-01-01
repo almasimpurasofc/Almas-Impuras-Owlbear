@@ -60,7 +60,7 @@ export function htmlTurno(d, mini) {
   const miolo = !f ? '' : `
     <div class="tn-n">${f.semPv ? '' : barra('pv', f.pv, f.pvm, 'PV', f.pvt ? ` <em>+${f.pvt}</em>` : '')}${f.pmm ? barra('pm', f.pm, f.pmm, 'PM') : ''}${f.ca != null ? `<div class="tn-ca"><small>CA</small><b>${esc(f.ca)}</b></div>` : ''}</div>
     ${f.morte ? `<p class="tn-al">Teste contra a morte <span>${f.morte.s} sucesso(s) · ${f.morte.f} falha(s)</span></p>` : ''}
-    ${f.cd ? `<p class="tn-al">Teste de concentração <span>CD ${f.cd}</span></p>` : f.mantem ? '<p class="tn-al ok">Mantendo concentração</p>' : ''}
+    ${f.cd ? `<p class="tn-al">Teste de concentração <span>CD ${f.cd} + CM</span></p>` : f.mantem ? '<p class="tn-al ok">Mantendo concentração</p>' : ''}
     ${f.dura.length ? `<ul class="tn-l">${f.dura.map(x => `<li class="${x.fim ? 'fim' : ''}" style="--c:${esc(x.cor || '#888')}">${x.img ? `<img src="${esc(x.img)}" alt="">` : '<i></i>'}<span>${esc(x.n)}</span>${x.d ? `<small>${x.d}</small>` : ''}</li>`).join('')}</ul>` : ''}
     ${f.usos.length ? `<div class="tn-u">${f.usos.map(u => `<span style="--c:${esc(u.cor)}" class="${u.m && !u.v ? 'zero' : ''}">${esc(u.n)} <b>${u.v}${u.m != null ? '/' + u.m : ''}</b></span>`).join('')}</div>` : ''}`;
   return `<div class="tn${d.meu ? ' meu' : ''}">${topo}<div class="tn-c">${miolo}</div>${depois ? `<p class="tn-d">${depois}</p>` : ''}

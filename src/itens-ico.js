@@ -19,9 +19,10 @@ const I3=new Set(ICO3),IN=new Set(ICN),temI=a=>!!a&&typeof a==='string'&&(I3.has
   const POR=eq=>(POR.l||=[ICN.slice(),[...new Set([...ICN,...ICO3])]].map(l=>l.sort((a,b)=>b.length-a.length)))[+!!eq];
   const guarda=new Map();
   const OFI=/ferrament.*\b(alfaiate|carpinteiro|coureiro|cozinheiro|escriba|ferreiro|joalheiro|lavrador|oleiro|pedreiro|pintor|serralheiro|vidreiro)/;
+  const LIV={'camisao-de-malha':'cota-de-malha-parcial','meia-armadura':'placas-parcial','cravos-para-armadura':'cravo','cravos-para-escudo':'cravo'};
   function acha(k,r){
     if(temI(r.im))return r.im;
-    const n=limpa(r.n),ch=k+'|'+n+'|'+(r.lv||'')+'|'+(n?'':r.p||'');if(guarda.has(ch))return guarda.get(ch);
+    const n=limpa(r.n),ch=k+'|'+n+'|'+(r.lv||'')+'|'+(n?'':r.p||'');if(guarda.has(ch))return guarda.get(ch);if(k!=='eq'&&LIV[n]&&temI(LIV[n]))return LIV[n];
     const eq=k==='eq'&&n.replace(/-/g,' ');let a=eq&&mun().n.get(n)||(temI(n)&&(eq||IN.has(n))?n:'')||eq&&OFI.test(eq)&&'ferramenta-'+OFI.exec(eq)[1]||eq&&(PEQ.find(([p])=>p.test(eq))||[])[1];
     if(!a)a=POR(eq).find(s=>('-'+n+'-').includes('-'+s+'-'));
     if(!a){const t=n.replace(/-/g,' ');a=(PAL.find(([p])=>p.test(t))||[])[1]}

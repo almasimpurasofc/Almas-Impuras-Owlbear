@@ -46,7 +46,7 @@ const multi = {
 };
 const combinado = { habOn: ['gaia-espinho','gaia-perfume','gaia-fruto'], habCfg: { perf: 2 } };
 Object.assign(combinado, paraToken(multi, combinado));
-const limites = { presa:3,'flechas-runicas':6,dobras:3,'foco-caca':4,'gaia-invoca':1,'gaia-espinho':6,'gaia-perfume':3,'gaia-fruto':1,surto:1,resil:16,mente:4,'pal-divina':1,'pal-magia':1,kiai:3,sento:2,ketto:2,kamae:3,furia:2,estrategista:1,grito:2,armadilhas:4,julgamento:1 };
+const limites = { presa:3,'flechas-runicas':6,dobras:3,'foco-caca':4,'gaia-invoca':1,'gaia-espinho':6,'gaia-perfume':3,'gaia-fruto':1,surto:1,resil:16,mente:4,'pal-divina':1,'pal-magia':1,kiai:3,sento:2,ketto:2,kamae:3,furia:2,estrategista:1,grito:2,'espec-marcial':3,armadilhas:4,julgamento:1 };
 for (const [id, m] of Object.entries(limites)) {
   const r = combinado.rec.find(x => x.hab === id);
   assert.equal(r.m, m, id);

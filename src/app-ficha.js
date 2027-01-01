@@ -11,7 +11,7 @@ import { nomesAtuais } from './comum.js';
       (mesa → app), lendo e gravando só aquele personagem com o `atualizado` novo (a mesclagem do app aceita).
    Ficha do app (localStorage 'ai-fichas' / campo `ficha` de users/{uid}): {id, atualizado, f:{nome,pv,pvm,pvt,pm,pmm,
    ca,ini,des,raca,mana,...}, known:[magias], l:{tal:[{n}]}, cls:[{n,l}], ss:{cond:[{n,d,r}], cont:[{n,v,max}]}}. */
-import { escolhasDaFicha } from './escolhas.js';
+import { escolhasDaFicha, nomeAtualDe } from './escolhas.js';
 import { normaliza, magiaCriada } from './criados.js';
 import { icoItem } from './itens-ico.js';
 import { novoId, num, ELEMENTOS } from './comum.js';
@@ -57,7 +57,7 @@ export function comCriadas(x, custom) {
   return m.size || x.mc ? { ...x, mc: [...m.values()] } : x;
 }
 /* formato do que vai da ficha para o token: subiu, o token já posto ganha o que é novo sem esperar a ficha mudar (sinc.js) */
-export const VF = 5;
+export const VF = 6;
 const curto = (t, n) => String(t ?? '').trim().slice(0, n);
 /* armas, armaduras e equipamentos com o ícone e a quantidade (janela Equipamentos, 0.46.0): {k, n, q, i ícone, s lugar, d resumo, m efeitos mágicos} */
 export function itensDe(x) {
@@ -106,7 +106,7 @@ export function paraToken(x, f0 = {}) {
     ...(f0.app || {}), monstro: monstro(x), npc: tipoFicha(x)===2, fimPresa: ss.fimPresa || 0, ...escolhas, fid: x.id || (f0.app && f0.app.fid) || '', n: nomeFicha(x), cls: classes(x), raca: f.raca || '', orig: f.orig || '', terrenos: Array.isArray(x.terrenos) ? x.terrenos.slice(0, 10) : [],
     // A duração da Fúria não inclui aumentos temporários de Constituição.
     dados: dadosFicha(x), conBase: nn(f.con) == null ? null : Math.floor((nn(f.con) - 10) / 2),
-    tot: totaisFicha(x, x.id && f0.app?.fid === x.id ? f0.app?.tot : null), dv: x.dv ? { ...x.dv, m: nomesAtuais(x.dv.m) } : null, foco: nomesAtuais(x.foco), mag: nomesAtuais([...(x.known || []), ...(x.foco || [])]), ...lidoDe(x), tal: [...new Set([...((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean), ...escolhas.marciais])], at: x.atualizado || Date.now()
+    tot: totaisFicha(x, x.id && f0.app?.fid === x.id ? f0.app?.tot : null), dv: x.dv ? { ...x.dv, m: nomesAtuais(x.dv.m) } : null, foco: nomesAtuais(x.foco), mag: nomesAtuais([...(x.known || []), ...(x.foco || [])]), ...lidoDe(x), tal: [...new Set([...((x.l && x.l.tal) || []).map(t => t && t.n).filter(Boolean).map(nomeAtualDe), ...escolhas.marciais])], at: x.atualizado || Date.now()
   };
   if (f0.app?.fid !== x.id || (ss.fimPresa || 0) > (f0.app?.fimPresa || 0))
     r.efx = (f0.efx || []).filter(e => e.n !== 'Presa Jurada');

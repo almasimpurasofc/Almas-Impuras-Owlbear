@@ -2,6 +2,7 @@
 // [ms, pigmento, corpo, lugar]. ab = 1 só na abertura, 0 enquanto o efeito dura.
 const aco='.62,.82,1.',ouro='1.,.7,.18',sangue='.96,.06,.12',sombra='.62,.36,.95',jade='.24,.95,.58',ar='.5,1.,.88',brasa='1.,.42,.1',rosa='.95,.2,.42',mana='.67,.34,1.';
 export const tingidasTecnicas=['Ataque Furtivo Arcano','Combatente Bélico','Conjuração Persistente','Conjuração Ressoante','Conjuração Silenciosa','Elemento Secundário Aprimorado',
+  'Conjuração Ampliada','Conjuração Dilatada','Conjuração Maximizada','Conjuração Potencializada','Conjuração sem Gestos','Crítico Elemental',
   'Foco Expandido','Foco Primordial','Impacto Elemental','Lâmina Arcana'];
 export const estilosTecnicas={
   /* Artimanhas do Assassino */
@@ -209,7 +210,7 @@ export const estilosTecnicas={
     v+=linha(q,float2(-.36,.25),float2(.2,.29),.05)+onda(p,.3+.62*k,.036);
     float2 b=setor(a+.2,r,9.);
     c=los(b-float2(.5+.32*k,0.),float2(.17,.03))*sino(fase(u,.25,.9));`],
-  'Golpe Pesado':[1020,brasa,`
+  'Golpe Vital':[1020,brasa,`
     float cai=sai(fase(u,.08,.34));
     float2 q=p+float2(0.,.9-.86*cai);
     float2 g=abs(q)-float2(.36,.19);
@@ -243,7 +244,7 @@ export const estilosTecnicas={
     v=lamina(q)+.7*brilho(abs(q.x)-.13,.018)*sino(fase(q.y,-.85,.25));
     float2 g=float2(q.x,(fract(q.y*4.4)-.5)/4.4);
     c=los(g,float2(.045,.075))*sino(fase(q.y,-.72,.18))*(.5+.8*sino(fase(q.y+.72-.9*corre,-.2,.2)))+.5*onda(float2(q.x,(q.y-.24)*2.6),.32,.016);`,'arma'],
-  'Mobilidade':[1100,ar,`
+  'Esquiva':[1100,ar,`
     float s=sai(fase(u,.06,.68));
     for(int i=0;i<3;i++){
       float d=.12*(float(i)-1.);
@@ -275,6 +276,198 @@ export const estilosTecnicas={
     v=brilho(d,.05)+.32*(1.-smoothstep(-.05,.02,d))+.6*onda(p,.5+.42*k,.02);
     c=brilho(d+.09,.018)+.8*linha(p,float2(-.34,.05),float2(-.1,.05),.014)+.8*linha(p,float2(-.1,.05),float2(0.,-.18),.014)+.8*linha(p,float2(0.,-.18),float2(.1,.2),.014)+.8*linha(p,float2(.1,.2),float2(.34,.05),.014);`],
 
+  /* Talentos do livro 0.2 */
+  'Agarrar Maior':[1040,ouro,`
+    float2 q=float2(abs(p.x)-.5+.3*k,p.y);
+    float d=length(q)-.36;
+    v=brilho(d,.05)*smoothstep(-.1,.1,q.x)+.6*onda(p,.8-.5*k,.026);
+    float2 g=setor(a+.4,r,6.);
+    c=los(g-float2(.2+.5*fase(u,.4,.95),0.),float2(.16,.03))*sino(fase(u,.36,1.))+brilho(r,.12)*sino(fase(u,.34,.8));
+    for(int i=0;i<4;i++)v+=.8*linha(q-float2(.08,-.24+.16*float(i)),float2(0.,0.),float2(-.15*k,.02),.026);`],
+  'Ataque de Passagem':[1100,ouro,`
+    float s=-1.1+2.3*sai(fase(u,.04,.8));
+    float2 g=p-float2(s,.12);
+    v=linha(g,float2(-1.,-.1),float2(-.1,-.03),.02)+linha(g,float2(-.9,.12),float2(-.1,.04),.016)+los(g,float2(.3,.075));
+    v+=corte(gira(p,.5),.86,.22,.05)*sino(fase(u,.3,.95));
+    c=los(g-float2(.04,0.),float2(.2,.022))+corte(gira(p,.5),.82,.22,.014)*sino(fase(u,.3,.85))+particulas(p,fase(u,.42,1.),budget);`],
+  'Ataque em Movimento':[1120,ar,`
+    float s=sai(fase(u,.05,.85));
+    float x=-.95+1.9*s;
+    float curva=p.y-.5*cos(1.65*p.x);
+    v=brilho(curva,.03)*step(p.x,x)*smoothstep(x-1.1,x,p.x)+.5*brilho(curva-.13,.018)*step(p.x,x-.1)*smoothstep(x-.9,x,p.x);
+    float2 q=gira(p+float2(0.,.16),.1);
+    v+=corte(gira(q,1.57),.7,.2,.05)*sino(fase(u,.32,.86));
+    c=brilho(length(p-float2(x,.5*cos(1.65*x))),.075)+corte(gira(q,1.57),.66,.2,.014)*sino(fase(u,.32,.78));`],
+  'Ataque Giratório':[1080,aco,`
+    float g=6.283*sai(fase(u,.04,.8));
+    float s=fract((a-g)/6.283);
+    v=brilho(r-.7,.07)*pow(s,3.)+.6*brilho(r-.52,.03)*pow(s,5.)+.4*onda(p,.3+.62*k,.02);
+    c=lamina(gira(p*float2(1.,1.)-.34*float2(cos(g),sin(g)),-g-1.571)*1.3)*sino(fase(u,.02,.98))+brilho(r-.7,.016)*pow(s,2.);`],
+  'Combate Montado':[1160,ouro,`
+    float2 q=float2(abs(p.x),p.y-.02);
+    float d=length(q*float2(1.,.88))-.54;
+    v=brilho(d,.085)*(1.-smoothstep(.34,.5,q.y))+.8*linha(q,float2(.36,.5),float2(.2,.5),.05);
+    for(int i=0;i<3;i++){float w=.35+.62*float(i);c+=brilho(length(q-.61*float2(cos(w-.9),-.08+sin(w-.9))),.04);}
+    c+=.8*onda(p,.2+.7*fase(u,.3,.9),.022)*sino(fase(u,.3,.95));`],
+  'Conjuração Ampliada':[1240,mana,`
+    float s=sai(fase(u,.1,.66));
+    float2 q=gira(p,.785);
+    float2 f=float2(q.x,q.y);
+    v=los(f-float2(-.72,0.),float2(.2,.2))+linha(f,float2(-.6,0.),float2(-.6+1.22*s,0.),.03)+.55*linha(f,float2(-.5,.13),float2(-.5+.8*s,.13),.016)+.55*linha(f,float2(-.5,-.13),float2(-.5+.8*s,-.13),.016);
+    v+=.9*brilho(length(f-float2(.74,0.))-.2,.024);
+    c=los(f-float2(-.6+1.22*s,0.),float2(.15,.06))+brilho(length(f-float2(.74,0.)),.08)*sino(fase(u,.5,1.));`],
+  'Conjuração Dilatada':[1320,mana,`
+    float s=sai(fase(u,.08,.7));
+    v=onda(p,.28+.56*s,.034)+.45*onda(p,.28,.018);
+    float2 g=setor(a+.785,r,4.);
+    v+=.9*los(g-float2(.36+.5*s,0.),float2(.12,.09));
+    c=linha(g,float2(.34,0.),float2(.3+.5*s,0.),.014)+los(p,float2(.15,.15))+.25*(1.-smoothstep(.26+.54*s,.3+.56*s,r));`],
+  'Conjuração Maximizada':[1260,mana,`
+    float2 g=setor(a,r,8.),b=setor(a+.393,r,8.);
+    v=linha(g,float2(.34,0.),float2(.34+.56*k,0.),.03)+.7*linha(b,float2(.3,0.),float2(.3+.34*k,0.),.02)+.6*onda(p,.32,.03);
+    c=los(p,float2(.26,.26)*(.7+.4*h))+brilho(r,.3*k)+.8*los(g-float2(.34+.5*k,0.),float2(.1,.03));`],
+  'Conjuração Potencializada':[1240,mana,`
+    float2 q=float2(abs(p.x),p.y);
+    for(int i=0;i<3;i++){
+      float j=float(i);
+      float s=sai(fase(u,.1*j,.5+.1*j));
+      float y=.52-.44*j*s;
+      v+=linha(q,float2(0.,y-.24),float2(.34-.04*j,y),.036)*(.5+.25*j);
+    }
+    c=los(p-float2(0.,-.42),float2(.13,.22)*(.5+.5*k))+.8*fio(p.x,.016)*sino(fase(p.y,-.5,.7))+.5*onda(p,.3+.6*k,.014);`],
+  'Conjuração sem Gestos':[1280,mana,`
+    float ata=sai(fase(u,.1,.5));
+    float2 q=float2(abs(p.x)-.3,p.y);
+    v=brilho(length(q)-.24,.04)+.5*brilho(length(q)-.15,.018);
+    v+=.8*brilho(p.y-.06*sin(14.*p.x+4.*t),.024)*fio(p.x,.2+.5*ata);
+    c=los(p-float2(0.,-.56*ata),float2(.1,.17))+brilho(length(p-float2(0.,-.56*ata)),.16)*(.5+.5*h)+.4*onda(p,.8,.012);`],
+  'Crítico Elemental':[1000,mana,`
+    float2 g=setor(a+.26,r,6.);
+    float s=sai(fase(u,.06,.5));
+    v=los(g-float2(.2+.34*s,0.),float2(.36,.07))+.7*onda(p,.16+.78*s,.04);
+    c=los(p,float2(.14,.5)*(.4+.7*s))+los(p,float2(.5,.14)*(.4+.7*s))+particulas(p,fase(u,.2,1.),budget);`],
+  'Disparo em Movimento':[1060,ar,`
+    float s=sai(fase(u,.05,.75));
+    float2 b=p-float2(-.55+.5*s,.4);
+    v=.5*linha(b,float2(-.5,0.),float2(-.06,0.),.022)+.5*linha(b,float2(-.4,.13),float2(-.06,.13),.016)+brilho(length(b*float2(1.,1.))-.1,.03);
+    float2 f=gira(p-float2(-.3+1.15*sai(fase(u,.2,.7)),.1-.6*sai(fase(u,.2,.7))),.48);
+    v+=linha(f,float2(-.52,0.),float2(0.,0.),.022)*step(.2,u);
+    c=los(f-float2(.05,0.),float2(.16,.06))*step(.2,u)+brilho(length(p-float2(.85,-.5)),.12)*sino(fase(u,.62,1.));`],
+  'Disparos Múltiplos':[980,ar,`
+    float s=-.9+1.7*sai(fase(u,.08,.55));
+    for(int i=0;i<2;i++){
+      float j=float(i)*2.-1.;
+      float2 f=p-float2(s,.15*j*(1.-.55*fase(u,.1,.6)));
+      v+=linha(f,float2(-.6,0.),float2(0.,0.),.022)+.5*linha(f,float2(-.66,.07),float2(-.52,0.),.016)+.5*linha(f,float2(-.66,-.07),float2(-.52,0.),.016);
+      c+=los(f-float2(.06,0.),float2(.17,.05));
+    }
+    c+=brilho(length(p-float2(.8,0.)),.2)*sino(fase(u,.45,.9));`],
+  'Desviar Objetos':[940,ar,`
+    float s=fase(u,.05,.4),z=sai(fase(u,.4,.9));
+    float2 f=u<.4?p-float2(1.-.85*s,-.5+.45*s):gira(p-float2(.15+.6*z,-.05+.75*z),1.4);
+    v=los(gira(f,-.5),float2(.3,.06));
+    v+=corte(gira(p+float2(.1,0.),-.3),.66,.3,.06)*sino(fase(u,.26,.8));
+    c=brilho(length(p-float2(.15,-.05)),.14)*sino(fase(u,.34,.7))+.8*onda(p-float2(.15,-.05),.6*z,.02)*(1.-z)+.6*los(gira(f,-.5),float2(.2,.02));`],
+  'Dilacerar com Duas Armas':[1000,sangue,`
+    float s=sai(fase(u,.06,.42));
+    for(int i=0;i<3;i++){
+      float j=.2*(float(i)-1.);
+      float2 q=gira(p-float2(j,0.),.62),b=gira(p-float2(j,0.),-.62);
+      v+=corte(q,.9*s,.1,.034)*sino(fase(u,.02,.86))+corte(b,.9*s,.1,.034)*sino(fase(u,.16,1.));
+      c+=.8*corte(q,.86*s,.1,.011)*sino(fase(u,.02,.8))+.8*corte(b,.86*s,.1,.011)*sino(fase(u,.16,.94));
+    }
+    c+=particulas(p,fase(u,.3,1.),budget);`],
+  'Especialização em Combate':[1180,'.36,.74,1.',`
+    float ab=step(.5,budget);
+    float2 q=p*1.05;
+    v=escudo(q)+.35*escudo(q*1.3);
+    v+=ab*lamina(gira(p+float2(.5-.5*sai(fase(u,.06,.4)),0.),.62))*sino(fase(u,.04,.9));
+    c=.7*fio(p.x,.012)*fio(p.y,.48)+.7*fio(p.y+.08,.012)*fio(p.x,.36)+ab*brilho(length(p),.12)*sino(fase(u,.3,.7));`],
+  'Estocada':[860,aco,`
+    float ab=step(.5,budget);
+    float s=ab*sai(fase(u,.08,.42));
+    float2 f=p-float2(-.5+1.05*s,0.);
+    v=linha(f,float2(-1.1,0.),float2(.2,0.),.03)+los(f-float2(.26,0.),float2(.26,.085))+.4*brilho(abs(p.y)-.16*(1.-abs(p.x)),.014)*ab;
+    c=los(f-float2(.28,0.),float2(.2,.022))+ab*brilho(length(p-float2(.82,0.)),.13)*sino(fase(u,.3,.75));`,'arma'],
+  'Golpe Penetrante':[920,aco,`
+    float s=sai(fase(u,.08,.5));
+    float2 f=p-float2(0.,-.95+1.25*s);
+    float racha=fase(u,.34,.9);
+    v=los(f,float2(.1,.46))+escudo((p-float2(0.,.06))*1.2)*(1.-.7*racha);
+    float2 g=setor(a+.3,r,5.);
+    c=los(f,float2(.03,.4))+brilho(g.y+.06*sin(14.*g.x),.018)*sino(fase(g.x,.02,.2+.7*racha))*sino(racha);`],
+  'Grande Fortitude Aprimorada':[1300,jade,`
+    float2 q=p*float2(1.,1.05);
+    v=escudo(q)+.5*escudo(q*(1.5-.3*k));
+    float s=fract(a/6.283+.25-.9*u);
+    v+=.7*brilho(r-.82,.03)*smoothstep(.2,.9,s);
+    float2 g=float2(abs(p.x),p.y);
+    c=linha(g,float2(0.,-.3),float2(.2,-.06),.03)+linha(g,float2(0.,-.08),float2(.2,.16),.03)+.5*brilho(r,.3)*h;`],
+  'Reflexos Rápidos Aprimorados':[1100,ar,`
+    float s=fract(a/6.283+.25-1.3*u);
+    v=.8*brilho(r-.82,.03)*smoothstep(.2,.9,s);
+    for(int i=0;i<3;i++){
+      float j=float(i);
+      float2 g=p+float2(.2*j*k,0.);
+      v+=(.95-.28*j)*folha(gira(g,-.96),.5);
+    }
+    c=linha(gira(p,-.96),float2(-.5,0.),float2(.46,0.),.014)+los(p-float2(.3,-.42),float2(.07,.07))+.6*linha(float2(p.x,abs(p.y)),float2(-.72,.2),float2(-.34,.2),.014)*k;`],
+  'Vontade de Ferro Aprimorada':[1340,'.6,.68,1.',`
+    float s=fract(a/6.283+.25-.9*u);
+    v=.8*brilho(r-.82,.03)*smoothstep(.2,.9,s)+olho(p*1.15,.3+.7*k);
+    float2 g=setor(a+1.571,r,8.);
+    c=los(p,float2(.07,.16))+.7*linha(g,float2(.5,0.),float2(.5+.16*k,0.),.02)*step(.25,abs(p.y));`],
+  'Investida Implacável':[960,brasa,`
+    float s=-1.05+1.55*sai(fase(u,.05,.5));
+    float2 f=p-float2(s,0.);
+    v=linha(f,float2(-1.2,0.),float2(.12,0.),.034)+los(f-float2(.2,0.),float2(.28,.1))+.6*corte(f-float2(.1,0.),.5,-.4,.05);
+    float2 g=setor(atan(p.y,p.x-.6+.0001),length(p-float2(.6,0.)),9.);
+    c=los(g-float2(.16+.3*fase(u,.4,1.),0.),float2(.2,.03))*sino(fase(u,.38,1.))+brilho(length(p-float2(.6,0.)),.2)*sino(fase(u,.34,.8))+.5*los(f-float2(.2,0.),float2(.22,.03));`],
+  'Localizar Alvo':[1380,aco,`
+    float s=sai(fase(u,.05,.6));
+    v=mira(p,.86-.44*s,4.)+.5*onda(p,.62-.34*s,.014);
+    float tiro=fase(u,.62,.8);
+    v+=linha(p,float2(-1.2,0.),float2(-1.2+1.2*tiro,0.),.024)*step(.62,u)*(1.-fase(u,.86,1.));
+    c=brilho(r,.045)+brilho(r,.2)*sino(fase(u,.76,1.))+.8*los(p-float2(-1.2+1.2*tiro,0.),float2(.16,.04))*step(.62,u)*step(u,.84);`],
+  'Marcação Cerrada':[1020,ouro,`
+    float s=sai(fase(u,.08,.55));
+    float2 q=p-float2(.5*s-.1,0.),b=p-float2(.62*sai(fase(u,.28,.75))-.66,0.);
+    v=brilho(length(q)-.2,.03)+brilho(length(b)-.2,.03);
+    v+=.9*brilho(abs(p.y)-.03-.05*abs(sin(13.*p.x)),.018)*step(b.x-.2,.0+10.)*fio(p.x-.5*(.5*s-.1+.62*sai(fase(u,.28,.75))-.66),.3);
+    c=los(b,float2(.09,.09))+.6*los(q,float2(.07,.07))+.7*linha(b,float2(-.5,.0),float2(-.26,0.),.016);`],
+  'Reflexos em Combate':[1000,aco,`
+    for(int i=0;i<4;i++){
+      float j=float(i);
+      float2 g=gira(p,1.571*j+.5)-float2(.36,0.);
+      float s=sino(fase(u,.02+.16*j,.46+.16*j));
+      v+=corte(g,.5,.18,.05)*s;
+      c+=corte(g,.46,.18,.014)*s;
+    }
+    v+=.4*onda(p,.84,.014);c+=.7*brilho(r,.07)*(.5+.5*h);`],
+  'Revidar':[920,rosa,`
+    float vem=fase(u,.02,.34),vai=sai(fase(u,.36,.66));
+    v=.7*los(p-float2(1.-.7*vem,-.22),float2(.3,.05))*(1.-fase(u,.32,.44));
+    float2 f=p-float2(-.5+.95*vai,.12);
+    v+=(linha(f,float2(-.7,0.),float2(.1,0.),.032)+los(f-float2(.2,0.),float2(.24,.09)))*step(.34,u);
+    c=brilho(length(p-float2(.28,-.16)),.15)*sino(fase(u,.28,.54))+los(f-float2(.2,0.),float2(.2,.024))*step(.34,u)+brilho(length(p-float2(.72,.12)),.16)*sino(fase(u,.56,.96));`],
+  'Trespassar':[980,brasa,`
+    float ab=step(.5,budget);
+    float s=ab>.5?sai(fase(u,.06,.7)):1.;
+    float arco=fract((a+2.5)/6.283);
+    v=brilho(r-.66,.1)*(1.-smoothstep(.84*s-.07,.84*s,arco))*smoothstep(.84*s-.62,.84*s,arco)+.6*brilho(r-.5,.03)*(1.-smoothstep(.84*s-.07,.84*s,arco))*smoothstep(.84*s-.4,.84*s,arco);
+    float2 q=p-.62*float2(cos(-1.9),sin(-1.9)),b=p-.62*float2(cos(.9),sin(.9));
+    c=brilho(r-.66,.018)*(1.-smoothstep(.84*s-.07,.84*s,arco))*smoothstep(.84*s-.5,.84*s,arco)+ab*(brilho(length(q),.14)*sino(fase(u,.1,.5))+brilho(length(b),.14)*sino(fase(u,.42,.86)));`,'arma'],
+  'Trespassar Maior':[1180,brasa,`
+    float ab=step(.5,budget);
+    float s=ab>.5?sai(fase(u,.04,.82)):1.;
+    float arco=fract((a+2.5)/6.283);
+    v=brilho(r-.68,.11)*(1.-smoothstep(s-.07,s,arco))*smoothstep(s-.7,s,arco)+.6*brilho(r-.46,.035)*(1.-smoothstep(s-.07,s,arco))*smoothstep(s-.5,s,arco);
+    c=brilho(r-.68,.02)*(1.-smoothstep(s-.07,s,arco))*smoothstep(s-.6,s,arco);
+    for(int i=0;i<4;i++){
+      float w=-2.1+1.45*float(i);
+      c+=ab*brilho(length(p-.66*float2(cos(w),sin(w))),.13)*sino(fase(u,.06+.17*float(i),.42+.17*float(i)));
+    }`,'arma'],
+
   /* Ações de combate */
   'Ataque Total':[1180,brasa,`
     for(int i=0;i<4;i++){
@@ -302,6 +495,62 @@ export const estilosTecnicas={
     float s=sai(fase(u,.1,.5));
     float2 q=float2(abs(p.x)-(1.02-.42*s),p.y);
     v=los(q+float2(.02,0.),float2(.3,.085))+linha(float2(q.x,abs(q.y)),float2(.16,.0),float2(.34,.17),.024)+.7*brilho(r-.3,.02)*smoothstep(.2,.6,abs(sin(a)));
-    c=los(q,float2(.26,.022))+brilho(length(p),.07)*(.4+.8*sino(fase(u,.42,.9)))+.6*onda(p,.3+.5*fase(u,.45,1.),.016)*sino(fase(u,.45,1.));`]
+    c=los(q,float2(.26,.022))+brilho(length(p),.07)*(.4+.8*sino(fase(u,.42,.9)))+.6*onda(p,.3+.5*fase(u,.45,1.),.016)*sino(fase(u,.45,1.));`],
+  'Investida':[940,ouro,`
+    float ab=step(.5,budget);
+    float s=ab>.5?sai(fase(u,.04,.5)):1.;
+    float2 f=p-float2(-.9+1.1*s,0.);
+    float2 g=float2(f.x,abs(f.y));
+    v=linha(g,float2(-.2,.4),float2(.26,0.),.05)+.6*linha(g,float2(-.44,.4),float2(.02,0.),.034)+.5*linha(g,float2(-1.1,.14),float2(-.5,.14),.018)+.4*linha(g,float2(-1.,.34),float2(-.56,.34),.014);
+    c=linha(g,float2(-.16,.35),float2(.24,0.),.015)+ab*brilho(length(p-float2(.5,0.)),.18)*sino(fase(u,.4,.85))+ab*.7*onda(p-float2(.5,0.),.55*fase(u,.42,1.),.022)*sino(fase(u,.42,1.));`],
+  'Defesa Total':[1260,'.36,.74,1.',`
+    v=escudo(p*.96)+.5*escudo(p*1.2)+.35*(1.-smoothstep(-.02,.5,max(abs(p.x)-.34,abs(p.y)-.4)));
+    float2 g=setor(a+.262,r,12.);
+    v+=.6*linha(g,float2(.8,0.),float2(.8+.12*k,0.),.02);
+    c=cruz(p+float2(0.,.06),.2)+.7*onda(p,.34+.5*k,.018)*step(.5,budget)+.35*brilho(r,.3)*h;`],
+  'Fintar':[940,rosa,`
+    float s=sai(fase(u,.06,.4)),z=sai(fase(u,.42,.76));
+    float2 f=p-float2(-.8+.5*s-.3*z,-.3),b=p-float2(-.7+1.15*z,.18);
+    v=.5*(linha(f,float2(-.5,0.),float2(.2,0.),.024)+los(f-float2(.28,0.),float2(.18,.07)))*(1.-z);
+    v+=(linha(b,float2(-.6,0.),float2(.1,0.),.03)+los(b-float2(.2,0.),float2(.24,.085)))*step(.4,u)+.5*brilho(p.x-.3*sin(3.6*p.y+1.2)*(1.-z),.022)*fio(p.y,.7)*sino(fase(u,.2,.7));
+    c=los(b-float2(.2,0.),float2(.2,.022))*step(.4,u)+brilho(length(p-float2(.7,.18)),.15)*sino(fase(u,.6,1.));`],
+  'Agarrar':[1060,ouro,`
+    float s=sai(fase(u,.06,.5));
+    float2 q=float2(abs(p.x)-.68+.38*s,p.y);
+    float d=length(q*float2(1.,.84))-.36;
+    v=brilho(d,.055)*smoothstep(-.06,.12,q.x)+.5*brilho(d-.1,.022)*smoothstep(-.02,.2,q.x);
+    for(int i=0;i<3;i++){float2 g=q-float2(.06,-.2+.2*float(i));v+=.8*linha(g,float2(0.,0.),float2(-.2*s,.03),.034);}
+    c=.7*onda(p,.5-.28*s,.022)+brilho(r,.11)*sino(fase(u,.4,.9));`],
+  'Derrubar':[980,'.9,.62,.3',`
+    float s=sai(fase(u,.06,.4)),z=sai(fase(u,.34,.72));
+    float2 e=(p-float2(0.,.46))*float2(1.,2.2);
+    float x=-.8+1.6*s;
+    v=brilho(length(e)-.62,.08)*smoothstep(-.1,.3,e.y)*(1.-smoothstep(x-.1,x+.02,p.x))*smoothstep(x-.9,x,p.x)*(1.-fase(u,.6,.95));
+    float2 q=gira(p-float2(-.02,.42),-1.45*z);
+    v+=.8*linha(q,float2(0.,0.),float2(0.,-.66),.05)+.8*brilho(length(q-float2(0.,-.84))-.12,.03);
+    float2 b=float2(p.x,(p.y-.5)*3.);
+    c=onda(b,.2+.7*fase(u,.6,1.),.07)*sino(fase(u,.58,1.))+.6*linha(q,float2(0.,0.),float2(0.,-.62),.014);`],
+  'Desarmar':[1000,aco,`
+    float z=sai(fase(u,.3,.85));
+    float2 q=gira(p-float2(.1+.46*z,-.1-.34*z+.5*z*z),.5+5.2*z);
+    v=lamina(q*1.25)+corte(gira(p+float2(.16,-.06),-.7),.84,.22,.056)*sino(fase(u,.04,.62));
+    c=.8*fio(q.x,.014)*sino(fase(q.y,-.66,.16))+corte(gira(p+float2(.16,-.06),-.7),.8,.22,.015)*sino(fase(u,.04,.56))+brilho(length(p-float2(.06,-.06)),.15)*sino(fase(u,.22,.52))+particulas(p,fase(u,.28,.9),budget);`],
+  'Empurrar':[960,'1.,.6,.24',`
+    float s=sai(fase(u,.08,.6));
+    for(int i=0;i<3;i++){
+      float j=float(i);
+      float2 f=p-float2(-.72+.34*j+.66*s,0.);
+      v+=corte(f,.46+.16*j,-.3,.05)*(.45+.25*j);
+    }
+    float2 g=float2(p.x+.62-.5*s,abs(p.y));
+    v+=.8*linha(g,float2(0.,.06),float2(.2,.06),.05)+.7*linha(g,float2(0.,.2),float2(.16,.18),.04);
+    c=corte(p-float2(-.04+.66*s,0.),.74,-.3,.016)+brilho(length(p+float2(.3-.4*s,0.)),.12)*sino(fase(u,.1,.5));`],
+  'Ultrapassar':[1020,'1.,.6,.24',`
+    float s=-1.1+2.2*sai(fase(u,.05,.82));
+    float2 f=float2(p.x-s,abs(p.y));
+    v=linha(f,float2(-.3,.36),float2(.16,0.),.05)+.5*linha(f,float2(-1.,.12),float2(-.1,.07),.02)+.5*linha(f,float2(-.9,.26),float2(-.24,.24),.016);
+    float abre=.5*sai(fase(u,.28,.75));
+    v+=.7*brilho(length(float2(p.x,abs(p.y)-.26-.3*abre))-.15,.026)*(1.-fase(u,.8,1.));
+    c=linha(f,float2(-.26,.3),float2(.14,0.),.016)+brilho(length(p),.15)*sino(fase(u,.3,.7));`]
 };
-export const trajetosTecnicas={'Arremessador':3,'Disparo Preciso (talento)':3,'Disparo à Queima-Roupa':3,'Disparo Rápido':3,'Ataque Furtivo Arcano':3};
+export const trajetosTecnicas={'Arremessador':3,'Disparo Preciso (talento)':3,'Disparo à Queima-Roupa':3,'Disparo Rápido':3,'Disparos Múltiplos':3,'Localizar Alvo':3,'Disparo em Movimento':3,'Ataque Furtivo Arcano':3};
