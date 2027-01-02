@@ -82,7 +82,7 @@ export const TALENTOS_T = {
   'Marcação Cerrada': T(1, () => 'Reação a um Passo de Ajuste de quem está adjacente: dê um também e fique ao lado dele. No próximo turno, sem Passo de Ajuste e −1,5 m de deslocamento.', { m: 3 }),
   'Reflexos em Combate': T(1, () => 'Ataques de Oportunidade não gastam a Reação: metade do modificador de Destreza por rodada, um por abertura.'),
   'Reflexos Rápidos Aprimorados': T(0, () => 'Role de novo uma salvaguarda de Ref. Decida antes de saber se passou e use o segundo resultado. 1 vez por Descanso.', { k: 'escudo' }),
-  'Revidar': T(1, () => 'Reação: ataque corpo a corpo contra quem atacou você de fora do seu alcance.'),
+  'Revidar': T(1, () => 'Reação: ataque corpo a corpo contra a criatura dentro do seu alcance que atacou você corpo a corpo.'),
   'Trespassar': T(1, () => 'Ação Padrão: um ataque corpo a corpo. Se acertar, mais um, com o mesmo bônus, contra quem estiver adjacente ao primeiro. −2 na CA até o início do seu próximo turno.', { dur: () => 1, v: { ca: -2 } }),
   'Trespassar Maior': T(1, () => 'Como Trespassar, mas continue enquanto acertar, sempre contra outra criatura adjacente à última. −2 na CA até o início do seu próximo turno.', { dur: () => 1, v: { ca: -2 } }),
   'Vontade de Ferro Aprimorada': T(0, () => 'Role de novo uma salvaguarda de Von. Decida antes de saber se passou e use o segundo resultado. 1 vez por Descanso.', { k: 'escudo' })
