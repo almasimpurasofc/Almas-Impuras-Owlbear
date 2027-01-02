@@ -18,7 +18,7 @@ for(const {n,c} of BIBLIOTECA){
 }
 // Voo racial, talentos e opções que abrem uma segunda escolha têm fluxos próprios.
 const delegados=['asas-demoniacas','gaia-invoca','pal-divina','pal-magia','kamae'];
-for(const {id,n} of HABS)if(!id.startsWith('t-')&&!delegados.includes(id))assert(ehClasse(n)||ehSamurai(n),n);
+for(const {id,n} of HABS)if(!/^[to]-/.test(id)&&!delegados.includes(id))assert(ehClasse(n)||ehSamurai(n),n);
 for(const n of Object.keys(TECNICAS)){
   const e=efeitoDe(n);
   assert(e&&ehClasse(n)&&ehClasse(e.n)&&e.n===n,n);

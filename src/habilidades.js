@@ -70,6 +70,15 @@ export const HABS = [
   H({ id: 't-ref', n: 'Reflexos Rápidos Aprimorados', cu: 'Ref. de novo', b: 'Ref.', c: 'Talento', max: () => 1, k: 'escudo', cor: '#8fe8d8', d: 'Role de novo uma salvaguarda de Ref. Decida antes de saber se passou e use o segundo resultado. 1 vez por Descanso.' }),
   H({ id: 't-von', n: 'Vontade de Ferro Aprimorada', cu: 'Von. de novo', b: 'Von.', c: 'Talento', max: () => 1, k: 'escudo', cor: '#a8b4ff', d: 'Role de novo uma salvaguarda de Von. Decida antes de saber se passou e use o segundo resultado. 1 vez por Descanso.' }),
   H({ id: 't-foco-exp', n: 'Foco Expandido', b: 'Foco exp.', c: 'Talento', max: () => 1, k: 'arma', el: '', cor: '#a98cff', d: 'Guarda uma magia no Foco Elemental e solta com Ação Bônus, 1 vez por Descanso.' }),
+  /* origens (Ficha 0.52.0): `o` = a origem; o nível é o do personagem */
+  H({ id: 'o-mistura', n: 'Mistura Rápida', b: 'Mistura', c: 'Origem', o: 'Alquimista', max: () => 1, k: 'cura', el: 'Água', cor: '#7fd89a', d: 'Ação Padrão e Ação de Movimento: Poção de Cura Menor ou de Mana Menor, que restaura a mais o seu nível de personagem. 1 vez por Descanso.' }),
+  H({ id: 'o-casca', n: 'Casca Grossa', cu: 'Casca', b: 'Casca', c: 'Origem', o: 'Escravo', max: () => 1, k: 'escudo', el: 'Terra', cor: '#b89157', d: 'Reduzido a 0 PV sem morrer, continua de pé até o fim do seu próximo turno, só com uma Ação Padrão ou de Movimento e Ações Livres. Dano sofrido conta como falha. 1 vez por Descanso.' }),
+  H({ id: 'o-bencao', n: 'Bênção', b: 'Bênção', c: 'Origem', o: 'Filho do Templo', max: () => 1, k: 'forca', el: 'Luz', cor: '#ffe08a', d: '+1d4 num teste de atributo, de perícia ou salvaguarda, depois de rolar e antes de saber o resultado. 1 vez por Descanso.' }),
+  H({ id: 'o-privilegiado', n: 'Privilegiado', b: 'Nome', c: 'Origem', o: 'Nobre', max: () => 1, k: 'forca', el: 'Luz', cor: '#e8c65a', d: 'Role de novo Blefar, Diplomacia ou Intimidação contra quem entende o seu idioma e fique com o melhor. 1 vez por Descanso.' }),
+  H({ id: 'o-comida', n: 'Comida de Verdade', cu: 'Refeição', b: 'Refeição', c: 'Origem', o: 'Cozinheiro de Estrada', max: () => 1, k: 'cura', el: 'Fogo', cor: '#f0a05a', d: 'Ofícios (culinária) CD 15, com rações e utensílios: até 4 criaturas recebem PM temporários (1; 2 no 6º nível; 3 no 10º). 1 vez por Descanso.' }),
+  H({ id: 'o-li', n: 'Já Li Sobre Isso', cu: 'Já li', b: 'Já Li', c: 'Origem', o: 'Estudioso', max: nv => 1 + (nv >= 6) + (nv >= 10), k: 'forca', el: 'Luz', cor: '#a8b4ff', d: 'Role de novo um teste de Conhecimento e fique com o melhor. Mais um uso no 6º e no 10º nível.' }),
+  H({ id: 'o-desconfiado', n: 'Passo Desconfiado', cu: 'Desconfiado', b: 'Desconfiado', c: 'Origem', o: 'Explorador de Ruínas', max: () => 1, k: 'escudo', el: 'Terra', cor: '#c9b27a', d: 'Reação, quando você ou um aliado a até 9 m aciona uma armadilha: +4 na Salvaguarda ou na CA contra ela. 1 vez por Descanso.' }),
+  H({ id: 'o-arrancada', n: 'Arrancada', b: 'Arrancada', c: 'Origem', o: 'Mensageiro', max: nv => 1 + (nv >= 6) + (nv >= 10), k: 'tele', el: 'Ar', cor: '#8fe8d8', d: 'Ação Bônus: +3 m de deslocamento até o fim do turno, uma vez por turno. Soma com os +3 m da primeira rodada. Mais um uso no 6º e no 10º nível.' }),
   H({ id: 't-ataque-pod', n: 'Ataque Poderoso', cu: 'At. poderoso', c: 'Talento', tog: 1, k: 'forca', dur: () => 1, d: '−1 nos ataques corpo a corpo e +2 no dano (+3 com duas mãos, +1 na mão inábil), e de novo a cada 4 de BBA. Até o início do seu próximo turno.' }),
   H({ id: 't-arma-cons', n: 'Arma Consagrada', cu: 'Consagrada', c: 'Talento', tog: 1, k: 'arma', el: 'Luz', d: 'Empunhando a Arma Abençoada: +1 em todas as salvaguardas.' })
 ];
@@ -95,7 +104,7 @@ export function totaisFicha(x, anterior) {
 }
 const temTal = (f, n) => ((f.app && f.app.tal) || []).some(t => nrm(t) === nrm(n));
 export const demonio = f => /^(demonios?|demoniac[oa]s?|raca demoniaca)$/.test(nrm(f.app?.raca));
-export const nivelDe = (f, h) => h.id === 'asas-demoniacas' ? Number(demonio(f)) : h.c === 'Talento' ? (temTal(f, h.n) ? 1 : 0) : (niveis(f)[nrm(h.c)] || 0);
+export const nivelDe = (f, h) => h.id === 'asas-demoniacas' ? Number(demonio(f)) : h.c === 'Origem' ? (nrm(f.app?.orig) === nrm(h.o) ? Math.max(1, Object.values(niveis(f)).reduce((s, n) => s + n, 0)) : 0) : h.c === 'Talento' ? (temTal(f, h.n) ? 1 : 0) : (niveis(f)[nrm(h.c)] || 0);
 
 /* habilidades que o personagem tem agora */
 export function disponiveis(f) {
