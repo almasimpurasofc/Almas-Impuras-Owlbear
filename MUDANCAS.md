@@ -4,7 +4,7 @@ A mais nova no topo. O APP (`almasimpurasofc/Almas-Impuras-APP`) tem o seu próp
 
 ---
 
-## 0.51.0 · Habilidades das origens · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (falta o OK para publicar)
+## 0.51.0 · Habilidades das origens · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (publicada com o OK do dono)
 
 - Junto da Ficha 0.52.0. `src/habilidades.js`: oito habilidades de origem com uso por Descanso (`c: 'Origem'`, `o` = a origem, nível do personagem), com os mesmos ids `o-…` do app. O efeito ao usar é o geral do tipo (`k`), sem desenho próprio; `teste/classes.mjs` trata como os talentos.
 - Presença Intimidadora saiu da lista de talentos marciais (`escolhas.js`). Ícones novos em `public/habilidades`.
