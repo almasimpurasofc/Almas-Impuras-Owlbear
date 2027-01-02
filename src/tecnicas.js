@@ -75,7 +75,7 @@ export const TALENTOS_T = {
   'Dilacerar com Duas Armas': T(1, () => 'Uma vez por rodada, acertou a mesma criatura com as duas mãos: +1d10 + 1,5 × Força de dano.'),
   'Especialização em Combate': T(0, x => { const p = passoPoderoso(x.bba); return `−${p} nos ataques corpo a corpo e manobras, e +${p} na CA até o início do seu próximo turno.`; }, { k: 'escudo', dur: () => 1, v: x => ({ bc: -passoPoderoso(x.bba), ca: passoPoderoso(x.bba) }) }),
   'Estocada': T(1, () => '+1,5 m no alcance corpo a corpo até o fim do turno, e −2 na CA até o início do seu próximo turno.', { dur: () => 1, v: { ca: -2 } }),
-  'Golpe Penetrante': T(1, () => 'Com a arma escolhida, ignora 2 de RD/Físico e 2 de RD/Mágico.'),
+  'Golpe Penetrante': T(1, () => 'Com a arma escolhida, ignora 4 de RD/Físico e 4 de RD/Mágico.'),
   'Grande Fortitude Aprimorada': T(0, () => 'Role de novo uma salvaguarda de Fort. Decida antes de saber se passou e use o segundo resultado. 1 vez por Descanso.', { k: 'escudo' }),
   'Investida Implacável': T(1, () => 'Montado, na Investida corpo a corpo: dobre os dados de dano, ou triplique com arma de Montaria.'),
   'Localizar Alvo': T(1, () => 'Ação Padrão: um ataque à distância contra CA 10 + Destreza + outros bônus do alvo, sem armadura, armadura natural nem escudo. Você não se move neste turno.'),
